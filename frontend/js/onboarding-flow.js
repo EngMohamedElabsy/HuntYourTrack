@@ -2423,6 +2423,33 @@
   /* The answers, written where the product already keeps them: the three fields the account has a
      column for (path, career track, skills) go through catalog-store's one writer, which pushes
      them to the account when there is a session and keeps them pending when there is not. */
+  /* The track this browser last looked at on the roadmap, forgotten because the student has just
+     answered the questions again. roadmap-graph.js keeps that preference on purpose - a student
+     who switched track to browse should find it where they left it - and the rule there is that a
+     remembered track outranks the account's answer. An edit here is the later deliberate act, so
+     on the browser where it happened the local choice is the one that stops being true; another
+     browser never had this preference and already follows the account. The key is built the way
+     roadmap-graph.js builds it (trackMemoryKey = 'hyt_roadmap_track::' + userKey, the account's
+     id or address, reduced to the characters a storage key keeps) because that module is not
+     loaded on this page and this is the one thing needed from it. */
+  function forgetRoadmapTrack() {
+    try {
+      var raw = window.sessionStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_mock_user')
+        || window.localStorage.getItem('hyt_user');
+      if (!raw) return;
+      var id = raw;
+      try {
+        var u = JSON.parse(raw);
+        if (u && typeof u === 'object') id = u.id || u.userId || u.email || u.username || 'guest';
+        else if (typeof u === 'string') id = u;
+      } catch (e) { /* a plain string id */ }
+      id = String(id || 'guest').replace(/[^A-Za-z0-9._@-]/g, '_').slice(0, 80) || 'guest';
+      window.localStorage.removeItem('hyt_roadmap_track::' + id);
+    } catch (e) { /* no store, no preference */ }
+  }
+
   function saveAnswers(plan) {
     var a = state.answers;
     var payload = {
@@ -2438,6 +2465,7 @@
       return Promise.resolve('failed');
     }
     if (!signedInNow()) return Promise.resolve('browser');
+    forgetRoadmapTrack();
     return Promise.resolve('account');
   }
 

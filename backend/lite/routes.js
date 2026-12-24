@@ -1576,6 +1576,11 @@ router.put('/auth/onboarding', requireAuth, (req, res, next) => {
   user.onboarding_path = path;
   user.career_track = String(body.careerTrack || '').trim().slice(0, 100);
   user.detected_skills_json = skills;
+  /* Who set the track, in the same vocabulary the full backend writes (backend/routes/
+     auth.api.routes.js): the roadmap prints 'the track you chose' only for an answer that came
+     from here or from an enrolment, so a lite account left this empty and the page could not say
+     where its track came from. */
+  user.career_track_source = 'onboarding';
   /* The wizard may fill a faculty and may never overwrite one (the owner's call, 2026-12-12): the
      field is also set by an administrator, so a student re-running the wizard must not undo that. */
   const askedFaculty = String(body.faculty || '').trim().slice(0, MAX.faculty);

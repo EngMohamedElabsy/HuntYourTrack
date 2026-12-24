@@ -1708,7 +1708,13 @@
          * to. No goal: the wizard no longer asks one, because nothing read the answer. */
         saveOnboardingPrefs(prefs) {
             const payload = {
-                faculty: prefs.faculty || 'computers-ai',
+                /* The wizard asks no discipline any more (the questions are the CV header, the
+                   studies, what you already have, the areas, the job and the budget), so this is
+                   whatever the caller was told and nothing else. It used to fall back to
+                   'computers-ai', which meant every student who answered the wizard was stamped
+                   with Computing & AI - including the one who had just picked Business - and the
+                   settings card then read that stamp back as something the account holds. */
+                faculty: prefs.faculty || '',
                 path: prefs.path === 'experienced' ? 'experienced' : 'beginner',
                 recommendedTrack: prefs.recommendedTrack || '',
                 skills: Array.isArray(prefs.skills) ? prefs.skills : [],
