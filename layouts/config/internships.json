@@ -14,13 +14,14 @@
     "css/motion.css"
   ],
   "headJs": [
+    "js/placeholder-narrow.js",
     "js/data-cache.js",
     "js/labels.js",
     "js/counts-date.js",
     "js/api-config.js",
     "js/local-api.js"
   ],
-  "barOptions": "drivesSearch: true, placeholder: 'Search internships, companies, or tracks...'",
+  "barOptions": "drivesSearch: true, placeholder: 'Search'",
   "bar": true,
   "active": "internships",
   "dock": true,

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
     <script src="../js/appearance-boot.js"></script>
+    <script src="../js/placeholder-narrow.js"></script>
     <script src="../js/data-cache.js"></script>
     <script src="../js/labels.js"></script>
     <script src="../js/counts-date.js"></script>
@@ -64,7 +65,7 @@
          scripts/ci/site-bar.js keeps any page from growing a copy of its own. -->
     <div id="hyt-sitebar"></div>
     <script src="../js/site-bar.js"></script>
-    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'internships', drivesSearch: true, placeholder: 'Search internships, companies, or tracks...' });</script>
+    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'internships', drivesSearch: true, placeholder: 'Search' });</script>
 
 <!-- @@body -->
 <main class="explore-shell">
@@ -90,7 +91,10 @@
         <div class="hyt-rm-bar" id="opp-search-bar">
             <div class="hyt-rm-search">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input id="opp-q" type="search" placeholder="Filter these internships by name, company or track" autocomplete="off" aria-label="Filter these internships by name, company or track">
+                <!-- The phone wording: at 375 this field is 264px and the sentence above needs 332,
+                     so the last word was cut in half. js/placeholder-narrow.js swaps it below 560px
+                     and leaves the full sentence on the desktop bar, which has the room for it. -->
+                <input id="opp-q" type="search" placeholder="Filter these internships by name, company or track" data-ph-narrow="Filter by name, company or track" autocomplete="off" aria-label="Filter these internships by name, company or track">
             </div>
         </div>
 
