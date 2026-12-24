@@ -51,6 +51,11 @@ on:
   schedule:
     - cron: '0 4 * * *'
   workflow_dispatch:
+    inputs:
+      capture_tree:
+        description: 'Upload the built tree before the commit step, so a failing run can be read offline'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -434,6 +439,26 @@ jobs:
           MYSQL_DB: huntyourtrack_test
           MONGO_DB: huntyourtrack_test_catalog
         run: npm test
+
+      # A run that fails at the test step leaves nothing behind but a log, and the tree it built is
+      # gone with the runner. Six failures on 24 December could not be settled because of that: the
+      # messages name a row, and the row is in a tree nobody kept. Opt-in, because the two catalogues
+      # are 76 MB between them and a green night has no use for a copy.
+      - name: Keep the built tree
+        if: always() && inputs.capture_tree
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: built-tree
+          path: |
+            database/registry/
+            frontend/data/courses-catalog.json
+            frontend/data/counts.json
+            frontend/data/opportunities.json
+            frontend/data/providers.json
+            frontend/data/home.json
+            database/registry/internships/
+          if-no-files-found: warn
+          retention-days: 3
 
       - name: Commit Updated Catalog Data
         # The push has to survive main having moved while this run was working. A lane landing a
