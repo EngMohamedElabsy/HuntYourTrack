@@ -1,8 +1,8 @@
 {
   "note": "How much of the catalogue the repository cannot re-read, and the ceiling it may not grow past. scripts/ci/verify-unbacked-rows.js recomputes the number with backend/lib/pipeline-connections.js, the same function the site's connections panel prints, and fails when it is above the ceiling. A number below the ceiling is not a failure: it means rows were removed or a collector was added, and the ceiling should be lowered to the measured value in the same commit, with the reason here.",
   "measuredFrom": "frontend/data on 12 December 2026, measured by node scripts/ci/verify-unbacked-rows.js after three rows that are not courses were removed from the catalogue",
-  "measuredAt": "2026-12-21",
-  "catalogueRows": 34454,
+  "measuredAt": "2026-12-24",
+  "catalogueRows": 34589,
   "ceiling": 1711,
   "classes": {
     "backedByACollector": {
