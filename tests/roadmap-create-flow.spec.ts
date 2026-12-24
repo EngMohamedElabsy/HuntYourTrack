@@ -74,6 +74,13 @@ test(`[${LANE}] a course added through the search box is a box, and it survives 
     (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
   await sel.selectOption(tracks[0]);
   await expect.poll(async () => (await account()).map((r) => r.name + ':' + r.boxes).join('|'), { timeout: 30000 }).toContain('Python path:1');
+  /* ONE ROW PER PLAN. The page writes a plan at load under a default name and the reader then names
+     it; a rename that added a row beside that one left two plans with the same name in the
+     account - measured once as p2 track "Other" and p3 track "" both called "Python path". The
+     reader cannot tell those apart, so the count is part of what this test holds. */
+  const rows = await account();
+  expect(rows.length, `one plan, not ${rows.length}: ` + JSON.stringify(rows.map((r) => r.name))).toBe(1);
+  expect(rows[0].name).toBe('Python path');
   await page.reload();
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 30000 });
   await page.evaluate(() => { try { window.sessionStorage.clear(); window.localStorage.clear(); } catch (e) { /* private mode */ } });
@@ -87,8 +94,19 @@ test(`[${LANE}] a write that does not land says so instead of claiming the accou
   await page.goto(SITE + '/pages/roadmap.html');
   const sel = page.locator('#hyt-rm-track');
   await expect(sel).toBeEnabled({ timeout: 30000 });
-  const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
-    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+  /* THE TRACK IS READ INSIDE THE POLL THAT WAITS FOR IT. Reading the list once after a separate
+     poll left a window: the menu is rebuilt when the catalogue lands, and a read that arrived
+     between the poll and the press took options[0] of a list that had been replaced - measured as
+     "selectOption: options[0]: expected object, got undefined". The poll now answers with the value
+     itself, so the value it returns is a value it just saw. */
+  const withLadderValue = await expect.poll(async () => sel.locator('option').evaluateAll((els: Element[]) => {
+    const values = (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean);
+    return values.indexOf('agriculture') >= 0 ? 'agriculture' : (values.filter((v) => v !== 'Other')[0] || '');
+  }), { timeout: 30000, message: 'no track with a ladder in the menu' }).not.toBe('').then(() => sel.locator('option').evaluateAll((els: Element[]) => {
+    const values = (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean);
+    return values.indexOf('agriculture') >= 0 ? 'agriculture' : (values.filter((v) => v !== 'Other')[0] || '');
+  }));
+  const tracks: string[] = [withLadderValue];
   /* A TRACK WITH A LADDER, NOT THE FIRST OPTION. The first option in this menu is "Other", which
      has no ladder: measured on a fresh account, choosing it sets the track and draws nothing - no
      form, no plan, no boxes - so the form this test waits for never opens and the failure is about
