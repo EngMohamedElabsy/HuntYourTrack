@@ -2698,3 +2698,22 @@ html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{backgr
 [data-theme="dark"] {
   --hyt-acquired-green: #34d399;
 }
+
+/* ── The ink on an accent is derived from the accent, not declared by the palette ──────────────
+   --brand-ink is the text that sits on a --brand fill: the primary button, the primary pill and
+   the six other rules that name it. Every palette used to declare it by hand, and BLOOM declared
+   #FFFFFF against an accent of #FF3D8A, which measures 3.34:1 on the employer page's "+ Post
+   Opportunity" button - a palette that can declare an ink its own accent cannot carry will
+   eventually declare one, and one already had. Fixing bloom's hex would have fixed bloom and left
+   the next palette free to do the same thing.
+   So the ink is computed from the accent it sits on: a light accent takes dark ink, a dark accent
+   takes light ink. A palette now has nothing to get wrong, and no palette value is edited.
+   The palette's own declaration stays as the fallback and is still what an engine without
+   contrast-color() uses, which is why this is gated on @supports rather than replacing it: an
+   unsupported function substituted into a custom property is invalid at use time, and the ink
+   would silently become inherited instead of staying the palette's. */
+@supports (color: contrast-color(#000)) {
+  :root:root:root:root {
+    --brand-ink: contrast-color(var(--brand));
+  }
+}
