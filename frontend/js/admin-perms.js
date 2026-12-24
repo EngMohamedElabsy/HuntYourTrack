@@ -28,7 +28,20 @@
     approvals: 'approve_posts',
     reports: 'moderate_reports',
     messages: 'answer_support',
-    settings: 'manage_settings'
+    settings: 'manage_settings',
+    /* Four sections had no entry, and a section with no entry is open to every admin session:
+       sectionAllowed() returns true when SECTION_PERM[section] is undefined. So a catalogue figure
+       moved into charts, or the postings board itself, was readable without manage_catalogue.
+       charts and postings are catalogue surfaces - every number on the charts page is a catalogue
+       figure and the postings board lists and exports postings - so they take the scope every other
+       catalogue page takes. health and test are not catalogue facts: one is the server's own
+       dependencies, the other the repository's checks and what each last answered, and both are
+       read-only, so they take the numbers scope rather than inventing an eighth scope for a page
+       whose only reader can already read the pipeline. */
+    charts: 'manage_catalogue',
+    postings: 'manage_catalogue',
+    health: 'view_numbers',
+    test: 'view_numbers'
   };
 
   const ACCOUNTS_KEY = 'hyt_admin_accounts_v1';
