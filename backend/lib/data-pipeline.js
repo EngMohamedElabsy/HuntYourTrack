@@ -419,7 +419,14 @@ const STAGES = {
     writes: [`${DATA_DIR}/provider-connectors.json`, `${DATA_DIR}/provider-coverage.json`],
     verdict: { state: 'none', note: 'it writes the inventory and the totals, and prints the four connector counts it found' },
   },
-  'Write the data run report': {
+  /* THE KEY IS THE WORKFLOW'S STEP NAME, and these two were not.
+     STAGES is looked up by step name (describeStage: STAGES[step.name]), so an entry keyed to a
+     name the workflow does not carry is a stage this console can never describe - documentation
+     that reads as coverage. 'Write the data run report' and 'Raise the floor to what this run
+     shipped' matched no step; the workflow calls them 'Write this run's record' (ci.yml's
+     run-report.js --check only checks) and 'Move the floor to what this run shipped'. They are
+     keyed to the names the runs actually print now, and a test asserts every key matches a step. */
+  "Write this run's record": {
     writes: [`${DATA_DIR}/run-report.json`, `${REGISTRY_DIR}/run-report.json`, 'docs/project/DATA_RUN_REPORT.md'],
     what: 'Writes docs/project/DATA_RUN_REPORT.md and the snapshot the next run diffs against: per group how many rows, what is empty, what repeats, what is dead, and the nine checks.',
     file: 'scripts/ci/run-report.js',
@@ -466,7 +473,7 @@ const STAGES = {
     verdict: { state: 'none', note: 'it compares and exits; it writes no file of its own. Press Verify now to run it here.' },
   },
 
-  'Raise the floor to what this run shipped': {
+  'Move the floor to what this run shipped': {
     writes: [`${REGISTRY_DIR}/data-floor.json`],
     what: 'Moves the recorded floor up to what the green run shipped, in the same commit as the data it describes.',
     file: 'scripts/ci/data-floor.js',

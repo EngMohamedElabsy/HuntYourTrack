@@ -330,3 +330,20 @@ test('the runner removes the declared names from the command it starts, and says
     Object.entries(saved).forEach(([k, v]) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; });
   }
 });
+
+test('every stage the console describes is a step the workflow actually runs', () => {
+  // STAGES in backend/lib/data-pipeline.js is keyed by the workflow's step name, and the console
+  // looks a step up by that name (describeStage: STAGES[step.name]). Two entries were keyed to
+  // names no workflow carries - 'Write the data run report' and 'Raise the floor to what this run
+  // shipped' - so their readers could never run and the console documented two stages it could not
+  // display. That is the same fault as a rule written where nothing reads it, one size smaller, so
+  // it is pinned here: a key that matches no step name is a description of something that does not
+  // happen. If the workflow renames a step, rename the entry with it; do not add a step to match.
+  const source = fs.readFileSync(path.join(ROOT, 'backend/lib/data-pipeline.js'), 'utf8');
+  const map = source.slice(source.indexOf('const STAGES = {'), source.indexOf('\n};', source.indexOf('const STAGES = {')));
+  const keys = [...map.matchAll(/^  (?:'([^']+)'|"([^"]+)"): \{/gm)].map((m) => m[1] || m[2]);
+  assert.ok(keys.length > 10, 'the STAGES map was found and parsed: ' + keys.length + ' entries');
+  const names = new Set(pipeline.pipelineState(ROOT).stages.map((s) => s.name));
+  const unbound = keys.filter((k) => !names.has(k));
+  assert.deepStrictEqual(unbound, [], 'these STAGES entries name no step the workflow runs: ' + unbound.join(', '));
+});
