@@ -334,3 +334,31 @@ console.log('manifest entries ' + keys.length);
 if (kinded.files) console.log('kind recorded for ' + kinded.files + ' file(s) in kindByFile and both provider rows');
 console.log('provider-logos.json: dropped ' + pruned.bySlug + ' bySlug, ' + pruned.byName + ' byName, '
   + pruned.kindByFile + ' kindByFile entries naming a file that is not on disk');
+
+/* One mark, one name, in every file that names it. strip-marks.json is written by the export from
+   the database, so nothing in this folder regenerated it: when a verdict moved Coursera's word to a
+   vector and deleted the raster, this file still named the deleted file and the image-path check
+   failed on it. The rename is the same fact this script already applied to the manifest and the two
+   maps, so it is applied here too, to every row that names a file a verdict replaced. */
+const STRIP_MARKS = path.join(ROOT, 'frontend/data/strip-marks.json');
+if (fs.existsSync(STRIP_MARKS)) {
+  /* replaced as text, not re-serialised: the export escapes non-ASCII (\u00e9) and a JSON round trip
+     would rewrite every accented name in the file as a diff nobody asked for */
+  const renamed = new Map();
+  for (const [slug, row] of Object.entries(verdicts.marks || {})) {
+    if (!row || !row.draw || !row.file || row.draw === row.file) continue;
+    renamed.set(row.file, row.draw);
+  }
+  let text = fs.readFileSync(STRIP_MARKS, 'utf8');
+  let renamedRows = 0;
+  for (const [from, to] of renamed) {
+    const needle = '"file": "' + from + '"';
+    if (!text.includes(needle)) continue;
+    renamedRows += text.split(needle).length - 1;
+    text = text.split(needle).join('"file": "' + to + '"');
+  }
+  if (renamedRows) {
+    fs.writeFileSync(STRIP_MARKS, text);
+    console.log('strip-marks.json: ' + renamedRows + ' row(s) moved to the file their verdict draws');
+  }
+}

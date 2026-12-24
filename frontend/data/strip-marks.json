@@ -25,7 +25,7 @@
   },
   {
    "name": "IBM",
-   "file": "ibm.png",
+   "file": "ibm-logo.svg",
    "kind": "wordmark",
    "courses": 63,
    "ink": "dark"
@@ -53,7 +53,7 @@
   },
   {
    "name": "Google",
-   "file": "google.png",
+   "file": "google-wordmark.svg",
    "kind": "wordmark",
    "courses": 38,
    "ink": "dark"
@@ -144,7 +144,7 @@
   },
   {
    "name": "IFP School",
-   "file": "ifp-school.png",
+   "file": "ifp-school-wordmark.svg",
    "kind": "wordmark",
    "courses": 4,
    "ink": "dark"
@@ -230,7 +230,7 @@
   },
   {
    "name": "Microsoft",
-   "file": "microsoft.png",
+   "file": "microsoft-logo.svg",
    "kind": "wordmark",
    "courses": 78,
    "ink": "dark"
@@ -300,14 +300,14 @@
   },
   {
    "name": "IESE Business School",
-   "file": "iese-business-school.png",
+   "file": "iese-business-school-wordmark.svg",
    "kind": "wordmark",
    "courses": 10,
    "ink": "dark"
   },
   {
    "name": "Adobe",
-   "file": "adobe.png",
+   "file": "adobe-wordmark.svg",
    "kind": "wordmark",
    "courses": 9,
    "ink": "dark"
