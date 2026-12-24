@@ -39,7 +39,6 @@ const { getMongoDb } = require('../../backend/config/db');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
-const CATALOG_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.json');
 const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-catalog.json');
 const REGISTRY_CATALOG_FILE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
 /* The Arabic catalogue is a file the seed reads (backend/seed/seed.js) and the export writes, so the
@@ -1714,16 +1713,18 @@ async function runIngestionPipeline(options = {}) {
 
     if (merged.length > 0) {
         fs.mkdirSync(path.dirname(FRONTEND_CATALOG_FILE), { recursive: true });
-        // The frontend catalogue is the full one; database/nosql is the generator's own mirror and can
-        // hold a single thin run. Merging from the mirror alone rewrote the full catalogue down to
-        // whatever that mirror held, which is how the Dec 8 run truncated 8,805 rows to ~1,976.
+        // The frontend catalogue is the full one, and the registry copy is the record. The nosql
+        // mirror this used to merge against is gone (60c3d498, #3181) and merging against it was
+        // wrong even when it existed: it could hold a single thin run, and merging from it alone
+        // rewrote the full catalogue down to whatever that run held, which is how the Dec 8 run
+        // truncated 8,805 rows to ~1,976.
         /* mergeRecords answers { records, dropped }: the records to keep, and every pair it had to
          * choose between because the two copies disagreed on a row. `dropped` is not waste - it is
          * the only place a hand edit to one copy, made between runs, is reported instead of being
          * overwritten in silence - so it is named here and logged rather than thrown away. */
         const { records: existingCatalogue, dropped: conflictingCatalogue } = mergeRecords(
             readJsonArray(FRONTEND_CATALOG_FILE),
-            readJsonArray(CATALOG_FILE),
+            readJsonArray(REGISTRY_CATALOG_FILE),
             (c) => c.enrollmentUrl || c.id
         );
         if (conflictingCatalogue.length > 0) {
