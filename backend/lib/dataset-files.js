@@ -312,6 +312,16 @@ async function buildProviderLogos() {
  * itself lives in counts-from-files.js, which the shipped-file guard also calls, so the file and
  * the check on it cannot be two opinions.
  */
+/** the rows an admin added by hand, which the pages draw beside the collected files */
+function manualPostings() {
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'data', 'manual-postings.json'), 'utf8'));
+    return Array.isArray(doc) ? doc : (Array.isArray(doc && doc.rows) ? doc.rows : []);
+  } catch (err) {
+    return [];
+  }
+}
+
 async function buildCounts(built) {
   const payload = (name, build) => (built && built.has(name) ? Promise.resolve(built.get(name)) : build());
   const courses = (await payload('courses-catalog.json', buildCourses)) || [];
@@ -325,7 +335,7 @@ async function buildCounts(built) {
 
   return {
     generated: catalogueWriteDate() || meta.generated || '',
-    ...countsFromFiles({ courses, providers, listings, opportunities, arabic, logos, jobsFile }),
+    ...countsFromFiles({ courses, providers, listings, opportunities, arabic, logos, jobsFile, manual: manualPostings() }),
     jobsGenerated: jobsGeneratedFrom(jobsFile.meta, meta),
   };
 }

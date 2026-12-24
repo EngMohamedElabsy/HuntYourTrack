@@ -33,6 +33,24 @@ function countsFromFiles(input) {
   const arabic = Array.isArray(files.arabic) ? files.arabic : [];
   const logos = files.logos && typeof files.logos === 'object' ? files.logos : {};
   const jobsFile = files.jobsFile && typeof files.jobsFile === 'object' ? files.jobsFile : {};
+  const manualDoc = files.manual;
+  const manual = Array.isArray(manualDoc) ? manualDoc
+    : (Array.isArray(manualDoc && manualDoc.rows) ? manualDoc.rows : []);
+  /* A hand-added row is drawn beside the collected ones: the pages merge manual-postings.json into
+     the list they render, so a figure that counted only the collected file sat under cards it did
+     not count. The figure is the drawn total now, and its parts are published beside it -
+     catalogueCourses and handAddedCourses - so a hand-added row cannot pad a collected count in
+     silence: the reader, and the floor, can see both. */
+  const kindOf = (row) => text(row && (row.kind || row.type)).toLowerCase();
+  const manualCourses = manual.filter((row) => kindOf(row) === 'course');
+  const manualOpportunities = manual.filter((row) => kindOf(row) === 'internship' || kindOf(row) === 'training' || kindOf(row) === 'fellowship');
+  const drawnCourses = courses.concat(manualCourses);
+  const drawnOpportunities = opportunities.concat(manualOpportunities);
+  const namedProviders = new Set();
+  for (const course of drawnCourses) {
+    const name = text(course && (course.provider || course.providerName)).toLowerCase();
+    if (name) namedProviders.add(name);
+  }
 
   // a guided project is labelled by the source's own `type` key, which the course record carries
   const guided = courses.filter((course) => text(course && course.type).toLowerCase() === 'guided project').length;
@@ -59,7 +77,10 @@ function countsFromFiles(input) {
   }
 
   return {
-    courses: courses.length,
+    /* what the pages draw, and its parts */
+    courses: drawnCourses.length,
+    catalogueCourses: courses.length,
+    handAddedCourses: manualCourses.length,
     guidedProjects: guided,
     localisations: arabic.length,
     /* Two separate sets added together, never one set of rows that carry an Arabic edition: the
@@ -68,8 +89,13 @@ function countsFromFiles(input) {
        is why the field is named for the span rather than for a property of a row. */
     providers: providers.length,
     providersWithCourses: Object.keys(listings).length,
+    /* the provider names the drawn course rows actually carry - what a provider figure printed
+       under a course list is claiming. It is not summed into `providers`, which is the list the
+       providers page draws: two lists that overlap cannot be added, so each is its own number. */
+    providersNamedByCourses: namedProviders.size,
     trackFamilies: tracks.size,
-    internships: opportunities.length,
+    internships: drawnOpportunities.length,
+    handAddedInternships: manualOpportunities.length,
     logos: logos && logos.byName ? Object.keys(logos.byName).length : 0,
     countries: countries.size,
     providersWithCountry: providerCountries.filter(Boolean).length,
@@ -77,6 +103,27 @@ function countsFromFiles(input) {
     jobsPageChecked: postings.filter(pageLoaded).length,
     jobsAtsFeed: postings.filter(feedOnly).length,
     jobsByCountry: Object.fromEntries(byCountry),
+    /* which files each figure summed, so a number can be traced without reading this producer */
+    sources: {
+      courses: ['courses-catalog.json', 'manual-postings.json'],
+      catalogueCourses: ['courses-catalog.json'],
+      handAddedCourses: ['manual-postings.json'],
+      guidedProjects: ['courses-catalog.json'],
+      trackFamilies: ['courses-catalog.json'],
+      internships: ['opportunities.json', 'manual-postings.json'],
+      handAddedInternships: ['manual-postings.json'],
+      providers: ['providers.json'],
+      providersWithCourses: ['provider-courses.json'],
+      providersNamedByCourses: ['courses-catalog.json', 'manual-postings.json'],
+      localisations: ['courses-arabic.json'],
+      logos: ['provider-logos.json'],
+      countries: ['providers.json'],
+      providersWithCountry: ['providers.json'],
+      jobs: ['jobs-live.json'],
+      jobsPageChecked: ['jobs-live.json'],
+      jobsAtsFeed: ['jobs-live.json'],
+      jobsByCountry: ['jobs-live.json'],
+    },
   };
 }
 

@@ -466,6 +466,7 @@ jobs:
           path: |
             database/registry/
             frontend/data/
+            database/checks/
             /tmp/fetched/
             /tmp/course-merges-applied.json
           if-no-files-found: warn

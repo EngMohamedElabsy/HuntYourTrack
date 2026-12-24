@@ -1378,7 +1378,7 @@ router.get('/stats', (req, res) => {
     success: true,
     at: new Date().toISOString(),
     mode: 'lite',
-    courses: { total: s.counts.courses },
+    courses: { total: s.counts.catalogueCourses != null ? s.counts.catalogueCourses : s.counts.courses },
     providers: {
       total: s.counts.providers,
       verifiedProviders: s.counts.verifiedProviders,
@@ -3429,7 +3429,7 @@ router.get('/admin/stats', adminOnly, adminScope('view_numbers'), (req, res) => 
   if (!Array.isArray(st.countSnapshots)) st.countSnapshots = [];
   const today = new Date().toISOString().slice(0, 10);
   if (!st.countSnapshots.some((r) => r.day === today)) {
-    st.countSnapshots.push({ day: today, courses: s.counts.courses, providers: s.counts.providers, internships: s.counts.internships, jobs: s.counts.jobs });
+    st.countSnapshots.push({ day: today, courses: s.counts.catalogueCourses != null ? s.counts.catalogueCourses : s.counts.courses, providers: s.counts.providers, internships: s.counts.internships, jobs: s.counts.jobs });
     saveState();
   }
   res.json({
@@ -3439,7 +3439,7 @@ router.get('/admin/stats', adminOnly, adminScope('view_numbers'), (req, res) => 
     countHistory: st.countSnapshots.slice(-90),
     counts: {
       providers: s.counts.providers,
-      courses: s.counts.courses,
+      courses: s.counts.catalogueCourses != null ? s.counts.catalogueCourses : s.counts.courses,
       internships: s.counts.internships,
       jobs: s.counts.jobs,
       localizations: s.counts.localizations,
@@ -3453,7 +3453,7 @@ router.get('/admin/stats', adminOnly, adminScope('view_numbers'), (req, res) => 
     moderationPending: 0,
     pendingApprovals: 0,
     topTracks,
-    mongo: { connected: false, mode: 'lite', collections: { course_details: s.counts.courses, course_localizations: s.counts.localizations } },
+    mongo: { connected: false, mode: 'lite', collections: { course_details: s.counts.catalogueCourses != null ? s.counts.catalogueCourses : s.counts.courses, course_localizations: s.counts.localizations } },
   });
 });
 
@@ -3978,7 +3978,7 @@ router.post('/admin/sync', adminOnly, adminScope('manage_catalogue'), asyncHandl
         runId,
         dataset: {
           before: result.before,
-          after: counts.courses,
+          after: counts.catalogueCourses != null ? counts.catalogueCourses : counts.courses,
           added: result.added,
           scanned: result.scanned,
           // where the pulled rows went: never the shipped catalogue file
@@ -3996,7 +3996,7 @@ router.post('/admin/sync', adminOnly, adminScope('manage_catalogue'), asyncHandl
         added: result.added,
         rowsSeen: result.scanned,
         unchanged: Math.max(0, result.before - result.added),
-        courses: counts.courses,
+        courses: counts.catalogueCourses != null ? counts.catalogueCourses : counts.courses,
         durationMs: Date.now() - new Date(startedAt).getTime(),
       });
     })

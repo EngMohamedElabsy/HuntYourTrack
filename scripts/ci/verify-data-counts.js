@@ -59,6 +59,7 @@ const measured = countsFromFiles({
   arabic: readJson('frontend/data/courses-arabic.json'),
   logos: readJson('frontend/data/provider-logos.json'),
   jobsFile: readJson('frontend/data/jobs-live.json'),
+  manual: readJson('frontend/data/manual-postings.json'),
 });
 
 /** counts.json is JSON: two objects hold the same count when they say the same thing, in any order */

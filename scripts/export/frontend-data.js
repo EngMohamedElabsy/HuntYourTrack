@@ -200,7 +200,9 @@ const FLOORS = [
      second copy dangerous - the first time the Arabic catalogue is meant to move down, this line goes
      red for a reason nobody will connect to a typed number in an export list. */
   { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.arabicEditions.floor) },
-  { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: Number(dataFloor.counts.courses.floor), pending: true },
+  /* catalogueCourses, not courses: the floor is the collected catalogue's, and a hand-added row
+     must never stand in for a collector regression. */
+  { name: 'counts.json', rows: (v) => Number((v && (v.catalogueCourses ?? v.courses)) || 0), floor: Number(dataFloor.counts.courses.floor), pending: true },
   // skill-courses.json is not built from a table any more, so it has no row here: its floor moved
   // to scripts/build/skill-courses.js, which is the thing that writes it. Keeping the row would
   // have made this check demand that the database produce a file the database no longer produces,
