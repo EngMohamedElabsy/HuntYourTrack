@@ -518,6 +518,25 @@
      answer the next caller would have asked for. */
   var loading = false;
 
+  /* Oldest first: the row reads left to right as the account was built, so the project just made
+     lands at the right-hand end, beside the control that made it. The rule before this sorted
+     newest-first by the id's digits, which put the newest project at the left and the control that
+     made it at the other end of the row.
+     The stamp is the account's own creation time, not a save: the full route answers savedAt from
+     user_roadmaps.created_at and the lite route from the record's createdAt, so opening a project
+     does not move it. The id's digits are the tie-break because two projects can be created inside
+     one second, and the ids are issued in order in both modes - a serial column in full mode, p1,
+     p2 in lite. A row old enough to predate createdAt falls back to its updatedAt on the lite
+     route, and that one does move when it is touched; it is the only case where it can.
+     The ids read p12 and p9, so the tie-break keeps the numeric compare: a plain string compare
+     puts p9 above p12. */
+  function byCreation(a, b) {
+    var sa = String(a.savedAt || '');
+    var sb = String(b.savedAt || '');
+    if (sa !== sb) return sa < sb ? -1 : 1;
+    return String(a.projectId).localeCompare(String(b.projectId), undefined, { numeric: true });
+  }
+
   function load() {
     if (!token()) { readState = 'ok'; rows = []; paintAll(); return; }
     if (loading) return;
@@ -527,10 +546,7 @@
       .then(function (body) {
         loading = false;
         if (!body || !body.roadmaps) { readState = 'failed'; paintAll(); return; }
-        rows = body.roadmaps.filter(function (r) { return r && r.projectId; })
-          /* newest first, by the id's own digits: the ids read p12, p9, so a plain numeric cast is
-             NaN and a plain string compare puts p9 above p12. */
-          .sort(function (a, b) { return String(b.projectId).localeCompare(String(a.projectId), undefined, { numeric: true }); });
+        rows = body.roadmaps.filter(function (r) { return r && r.projectId; }).sort(byCreation);
         readState = 'ok';
         loadDocs();
         paintAll();
@@ -560,8 +576,8 @@
   var FIRST_NAME = 'My first roadmap';
 
   function firstRow() {
-    /* the list is newest first, so the first roadmap the account ever made is the last row */
-    return rows.length ? rows[rows.length - 1] : null;
+    /* the list is oldest first, so the first roadmap the account ever made is the first row */
+    return rows.length ? rows[0] : null;
   }
 
   /* The track the account already carries, for a student who chose one when they signed up: the
