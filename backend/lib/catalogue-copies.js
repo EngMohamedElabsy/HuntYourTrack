@@ -276,9 +276,15 @@ function writeCatalogueCopies(rows, options = {}) {
    * A provider that genuinely stops listing a course is a real event and it has a place to say so:
    * the corrections document. What cannot happen is a row leaving with nothing saying why.
    */
+  /* A row the pipeline removed on purpose and recorded is not a loss: the link check's prune writes
+     each row it takes into removed-rows-dropped.json with the url and the 404 it answered, and that
+     record is what tells this guard the difference. A row that is in the copy and absent from the
+     write, with no entry anywhere, is still a loss and still stops the run. */
+  const recordedIds = new Set(readDroppedRecord({ root }).rows.map((row) => String(row && row.id)).filter(Boolean));
   const named = new Set([
     // every id the corrections document names, whether or not this run's rows still held it
     ...[...removals.keys()].map(String),
+    ...recordedIds,
     ...dropped.map(idOf),
     ...duplicateRows.map(String),
     ...stubbed.map((s) => String((s && s.id) || s)),
@@ -389,7 +395,14 @@ function recordDropped(dropped, options = {}) {
   for (const row of dropped || []) {
     const id = String((row && row.id) || '');
     if (!id || seen.has(id)) continue;
-    seen.set(id, { id, dropped: today, reason: String((row && row.reason) || '') });
+    const entry = { id, dropped: today, reason: String((row && row.reason) || '') };
+    /* A removal the pipeline performed says what it was: the url that answered 404, and the status
+       it answered. Without them the record says a row went and not that we took it, and the writer's
+       guard cannot tell a deliberate prune from a row that vanished - which is how the four Pearson
+       404s fired the guard on correct work on 24 December. */
+    if (row && row.url) entry.url = String(row.url);
+    if (row && row.status !== undefined && row.status !== null) entry.status = row.status;
+    seen.set(id, entry);
     added += 1;
   }
   if (!added) return { added: 0, file };
