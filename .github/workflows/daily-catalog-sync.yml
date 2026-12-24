@@ -465,7 +465,9 @@ jobs:
           name: built-tree
           path: |
             database/registry/
-            frontend/data/courses-catalog.json
+            frontend/data/
+            /tmp/fetched/
+            /tmp/course-merges-applied.jsoncourses-catalog.json
             frontend/data/counts.json
             frontend/data/opportunities.json
             frontend/data/providers.json
