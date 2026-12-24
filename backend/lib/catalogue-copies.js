@@ -41,6 +41,13 @@ const { MIN_DESCRIPTION_CHARS, withoutStubDescriptions } = require('./descriptio
  * call to the second writer would fix that run and leave the same hole for the next one, so the strip
  * lives in the one function both already use - a writer cannot forget a step it does not take. */
 const { stripPlatformAnnouncements } = require('../../scripts/ingestion/platform-announcements');
+/* THE SAME REASON THE ANNOUNCEMENT IS STRIPPED HERE: a value that reaches a copy through a writer
+ * that does not clean it reaches the page. On 24 December run 61 wrote one row whose description
+ * carried "&rarr;" three times - the feed sends HTML, and this one arrived escaped - and the guard
+ * refused it at the last gate, because the page escapes what it prints and a student would have read
+ * the entity. backend/lib/display-text.js holds the decoder and the guard's own pattern, so the two
+ * cannot disagree about what an encoded sequence is. */
+const { decodeEntitiesOnce } = require('./display-text');
 
 const ROOT = path.join(__dirname, '..', '..');
 const CORRECTIONS = path.join('database', 'registry', 'course-corrections.json');
@@ -156,6 +163,34 @@ function withoutAnnouncements(rows) {
 }
 
 /**
+ * The rows whose display text arrived entity-encoded, with one pass of decoding applied.
+ *
+ * One pass, never until stable: "&amp;amp;" is a description that meant to say "&amp;", and decoding
+ * it twice would invent a character the feed never sent. The ids are returned so the log names every
+ * row the run changed, and the guard reads the same pattern from the same module.
+ *
+ * @param {object[]} rows
+ * @returns {{rows: object[], decoded: string[]}}
+ */
+function withoutEncodedEntities(rows) {
+  const out = [];
+  const decoded = [];
+  for (const row of rows || []) {
+    if (!row || typeof row !== 'object') { out.push(row); continue; }
+    let changed = null;
+    for (const field of ['description', 'description_full', 'title', 'desc', 'summary']) {
+      if (typeof row[field] !== 'string' || !row[field]) continue;
+      const clean = decodeEntitiesOnce(row[field]);
+      if (clean === row[field]) continue;
+      changed = changed || Object.assign({}, row);
+      changed[field] = clean;
+    }
+    if (changed) { out.push(changed); decoded.push(String(row.id || '')); } else out.push(row);
+  }
+  return { rows: out, decoded };
+}
+
+/**
  * Write every copy of the catalogue named, from one list of rows, with the removed rows taken out
  * once so no copy can keep a row another one lost.
  *
@@ -176,13 +211,20 @@ function writeCatalogueCopies(rows, options = {}) {
   if (announcements.length) {
     console.log(`[catalogue] ${announcements.length} description(s) carried a platform announcement and were written without it: ${announcements.join(', ')}`);
   }
+  /* Then the encoded sequences, on the same pass over the same rows: a text that arrived escaped is
+     printed as the entity by a page that escapes what it prints, which is the visitor reading markup
+     instead of a sentence. */
+  const { rows: decodedRows, decoded } = withoutEncodedEntities(announced);
+  if (decoded.length) {
+    console.log(`[catalogue] ${decoded.length} row(s) carried an entity-encoded sequence and were written decoded: ${decoded.join(', ')}`);
+  }
   /* A description too short to be a sentence, with nothing recording where it came from, is a stub: the
    * card prints no description line at all when the row carries none, and printing "hao" instead says
    * something the source never meant. The drop happens here, in the one writer both producers use, so
    * no copy is written holding a stub the check would then reject. It is logged rather than silent, and
    * the ids are named, because a text that disappears without a line in the log is indistinguishable
    * from one that was never fetched. */
-  const { rows: cleaned, stubbed } = withoutStubDescriptions(announced);
+  const { rows: cleaned, stubbed } = withoutStubDescriptions(decodedRows);
   if (stubbed.length) {
     const named = stubbed.slice(0, 6).map((s) => `${s.id} (${s.length})`).join(', ');
     console.log(`[catalogue] ${stubbed.length} description(s) under ${MIN_DESCRIPTION_CHARS} characters carry no recorded source and were written empty: ${named}${stubbed.length > 6 ? `, ${stubbed.length - 6} more` : ''}`);
@@ -208,7 +250,7 @@ function writeCatalogueCopies(rows, options = {}) {
      comparing against" and a quiet night still wrote one. */
   const recorded = recordDropped(dropped, { root, today });
   writeGeneration({ root, today, rows: cleaned.length, copies: written });
-  return { rows: cleaned.length, dropped, stubbed, announcements, written, recorded };
+  return { rows: cleaned.length, dropped, stubbed, announcements, decoded, written, recorded };
 }
 
 /**
@@ -343,6 +385,7 @@ module.exports = {
   readRemovals,
   withoutRemoved,
   withoutAnnouncements,
+  withoutEncodedEntities,
   writeCatalogueCopies,
   readDroppedRecord,
   recordDropped,
