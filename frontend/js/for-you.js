@@ -1950,7 +1950,7 @@
       html += '<label class="hyt-fy-wellrated" hidden title="Only the courses whose source published a rating of 4.5 or more. No claim is made that the rating is current.">' +
         '<input type="checkbox" data-fy-wellrated="1"' + (S.wellRated ? ' checked' : '') + '>' +
         '<span class="hyt-fy-wellrated-word">Well rated</span>' +
-        '<span class="hyt-fy-wellrated-note">4.5+ from 0 reviews</span></label>';
+        '<span class="hyt-fy-wellrated-note">4.5+ \u00b7 0 reviews</span></label>';
       html += facetSelect(prefix + 'courses-discipline', 'Discipline', 'courses:discipline',
         entriesFrom(fc, facultyLabel, 'No discipline recorded'), 'All disciplines', f.discipline);
       html += facetSelect(prefix + 'courses-subtrack', 'Sub-track', 'courses:subtrack',
@@ -2823,7 +2823,7 @@
         var ratedInPool = pool.filter(function (m) { return Number(m.record.rating) >= 4.5; });
         var reviewsInPool = ratedInPool.reduce(function (n, m) { return n + (Number(m.record.reviewsCount) || 0); }, 0);
         var note = wl.querySelector('.hyt-fy-wellrated-note');
-        if (note) note.textContent = '4.5+ from ' + fmtN(reviewsInPool) + ' reviews';
+        if (note) note.textContent = '4.5+ \u00b7 ' + fmtN(reviewsInPool) + ' reviews';
         wl.hidden = !ratedInPool.length;
       }
     } catch (e) {}
