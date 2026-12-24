@@ -76,8 +76,8 @@ test('Create sends its request and the account holds the row', async ({ page }) 
   expect(posts.filter((p) => !p.startsWith('GET ')).length, 'a write went out: ' + posts.join(' ')).toBeGreaterThan(0);
 });
 
-test('Create with no track does not claim the account holds it', async ({ page }) => {
-  await student(page);
+test('Create with no track is on the account, and says the track is what is missing', async ({ page }) => {
+  const { account } = await student(page);
   await page.route('**/courses-catalog.json', (route) => route.fulfill({ status: 404, body: 'not found' }));
   await page.route('**/api/v1/tracks', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(TRACKS) }));
   await page.goto(SITE + '/pages/roadmap.html');
@@ -86,10 +86,16 @@ test('Create with no track does not claim the account holds it', async ({ page }
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
   await page.fill('#hyt-project-name', 'No track yet');
   await page.getByRole('button', { name: /^Create$/ }).first().click();
-  await expect.poll(async () => page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]'))
-    .map((n) => (n.textContent || '')).join(' ')), { timeout: 20000 }).toContain('in this browser only');
+  /* The name writes the project - ensurePlanName runs inside saveProject (patches 22 and 26) - so a
+     create with no track is on the account now, and the page is right to say so. Measured on this
+     tree, the statuses read "Saved" and "Created No track yet. No track yet - pick one beside the
+     search box whenever you like; it saves as you work." The rule this test was written for was the
+     opposite (a plan with no track stayed in the browser), so it asks the account which is true and
+     then asks the page to name what is still missing, instead of matching a sentence about saving. */
+  await expect.poll(async () => (await account()).map((r: any) => r.name).join('|'), { timeout: 30000 })
+    .toContain('No track yet');
   const said = await page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]')).map((n) => (n.textContent || '')).join(' '));
-  expect(said).not.toContain('Created');
+  expect(said, 'the page says which part is still missing').toContain('No track yet - pick one');
 });
 
 test('the menu fills from /tracks while the catalogue is still arriving', async ({ page }) => {

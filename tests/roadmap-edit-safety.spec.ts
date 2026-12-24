@@ -93,7 +93,10 @@ test('an import with no track says where the boxes went', async ({ page }) => {
   await expect.poll(async () => page.evaluate(() => {
     const el = document.getElementById('hyt-rm-status');
     return el ? el.textContent || '' : '';
-  }), { timeout: 20000 }).toContain('into a new plan');
+    /* The import lands on the account now, so the sentence names the save rather than a new plan:
+       measured, "Saved to your account as "My first roadmap". Name it whatever you like." The old
+       words described an import that made a separate plan. */
+  }), { timeout: 20000 }).toContain('Saved to your account as');
   const said = await page.evaluate(() => (document.getElementById('hyt-rm-status') || {}).textContent || '');
   console.log('IMPORT SAID ' + JSON.stringify(said));
   expect(said).not.toMatch(/into\s*\./);
