@@ -77,6 +77,17 @@ test('a tick the student made by hand is never overwritten and never removed', (
   assert.deepEqual(removed.done['course-python'], { at: '2026-10-01' }, 'and survives the removal');
 });
 
+test('a row with no course_id ticks nothing, and leaves every box as it was', () => {
+  /* the migration adds course_id as NULL to every row that existed before it: "this record is not
+     tied to a catalogue course". Such a row must not match a box by title, by issuer or by luck. */
+  const done = { 'course-sql': { at: '2026-12-01', proof: 'https://example.test/sql' } };
+  const out = T.reconcile(done, BOXES, [{ id: 'ach-legacy', courseId: '', at: '2026-11' }], '2026-12-22');
+  assert.equal(out.changed, false, 'a record with no course changes nothing');
+  assert.equal(out.done, done, 'and the map handed in comes back untouched');
+  const alsoNoCourse = T.reconcile({}, BOXES, [{ id: 'ach-legacy-2', at: '2026-11' }], '2026-12-22');
+  assert.equal(alsoNoCourse.changed, false, 'a record with no course field at all changes nothing too');
+});
+
 test('a course finished but never planned writes no tick anywhere', () => {
   const out = T.reconcile({}, [{ id: 'course-sql', courseId: 'c-sql' }], PROOF, '2026-12-22');
   assert.equal(out.changed, false);

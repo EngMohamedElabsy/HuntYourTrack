@@ -251,6 +251,11 @@
       repo_url: row.repo_url || '',
       linkedin_url: row.linkedin_url || '',
       link: row.evidence_url || '',
+      /* the catalogue course this record is for. The save path sends course_id and the server
+         stores it; without this line the row came back from the account with no course on it, so
+         roadmapItems() handed the plan an empty course and a proven completion had nothing to
+         tick - the tick existed in code and could never happen in the product. */
+      courseId: String(row.course_id || ''),
       /* An image the account keeps has an address (file.url); a file kept in this browser, or one
          kept before the account had an image store, carries its bytes (file.data). */
       file: row.file ? { name: row.file.name, type: row.file.type || '', size: Number(row.file.size) || 0, kept: !!row.file.kept, url: row.file.url || '', data: row.file.data || '' } : null,

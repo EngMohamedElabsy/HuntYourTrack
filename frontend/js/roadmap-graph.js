@@ -1384,22 +1384,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function syncAchievementTicks() {
     var ticks = window.HYT_ACH_TICKS;
     if (!ticks || typeof ticks.reconcile !== 'function') return;
-    var boxes = items().filter(function (c) {
-      if (!c || c.ach) return false;
+    /* Which course a box is for. A box the student named carries it on its tick; a box that IS one
+       course - a catalogue course they added, or a step the ladder gives a single course - already
+       says it, and reading only the tick meant an open box was never attributed to anything, so a
+       proven completion had nothing to tick. A step listing two courses stays unattributed on
+       purpose: naming either one would be naming a course he may never have opened. */
+    var boxes = items().filter(function (c) { return c && !c.ach; }).map(function (c) {
       var rec = state.done && state.done[c.id];
       var course = (rec && rec.course) ? String(rec.course) : String(c.courseId || '');
-      return !!course;
-    }).map(function (c) {
-      var rec = state.done[c.id];
-      return { id: c.id, courseId: (rec && rec.course) ? String(rec.course) : String(c.courseId || '') };
-    });
+      if (!course) course = onlyCourseOf(c);
+      /* a box that IS a catalogue course - the student added it from the catalogue - carries its
+         course in its own id: the box and the course are the same record */
+      if (!course && byId(c.id)) course = String(c.id);
+      return course ? { id: c.id, courseId: course } : null;
+    }).filter(Boolean);
     var proofs = [];
     try {
       if (window.HYT_ACHIEVEMENTS && typeof window.HYT_ACHIEVEMENTS.roadmapItems === 'function') {
         proofs = window.HYT_ACHIEVEMENTS.roadmapItems().filter(function (a) {
           return a && a.courseId;
         }).map(function (a) {
-          return { id: String(a.id), courseId: String(a.courseId), at: a.at || '' };
+          /* roadmapItems() names the box 'ach:<row id>'; the tick stores 'ach:' + what it is
+             given, so passing the prefixed id wrote 'ach:ach:<row>' into the plan. The row id is
+             what the proof names. */
+          return { id: String(a.id).replace(/^ach:/, ''), courseId: String(a.courseId), at: a.at || '' };
         });
       }
     } catch (err) { proofs = []; }
