@@ -1032,6 +1032,28 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
 // was stored. Re-reading those rows from the source's own domainTypes is what stops a corrected rule
 // from leaving the shipped rows behind. The API answers fifty ids in one request, so this is a
 // bounded number of requests, not a sweep of the catalogue.
+/* THE ORDER THE EXPORTER WRITES, PUT BACK IN ONE PLACE.
+ *
+ * backend/lib/dataset-shapes.js writes a row in the order the seed stored, and appends
+ * descriptionSource after that; source_url sits immediately before it. tests/catalogue-key-order
+ * holds every copy to it, because a row in any other order is a row somebody shaped by hand rather
+ * than one the export produced.
+ *
+ * Three passes in this file add a field to a row after its literal was built: the Guided Project tag
+ * (`row.type = ...`), the sourced fields carried from the previous copy (`level`, `source_url`) and
+ * the category correction. Each appends at the end, so a Coursera row reached the writer as
+ * "...,description,descriptionSource,type,level,source_url" - 10,230 of them on 24 December, which
+ * stopped the nightly at its test step. Rather than have each pass remember where its field belongs,
+ * the row is put in the exporter's order once, at the write. */
+function orderForExport(row) {
+    if (!row || typeof row !== 'object') return row;
+    const { descriptionSource, source_url: sourceUrl, ...rest } = row;
+    const out = Object.assign({}, rest);
+    if (sourceUrl !== undefined && sourceUrl !== null && sourceUrl !== '') out.source_url = sourceUrl;
+    if (descriptionSource !== undefined && descriptionSource !== null && descriptionSource !== '') out.descriptionSource = descriptionSource;
+    return out;
+}
+
 async function reclassifyStoredCoursera(existing) {
     const rows = (Array.isArray(existing) ? existing : [])
         .filter((row) => row && row.platform === 'Coursera' && /^coursera-/.test(String(row.id || '')));
@@ -1789,7 +1811,7 @@ async function runIngestionPipeline(options = {}) {
             const affected = sharedOpenings.reduce((total, group) => total + group.rows, 0);
             console.log(`[Catalog] ${sharedOpenings.length} collection opening(s) taken off the card text of ${affected} row(s).`);
         }
-        const written = writeCatalogueCopies(strippedCourses, {
+        const written = writeCatalogueCopies(strippedCourses.map(orderForExport), {
             copies: [
                 /* Two copies, not three: database/nosql/courses-catalog.json was deleted on purpose
                    (60c3d498, #3181) and writing it here would bring it back. */
@@ -1876,6 +1898,7 @@ if (require.main === module) {
 
 module.exports = {
     mergeRecords,
+    orderForExport,
     /* The row a feed record becomes is one mapping, and a one-off pass that has to rebuild rows from
        the same feed (the collection-blurb restore) must not write a second copy of it. */
     categoryFromDomainTypes,

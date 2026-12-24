@@ -74,3 +74,38 @@ test('a row the exporter wrote is unchanged by the rule', () => {
     const without = ['id', 'title', 'track'];
     assert.deepStrictEqual(exportedKeyOrder(without), without);
 });
+
+/* The rows the Coursera builder produces, and the one function that puts them in the exporter's order
+ * at the write. Three passes in scripts/ingestion/reverse-api-ingestion.js add a field after the row
+ * literal - the Guided Project tag, the sourced level and source_url carried from the previous copy,
+ * the category correction - so the row reaches the writer as "...,description,descriptionSource,
+ * type,level,source_url". 10,230 rows looked like that on 24 December and stopped the nightly at its
+ * test step, while every guard that reads the files as data passed. */
+test('a row three passes appended to is put back in the exporter\'s order', () => {
+  const { orderForExport } = require('../scripts/ingestion/reverse-api-ingestion');
+  const built = {
+    id: 'coursera-x',
+    title: 'A course',
+    description: 'the text',
+    descriptionSource: 'coursera-api',
+    type: 'Guided Project',
+    level: 'Beginner',
+    source_url: 'https://example.test/course',
+  };
+  const ordered = orderForExport(built);
+  assert.deepStrictEqual(Object.keys(ordered), ['id', 'title', 'description', 'type', 'level', 'source_url', 'descriptionSource'],
+    'source_url then descriptionSource last, which is where the export writes them');
+  assert.deepStrictEqual(exportedKeyOrder(Object.keys(ordered)), Object.keys(ordered), 'the row is in the order the test above holds every copy to');
+});
+
+test('a row with nothing appended is left as it is', () => {
+  const { orderForExport } = require('../scripts/ingestion/reverse-api-ingestion');
+  const row = { id: 'a', title: 't', description: 'd' };
+  assert.deepStrictEqual(orderForExport(row), row);
+  assert.deepStrictEqual(Object.keys(orderForExport(row)), Object.keys(row));
+});
+
+test('the catalogue writer is handed ordered rows', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'scripts', 'ingestion', 'reverse-api-ingestion.js'), 'utf-8');
+  assert.match(src, /writeCatalogueCopies\(strippedCourses\.map\(orderForExport\)/, 'the order is put back once, at the write, not by each pass');
+});
