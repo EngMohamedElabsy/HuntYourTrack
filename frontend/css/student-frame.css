@@ -499,14 +499,32 @@ body.hyt-ws-body .hyt-kpi-caption:empty { display: none; }
 body.hyt-ws-body .hyt-kpi-note { display: none; }
 
 /* ------------------------------------------------------------------- panels */
+/* THE CARD'S INK IS THE CARD'S OWN, and it comes from the same tokens as its ground.
+   A card drawn in --sf-card (this frame's card, a theme token) used to take its ink from
+   workspace-dock.css's `color: var(--color-foreground)`, which is the PALETTE's ink. In the three
+   dark-ground palettes read in the light theme that put a light ink on this frame's white card:
+   measured on the signed-in student board at 1440 in light, VOLT read 1.29:1, PEARL 1.11:1 and
+   BLOOM 1.19:1, with their muted lines at 1.83, 1.38 and 1.75. The six palettes whose ground stays
+   light in both themes read 17.85 and were fine, which is why this looked like three palettes and
+   was really one rule.
+   Ink and ground now both come from this file's --sf-* tokens, so a palette cannot define a dark
+   ground and leave this frame's ink light: a palette added tomorrow cannot disagree with itself.
+   No palette value is changed by this rule. */
 body.hyt-ws-body .hyt-panel-card,
 body.hyt-ws-body .hyt-role-rail .hyt-panel-card {
   border-radius: var(--sf-radius-lg);
   border: 1px solid var(--sf-line);
   background: var(--sf-card);
+  color: var(--sf-ink);
   box-shadow: var(--sf-shadow);
   padding: 0;
   overflow: hidden;
+}
+
+/* the muted line under a card's title, from this frame's muted ink for the same reason */
+body.hyt-ws-body .hyt-chart-sub,
+body.hyt-ws-body .hyt-chart-empty {
+  color: var(--sf-muted);
 }
 
 body.hyt-ws-body .hyt-panel-card > h2,
