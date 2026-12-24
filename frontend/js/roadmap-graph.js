@@ -83,6 +83,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     opening = false;
     if (heldPush) { heldPush = false; apiPush(); }
   }
+  /* true once the plan's own record has been read for this page: a plan that was loaded and is now
+     empty is not the same thing as a plan that has not been loaded yet */
+  var planLoaded = false;
   /* the Layers view's coordinates, computed from the bands on every render and never saved:
      a box in Layers has no position of its own, and the free canvas keeps the ones it has */
   var flowPos = {};
@@ -231,6 +234,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        roadmap the person had just chosen. Same rule as the picker: a press is not undone by a read. */
     if (personPickedProject && state.projectId && !projectId) return state;
     state = adopt(stored, next);
+    planLoaded = true;
     stateOwner = userKey();
     rememberRecordedWidth(state);
     if (!state.track) state.track = track || '';
@@ -6668,7 +6672,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* the same rule for a plan already on the account: setting its track must not load another
        plan over it */
     if (state.projectId && !state.track) keepsPlan = true;
-    save();
+    /* A switch with nothing to preserve does not write over a plan that has something. At boot the
+       catalogue arrives before the plan is loaded, so changeTrack runs with an empty state and its
+       save() wrote that emptiness over the track's own record: measured, the record held 15 boxes,
+       the switch wrote 0, the boot then read 0, decided the plan held nothing, re-seeded the ladder
+       and wrote it to the account - one write on every visit to a plan nobody had touched.
+       The fact that matters is "this plan was never read", not "this plan holds nothing": a person
+       who deletes every box and then switches track has a loaded plan that is empty, and their
+       deletion must be saved. planLoaded is set by load().
+       THE THREE CASES STAY DISTINGUISHABLE, and the order is the point: a plan that must be kept is
+       kept whatever the record says (keepsPlan, patch 31); a page that has read the plan is entitled
+       to save what it holds (planLoaded, patch 32); and only when neither is true does the blank
+       state get held back from a record that has content. */
+    var storedAhead = readJson(storeKey(next));
+    var storedHasSomething = !!(storedAhead && (((storedAhead.ids || []).length) || ((storedAhead.cards || []).length)));
+    if (keepsPlan || planLoaded || !storedHasSomething) save();
     var had = keepsPlan ? true : !!readJson(storeKey(next));
     if (!keepsPlan) load(next);
     if (wasDraft) { state.draft = true; state.folderName = draftName; }
