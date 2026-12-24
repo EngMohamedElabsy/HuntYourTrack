@@ -431,11 +431,13 @@ jobs:
         run: node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json
 
       # Only a green run moves the floor, and it moves it in the same commit as the data. --sync
-      # raises every count the run grew, and lowers one only by the rows the merge step removed on
-      # purpose, which is the count in the report it wrote; a fall any larger than that is a
+      # raises every count the run grew, and lowers one only by the rows this run explained: the
+      # merge step's own report, and the dedupe declaration of the rows the fold took out (which
+      # the export check at "The fold declaration matches what the export dropped" has already
+      # verified against what actually disappeared). A fall larger than the two together is a
       # connector losing rows and the step refuses it.
       - name: Move the floor to what this run shipped
-        run: node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json
+        run: node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json --dedupe-file database/registry/catalogue-duplicates-folded.json
 
       # The durable answer to "the pipeline's own checks are weaker than the node suite": the run
       # may not commit a tree its own tests reject. The two steps above rebuild the derived files and

@@ -182,3 +182,75 @@ test('every floor equals the count the shipped files hold', (t) => {
         assert.equal(Number(floor), Number(actual), `${name}: the floor says ${floor}, the files hold ${actual}; run node scripts/ci/data-floor.js --raise in the commit that moves the count`);
     }
 });
+
+/* THE FOLD IS A DECLARED FALL, AND EVERY GATE HAS TO BE TOLD.
+   One-course-one-row folds 1,944 rows that are the same course twice. The export check at
+   daily-catalog-sync.yml was taught to read the declaration of what was folded, and the floor sync
+   at the end of the same workflow was not: the run passed the export gate and then had its own
+   floor refused as an unexplained loss, one gate knowing and one guessing. These two cases are the
+   rule made executable - the same folded tree fails a gate that was not given the declaration and
+   passes one that was, and a floor sync refuses a fall that no declaration explains. */
+function foldTheCatalogue(data) {
+    const rows = JSON.parse(fs.readFileSync(path.join(REAL_DATA, 'courses-catalog.json'), 'utf-8'));
+    const floor = JSON.parse(fs.readFileSync(path.join(data, '..', 'data-floor.json'), 'utf-8')).counts.courses.floor;
+    // a fall bigger than the no-loss slack, so it cannot pass as noise, and smaller than the file
+    const slack = Math.max(25, Math.ceil(floor * 0.02));
+    const drop = Math.min(rows.length - 1, slack + 1200);
+    const folded = rows.slice(rows.length - drop);
+    const kept = rows.slice(0, rows.length - drop);
+    const target = path.join(data, 'courses-catalog.json');
+    fs.unlinkSync(target);
+    fs.writeFileSync(target, JSON.stringify(kept));
+    const declared = path.join(data, '..', 'catalogue-duplicates-folded.json');
+    fs.writeFileSync(declared, JSON.stringify({ rows: folded.map((row) => ({ id: row.id })) }));
+    return { folded: folded.length, kept: kept.length, declared };
+}
+
+test('a folded tree fails a gate that was not given the declaration, and passes one that was', () => {
+    const t = tree();
+    const fold = foldTheCatalogue(t.data);
+
+    // the gate that was not told: the same rows are a loss it cannot explain
+    const blind = run(['--no-loss'], t.data, t.floor);
+    assert.equal(blind.status, 1, 'a folded tree without the declaration must fail');
+    assert.match(blind.stderr, new RegExp(`courses ${fold.kept} is below the no-loss count`));
+
+    // the gate that was told: the declaration names every row that left, so the fall is explained
+    const told = run(['--no-loss', '--dedupe-file', fold.declared], t.data, t.floor);
+    assert.equal(told.status, 0, told.stderr);
+    assert.match(told.stdout, new RegExp(`ok dedupe: ${fold.folded} folded id\\(s\\) declared`));
+    assert.match(told.stdout, /so the fall is explained/);
+});
+
+test('the floor sync lowers for a declared fold, and refuses a fall nothing explains', () => {
+    const t = tree();
+    const fold = foldTheCatalogue(t.data);
+    const mergedFile = path.join(t.dir, 'merged.json');
+    fs.writeFileSync(mergedFile, JSON.stringify({ removed: 0 }));
+
+    const blind = run(['--sync', '--merged-file', mergedFile], t.data, t.floor);
+    assert.equal(blind.status, 1, 'a fold the sync was not told about is a loss');
+    assert.match(blind.stderr, /FLOOR-SYNC courses: the floor says \d+, the files hold \d+/);
+    assert.match(blind.stderr, /is more than that/);
+
+    const told = run(['--sync', '--merged-file', mergedFile, '--dedupe-file', fold.declared], t.data, t.floor);
+    assert.equal(told.status, 0, told.stderr);
+    assert.match(told.stdout, /floor synced: courses \d+ -> \d+/);
+    const after = JSON.parse(fs.readFileSync(t.floor, 'utf-8')).counts.courses.floor;
+    assert.equal(after, fold.kept, 'the floor follows the rows that are left');
+    assert.match(JSON.parse(fs.readFileSync(t.floor, 'utf-8')).counts.courses.why, /declared dedupe fold/);
+});
+
+test('a declaration that does not match what disappeared cannot explain a fall', () => {
+    const t = tree();
+    const fold = foldTheCatalogue(t.data);
+    const mergedFile = path.join(t.dir, 'merged.json');
+    fs.writeFileSync(mergedFile, JSON.stringify({ removed: 0 }));
+    // a declaration naming rows that are still in the catalogue is a permission slip, not a record
+    const rows = JSON.parse(fs.readFileSync(path.join(t.data, 'courses-catalog.json'), 'utf-8'));
+    const lying = path.join(t.dir, 'lying.json');
+    fs.writeFileSync(lying, JSON.stringify({ rows: rows.slice(0, 5).map((row) => ({ id: row.id })) }));
+    const out = run(['--sync', '--merged-file', mergedFile, '--dedupe-file', lying], t.data, t.floor);
+    assert.equal(out.status, 1);
+    assert.match(out.stderr, /declared folded and are still in the catalogue|nothing declared them/);
+});

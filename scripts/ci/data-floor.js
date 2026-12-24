@@ -213,7 +213,8 @@ function lowestAllowed(floor) {
 
 /** the ids a shipped file holds, for comparing what disappeared */
 function measureIds(file) {
-  const doc = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+  /* an absolute path is a tree the caller owns (a test), a relative one is this checkout */
+  const doc = JSON.parse(fs.readFileSync(path.isAbsolute(file) ? file : path.join(root, file), 'utf8'));
   const rows = Array.isArray(doc) ? doc : (doc.rows || []);
   return rows.map((row) => String((row && row.id) || '')).filter(Boolean);
 }
@@ -235,7 +236,7 @@ function check(exact = false, dedupeFile = '') {
        which ids it folded and the declaration matches what actually disappeared. */
     let declaredFall = 0;
     if (!exact && dedupeFile && name === 'courses') {
-      const currentIds = new Set(measureIds('frontend/data/courses-catalog.json'));
+      const currentIds = new Set(measureIds(path.join(DATA, 'courses-catalog.json')));
       const result = checkDeclaration({ root, file: path.resolve(dedupeFile), currentIds });
       for (const problem of result.problems) failures.push(`dedupe: ${problem}`);
       if (!result.problems.length) {
@@ -304,14 +305,34 @@ function check(exact = false, dedupeFile = '') {
 }
 
 /**
- * Lower the floor by the rows the merge pass removed, and by nothing else.
+ * Lower the floor by the rows this run explained: the merge pass removed, and the rows a declared
+ * dedupe fold took out.
  *
  * @param {number} merged how many catalogue rows this run merged away
+ * @param {string} dedupeFile the declaration of the rows this run folded into another row
  */
-function sync(merged) {
+function sync(merged, dedupeFile = '') {
   if (!Number.isFinite(merged) || merged < 0) {
     console.error('floor sync: --merged-file did not say how many rows the merge pass removed, so there is nothing that explains a fall');
     process.exit(2);
+  }
+  /* THE FOLD IS A DECLARED FALL, and this is the second of the three comparisons that has to know
+     it. check() was taught to read the declaration and this one was not, so a run that folded 1,944
+     rows passed the export gate at line 262 of daily-catalog-sync.yml and then had its floor sync
+     refuse the same rows as an unexplained loss: one gate knew, one guessed. The declaration is
+     verified here the same way - every id it names must be gone, and every id that is gone must be
+     named - so a fold can lower the floor and an accident still cannot. */
+  let declaredFall = 0;
+  if (dedupeFile) {
+    const currentIds = new Set(measureIds(path.join(DATA, 'courses-catalog.json')));
+    const result = checkDeclaration({ root, file: path.resolve(dedupeFile), currentIds });
+    if (result.problems.length) {
+      for (const problem of result.problems) console.error(`floor sync: dedupe: ${problem}`);
+      console.error('floor sync: a declaration that does not match what happened cannot explain a fall');
+      process.exit(1);
+    }
+    declaredFall = result.vanished;
+    console.log(`floor sync: ${result.declared} folded id(s) declared and all of them are gone; ${declaredFall} row(s) left the catalogue and every one was declared`);
   }
   const doc = floorDoc();
   const { counts } = measure();
@@ -326,18 +347,24 @@ function sync(merged) {
     if (actual === recorded) continue;
     const drop = recorded - actual;
     if (actual > recorded) { entry.floor = actual; moved.push(`${name} ${recorded} -> ${actual}`); continue; }
-    if (drop > merged) {
-      refused.push(`${name}: the floor says ${recorded}, the files hold ${actual}, and the merge pass removed ${merged} row(s), which does not explain a fall of ${drop}`);
+    /* Only courses can be folded, so only courses may count the declaration. */
+    const explainedBy = merged + (name === 'courses' ? declaredFall : 0);
+    if (drop > explainedBy) {
+      refused.push(`${name}: the floor says ${recorded}, the files hold ${actual}, and the run explains ${explainedBy} row(s) (${merged} merged, ${name === 'courses' ? declaredFall : 0} folded); a fall of ${drop} is more than that`);
       continue;
     }
     entry.floor = actual;
-    entry.why = `${entry.why ? `${entry.why} ` : ''}Lowered ${today} from ${recorded} to ${actual} by the merge pass, which removed ${merged} duplicate row(s) recorded in database/registry/course-corrections.json in the same commit.`;
+    const by = [
+      merged ? `the merge pass removed ${merged} duplicate row(s) recorded in database/registry/course-corrections.json` : '',
+      name === 'courses' && declaredFall ? `a declared dedupe fold took out ${declaredFall} row(s) that were the same course twice, recorded in the declaration this run passed` : '',
+    ].filter(Boolean).join(', and ');
+    entry.why = `${entry.why ? `${entry.why} ` : ''}Lowered ${today} from ${recorded} to ${actual} by the run: ${by}, in the same commit as the data.`;
     floors[name] = entry;
     moved.push(`${name} ${recorded} -> ${actual}`);
   }
   if (refused.length) {
     for (const line of refused) console.error(`FLOOR-SYNC ${line}`);
-    console.error('FLOOR-SYNC a count fell further than this run\'s merges can explain, which is a connector losing rows and not a merge');
+    console.error('FLOOR-SYNC a count fell further than this run can explain, which is a connector losing rows and not a merge or a declared fold');
     process.exit(1);
   }
   doc.counts = floors;
@@ -395,5 +422,5 @@ else {
       process.exit(2);
     }
   }
-  sync(merged);
+  sync(merged, dedupeFile);
 }
