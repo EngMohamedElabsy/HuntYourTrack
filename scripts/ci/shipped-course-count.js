@@ -24,6 +24,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const CATALOGUE = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
 const CORRECTIONS = path.join(ROOT, 'database', 'registry', 'course-corrections.json');
 const COUNTS = path.join(ROOT, 'frontend', 'data', 'counts.json');
+const { readGeneration, readDroppedRecord } = require('../../backend/lib/catalogue-copies');
 
 function readJson(file, what) {
   try {
@@ -46,14 +47,40 @@ function catalogueDay(counts) {
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
 }
 
+/* The ids the catalogue writers have already taken out, ever, with the day and the reason. A removal
+ * whose row is gone from the file is either one a writer applied or a mistyped id, and this is the
+ * only record that tells them apart: on 24 December the export refused a removal it had itself
+ * dropped an hour earlier, because nothing recorded that the drop had happened. */
+function droppedIds(options = {}) {
+  return new Set(readDroppedRecord(options).rows.map((row) => String((row && row.id) || '')).filter(Boolean));
+}
+
+/* The day the copies were written. Read from the writers' own stamp, never from counts.json, which
+ * only moves when a run commits and is therefore older than the file the guard is reading. */
+function catalogueGeneration() {
+  return readGeneration();
+}
+
 /* The ids the removal list names that the catalogue still holds. Returned as ids rather than a
  * number so that a reader comparing something else can ask the same question: the description
  * shards lose one entry per removed course, and the export needs that number to compare a database
  * against a floor that still counts the row. One rule, one place, both readers. */
-function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent } = {}) {
+function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent, dropped, generation } = {}) {
+  /* A caller that hands in its own catalogue is asking about that catalogue, not about this
+     checkout, so the repository's records are not mixed into its answer. */
+  const aboutThisRepo = catalogue === undefined && corrections === undefined;
   const rows = catalogue === undefined ? readJson(CATALOGUE, 'the catalogue') : catalogue;
   const doc = corrections === undefined ? readJson(CORRECTIONS, 'the corrections document') : corrections;
-  const day = catalogueDay(counts === undefined ? readJson(COUNTS, 'the counts document') : counts);
+  const countsDoc = counts === undefined ? readJson(COUNTS, 'the counts document') : counts;
+  /* THE DAY THE COPIES WERE WRITTEN, NOT THE DAY A RUN LAST COMMITTED. counts.json only moves when
+     the nightly commits and the harvest rewrites the catalogue every night, so on 24 December this
+     guard dated a file written that morning to 21 December and read a removal dated the 23rd as
+     "recorded after the catalogue" - which stopped the export on a row the same run had dropped.
+     The stamp the writers leave is the catalogue's own generation; counts.json is the fallback for a
+     tree nothing has stamped yet. */
+  const day = generation !== undefined
+    ? String(generation || '')
+    : (aboutThisRepo && catalogueGeneration()) || catalogueDay(countsDoc);
   if (!Array.isArray(rows)) throw new Error('the catalogue is not an array');
   if (!doc || typeof doc !== 'object') throw new Error('the corrections document holds nothing, so no removal could be applied');
 
@@ -62,7 +89,10 @@ function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent } = {})
    * the fetch brought back, and that row is in the harvest's copy before it is in the shipped one. A
    * caller that is about to write the catalogue passes the ids it is writing, so a removal this run
    * recorded is asked about the generation it belongs to rather than the one it replaces. */
-  const known = alsoPresent ? new Set([...present, ...[...alsoPresent].map(String)]) : present;
+  const droppedNow = dropped !== undefined
+    ? new Set([...dropped].map(String))
+    : (aboutThisRepo ? droppedIds() : new Set());
+  const known = new Set([...present, ...(alsoPresent ? [...alsoPresent].map(String) : []), ...droppedNow]);
   const removed = removedRows(doc);
   /* A removal with no date is not exempt from the question. It used to be: the condition required
    * row.removed to exist, so an undated removal was never asked whether it found its row - and a
@@ -82,6 +112,7 @@ function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent } = {})
       + `${dangling.slice(0, 6).map((row) => row.id + (row.removed ? ` dated ${row.removed}` : ' with no date')).join(', ')}${dangling.length > 6 ? ', ...' : ''}`
       + ` | compared against a catalogue of ${present.size} row(s), dated ${day || 'unknown'}, `
       + `${alsoPresent ? `plus ${alsoPresent.size} id(s) from this run` : 'with no run-time ids supplied'}`
+      + `, plus ${droppedNow.size} id(s) a writer recorded dropping`
       + ` | ${dated.length} dated after that day, ${undated.length} carrying no date`
       + ' - a removal that finds no row subtracts nothing and hides the mistake');
   }
@@ -95,7 +126,7 @@ function shippedCourseCount({ catalogue, corrections, counts } = {}) {
   return rows.length - pendingRemovalIds({ catalogue: rows, corrections, counts }).size;
 }
 
-module.exports = { shippedCourseCount, pendingRemovalIds, removedRows, catalogueDay };
+module.exports = { shippedCourseCount, pendingRemovalIds, removedRows, catalogueDay, droppedIds, catalogueGeneration };
 
 if (require.main === module) {
   try {

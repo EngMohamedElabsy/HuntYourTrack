@@ -275,6 +275,7 @@ tests/register-refusals.test.js
 tests/registry-certificate-repair.test.js
 tests/registry-ids.test.js
 tests/registry-index-matches-catalogue.test.js
+tests/removal-dropped-by-a-writer-is-not-a-typo.test.js
 tests/removal-without-a-date-is-checked.test.js
 tests/rendered-forms-keep-typing.test.js
 tests/report-decision-visible.test.js

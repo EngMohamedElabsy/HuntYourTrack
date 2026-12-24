@@ -257,7 +257,7 @@ const DESCRIPTIONS_FLOOR = { shards: 256, entries: Number(dataFloor.counts.descr
  * scripts/ci/verify-data-counts.js have to subtract the same number or one of them calls a merge a
  * collapse. See that file for why the bound is the merge count itself. */
 const { readMergeReport } = require('../lib/merge-floor');
-const { pendingRemovalIds } = require('../ci/shipped-course-count');
+const { pendingRemovalIds, droppedIds, catalogueGeneration } = require('../ci/shipped-course-count');
 
 const MERGE = readMergeReport(process.argv.slice(2));
 
@@ -299,7 +299,13 @@ function pendingRemovals() {
      guard reads a correct merge as a stale removal and stops the night (run 53, 23 December:
      mit-learn-3345, merged into mit-learn-117452, recorded, applied, and then reported as not found). */
   for (const id of (MERGE.ids || [])) alsoPresent.add(String(id));
-  const ids = pendingRemovalIds({ alsoPresent });
+  /* And the removals the writers have already taken out, with the day the copies were written. By
+     export time a removal the harvest dropped is in neither catalogue, so without this record the
+     guard reads a removal the same run applied as one that found no row: run 58, 24 December,
+     refused at step 16 on coursera-a2asKeq9EemeQRI4Rr1Jpg, which step 8 had dropped an hour earlier.
+     The record is the answer to "did this id ever exist, and did we already remove it" - a removal
+     that is in neither is still a typo and still stops the run. */
+  const ids = pendingRemovalIds({ alsoPresent, dropped: droppedIds(), generation: catalogueGeneration() });
   let descriptions = 0;
   try {
     for (const file of fs.readdirSync(SHARDS_DIR).filter((name) => name.endsWith('.json'))) {

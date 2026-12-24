@@ -36,6 +36,19 @@ const { MIN_DESCRIPTION_CHARS, withoutStubDescriptions } = require('./descriptio
 
 const ROOT = path.join(__dirname, '..', '..');
 const CORRECTIONS = path.join('database', 'registry', 'course-corrections.json');
+/* Two records a run leaves beside the copies it wrote, both read by the export's guard
+   (scripts/ci/shipped-course-count.js):
+
+     removed-rows-dropped.json  the ids this writer took out, with the day and the reason. It only
+                                grows. A removal whose row is gone from the catalogue is either one
+                                a writer already applied or a mistyped id, and until this record
+                                existed nothing could tell the two apart: on 24 December the export
+                                refused a removal it had itself applied an hour earlier.
+     catalogue-generation.json  when the copies were written. The guard dates the catalogue by this
+                                stamp instead of by counts.json, which only moves when a run commits
+                                and is therefore older than the file it is being compared with. */
+const DROPPED_RECORD = path.join('database', 'registry', 'removed-rows-dropped.json');
+const GENERATION_RECORD = path.join('database', 'registry', 'catalogue-generation.json');
 
 /** The copies a catalogue write is held to, as paths from the repository root. */
 /* database/nosql/courses-catalog.json was the third copy until 60c3d498 (#3181) deleted it: 61 MB,
@@ -95,7 +108,10 @@ function withoutRemoved(rows, removals) {
     const id = idOf(row);
     if (id && removals && removals.has(id)) {
       const entry = removals.get(id) || {};
-      dropped.push({ id, reason: String(entry.reason || '') });
+      /* The corrections document spells the reason `reason` on the entries a page check wrote and
+         `why` on the ones recorded by hand; the record carries whichever it finds, because a removal
+         with an empty reason is a removal nobody can read a year later. */
+      dropped.push({ id, reason: String(entry.reason || entry.why || '') });
       continue;
     }
     kept.push(row);
@@ -127,6 +143,7 @@ function writeCatalogueCopies(rows, options = {}) {
     const named = stubbed.slice(0, 6).map((s) => `${s.id} (${s.length})`).join(', ');
     console.log(`[catalogue] ${stubbed.length} description(s) under ${MIN_DESCRIPTION_CHARS} characters carry no recorded source and were written empty: ${named}${stubbed.length > 6 ? `, ${stubbed.length - 6} more` : ''}`);
   }
+  const today = String(options.today || new Date().toISOString()).slice(0, 10);
   const written = [];
   copies.forEach((copy, index) => {
     const text = copy.compact ? JSON.stringify(cleaned) : `${JSON.stringify(cleaned, null, 2)}\n`;
@@ -142,7 +159,94 @@ function writeCatalogueCopies(rows, options = {}) {
     }
     written.push(copy.path);
   });
-  return { rows: cleaned.length, dropped, stubbed, written };
+  /* The record is written after the copies, so it describes copies that exist. A run that dropped
+     nothing still stamps the generation, because the stamp answers "how old is the copy I am
+     comparing against" and a quiet night still wrote one. */
+  const recorded = recordDropped(dropped, { root, today });
+  writeGeneration({ root, today, rows: cleaned.length, copies: written });
+  return { rows: cleaned.length, dropped, stubbed, written, recorded };
+}
+
+/**
+ * The ids the writers have dropped, ever, with the day and the reason each was taken out.
+ *
+ * Absent or unreadable reads as "nothing has been dropped yet" rather than throwing: this record is
+ * evidence about removals, and a run whose record is missing must still be able to write a catalogue.
+ * The guard that consumes it treats an id it does not find as a removal that found no row, which is
+ * the same answer a typo gets - the record adds an excuse, never a failure.
+ *
+ * @param {{root?: string, file?: string}} [options]
+ * @returns {{rows: {id: string, dropped: string, reason: string}[]}}
+ */
+function readDroppedRecord(options = {}) {
+  const root = options.root || ROOT;
+  const file = path.join(root, options.file || DROPPED_RECORD);
+  try {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return { rows: Array.isArray(doc && doc.rows) ? doc.rows : [] };
+  } catch (err) {
+    return { rows: [] };
+  }
+}
+
+/** Add this run's dropped ids to the record. Returns how many were new, so a quiet night writes nothing. */
+function recordDropped(dropped, options = {}) {
+  const root = options.root || ROOT;
+  const file = path.join(root, options.file || DROPPED_RECORD);
+  const today = String(options.today || new Date().toISOString()).slice(0, 10);
+  const doc = readDroppedRecord({ root, file: options.file || DROPPED_RECORD });
+  const seen = new Map(doc.rows.map((row) => [String(row && row.id), row]));
+  let added = 0;
+  for (const row of dropped || []) {
+    const id = String((row && row.id) || '');
+    if (!id || seen.has(id)) continue;
+    seen.set(id, { id, dropped: today, reason: String((row && row.reason) || '') });
+    added += 1;
+  }
+  if (!added) return { added: 0, file };
+  const out = {
+    reason: 'Every id a catalogue writer took out because database/registry/course-corrections.json lists it under `removed`, with the day it went and the reason recorded there. The export reads this to tell a removal it already applied from an id that never existed: a removal that finds no row and is not in this record is a typo, and still stops the run.',
+    rows: [...seen.values()],
+  };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`, 'utf8');
+  return { added, file };
+}
+
+/**
+ * When the copies were written, so a guard comparing a removal against a catalogue knows which
+ * generation it is comparing against. counts.json cannot answer that: it only moves when a run
+ * commits, and the harvest rewrites the catalogue every night.
+ */
+function writeGeneration(options = {}) {
+  const root = options.root || ROOT;
+  const file = path.join(root, options.file || GENERATION_RECORD);
+  const today = String(options.today || new Date().toISOString()).slice(0, 10);
+  const doc = {
+    writtenAt: new Date().toISOString(),
+    generated: today,
+    rows: Number(options.rows) || 0,
+    copies: (options.copies || []).map((copy) => path.relative(root, copy) || copy),
+    note: 'when a catalogue writer last wrote the copies it owns; the export dates a removal against this day, not against counts.json, which only moves when a run commits',
+  };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
+  return { file, doc };
+}
+
+/** The day the copies were last written, or '' when nothing has stamped them. */
+function readGeneration(options = {}) {
+  const root = options.root || ROOT;
+  const file = path.join(root, options.file || GENERATION_RECORD);
+  try {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const day = String((doc && doc.generated) || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+    const at = String((doc && doc.writtenAt) || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(at) ? at : '';
+  } catch (err) {
+    return '';
+  }
 }
 
 /**
@@ -190,9 +294,15 @@ function describeDisagreements(problems, shipped = path.join('frontend', 'data',
 
 module.exports = {
   CATALOGUE_COPIES,
+  DROPPED_RECORD,
+  GENERATION_RECORD,
   readRemovals,
   withoutRemoved,
   writeCatalogueCopies,
+  readDroppedRecord,
+  recordDropped,
+  writeGeneration,
+  readGeneration,
   copyDisagreements,
   describeDisagreements,
 };
