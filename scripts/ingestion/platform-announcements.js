@@ -23,13 +23,23 @@
  * A stripper that removes the block from one position and the check that refuses it in every position
  * are two rules about one thing, and they disagreed for four runs. */
 const ANNOUNCEMENT_PATTERNS = [
-  // "This course features Coursera Coach! A smarter way to learn ... through the course."
-  /(?:Updated in [A-Z][a-z]+ \d{4}\.\s*)?This course (?:now )?features Coursera Coach![^.]*\.\s*/i,
-  // "This course now features Coursera Coach \u2014 your interactive learning companion that ... you progress."
-  /(?:Updated in [A-Z][a-z]+ \d{4}\.\s*)?This course (?:now )?features Coursera Coach\s*[\u2014\u2013-][^.]*\.\s*/i,
-  // The same block with its "This course features Coursera Coach!" sentence already gone: the feed
-  // returns 38 courses whose description opens on the announcement's second sentence, which fills
-  // the card exactly as the first one did.
+  // "This course features Coursera Coach! A smarter way to learn ... through the course.", with or
+  // without "now", behind an "Updated in May 2025." prefix, and with a comma or a dash in place of the
+  // exclamation mark. One pattern, because four shapes of the same sentence are one announcement.
+  /(?:Updated in [A-Z][a-z]+ \d{4}\.\s*)?This course (?:now )?features Coursera Coach[!,]?\s*(?:[\u2014\u2013-]\s*)?[^.]*\.\s*/i,
+  // THE SAME BLOCK WITHOUT "This course", WHICH IS WHAT THE CHECK ACTUALLY REFUSES. The check looks for
+  // "features Coursera Coach!" anywhere and does not care about case; every pattern here began with
+  // "This course", so on 24 December a Packt row that carried the block after its course text was left
+  // alone by the writer and refused by the check - the fifth run lost to two rules about one thing
+  // disagreeing. The exclamation mark is what makes this shape safe to match in any case: a course
+  // description that exclaims the platform's feature name is the announcement, not the course.
+  /(?<=\s|^)(?:the platform )?features Coursera Coach![^.]*\.\s*/i,
+  // The comma and dash forms are matched only with the feed's own capital F: "Features Coursera Coach,
+  // Dialogues and Role Plays - a smarter way to learn ... ." A lowercase "the app features Coursera
+  // Coach integration" is the provider talking about its course and is left alone.
+  /(?<=\s|^)Features Coursera Coach[,-]\s*(?:[\u2014\u2013-]\s*)?[^.]*\.\s*/,
+  // The same block with its first sentence already gone: the feed returns 38 courses whose description
+  // opens on the announcement's second sentence, which fills the card exactly as the first one did.
   /A smarter way to learn with interactive, real-time conversations[^.]*\.\s*/i,
 ];
 

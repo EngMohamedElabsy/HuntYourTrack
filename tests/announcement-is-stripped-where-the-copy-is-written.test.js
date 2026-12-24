@@ -82,22 +82,41 @@ test('every shape the check refuses is a shape the stripper removes, wherever it
     `${ANNOUNCEMENT}The course text follows.`,
     `The course text comes first. ${ANNOUNCEMENT}More course text.`,
     `Updated in May 2025. ${ANNOUNCEMENT}The course text.`,
+    /* THE SHAPE THAT SLIPPED THROUGH ON 24 DECEMBER: the same block with the words "This course"
+       gone. Every pattern began with them, so the writer left the row alone while the check, which
+       looks for "features Coursera Coach!" anywhere, refused it - run 60 stopped on exactly this. */
+    'The course text comes first. Features Coursera Coach! A smarter way to learn with interactive, real-time conversations. More course text.',
   ];
   for (const sample of samples) {
     assert.ok(refused.some((rx) => rx.test(sample)), `the sample is one the check refuses: ${sample.slice(0, 40)}`);
     const clean = stripPlatformAnnouncements(sample);
     assert.ok(!refused.some((rx) => rx.test(clean)), `the writer removed it from: ${sample.slice(0, 40)} -> ${clean}`);
   }
-  /* And the shape where the feed dropped the first sentence: the check does not refuse it, the writer
-     still removes it, because it is the same block. */
-  const secondSentence = 'A smarter way to learn with interactive, real-time conversations that help you test your knowledge. The course text.';
-  assert.ok(hasPlatformAnnouncement(secondSentence));
-  assert.strictEqual(stripPlatformAnnouncements(secondSentence), 'The course text.');
+  /* And the shapes the check does not refuse but that are the same block: the comma form, and the one
+     where the feed dropped the first sentence. The writer removes them too, because a card that prints
+     "Features Coursera Coach, Dialogues and Role Plays" is printing the platform, not the course. */
+  const sameBlock = [
+    'The course text comes first. Features Coursera Coach, Dialogues and Role Plays - a smarter way to learn with interactive conversations. More course text.',
+    'A smarter way to learn with interactive, real-time conversations that help you test your knowledge. The course text.',
+  ];
+  for (const sample of sameBlock) {
+    assert.ok(hasPlatformAnnouncement(sample), `the block is recognised in: ${sample.slice(0, 40)}`);
+    const clean = stripPlatformAnnouncements(sample);
+    assert.ok(!hasPlatformAnnouncement(clean), `and removed: ${sample.slice(0, 40)} -> ${clean}`);
+  }
 });
 
 test('a sentence that merely mentions the Coach is not an announcement and is left alone', () => {
   const text = 'You will get real-time feedback from the Coursera Coach, which helps you test your knowledge as you go.';
   assert.strictEqual(stripPlatformAnnouncements(text), text);
+  /* And the provider's own lowercase "features" is its sentence about the course, not the block. */
+  const own = 'The app features Coursera Coach integration, and the course shows you how to use it.';
+  assert.strictEqual(stripPlatformAnnouncements(own), own);
+});
+
+test('removing a block from the middle of a sentence leaves the sentences apart, not glued', () => {
+  const text = 'Take your Java programming to the next level. Features Coursera Coach! A smarter way to learn. Then build.';
+  assert.strictEqual(stripPlatformAnnouncements(text), 'Take your Java programming to the next level. Then build.');
 });
 
 test('the check names every row it fails on, not a count and a sample', () => {
