@@ -89,7 +89,12 @@ test(`[${LANE}] a write that does not land says so instead of claiming the accou
   await expect(sel).toBeEnabled({ timeout: 30000 });
   const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
     (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
-  await sel.selectOption(tracks[0]);
+  /* A TRACK WITH A LADDER, NOT THE FIRST OPTION. The first option in this menu is "Other", which
+     has no ladder: measured on a fresh account, choosing it sets the track and draws nothing - no
+     form, no plan, no boxes - so the form this test waits for never opens and the failure is about
+     the menu rather than about the write it is here to hold. */
+  const withLadder = tracks.indexOf('agriculture') >= 0 ? 'agriculture' : tracks.filter((t) => t !== 'Other')[0];
+  await sel.selectOption(withLadder);
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
   await page.fill('#hyt-project-name', 'Named plan');
   await page.getByRole('button', { name: /^Create$/ }).first().click();
