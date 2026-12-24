@@ -400,13 +400,17 @@
 
 .hyt-fy-toolbar .hyt-fy-field.is-search {
   flex: 1 1 220px;
+  /* The search grows into whatever is left, and with the short placeholder it grew past 370px and
+     pushed SORT BY onto a line of its own. The bar's content box is 1120px at 1280, so the cap and
+     the filter widths below are chosen to add up inside it: 240 + 258 (chip) + 4x140 + 5 gaps. */
+  max-width: 240px;
 }
 
 .hyt-fy-toolbar .hyt-fy-field:not(.is-search) {
   /* 168px each fitted the row until the Well rated chip joined it, and then SORT BY dropped to a
-     second line with a short empty row beside it. The fields give up 18px each so the row holds
+     second line with a short empty row beside it. The fields give up 28px each so the row holds
      the search, the chip, the three filters and the sort at 1280. */
-  flex: 0 1 150px;
+  flex: 0 1 140px;
 }
 .hyt-fy-toolbar .hyt-fy-wellrated { flex: 0 0 auto; }
 
