@@ -3620,9 +3620,41 @@
         };
         const fill = (id, items) => { const el = document.getElementById(id); if (el) el.innerHTML = C.strip(items); };
 
+        /* The KPI band that carried #kpi-saved-count and #kpi-applied-count was retired, and these
+           two figures were left reading ids that no longer exist. num() answers null for a missing
+           element, and the strip prints null as its empty sentence, so a student with saves and
+           applications was told "Nothing saved" and "Nothing recorded" directly under the list of
+           them. A reader goes with the element it reads, or it starts telling lies.
+           The count is now the rows the page itself drew, in the same pass that draws the strip,
+           so the strip cannot disagree with the panel under it. Saved is the cards in
+           #student-saved-grid (the figure row above it, #sf-figure-total-saved, is filled by
+           student-frame.js on its own schedule and is not the panel this strip points at);
+           Applications is the rows in #student-applications-list, and a panel that is still reading
+           or that could not read is a dash rather than a zero, because that is a fact nobody has. */
+        const drawnRows = (hostId, selector) => {
+          const host = document.getElementById(hostId);
+          if (!host) return null;
+          const rows = host.querySelectorAll(selector).length;
+          if (rows) return rows;
+          /* nothing drawn: the panel says why. "Reading" and "could not be read" are a status line
+             with role=status, which is not a count; an empty panel that says nothing is a zero. */
+          return host.querySelector('p[role="status"]') ? null : 0;
+        };
+
+        /* A count nobody has is not a zero: a panel that is still reading or that could not read
+           says "Not read" here, where a settled empty account keeps the sentence it always had.
+           The drawn rows are the first answer, and the read's own rows are the second: while the
+           catalogue is still loading the Saved panel says "Showing your 2 saved items..." and has
+           drawn none of them yet, so counting cards alone would report a count nobody has when the
+           page is holding the number. */
+        const readRows = (state, rows) => (state === 'ready' && Array.isArray(rows) ? rows.length : null);
+        const drawn = drawnRows('student-saved-grid', '.hyt-unified-card');
+        const savedRows = drawn !== null ? drawn : readRows(serverLists.state.saves, serverLists.saves);
+        const drawnApps = drawnRows('student-applications-list', '.hyt-milestone-item');
+        const appRows = drawnApps !== null ? drawnApps : readRows(serverLists.state.applications, serverLists.applications);
         fill('student-strip-saved', [
-          { value: num('kpi-saved-count'), label: 'saved items', one: 'saved item', basis: 'courses, internships, jobs and providers', goto: 'student-saved-grid', empty: 'Nothing saved' },
-          { value: num('kpi-applied-count'), label: 'applications recorded', one: 'application recorded', basis: 'on this account', goto: 'student-applications-list', empty: 'Nothing recorded' }
+          { value: savedRows, label: 'saved items', one: 'saved item', basis: 'courses, internships, jobs and providers', goto: 'student-saved-grid', empty: savedRows === null ? 'Not read' : 'Nothing saved' },
+          { value: appRows, label: 'applications recorded', one: 'application recorded', basis: 'on this account', goto: 'student-applications-list', empty: appRows === null ? 'Not read' : 'Nothing recorded' }
         ]);
 
         fill('student-strip-cv', [
