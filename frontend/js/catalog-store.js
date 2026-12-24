@@ -3308,6 +3308,30 @@ function langAttrFor(item) {
                                 <strong>About</strong>
                                 <p class="hyt-back-about" data-about-full="${escapeHtml(backDesc)}">${escapeHtml(backDesc)}</p>
                             </div>` : ''}
+                            ${(() => {
+                                /* His note of 21 December says the face no longer prints the skills because
+                                   the back already carries the same chips. The back carried none: the list was
+                                   computed into cardSkills and never read by any markup, so a course drew its
+                                   skills on no surface at all. This is the block that draws them, from the same
+                                   listedSkills(row) the course page draws and with the same pill vocabulary, so
+                                   the two surfaces cannot describe the same words two ways. A course with no
+                                   list draws no block and no label - the back simply has one row fewer. */
+                                if (!isCourse) return '';
+                                const cs = window.HYT_COURSE_SKILLS;
+                                if (!cs || typeof cs.listedSkills !== 'function') return '';
+                                const listed = cs.listedSkills(item) || { skills: [], source: 'none' };
+                                const list = (Array.isArray(listed.skills) ? listed.skills : [])
+                                    .filter((v) => typeof v === 'string' && v.trim()).slice(0, 8);
+                                if (!list.length) return '';
+                                const pills = list.map((sk) => (typeof cs.pill === 'function'
+                                    ? cs.pill(sk) : `<span class="hyt-skill-pill">${escapeHtml(sk)}</span>`)).join('');
+                                const note = typeof cs.provenance === 'function' ? String(cs.provenance(item) || '') : '';
+                                return `<div class="hyt-back-block hyt-back-block--skills" data-back-skills>
+                                    <strong>Skills</strong>
+                                    <div class="hyt-skill-row">${pills}</div>
+                                    ${note ? `<p class="hyt-skill-source">${escapeHtml(note)}</p>` : ''}
+                                </div>`;
+                            })()}
                         </div>
                         <!-- His rule of 21 December, the job card's own answer to the same question:
                              no scrolling inside a card. A back whose details run past the card shows
