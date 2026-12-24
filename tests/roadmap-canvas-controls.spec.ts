@@ -48,9 +48,25 @@ async function planWithBoxes(page: any) {
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
   await page.fill('#hyt-project-name', 'Join me');
   await page.getByRole('button', { name: /^Create$/ }).first().click();
+  /* WAIT FOR THE OFFER, DO NOT LOOK ONCE. This was `if (await put.count()) await put.first().click()`,
+     one look at the instant Create returned. The offer is drawn from the ladder, which arrives after
+     the create: on a loaded machine the look found nothing, the press was skipped, and the next line
+     waited 20 s for a box that could never arrive. The page snapshot at that failure showed the
+     offer present - "Put all 6 steps on my plan" - with an empty board, which is how a check-then-
+     maybe-act reads: it acted on nothing and said nothing. Reproduced at --workers=2 on a machine
+     where the same spec passes at --workers=1.
+     The offer is optional (a plan whose ladder is already on the board shows no offer), so the wait
+     is bounded and its absence is checked against the board rather than assumed: either the offer
+     arrives and is pressed, or a box is already drawn. If neither, the failure names that. */
   const put = page.getByRole('button', { name: /Put all \d+ steps on my plan/ });
+  const box = page.locator('.hyt-node').first();
+  await expect.poll(async () => {
+    if (await box.isVisible().catch(() => false)) return 'box';
+    if (await put.count()) return 'offer';
+    return '';
+  }, { timeout: 30000, message: 'neither the ladder offer nor a box was drawn after Create' }).not.toBe('');
   if (await put.count()) await put.first().click();
-  await expect(page.locator('.hyt-node').first()).toBeVisible({ timeout: 20000 });
+  await expect(box).toBeVisible({ timeout: 20000 });
 }
 
 test('the Means list is filled from the two boxes chosen, and the arrow carries the relation', async ({ page }) => {
