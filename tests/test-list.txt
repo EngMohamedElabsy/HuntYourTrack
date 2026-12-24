@@ -1,5 +1,6 @@
 tests/a-course-is-one-card.test.js
 tests/a-posting-is-one-card.test.js
+tests/a-prune-names-the-rows-it-takes.test.js
 tests/account-delete.test.js
 tests/account-deletion.test.js
 tests/account-menu-one-word.test.js

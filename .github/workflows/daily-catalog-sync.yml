@@ -466,6 +466,8 @@ jobs:
           path: |
             database/registry/
             frontend/data/
+            /tmp/fetched/
+            /tmp/course-merges-applied.json
           if-no-files-found: warn
           retention-days: 3
 

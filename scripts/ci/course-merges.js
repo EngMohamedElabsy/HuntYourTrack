@@ -478,7 +478,13 @@ function main() {
             at: new Date().toISOString(),
         }, null, 2)}\n`, 'utf8');
     }
-    console.log(`[merges] applied ${applied.removed.length} merge(s) to the seed's input, ${applied.rows.length} row(s) left, ${Object.keys(alias).length} merged-away id(s) mapped`);
+    /* The ids, not only the count. A merge takes a row out of the catalogue and answers for it from
+       the survivor, so the survivor's mergedFrom is where the record lives - but a run that folds 125
+       rows and prints "125" leaves the reader to open a 38 MB file and diff it by hand to find out
+       which. On 24 December 23 rows were missing from the tree a run built and this line, and the
+       merge report it writes to /tmp, were the only records of what the pass had done. */
+    const folded = applied.removed.slice(0, 25).join(', ');
+    console.log(`[merges] applied ${applied.removed.length} merge(s) to the seed's input, ${applied.rows.length} row(s) left, ${Object.keys(alias).length} merged-away id(s) mapped${applied.removed.length ? `: ${folded}${applied.removed.length > 25 ? `, and ${applied.removed.length - 25} more` : ''}` : ''}`);
 }
 
 if (require.main === module) {

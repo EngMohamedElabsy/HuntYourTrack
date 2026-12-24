@@ -328,14 +328,6 @@ function writeCatalogueCopies(rows, options = {}) {
   /* The record is written after the copies, so it describes copies that exist. A run that dropped
      nothing still stamps the generation, because the stamp answers "how old is the copy I am
      comparing against" and a quiet night still wrote one. */
-  /* The declaration the floor reads. It is written by the pass that did the folding, on every run
-     that folded something, so a run that loses rows to a merge can be told from one that lost them
-     to an accident - and the floor checks it in both directions. */
-  if (duplicateRows.length) {
-    const file = path.join(root, DUPLICATES_RECORD);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, `${JSON.stringify(declarationOf({ groups: duplicateGroups, dropped: duplicateRows }, today), null, 2)}\n`, 'utf8');
-  }
   /* The two records describe the copies this writer wrote, and they live in the repository beside
      them. A copy written outside the repository - a publish into a temporary directory, a test that
      builds one - is not one of the shipped copies, and letting it stamp them dates the shipped
@@ -347,11 +339,20 @@ function writeCatalogueCopies(rows, options = {}) {
     return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
   });
   if (!shipped.length) {
-    console.log('[catalogue] the copies this write made are outside the repository, so the generation stamp and the dropped-row record were left alone: neither describes a copy that ships');
+    console.log('[catalogue] the copies this write made are outside the repository, so the generation stamp, the dropped-row record and the fold declaration were left alone: none of them describes a copy that ships');
     return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, written, recorded: { added: 0, file: null } };
   }
   const recorded = recordDropped(dropped, { root, today });
   writeGeneration({ root, today, rows: deduped.length, copies: shipped });
+  /* The declaration the floor reads. It is written by the pass that did the folding, on every run
+     that folded something, so a run that loses rows to a merge can be told from one that lost them
+     to an accident - and the floor checks it in both directions. */
+  if (duplicateRows.length) {
+    const file = path.join(root, DUPLICATES_RECORD);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${JSON.stringify(declarationOf({ groups: duplicateGroups, dropped: duplicateRows }, today), null, 2)}\n`, 'utf8');
+  }
+
   return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, written, recorded };
 }
 
