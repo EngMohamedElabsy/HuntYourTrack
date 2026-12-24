@@ -2381,15 +2381,16 @@
           var el = document.getElementById(id);
           if (el) el.textContent = basis;
         });
-        var verEl = document.getElementById('kpi-verified-count');
-        if (!verEl) return;
-        var token = null;
-        try { token = localStorage.getItem('hyt_token') || sessionStorage.getItem('hyt_token'); } catch (e) {}
-        if (!token) { verEl.textContent = '\u2014'; return; }
-        fetch('/api/v1/completions', { headers: { Authorization: 'Bearer ' + token } })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (j) { verEl.textContent = j && typeof j.count === 'number' ? String(j.count) : '\u2014'; })
-          .catch(function () { verEl.textContent = '\u2014'; });
+        /* No read here. This painted #kpi-verified-count, the "Completed Certificates" figure, and
+           cost one GET /api/v1/completions on every load of this page - one, measured on 77a0222b,
+           not the three the ticket reported - which answers 404 in the demo build because the plain
+           /completions route is mounted only in full mode (backend/app.js:467). Nothing a person
+           can see read the answer: the card lives inside #hyt-kpi-grid, which the student frame
+           hides with display:none !important (frontend/css/student-frame.css:988, the class added
+           at frontend/js/student-frame.js:128), and the four figures the page does show are drawn
+           by that frame into #sf-figures. The card keeps its dash, and it keeps it in a place
+           nobody reads. /completions/skills is a different route and is untouched: lite defines it
+           and the roadmap and course-skills views depend on it. */
       }
 
       /* The faculty as the field beside this card names it. The account stores a key
