@@ -36,11 +36,15 @@ function bodyLiteral() {
   throw new Error('the body object in frontend/pages/employer.html has no closing brace');
 }
 
-const keys = [...bodyLiteral().matchAll(/([A-Za-z_$][\w$]*)\s*:/g)].map((m) => m[1]);
+/* COMMENTS ARE NOT KEYS. The body carries a comment explaining why the picture goes to the server,
+ * and the sentence ends "... to the server too:", so a bare match over the literal read `too` as a
+ * key and failed on a body that is correct. The literal is stripped of comments before it is read,
+ * because what this test is about is the keys the page sends, not the prose beside them. */
+const keys = [...bodyLiteral().replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([A-Za-z_$][\w$]*)\s*:/g)].map((m) => m[1]);
 
 test('the employer publish form sends exactly these keys', () => {
   assert.deepStrictEqual(keys, [
-    'title', 'kind', 'faculty', 'location', 'deadline', 'url', 'description', 'org', 'seat',
+    'title', 'kind', 'faculty', 'location', 'deadline', 'url', 'description', 'org', 'seat', 'image',
   ], 'the form body changed; check each new key against backend/lib/postings.js before accepting it here');
 });
 
