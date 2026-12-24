@@ -1755,14 +1755,35 @@ async function runIngestionPipeline(options = {}) {
     const providerFetched = readJsonArray(PROVIDER_FETCH_FILE);
     if (providerFetched.length) console.log(`[Catalog] ${providerFetched.length} row(s) from the provider fetch joined the merge`);
     // Deduplicate by enrollmentUrl (no artificial 250-item cap)
-    const seenUrls = new Set();
+    //
+    // EVERY ROW THAT ENTERS THIS LOOP AND DOES NOT COME OUT IS NAMED. It used to drop in silence, and
+    // on 24 December nineteen catalogue rows disappeared here - every one a course whose page answers
+    // 200 and whose slug the API still returns - and the only trace was a guard further down saying
+    // nineteen rows had left the write. A row lost between the fetch and the merge is the failure this
+    // pipeline exists to prevent, and a branch that discards one has to say which branch and which row:
+    // the id, the provider and the title are the three things a person needs to go and look.
+    const seenUrls = new Map();
     const merged = [];
+    const discarded = [];
+    const describeRow = (c) => `${c && c.id ? c.id : '(no id)'} [${(c && (c.provider || c.platform)) || 'unknown provider'}] "${String((c && c.title) || '').slice(0, 80)}"`;
     for (const c of [...openCourses, ...providerFetched, ...courseraCourses]) {
-        if (!c.enrollmentUrl || !c.thumbnail) continue;
-        if (c.enrollmentUrl.includes('/search?q=') || c.thumbnail.includes('unsplash.com')) continue;
-        if (seenUrls.has(c.enrollmentUrl)) continue;
-        seenUrls.add(c.enrollmentUrl);
+        if (!c.enrollmentUrl || !c.thumbnail) {
+            discarded.push(`${describeRow(c)}: no ${!c.enrollmentUrl ? 'enrollmentUrl' : 'thumbnail'}`);
+            continue;
+        }
+        if (c.enrollmentUrl.includes('/search?q=') || c.thumbnail.includes('unsplash.com')) {
+            discarded.push(`${describeRow(c)}: ${c.enrollmentUrl.includes('/search?q=') ? 'the url is a search page' : 'the thumbnail is an unsplash stock photo'}`);
+            continue;
+        }
+        if (seenUrls.has(c.enrollmentUrl)) {
+            discarded.push(`${describeRow(c)}: the same enrollmentUrl as ${seenUrls.get(c.enrollmentUrl)}`);
+            continue;
+        }
+        seenUrls.set(c.enrollmentUrl, String(c.id || '(no id)'));
         merged.push(c);
+    }
+    if (discarded.length) {
+        console.log(`[Catalog] ${discarded.length} row(s) entered the merge and did not come out, named with the branch that discarded them: ${discarded.slice(0, 25).join(' | ')}${discarded.length > 25 ? ` | and ${discarded.length - 25} more` : ''}`);
     }
 
     if (merged.length > 0) {
