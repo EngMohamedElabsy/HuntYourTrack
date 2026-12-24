@@ -84,10 +84,29 @@ export async function writeSignedInState(): Promise<void> {
   }
 }
 
-/** The state, written once per run and reused by every spec that opts in. */
+/** The state, written once per run and reused by every spec that opts in.
+ *
+ * A FILE ON DISK IS NOT A SESSION. The lite server gives every run a fresh state file, so the
+ * account a previous run's token names does not exist any more - and the token file in /tmp does.
+ * Reusing it produced a suite that believed it was signed in and was not: measured on 24 December,
+ * two runs in a row where the second one's every account read answered 401 while the storageState
+ * sat there looking valid. So the file is checked against the run's own server before it is
+ * believed, and rewritten when the token no longer answers. */
 let writing: Promise<void> | null = null;
+async function stateIsLive(): Promise<boolean> {
+  try {
+    const doc = JSON.parse(fs.readFileSync(SIGNED_IN_STATE, 'utf8'));
+    const entries = (doc.origins || []).flatMap((o: any) => o.localStorage || []);
+    const token = entries.find((e: any) => e.name === 'hyt_token');
+    if (!token || !token.value) return false;
+    const res = await fetch(`${LITE_ORIGIN}/api/v1/roadmaps`, { headers: { Authorization: 'Bearer ' + token.value } });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 async function ensureSignedInState(): Promise<void> {
-  if (fs.existsSync(SIGNED_IN_STATE)) return;
+  if (await stateIsLive()) return;
   if (!writing) writing = writeSignedInState().finally(() => { writing = null; });
   await writing;
   if (!fs.existsSync(SIGNED_IN_STATE)) throw new Error(`signed-in state was not written to ${SIGNED_IN_STATE}`);
