@@ -208,6 +208,9 @@
             /* the recorded fact, carried to the renderer: without it the list in
                scripts/logos/wordmark-halves.json drives nothing */
             wordmarkIsWord: !!pair.wordmarkIsWord,
+            /* the width the word is drawn at, when the file cannot say it itself: a vector has no
+               natural width to hold it back, and the word it replaced had one */
+            wordmarkDrawWidth: pair.wordmarkDrawWidth || 0,
             drawnKind: drawnKind
         };
     }

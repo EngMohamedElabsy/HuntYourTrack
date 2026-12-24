@@ -2287,9 +2287,13 @@
   "coursera": {
    "file": "coursera.png",
    "verdict": "verified",
-   "kind": "symbol",
-   "draw": "coursera-logo.png",
-   "source": "the repository's own square Coursera icon, assets/logos/coursera-logo.webp (211x240), converted to PNG as coursera-logo.png because every drawn mark must be a PNG whose ink can be measured; the image itself is unchanged"
+   "kind": "wordmark",
+   "draw": "coursera-wordmark.svg",
+   "source": "https://www.coursera.org/ (the wordmark the site itself draws in its header, taken as the vector markup the page rendered on 2026-12-24; its colour #0056D2 is measured from the raster it replaces)",
+   "width": 1155,
+   "height": 164,
+   "note": "The word beside the C was a 192x27 raster and the hero drew it at 192 CSS px, which a 3x phone had to upscale three times. Replaced with the vector of the same word from the provider's own header: same letterforms, same colours, aspect 7.04 against the raster's 7.11. The C itself (coursera-logo.png) is already drawn below its own pixels and is unchanged.",
+   "attributionChanges": "wordmark half moved from the 192x27 raster coursera.png to the vector coursera-wordmark.svg from coursera.org; the raster was deleted so one mark has one file"
   },
   "skillsbooster-academy": {
    "file": "skillsbooster-academy-official.png",

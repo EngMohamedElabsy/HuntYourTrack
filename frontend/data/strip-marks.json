@@ -216,7 +216,7 @@
  "rowB": [
   {
    "name": "Coursera",
-   "file": "coursera.png",
+   "file": "coursera-wordmark.svg",
    "kind": "wordmark",
    "courses": 340,
    "ink": "dark"

@@ -238,7 +238,14 @@ const baseline = Number((JSON.parse(fs.readFileSync(CUTS, 'utf8')).splittableBas
 /* the recorded fact, stamped onto each pair so a renderer never has to decide it */
 for (const pair of Object.values(pairBySlug)) {
   if (!pair || !pair.wordmark) continue;
-  if (wordmarkWords[pair.wordmark]) pair.wordmarkIsWord = true;
+  if (wordmarkWords[pair.wordmark]) {
+    pair.wordmarkIsWord = true;
+    /* A vector has no natural width to hold it back, and the word it replaced had one: the raster
+       drew 192 CSS px, so the vector is drawn at the same 192 and the lockup keeps the width it has
+       always had. Recorded beside the word, so no renderer has to know which file this is. */
+    const drawnAt = wordmarkWords[pair.wordmark].drawWidth;
+    if (drawnAt) pair.wordmarkDrawWidth = drawnAt;
+  }
 }
 /* The same pairs keyed by the file itself. A renderer that holds a file - which is every renderer,
    because the file is what it draws - can then find the pair without guessing which slug the file

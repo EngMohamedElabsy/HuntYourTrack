@@ -1,6 +1,6 @@
 {
  "byName": {
-  "coursera": "coursera-logo.png",
+  "coursera": "coursera-wordmark.svg",
   "microsoft": "microsoft-logo.svg",
   "ibm": "ibm-logo.svg",
   "johns hopkins university": "johns-hopkins-university.png",
@@ -2002,7 +2002,7 @@
   "university of london": "university-of-london-official.png"
  },
  "bySlug": {
-  "coursera": "coursera-logo.png",
+  "coursera": "coursera-wordmark.svg",
   "microsoft": "microsoft-logo.svg",
   "ibm": "ibm-logo.svg",
   "johns-hopkins-university": "johns-hopkins-university.png",
@@ -4314,7 +4314,6 @@
   "cooper-union.png": "symbol",
   "copenhagen-business-school-official.jpg": "symbol",
   "course-hero.png": "wordmark",
-  "coursera.png": "wordmark",
   "courtauld-institute-of-art.png": "wordmark",
   "coventry-university.png": "wordmark",
   "creighton-university.png": "wordmark",
@@ -6105,13 +6104,15 @@
   "pompeu-fabra-university-wordmark.svg": "wordmark",
   "s-rajaratnam-school-of-international-studies-wordmark.svg": "wordmark",
   "safran-wordmark.svg": "wordmark",
-  "vatt-institute-for-economic-research-wordmark.svg": "wordmark"
+  "vatt-institute-for-economic-research-wordmark.svg": "wordmark",
+  "coursera-wordmark.svg": "wordmark"
  },
  "pairBySlug": {
   "coursera": {
    "symbol": "coursera-logo.png",
-   "wordmark": "coursera.png",
-   "wordmarkIsWord": true
+   "wordmark": "coursera-wordmark.svg",
+   "wordmarkIsWord": true,
+   "wordmarkDrawWidth": 192
   },
   "microsoft": {
    "symbol": "microsoft-symbol.png",
@@ -14128,13 +14129,15 @@
  "pairByFile": {
   "coursera-logo.png": {
    "symbol": "coursera-logo.png",
-   "wordmark": "coursera.png",
-   "wordmarkIsWord": true
+   "wordmark": "coursera-wordmark.svg",
+   "wordmarkIsWord": true,
+   "wordmarkDrawWidth": 192
   },
-  "coursera.png": {
+  "coursera-wordmark.svg": {
    "symbol": "coursera-logo.png",
-   "wordmark": "coursera.png",
-   "wordmarkIsWord": true
+   "wordmark": "coursera-wordmark.svg",
+   "wordmarkIsWord": true,
+   "wordmarkDrawWidth": 192
   },
   "microsoft-symbol.png": {
    "symbol": "microsoft-symbol.png",

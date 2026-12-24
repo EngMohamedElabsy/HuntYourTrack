@@ -1944,11 +1944,12 @@
    "dark": 18.88,
    "ink": 1
   },
-  "coursera.png": {
+  "coursera-wordmark.svg": {
    "kind": "dark",
-   "white": 7.54,
-   "dark": 3.55,
-   "ink": 0.643
+   "white": 6.44,
+   "dark": 2.93,
+   "ink": 0.01,
+   "source": "svg"
   },
   "courtauld-institute-of-art.png": {
    "kind": "dark",

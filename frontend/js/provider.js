@@ -79,15 +79,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       mark.innerHTML = '<img class="hyt-lockup-symbol" src="' + esc(pair.symbol) + '" alt="" referrerpolicy="no-referrer">'
         + '<img class="hyt-lockup-word" src="' + esc(pair.wordmark) + '" alt="" referrerpolicy="no-referrer">';
       inkFile = String(pair.wordmark).split('/').pop();
-      /* His words of 21 December: the word beside the mark looks pixelated. It does, because the
-         hero draws it at 64px tall and most wordmark files are small - Coursera's is 192x27, so
-         the header was stretching it to 455px wide, two and a half times its own pixels. A word
-         is never drawn larger than the file it came from: the cap is the file's own width, so it
-         is sharp at every zoom and the symbol beside it keeps the height. */
+      /* His words of 21 December: the word beside the mark looks pixelated. It did, because the
+         hero draws it at 64px tall on a desktop and 46px on a phone while most wordmark files are
+         small - Coursera's was 192x27, so a 3x phone was asking 576 device pixels of a 192px file.
+         A word is never drawn larger than the file it came from: the cap is the file's own width,
+         or the width the record names for it when the file is a vector and has no width of its own.
+         That keeps the lockup the width it has always been and lets the vector do the sharpening. */
       (function (img) {
         var cap = function () {
           if (!img.naturalWidth) return;
-          img.style.maxWidth = img.naturalWidth + 'px';
+          img.style.maxWidth = (pair.wordmarkDrawWidth || img.naturalWidth) + 'px';
         };
         if (img.complete) cap(); else img.addEventListener('load', cap);
       })(mark.querySelector('img.hyt-lockup-word'));

@@ -10,8 +10,8 @@
     "has_courses": true,
     "course_count": 337,
     "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "coursera-logo.png"
+    "logo_kind": "wordmark",
+    "logo_file": "coursera-wordmark.svg"
   },
   {
     "name": "EDUCBA",

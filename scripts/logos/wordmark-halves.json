@@ -1,10 +1,12 @@
 {
  "_comment": "The wordmark halves that are a word and nothing else. A pair draws its two halves only when the record says its wordmark file is a word: every other file draws alone, because a file that carries its own symbol beside the word is already the whole mark and drawing it beside the cut symbol draws the symbol twice. This list grows by looking at the file, never by a threshold - thirty-six files were rendered and read on 20 December 2026, and thirty-five of them carry their symbol.",
  "words": {
-  "coursera.png": {
-   "note": "the word alone; the stylised first letter is part of the word, and the pair's symbol file is the same word drawn as a mark",
+  "coursera-wordmark.svg": {
+   "note": "the word alone; the stylised first letter is part of the word, and the pair's symbol file is the same word drawn as a mark. Keyed to the vector since 2026-12-24: the 192x27 raster it was first recorded against was replaced by coursera-wordmark.svg, the same word as the provider publishes it",
    "checkedOn": "2026-12-20",
-   "checkedBy": "landing lane"
+   "checkedBy": "landing lane",
+   "drawWidth": 192,
+   "drawWidthNote": "the 192x27 raster it replaces drew 192 CSS px wide in the hero; the vector is held to the same 192 so the lockup keeps its width and the only difference is that the letters are crisp"
   }
  }
 }

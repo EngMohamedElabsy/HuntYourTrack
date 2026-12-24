@@ -2161,12 +2161,13 @@
    "height": 19
   },
   "coursera": {
-   "file": "coursera-logo.png",
-   "source": "the repository's own square Coursera icon, assets/logos/coursera-logo.webp (211x240), converted to PNG as coursera-logo.png because every drawn mark must be a PNG whose ink can be measured; the image itself is unchanged",
-   "width": 211,
-   "height": 240,
+   "file": "coursera-wordmark.svg",
+   "source": "https://www.coursera.org/ (the wordmark the site itself draws in its header, taken as the vector markup the page rendered on 2026-12-24; its colour #0056D2 is measured from the raster it replaces)",
+   "width": 1155,
+   "height": 164,
    "verified": "2026-12-09",
-   "verifiedBy": "EngMohamedElabsy"
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark half moved from the 192x27 raster coursera.png to the vector coursera-wordmark.svg from coursera.org; the raster was deleted so one mark has one file"
   },
   "courtauld-institute-of-art": {
    "file": "courtauld-institute-of-art.png",
