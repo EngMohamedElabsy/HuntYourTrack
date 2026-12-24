@@ -198,11 +198,18 @@ test('the team, the refusals, and the two ways out', async () => {
       const res = await call('DELETE', '/admin/users/' + encodeURIComponent((await call('GET', '/admin/users?q=' + encodeURIComponent(email), asSub1)).json.users[0].id), asSub1);
       assert.strictEqual(res.status, 200, `${email} can be deleted: it heads nobody`);
     }
-    /* the demo administrator this run seeded heads nobody, so it can go too */
-    const demoAdminId = (await call('GET', '/admin/users?q=youssef.kamal@example.com', asSub1)).json.users[0].id;
-    const demoGone = await call('DELETE', '/admin/users/' + demoAdminId, asSub1);
-    assert.strictEqual(demoGone.status, 200, 'the other root administrator can be deleted');
-    const lastTeam = await call('GET', '/admin/team', asSub1);
+    /* Every seeded administrator that heads nobody can go. The harness seeds more than one now -
+       youssef.kamal@example.com and admin@huntyourtrack.local are both administrators - so this
+       deletes the team down to the signed-in account rather than naming one demo seat and expecting
+       the count to be one, which was a reading of the seed on the day it had a single demo admin. */
+    let teamNow = (await call('GET', '/admin/team', asSub1)).json.team;
+    while (teamNow.length > 1) {
+      const victim = teamNow.find((m) => m.email !== 'sub1@huntyourtrack.local');
+      const res = await call('DELETE', '/admin/users/' + victim.id, asSub1);
+      assert.strictEqual(res.status, 200, victim.email + ' heads nobody and can be deleted');
+      teamNow = (await call('GET', '/admin/team', asSub1)).json.team;
+    }
+    const lastTeam = { json: { team: teamNow } };
     assert.strictEqual(lastTeam.json.team.length, 1, 'one administrator is left');
     const lastOne = await call('DELETE', '/admin/users/' + lastTeam.json.team[0].id, asSub1);
     assert.strictEqual(lastOne.status, 400, 'the signed-in account is still refused first');

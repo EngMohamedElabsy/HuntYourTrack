@@ -102,6 +102,8 @@ main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wra
 .btn-primary { background: var(--brand-700); color: var(--brand-ink); }
 .btn-primary:hover { background: var(--brand-800); color: var(--brand-ink); }
 [data-theme="dark"] .btn-primary, [data-theme="ember"] .btn-primary { background-color: var(--brand-700); color: var(--neutral-0); border: 1px solid color-mix(in srgb, var(--neutral-0) 14.0%, transparent); box-shadow: var(--shadow-md); }
+.btn-primary:disabled, .btn-primary[aria-disabled="true"] { background: var(--color-muted); color: var(--text-muted); border-color: var(--color-border); box-shadow: none; }
+[data-theme="dark"] .btn-primary:disabled, [data-theme="dark"] .btn-primary[aria-disabled="true"], [data-theme="ember"] .btn-primary:disabled, [data-theme="ember"] .btn-primary[aria-disabled="true"] { background-color: var(--color-muted); color: var(--text-muted); border-color: var(--color-border); box-shadow: none; }
 [data-theme="dark"] .btn-primary:hover, [data-theme="ember"] .btn-primary:hover { background-color: var(--brand-800); border-color: color-mix(in srgb, var(--neutral-0) 28.0%, transparent); color: var(--neutral-0); box-shadow: var(--shadow-md); }
 .btn-secondary { border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground); }
 .btn-secondary:hover { border-color: var(--color-primary); background: var(--color-muted); color: var(--color-foreground); }
@@ -508,6 +510,13 @@ body.gd-mesh-bg:has(> .landing-nav)::after { content: ""; position: fixed; top: 
 :root, [data-theme="dark"] { --hyt-mark-halo: rgb(var(--paper-rgb) / 92%); }
 [data-theme="light"] { --hyt-mark-halo: rgb(var(--night-900-rgb) / 85%); }
 :root { --hyt-card-h: 500px; }
+:root { --hyt-row-h: 576px; }
+@media (max-width: 900px){
+:root { --hyt-row-h: 552px; }
+}
+@media (max-width: 480px){
+:root { --hyt-row-h: 560px; }
+}
 /* /css/motion.css */
 :root { --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1); --motion-press-ms: 160ms; --motion-hover-ms: 180ms; --motion-press-scale: 0.97; --motion-lift: -1px; }
 :is(button, [role="button"], .btn, .btn-sm, .nav-link, .nav-util-btn, .nav-search-pill, .nav-user-pill, .dock-pill, .filter-pill, .hyt-filter-pill, .opp-filter-chip, .course-filter-btn, .hunter-quick-chip, .skill-chip-toggle, .hyt-follow-btn, .pag-btn, .admin-tab-btn, .tab-btn, .profile-tab-btn, .layout-toggle-btn, .theme-opt-btn, .story-scene-pill, .roadmap-graph-subtopic-pill, .doc-link-btn, .user-dropdown-item, .cmd-result-item, .hunter-autocomplete-item, .cmd-modal-close-btn, .opp-modal-close-btn, .hyt-ws-avatar-chip):not(.hyt-dock-btn):not([aria-disabled="true"]) {
