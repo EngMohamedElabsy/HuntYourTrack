@@ -103,11 +103,21 @@
             Filters <span class="hyt-filters-count" id="opp-filters-count" hidden></span>
         </button>
 
-        <section class="hyt-filter-toolbar hyt-filter-toolbar--buttoned" id="opp-filters" aria-label="Internship Filters">
+        <section class="hyt-filter-toolbar hyt-filter-toolbar--buttoned" id="opp-filters" aria-label="Internship Filters" aria-busy="true">
+            <!-- THREE LISTS THAT ARE NOT THE READER'S YET. Same shape, same fix, same reason as the
+                 catalogue rail (pages/courses.html): region and type are filled from the
+                 opportunities the page loads, so until that lands these selects hold the sketch
+                 this page was written with - six regions and two types - and a press on one of them
+                 filters a list that is about to be replaced under the reader's hand. They are
+                 disabled here, in the markup, so the window is closed before any script runs, and
+                 they are enabled by markOppFacetsReady() once the real lists exist. The provider
+                 list is appended rather than rebuilt, so its only sketch row is its own "all" row,
+                 which stays true; it is held to the same rule so a reader cannot filter a provider
+                 list that is still being counted. -->
             <div class="hyt-filter-item">
                 <label for="opp-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
-                <select id="opp-region" data-hyt-menu data-hyt-flags data-hyt-stagger onchange="applyOppFilters(1)">
-                    <option value="all">All Regions</option>
+                <select id="opp-region" data-hyt-menu data-hyt-flags data-hyt-stagger disabled data-facet-pending="true" onchange="applyOppFilters(1)">
+                    <option value="all">All regions</option>
                     <option value="Egypt">Egypt</option>
                     <option value="MENA">MENA</option>
                     <option value="USA">USA</option>
@@ -118,8 +128,8 @@
 
             <div class="hyt-filter-item">
                 <label for="opp-type"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Program Type</label>
-                <select id="opp-type" data-hyt-menu onchange="applyOppFilters(1)">
-                    <option value="all">All Types</option>
+                <select id="opp-type" data-hyt-menu disabled data-facet-pending="true" onchange="applyOppFilters(1)">
+                    <option value="all">All types</option>
                     <option value="internship">Internship</option>
                     <option value="training">Training / Fellowship</option>
                 </select>
@@ -127,8 +137,8 @@
 
             <div class="hyt-filter-item">
                 <label for="opp-org"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg>Provider</label>
-                <select id="opp-org" data-hyt-menu onchange="applyOppFilters(1)">
-                    <option value="all">All Providers</option>
+                <select id="opp-org" data-hyt-menu disabled data-facet-pending="true" onchange="applyOppFilters(1)">
+                    <option value="all">All providers</option>
                 </select>
             </div>
 
@@ -287,11 +297,11 @@
                 return m;
             };
             const types = tally(function (o) { return oppTypeGroup(o.type); });
-            fillOppSelect('opp-type', 'All Types', ['internship', 'training'].filter(function (k) { return types[k]; }).map(function (k) {
+            fillOppSelect('opp-type', 'All types', ['internship', 'training'].filter(function (k) { return types[k]; }).map(function (k) {
                 return { value: k, label: oppTypeLabel(k), count: types[k] };
             }));
             const regions = tally(function (o) { return oppRegionKey(o.region); });
-            fillOppSelect('opp-region', 'All Regions', Object.keys(regions).sort(function (a, b) { return regions[b] - regions[a] || String(a).localeCompare(String(b)); }).map(function (k) {
+            fillOppSelect('opp-region', 'All regions', Object.keys(regions).sort(function (a, b) { return regions[b] - regions[a] || String(a).localeCompare(String(b)); }).map(function (k) {
                 return { value: k, label: oppRegionLabel(k), count: regions[k] };
             }));
             /* This runs again whenever the list lands, and each run rebuilds the options, so the
@@ -299,6 +309,59 @@
                control has no option for would otherwise be widened back to "all" on the second
                pass, and the page would show every internship under a link that names one region. */
             applyOppStateFromUrl();
+        }
+
+        /* EVERY LIST THIS RAIL HOLDS, THEN THE PRESS IT CAN ANSWER.
+           One function for one rule: a facet holding the sketch this page was written with is not
+           pressable, and the moment the last list is real is the moment the three of them answer.
+           There is no timer between the two, so the enable cannot drift from the fill - the same
+           shape pages/courses.html uses for its own rail.
+
+           The provider list is appended rather than rebuilt, so it is filled here beside the two
+           that are rebuilt, and only the rows this function added are removed first: paintOppList
+           runs again when a later read lands, and a second append would list every provider twice
+           while leaving the sketch's own rows alone. */
+        function fillOppFilters() {
+            buildOppFilterOptions();
+            const orgSel = document.getElementById('opp-org');
+            if (orgSel && window.HYT_CATALOG) {
+                orgSel.querySelectorAll('option[data-provider-option]').forEach(function (o) { o.remove(); });
+                const counts = {};
+                window.HYT_CATALOG.getAllOpportunities().forEach(o => {
+                    const n = o.orgName || o.orgNameEn;
+                    if (n) counts[n] = (counts[n] || 0) + 1;
+                });
+                Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b)).forEach(n => {
+                    const opt = document.createElement('option');
+                    opt.value = n;
+                    opt.textContent = n + ' (' + counts[n] + ')';
+                    opt.setAttribute('data-provider-option', '');
+                    orgSel.appendChild(opt);
+                });
+            }
+            markOppFacetsReady();
+        }
+
+        /* The lists above are the real ones, so the controls may answer a press now - and only when
+           there is a list to fill them from. A board that never received its internships has
+           nothing to filter, and a rail that stays inert is the honest face of that rather than
+           three controls that filter to nothing. */
+        function markOppFacetsReady() {
+            const list = window.HYT_CATALOG && window.HYT_CATALOG.getAllOpportunities
+                ? window.HYT_CATALOG.getAllOpportunities() : [];
+            if (!list.length) return;
+            ['opp-region', 'opp-type', 'opp-org'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.removeAttribute('disabled');
+                el.removeAttribute('data-facet-pending');
+                /* refresh() rebuilds the open list from the counted options and re-syncs the
+                   trigger, which is where the disabled state is read (popover-menu.js). */
+                const menu = el.__hytMenu;
+                if (menu && typeof menu.refresh === 'function') { try { menu.refresh(); } catch (e) {} }
+            });
+            const rail = document.getElementById('opp-filters');
+            if (rail) rail.removeAttribute('aria-busy');
         }
 
         function setOppViewMode(mode) {
@@ -663,7 +726,7 @@
         }
 
         function paintOppList() {
-            buildOppFilterOptions();
+            fillOppFilters();
             applyOppStateFromUrl();
             applyOppFilters();
             oppPaintedFrom = oppListLength();
@@ -745,21 +808,7 @@
                         return;
                     }
                 }
-                buildOppFilterOptions();
-                const orgSel = document.getElementById('opp-org');
-                if (orgSel && window.HYT_CATALOG) {
-                    const counts = {};
-                    window.HYT_CATALOG.getAllOpportunities().forEach(o => {
-                        const n = o.orgName || o.orgNameEn;
-                        if (n) counts[n] = (counts[n] || 0) + 1;
-                    });
-                    Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b)).forEach(n => {
-                        const opt = document.createElement('option');
-                        opt.value = n;
-                        opt.textContent = n + ' (' + counts[n] + ')';
-                        orgSel.appendChild(opt);
-                    });
-                }
+                fillOppFilters();
                 window.hytFilterRail.sync();
                 applyOppFilters(1);
                 oppPaintedFrom = oppListLength();
