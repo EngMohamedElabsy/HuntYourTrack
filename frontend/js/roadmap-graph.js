@@ -8117,6 +8117,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     startProject: startProject,
     namePlan: namePlan,
     saveProject: saveProject,
+    /* the track's authored ladder onto the board, by the rule the questions page writes a new
+       account's plan with: the way in on the roadmap page uses it to give a student with no plan
+       the roadmap the product would have given them, instead of a blank board */
+    seedTrack: seedTrack,
     openProject: openProject,
     clearProject: clearProject,
     /* the plan chips switch plans with the same path the track menu uses */

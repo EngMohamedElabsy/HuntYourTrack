@@ -1742,3 +1742,17 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 .hyt-map-card .hyt-map-chip.is-saved { color: var(--success-600); background: color-mix(in srgb, var(--success-600) 12%, transparent); border-color: transparent; }
 .hyt-map-card .hyt-map-chip.is-followed { color: var(--brand-700); background: color-mix(in srgb, var(--brand-500) 12%, transparent); border-color: transparent; }
 .hyt-map-card .hyt-map-chip.is-gap { color: var(--danger-600); background: color-mix(in srgb, var(--danger-500) 12%, transparent); border-color: transparent; }
+
+/* ── the way in, above the plan ────────────────────────────────────────────
+   The page head is the one place on this page that is before the roadmap itself: the strip and
+   the canvas below it are the roadmap. The head is a flex row - the title on the left, the
+   figures on the right - so the button is the third thing in it, and on a narrow screen the row
+   wraps rather than pushing it off the edge. */
+body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; row-gap: .5rem; }
+.hyt-rm-first {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    white-space: nowrap;
+}
+.hyt-rm-first .hyt-ico { flex: 0 0 auto; }

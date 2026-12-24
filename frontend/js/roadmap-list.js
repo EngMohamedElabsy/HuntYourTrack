@@ -532,6 +532,129 @@
     paintPick();
     paintDocs();
     paintMove();
+    paintFirstButton();
+  }
+
+  /* ── the way in: the first roadmap, before the plan itself ────────────────
+     He asked for a control before the roadmap that opens "my first roadmap", so his plan is one
+     file he can find again. It sits in the page head, above the surface, because that is where
+     "before the roadmap" is: the strip and the canvas are the roadmap.
+
+     It is not a second "+ New Roadmap". That control begins a blank plan under a name the student
+     types; this one opens the roadmap the product would give them - the first one already on the
+     account, or the track's own authored ladder made into their first roadmap. Two controls, two
+     jobs, rather than one job twice. */
+  var FIRST_NAME = 'My first roadmap';
+
+  function firstRow() {
+    /* the list is newest first, so the first roadmap the account ever made is the last row */
+    return rows.length ? rows[rows.length - 1] : null;
+  }
+
+  /* The track the account already carries, for a student who chose one when they signed up: the
+     page's own menu starts on "Choose a track" and does not read the account, so without this the
+     first roadmap of a student who does have a track would be built from nothing. */
+  function accountTrack() {
+    var raw = null;
+    try {
+      raw = window.sessionStorage.getItem('hyt_session_user') || window.localStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_mock_user');
+    } catch (e) { return ''; }
+    if (!raw) return '';
+    try {
+      var u = JSON.parse(raw);
+      return String((u && (u.careerTrack || u.track)) || '');
+    } catch (e) { return ''; }
+  }
+
+  function pageTrack() {
+    var sel = document.getElementById('hyt-rm-track');
+    return sel ? String(sel.value || '') : '';
+  }
+
+  function paintFirstButton() {
+    var btn = document.getElementById('hyt-rm-first');
+    if (!btn) return;
+    var signedIn = !!token();
+    btn.disabled = !signedIn;
+    btn.setAttribute('aria-disabled', signedIn ? 'false' : 'true');
+    var first = firstRow();
+    btn.title = !signedIn
+      ? 'Sign in to keep a roadmap on your account.'
+      : (first ? 'Open "' + nameOf(first) + '", the first roadmap on your account' : 'Open your first roadmap');
+  }
+
+  function saveFirst(name) {
+    var R = graph();
+    if (!R || typeof R.saveProject !== 'function') return;
+    /* the naming form belongs to a plan that has no name; this button has just given it one, so an
+       empty Name/Create box left open under the strip would be a question already answered */
+    var form = document.getElementById('hyt-project-form');
+    if (form) form.hidden = true;
+    var saved = R.saveProject();
+    if (saved && typeof saved.then === 'function') {
+      saved.then(function (made) {
+        say(made && made.ok
+          ? 'Saved "' + name + '" as your first roadmap. Export plan hands you the file.'
+          : 'That roadmap could not be saved to your account just now.');
+        paintAll();
+      });
+    }
+  }
+
+  function openFirstRoadmap() {
+    if (!token()) return;
+    if (readState === 'failed') {
+      say('Your roadmaps could not be read just now, so this cannot tell which one is your first.');
+      return;
+    }
+    var first = firstRow();
+    if (first) {
+      openDoc(String(first.projectId));
+      say('Opened "' + nameOf(first) + '".');
+      return;
+    }
+    var R = graph();
+    if (!R || !R.state) return;
+    /* A plan already on the canvas is the student's own work: it is named and saved, never
+       replaced, so pressing this can never take a box off the board. */
+    var boxes = R.state.ids ? R.state.ids.length : 0;
+    var unsaved = boxes && !(typeof R.projectId === 'function' && R.projectId());
+    if (unsaved) {
+      var own = String(R.state.folderName || '').trim();
+      var name = own || FIRST_NAME;
+      if (!own && typeof R.namePlan === 'function') R.namePlan(FIRST_NAME);
+      saveFirst(name);
+      return;
+    }
+    var track = pageTrack() || accountTrack();
+    if (!track) {
+      say('Pick your track beside the search box first: your first roadmap is built from it.');
+      var sel = document.getElementById('hyt-rm-track');
+      if (sel) { try { sel.focus(); } catch (e) { /* still usable */ } }
+      return;
+    }
+    /* The roadmap the product gives a student on this track: the track's authored ladder, put on
+       the board by the same rule the questions page writes a new account's plan with. The press is
+       the choice - the board never fills itself. */
+    if (typeof R.seedTrack !== 'function' || typeof R.namePlan !== 'function') return;
+    R.seedTrack(track);
+    R.namePlan(FIRST_NAME);
+    saveFirst(FIRST_NAME);
+  }
+
+  function mountFirstButton() {
+    if (document.getElementById('hyt-rm-first')) return;
+    var head = document.querySelector('#roadmap-workspace-main .hyt-section-head');
+    if (!head) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'hyt-rm-first';
+    btn.className = 'btn btn-outline btn-sm hyt-rm-first';
+    btn.innerHTML = iconFile(14) + '<span>My first roadmap</span>';
+    btn.addEventListener('click', openFirstRoadmap);
+    head.appendChild(btn);
+    paintFirstButton();
   }
 
   /* ── the controls in the strip ──────────────────────────────────────────── */
@@ -685,6 +808,7 @@
 
   function start() {
     mountControl();
+    mountFirstButton();
     docsHost = docsHost || document.getElementById('hyt-open-docs');
     wireDocs();
     paintAll();
