@@ -32,6 +32,27 @@ sentence here and find it either backed by a path or absent.
 **When the tree and this document disagree, the tree wins.** The fix is to change the document. That
 sentence is also in `docs/README.md`, and it is the reason V12 was superseded rather than edited.
 
+## What V0 drew, and what it left out
+
+The series starts at V0, and it is worth saying what that version was, because the distance between it
+and this document is the reason this document exists.
+
+V0 is dated 21 October to 22 November 2026 and holds three drawings from 24 October, at commit
+`ad566b34`: a conceptual database, a hand-arranged ERD sketch of seven numbered boxes with their
+attributes and relationship hexagons, and a UML class model
+(`docs/architecture/versions/v00-2026-10-24-design-only/README.md`). There was no SQL before 23
+November.
+
+What V0 covered: the shape of the data, as a plan. What it left out: everything else. No page, no
+route, no API process, no store beyond the idea of one, no ingestion, no admin, no build, no deploy, no
+test - and no code, so nothing in it could be checked against anything. It is a design, and it says so.
+
+This document is the other end of that: the same subject, measured from a tree that runs. It covers the
+24 pages, the 179 route registrations, the 50 tables and 2 views, the 40-step nightly run, the admin
+console, the nine workflows and the tests, and it names in section 19 what it still does not cover. The
+one thing it deliberately keeps apart from all of that is the plan itself, in section 18 - because a
+document that mixes what was drawn with what was built makes a reader treat a promise as a fact.
+
 ## What changed since V12
 
 V12 read the system at `740dc1bb` on 22 December: 49 tables, 2 views, 70 migrations, 169 endpoints,
@@ -104,6 +125,7 @@ Everything else that changed is not schema, and each one is recorded where it be
 | [18](#18-planned-and-not-built) | designed, not shipped |
 | [19](#19-what-is-not-covered-yet) | the gaps, named |
 | [20](#20-how-the-numbers-were-made) | every figure, and the command that produces it |
+| [21](#21-what-the-tree-does-not-say-for-itself) | the rules, the envelope, the caps and the identity check that are true but not visible in the code |
 
 ## The diagrams
 
@@ -1293,3 +1315,147 @@ matches its source can be detected rather than trusted.
 ---
 
 [Previous: V12](../v12-2026-12-22-whole-system/README.md) | [All versions](../README.md)
+
+## 21. What the tree does not say for itself
+
+Sections 1 to 17 can be read out of the code. This section holds the things that are true, are load
+bearing, and are written down only in a rule, a comment, a generated document or a workflow - the parts
+a reader of the code would have to reconstruct. Every claim names the file it came from and the date it
+was read (`origin/main` at `501f34d`, 24 December 2026).
+
+### 21.1 The failure envelope
+
+Every refusal, from every layer, answers with one shape, defined in `backend/lib/failures.js` and
+described in `docs/reference/failures.md` (which is generated from that module by
+`scripts/ci/render-failures-doc.js`, and held to it by `tests/failure-catalogue.test.js`).
+
+| Key | What it is |
+| --- | --- |
+| `success` | always `false`, so a client can test one thing before reading anything else |
+| `status` | the HTTP status, repeated in the body so a log line or a cached body still carries it |
+| `code` | the stable machine code; this is what a client branches on |
+| `error`, `message` | the same sentence under both names, because the frontend reads the older one |
+| `fix` | what to do about it: the caller's action for a 4xx, the operator's for a 5xx |
+| `source` | the module that raised it, repo-relative, with no line number |
+| `path` | the request path that failed |
+
+A failure may carry more keys when it has more to say (`retryAfter` on a 429, `schema` and `hint` when
+the schema is behind, `driver` with the driver's own code, `field` where one field is at fault), and
+those are additions, never replacements. An answer never carries a stack, a line number, an absolute
+path, a SQL statement, another account's row, or a driver's own sentence: the stack goes to the server
+log and the answer says which failure it is and where in the code it lives.
+
+The rule that makes it useful: one code per meaning. `AUTH_REQUIRED` and `AUTH_SESSION_EXPIRED` are
+both 401 and are different failures with different repairs, and no two codes share a sentence.
+
+### 21.2 The numbers written by more than one pass
+
+Section 16 lists the values two *writers* produce today. `docs/project/number-writers.md` records a
+narrower and older version of the same fault: one slot on a page painted by two passes, a fast one from
+`counts.json` and a slow one that recomputes the figure once the big files land. That is how the header
+band came to show 10,080 courses and then 10,241 a few seconds later on 9 December 2026. The document is
+dated (its figures are the ones at `08dca48`) and says so in its own first paragraph; where it and
+`counts.json` disagree, the file is right.
+
+The internship count is the worked example of why this document names a file and a date for every
+figure, and there are three of them in the tree at this commit:
+
+| Figure | Where it is | What it is |
+| --- | --- | --- |
+| 307 | `frontend/data/counts.json` (`internships`), `docs/project/DATA_RUN_REPORT.md` | the shipped internship rows |
+| 318 | `docs/project/demo-script.md`, twice | the figure read off the deployed build on 15 December |
+| 301 | `frontend/data/run-report.json` | the figure the last recorded run wrote |
+
+None of the three is wrong: they count different things at different moments, and only the first is the
+shipped count. A document that prints "the internships" without naming which of the three it means is
+the reason this repository has held three different answers.
+
+### 21.3 What each workflow proves
+
+A workflow is a claim with a runner attached. Nine of them, and the claim each one backs:
+
+| Workflow | The claim it proves |
+| --- | --- |
+| `ci.yml` | the tree passes its own standards: code style, the security audit, the browser suites, the node suite, the data path, the migration manifest, full-mode boot |
+| `deploy.yml` | the frontend that reached Pages is the frontend at that commit, with its data counts verified and its asset versions stamped |
+| `daily-catalog-sync.yml` | the catalogue a visitor sees was fetched, gated, seeded, exported, derived, guarded and committed in one run, or nothing was committed |
+| `page-verify.yml` | every page loads in a real browser |
+| `stack-smoke.yml` | the compose stack comes up, both databases answer health, and the seeded counts are the ones the pages print |
+| `commit-identity.yml` | no commit is authored or committed by an address no account stands behind |
+| `check-status.yml` | the check results a console reads were recorded by a run that had finished, not by one still in flight |
+| `team-metrics.yml` | the team metrics document is what the repository produces |
+| `sprint-monitor.yml` | the sprint monitor ran that day |
+
+Two of these exist because the claim was false when they were written: `check-status.yml` because the
+status job pushed to main while the run that produced the answer was still in flight, cancelling
+itself; `commit-identity.yml` because thirty commits on 22 December were authored
+`agent@huntyourtrack.local`, `dev@huntyourtrack.local` and `agent@local`, and a `.mailmap` had made them
+print as the owner while the commit objects stayed wrong.
+
+### 21.4 The commit identity rule, and the merge case
+
+The allow-list is an address list, not a name list, and it lives in `.github/workflows/commit-identity.yml`.
+Three things about it are not obvious from reading it:
+
+- **`noreply@github.com` is allowed on purpose.** GitHub writes that address as the *author* of every
+  merge commit made through the API - 112 of the 1,233 merges on main at the time the rule was written -
+  with its own noreply address as committer. Removing it would refuse every merge made from the browser.
+- **The comparison is case-insensitive on purpose.** GitHub writes its noreply address in a fixed case,
+  so a check comparing the whole string refuses a commit that is correct.
+- **The personal addresses are on the list beside the account address**, because the owner commits from
+  more than one machine.
+
+The rule the check enforces is therefore narrower than "one identity": it is "an identity the repository
+recognises", and the comment in the workflow says which of the entries exist for a mechanical reason
+rather than an identity one.
+
+### 21.5 The single-root administrator
+
+A platform has one head administrator, and the schema says so: `uq_accounts_single_root` is a unique
+index over `is_root` (see `backend/seed/create-admin.js`, which quotes it). The consequences are
+practical and are not visible in any page:
+
+- a fresh stack creates its head on first boot only when the database holds no root at all;
+- a second seeded administrator answers to the first rather than becoming a second head, and
+  `backend/seed/test-accounts.js` prints that as a note when it happens;
+- headship moves by transfer (`admin_head_transfers`), which is why that table exists at all rather than
+  the root flag being editable in place.
+
+### 21.6 The floor, and the tolerance the file says it does not have
+
+`database/registry/data-floor.json` opens with: "There is no tolerance: the floor is the count, so a run
+that loses a row fails". The script that reads it does not behave that way any more.
+`scripts/ci/data-floor.js --no-loss` allows the larger of 25 rows and 2 percent, and prints the
+shortfall every run whether it continues or not, because on 23 December run 49 fetched 34,444 courses
+against a floor of 34,454 - ten rows - and the night stopped before the catalogue could be written.
+`--exact` still refuses any movement, and that is the comparison that runs on a committed tree.
+
+So the file's own sentence and the script's behaviour disagree, and the disagreement is the fix: the
+record's note was written when the only comparison was exact. **This is unestablished in the tree**: no
+document says which of the two sentences is authoritative for a reader, and this document does not
+choose. What is measured: the file's floors, the script's two modes, and the run that prompted the
+change.
+
+The per-board cap is the other half of that trade and it is a different thing: a board that returns more
+postings than the run keeps has the rest dropped, and `scripts/ci/run-report.js` prints the number
+dropped "because the cap is a choice, not a failure". If "the file cap" means a cap on the number of
+files rather than on the rows from a board, this document has not found it and says so.
+
+### 21.7 The deploy path filter, and what lands without a deploy
+
+`deploy.yml` triggers on a push to main touching `frontend/**`, `database/**` or the workflow file
+itself. A commit that touches only `scripts/`, `backend/`, `tests/` or `docs/` therefore merges green
+and does not deploy. That is correct for most of them - nothing a visitor loads changed - and it is
+wrong for one class of them: a script that rewrites a shipped file without touching `frontend/**` would
+land without a deploy. The workflow's own comment records the case that made this deliberate: the site
+reads the shipped JSON out of `database/`, so a data-only commit must redeploy, and it is listed for
+that reason.
+
+### 21.8 What this section could not establish
+
+- **The link-check age rule.** No file in the tree at this commit states an age after which a link
+  verdict is treated as stale, and the two link-health passes carry no such rule. What they do carry is
+  recorded in section 16, entry 7 and section 17. If a rule exists it is not in the tree, and this
+  document does not invent one.
+- **"The file cap".** Described above as the per-board cap, which is the only cap the tree names. If it
+  means something else, it is unestablished here.
