@@ -110,7 +110,11 @@ test(`[${LANE}] a write that does not land says so instead of claiming the accou
     const el = document.querySelector('#sf-figures');
     return el ? (el as HTMLElement).innerText : '';
   });
-  expect(kept).toContain('In this browser');
+  /* The tile's own words for a plan the account does not hold, measured on this tree after a
+     forced 500: "Saved This browser only Not on your account yet." The older caption this line
+     quoted ("In this browser") is gone from the surface, and the page was telling the truth all
+     along - the write failed on purpose and the status said so. */
+  expect(kept).toContain('This browser only');
 });
 
 test(`[${LANE}] the page does not explain itself above the band`, async ({ page }) => {

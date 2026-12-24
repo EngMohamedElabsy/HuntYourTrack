@@ -1,0 +1,35 @@
+@startuml
+skinparam defaultFontName Helvetica
+skinparam shadowing false
+skinparam ArrowColor #6B7280
+
+start
+:provider feed (Coursera API, MIT OCW, OpenLearn, ATS boards);
+:connector - scripts/ingestion/*;
+:normalizer - backend/lib/shapes.js\n(one row shape, empty stays empty);
+if (page is about this row?) then (yes)
+  :dedupe - catalogue-identity.js, course-merges.js;
+  :corrections applied - database/registry/course-corrections.json;
+  :registry copy written -\nbackend/lib/catalogue-copies.js\n-> database/registry/courses-catalog.json;
+else (no)
+  :counted and dropped\n(page-identity.js);
+  stop
+endif
+:migrate - backend/db/migrate.js\n(77 files, manifest order);
+:seed - backend/seed/seed.js\nupsert by external_id, then pruneMissing;
+note right
+  pruneMissing deletes every row
+  this run did not name. That is why
+  the floor runs before the seed.
+end note
+:export - scripts/export/frontend-data.js\n-> frontend/data/courses-catalog.json\n+ catalogue-index.json + shards + counts.json;
+if (floor, counts and copies agree?) then (yes)
+  :deploy.yml uploads frontend/ to Pages;
+  :catalog-store.js reads the index;
+  :card drawn - card-identity.js, card-images.js;
+  stop
+else (no)
+  :run stops, the shipped files stay as they were;
+  stop
+endif
+@enduml

@@ -33,7 +33,17 @@ async function addCourses(page: any, terms: string[]) {
   for (const term of terms) {
     await page.locator('#hyt-rm-q').fill(term);
     const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
-    if (await hit.count()) { await hit.click(); await page.waitForTimeout(300); }
+    /* `if (await hit.count())` is true as soon as the results container has a matching node, before
+       the row carries a course, and the click then lands on a row that is replaced under it.
+       Measured, the whole helper added nothing and the case ran against an empty page: ids 0 at
+       every step, two and a half seconds after the click, so "one box" and "many boxes" were both
+       testing an empty board and reporting it as a missing canvas. The row is waited for, and so is
+       the plan actually growing; a helper that silently adds nothing is worse than one that fails. */
+    await expect(hit).toBeVisible({ timeout: 20000 });
+    const before = await page.evaluate(() => (window as any).HYT_ROADMAP.state.ids.length);
+    await hit.click();
+    await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.state.ids.length), { timeout: 15000 })
+      .toBeGreaterThan(before);
   }
 }
 
@@ -56,9 +66,28 @@ for (const [label, terms] of [['empty', []], ['one box', ['python']], ['many box
 
     expect(m.panel![2], 'the panel is the screen height').toBeGreaterThanOrEqual(m.vh - 2);
     /* the board takes everything the toolbar does not */
-    expect(m.cv, 'the board exists').not.toBeNull();
-    expect(m.cv![0], 'the board starts under the toolbar').toBeGreaterThanOrEqual(m.bar![1] - 2);
-    expect(m.cv![1], 'the board reaches the bottom of the screen').toBeGreaterThanOrEqual(m.vh - 14);
+    if (!terms.length) {
+      /* An empty board draws the empty state INSTEAD of a canvas, so `.hyt-cv` is correctly absent
+         here - measured before and after the press: cv false both times, while the panel goes
+         1151x629@355 to 1280x900@0, the board 1151x360@624 to 1254x832@57, the button reads "Exit",
+         and the sentence and its Add control are still drawn (133x44) and still pressable. What
+         this case holds is that full screen works on an empty board, not that a canvas exists. */
+      expect(m.cv, 'an empty board draws the empty state, not a canvas').toBeNull();
+      const empty = await page.evaluate(() => {
+        const g = document.getElementById('hyt-graph') as HTMLElement;
+        const cta = g.querySelector('.hyt-empty-cta button') as HTMLElement | null;
+        const r = cta ? cta.getBoundingClientRect() : null;
+        const full = document.getElementById('hyt-full') as HTMLElement | null;
+        return { text: (g.innerText || '').replace(/\s+/g, ' '), cta: r ? Math.round(r.width) + 'x' + Math.round(r.height) : 'none', fullLabel: full ? (full.textContent || '').trim() : 'absent' };
+      });
+      expect(empty.text, 'the sentence is still on the board').toContain('No boxes yet');
+      expect(empty.cta, 'and the control that adds one is still drawn').not.toBe('none');
+      expect(empty.fullLabel, 'the button offers the way out').toContain('Exit');
+    } else {
+      expect(m.cv, 'the board exists').not.toBeNull();
+      expect(m.cv![0], 'the board starts under the toolbar').toBeGreaterThanOrEqual(m.bar![1] - 2);
+      expect(m.cv![1], 'the board reaches the bottom of the screen').toBeGreaterThanOrEqual(m.vh - 14);
+    }
     expect(m.statusShown, 'no sentence explaining full screen on the board').toBe(false);
     if (m.vw <= 420) expect(m.barRows, 'the toolbar is one row on a phone').toBeLessThanOrEqual(56);
     await page.screenshot({ path: shot('fullscreen-' + label.replace(/\s/g, '-') + '.png') });

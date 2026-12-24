@@ -286,3 +286,40 @@ not.
 - `blue-origin` - www.blueorigin.com (the provider site answered 429)
 - `hashicorp` - hashicorp.com (the provider site answered 429)
 
+
+## 24 December, second pass: the gate was the fault
+
+The first pass refused any candidate under a fixed 380 px. That number has nothing to do with the
+slot a mark is drawn in. Measured in a browser on the record page at ratio 3: the hero's mark box is
+300 x 46 CSS at a 390 px viewport and 460 x 64 CSS from 768 px up, so the box asks for up to 900
+device pixels on a phone and 1380 on a desktop, and a 200 px file is twice the resolution of a 96 px
+one even though neither reaches 380. Sixty-one providers were refused by that number alone.
+
+The gate now scores a candidate against what its own box asks for:
+`target = min(192, aspect x 46) x 3`, `score = width / target`, and a candidate is taken when it
+scores higher than the file we hold and passes the same-artwork check (blurred 32x32 ink
+correlation >= 0.78, ink-mask IoU >= 0.55, aspect within 10%). `scripts/logos/wordmark-gate.py`
+is that rule. A vector is not exempt: it is rasterised, trimmed and put through the same check.
+
+Eight providers were taken on 24 December, every one scored against the file it replaces:
+
+| provider | was | now | kind | width | shape | source |
+| --- | --- | --- | --- | --- | --- | --- |
+| SANS Institute | `sans-institute.png` (48 px) | `sans-institute-wordmark.png` | PNG | 96 px | corr 1.0 / iou 0.91 | https://www.sans.org/en-us/icon1.png?2951f2f1b780f8ac |
+| Miyagi University | `miyagi-university.png` (48 px) | `miyagi-university-wordmark.png` | PNG | 626 px | corr 1.0 / iou 0.99 | https://www.myu.ac.jp/packages/main_theme/themes/myu/images/webclip-icon.png |
+| Bank of America | `bank-of-america.png` (96 px) | `bank-of-america-wordmark.png` | PNG | 360 px | corr 0.97 / iou 0.89 | https://www.bankofamerica.com/content/images/ContextualSiteGraphics/Logos/en_US/logos/bac-logo-v2.png |
+| Marmara University | `marmara-university.png` (96 px) | `marmara-university-wordmark.png` | PNG | 368 px | corr 1.0 / iou 0.94 | https://www.marmara.edu.tr/_assets/marmara/custom/images/marmara_universitesi_logo.png?v=1.1 |
+| University of Brighton | `university-of-brighton.png` (192 px) | `university-of-brighton-wordmark.png` | PNG | 2362 px | corr 1.0 / iou 0.95 | http://www.brighton.ac.uk/_design/img/uob-logo-black.webp |
+| IKEA | `ikea.jpg` (96 px) | `ikea-wordmark.svg` | SVG | vector px | corr 0.99 / iou 0.98 | https://www.ikea.com/global/assets/logos/brand/ikea.svg |
+| Hunter College | `hunter-college.jpg` (96 px) | `hunter-college-wordmark.svg` | SVG | vector px | corr 1.0 / iou 0.93 | https://hunter.cuny.edu/assets/hunter-cuny-logo.v2.svg |
+| Heilbronn University of Applied Sciences | `heilbronn-university-of-applied-sciences.jpg` (96 px) | `heilbronn-university-of-applied-sciences-wordmark.png` | PNG | 500 px | corr 1.0 / iou 0.92 | http://www.hs-heilbronn.de/assets/logo_color_de.1d2df2ddaca26921d4f3.png |
+
+One candidate was refused after passing the gate: `sinai-university`, whose only larger file on
+su.edu.eg is `cropped-arish-logo-270x270.png`. Sinai University is in Arish, but "Arish" is also
+another university's name and the score cannot read a seal. It stays refused until a person says
+which institution the seal belongs to.
+
+The measured ceiling, so the next lane does not expect more: of the 101 rows judged (61 refused by
+the 380 px gate, plus 58 `.jpg` files the first pass never looked at), 8 passed. Most provider pages
+carry a different lockup, the symbol alone, or nothing bigger - the enumeration was not what was
+missing, the files are.

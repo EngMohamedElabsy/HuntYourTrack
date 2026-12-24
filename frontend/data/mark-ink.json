@@ -3,10 +3,10 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1758,
+  "dark": 1760,
   "light": 10,
   "blank": 0,
-  "unmeasured": 272
+  "unmeasured": 270
  },
  "byFile": {
   "28digital-official.png": {
@@ -956,11 +956,11 @@
    "dark": 18.88,
    "ink": 0.744
   },
-  "bank-of-america.png": {
+  "bank-of-america-wordmark.png": {
    "kind": "dark",
-   "white": 16.11,
-   "dark": 4.93,
-   "ink": 0.438
+   "white": 14.8,
+   "dark": 4.87,
+   "ink": 0.273
   },
   "barclays.png": {
    "kind": "dark",
@@ -3371,9 +3371,11 @@
    "kind": "unmeasured",
    "why": "svg states no colour it draws with"
   },
-  "heilbronn-university-of-applied-sciences.jpg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+  "heilbronn-university-of-applied-sciences-wordmark.png": {
+   "kind": "dark",
+   "white": 20.18,
+   "dark": 1.62,
+   "ink": 0.257
   },
   "hellenic-mediterranean-university.png": {
    "kind": "dark",
@@ -3556,9 +3558,12 @@
    "dark": 18.88,
    "ink": 0.785
   },
-  "hunter-college.jpg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+  "hunter-college-wordmark.svg": {
+   "kind": "dark",
+   "white": 9.33,
+   "dark": 2.02,
+   "ink": 0.01,
+   "source": "svg"
   },
   "hyogo-university-of-teacher-education.png": {
    "kind": "dark",
@@ -3651,9 +3656,12 @@
    "ink": 0.01,
    "source": "svg"
   },
-  "ikea.jpg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+  "ikea-wordmark.svg": {
+   "kind": "dark",
+   "white": 7.18,
+   "dark": 13.83,
+   "ink": 0.01,
+   "source": "svg"
   },
   "illinois-institute-of-technology.png": {
    "kind": "dark",
@@ -4930,11 +4938,11 @@
    "dark": 18.88,
    "ink": 0.798
   },
-  "marmara-university.png": {
+  "marmara-university-wordmark.png": {
    "kind": "dark",
-   "white": 17.93,
+   "white": 19.9,
    "dark": 18.88,
-   "ink": 0.442
+   "ink": 0.35
   },
   "marriott-international.png": {
    "kind": "dark",
@@ -5209,7 +5217,7 @@
    "dark": 17.58,
    "ink": 0.452
   },
-  "miyagi-university.png": {
+  "miyagi-university-wordmark.png": {
    "kind": "dark",
    "white": 20.4,
    "dark": 18.88,
@@ -7116,11 +7124,11 @@
    "dark": 3.01,
    "ink": 0.484
   },
-  "sans-institute.png": {
+  "sans-institute-wordmark.png": {
    "kind": "dark",
-   "white": 9.42,
-   "dark": 2.53,
-   "ink": 0.318
+   "white": 9.81,
+   "dark": 2.59,
+   "ink": 0.259
   },
   "sap-wordmark.svg": {
    "kind": "dark",
@@ -9399,11 +9407,9 @@
    "dark": 18.88,
    "ink": 1
   },
-  "university-of-brighton.png": {
-   "kind": "dark",
-   "white": 17.4,
-   "dark": 1.27,
-   "ink": 0.184
+  "university-of-brighton-wordmark.png": {
+   "kind": "unmeasured",
+   "why": "not a png"
   },
   "university-of-bristol-official.png": {
    "kind": "dark",

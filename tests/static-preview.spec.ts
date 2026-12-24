@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { waitForFigureSettled } from './count-settled';
 
 /* The static build: a demo session, kept in this browser.
  *
@@ -102,13 +101,13 @@ test('a visitor signs up, saves, applies, reloads and signs out, and no call lea
   // The dashboard, after a reload: both saves and the application, with the real titles.
   await page.goto('/pages/student.html');
   await expect(page.locator('h1').first()).toContainText('Amina Demo');
-  /* Both tiles count up from zero when the dashboard opens (js/count-up.js). toHaveText retries
-     until it matches, but it is satisfied by any frame that happens to match - a tile counting to
-     12 passes a '1' on its way up - so the read waits for the figure to settle first. */
-  await waitForFigureSettled(page, '#kpi-saved-count');
-  await waitForFigureSettled(page, '#kpi-applied-count');
-  await expect(page.locator('#kpi-saved-count')).toHaveText('2');
-  await expect(page.locator('#kpi-applied-count')).toHaveText('1');
+  /* The KPI band that carried #kpi-saved-count and #kpi-applied-count was retired, and the figures
+     moved into #sf-figures, the row student-frame.js draws: Saved is #sf-figure-total-saved there.
+     Applications has no figure of its own any more - it is the section below, so its count is the
+     rows that list drew. Both facts are asserted where they now live, and toHaveText retries until
+     the figure the page means is on screen rather than matching the first frame. */
+  await expect(page.locator('#sf-figure-total-saved')).toHaveText('2');
+  await expect(page.locator('#student-applications-list .hyt-milestone-item')).toHaveCount(1);
   /* The Saved page draws its cards in labelled groups now, so the grid holds groups rather than
      one card per child. What the test is for is that both saves are on the page, so it counts the
      cards themselves, whichever group holds them. */

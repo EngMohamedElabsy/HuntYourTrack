@@ -1,0 +1,36 @@
+@startuml
+skinparam defaultFontName Helvetica
+skinparam shadowing false
+skinparam ArrowColor #6B7280
+
+actor student
+participant "pages/cv-match.html" as page
+participant "POST /api/v1/cv/analyze\nbackend/cv/router.js" as route
+participant "cv/text.js" as text
+participant "cv/source.js" as source
+participant "cv/match.js" as match
+participant "cv/analyse.js" as analyse
+database "frontend/data\nskill vocabulary, catalogue" as data
+
+student -> page : chooses a PDF, a DOCX, or the sample
+page -> route : multipart upload (MAX_BYTES)
+route -> text : extract and normalise
+text --> route : plain text
+route -> source : load the rows the match runs against
+source -> data : courses, internships, jobs, skills
+data --> source : rows
+source --> route : rows
+route -> match : score the text
+match --> route : matched skills, gaps
+route -> analyse : build the report
+analyse --> route : skills found, skills missing, postings that fit
+route --> page : JSON
+page --> student : the report, drawn by cv-match.js
+note right of route
+  Deterministic: the same text
+  gives the same report.
+  POST /cv/generate is the only
+  route that may call a model,
+  and only with GEMINI_API_KEY.
+end note
+@enduml

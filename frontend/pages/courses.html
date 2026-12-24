@@ -1095,10 +1095,26 @@
                        at a part of it. */
                     const narrowed = filteredCourses.length !== pool.length;
                     if (narrowed) {
+                        /* His words of 24 December: the line read as a sentence - "Showing 24 of
+                           34,896 records in 14 groups - 34,454 catalogue courses + 442 added by
+                           admin" - and he asked for the figures as numbers, simple and scannable.
+                           The sentence is still the line's title and its accessible text; what the
+                           eye is given is four figures with two or three words beside each, and the
+                           two parts are the ones counts.json now carries by name: catalogueCourses
+                           and handAddedCourses, rather than a sentence that adds two sets in words.
+                           A part the file does not carry is not printed as a zero. */
                         const listSentence = `Showing ${fmtN(drawn)} of ${countOf(total, 'matching record', 'matching records')}`
                             + recordPartsLine + groupPart;
-                        publishCatalogueCount(listSentence,
-                            [{ v: fmtN(drawn), l: 'shown' }, { v: fmtN(total), l: 'matching' }], '');
+                        /* Every figure on this line describes the list the reader is looking at.
+                           The whole-catalogue figures counts.json carries belong beside an unfiltered
+                           list; beside "24 shown" they are a number about another list sitting next
+                           to a number about this one, which is the fault this row exists to kill. So
+                           the parts here are the filtered parts - the same two the sentence names -
+                           and the sentence keeps the whole claim as the line's title. */
+                        const listFigures = [{ v: fmtN(drawn), l: 'shown' }, { v: fmtN(total), l: 'matching' }];
+                        if (shownBase > 0) listFigures.push({ v: fmtN(shownBase), l: 'catalogue courses' });
+                        if (shownHand > 0) listFigures.push({ v: fmtN(shownHand), l: 'added by admin' });
+                        publishCatalogueCount(listSentence, listFigures, '');
                     } else {
                         publishCatalogueCount(siteWords.join(' \u00b7 '), siteFigures, '');
                     }

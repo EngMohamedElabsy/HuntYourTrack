@@ -289,9 +289,20 @@ npm run seed
 npm start
 ```
 
-`npm start` prints the seats it added. The four demo accounts are `student@huntyourtrack.local`,
-`employer@huntyourtrack.local`, `provider@huntyourtrack.local` and `admin@huntyourtrack.local`, and
-their password is the `DEMO_PASSWORD` line in the file you copied.
+`npm start` prints the seats it added. The four demo accounts, with the password you sign in with:
+
+| Seat | Address | Password | What it opens |
+| --- | --- | --- | --- |
+| Student | `student@huntyourtrack.local` | `HuntYourTrack2026!` | the dashboard, saved items, applications, the roadmap |
+| Employer | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | the posting board, applicants, the approval queue |
+| Provider | `provider@huntyourtrack.local` | `HuntYourTrack2026!` | Coursera's catalogue, bound to that seat |
+| Admin | `admin@demo.huntyourtrack.local` | `DemoAdmin2026!` | the console: approvals, reports, users, the catalogue, the numbers |
+
+These are the demo dataset's seats and nothing else signs in with them: the seed rewrites the
+catalogue, so a demo account is a seat on demo data rather than an account on your own. The password
+is in the repository because the deployed demo prints the same credentials in its banner to every
+visitor. To use your own, set `DEMO_PASSWORD` in the file you copied before the first seed - a seat
+created with the default keeps the hash it was created with.
 
 Full mode waits for both databases and names the missing one instead of serving the shipped dataset. If it stops with `something is listening at 127.0.0.1:3306 ... and closed the connection without answering as MySQL`, the port is being answered by something that is not the database, which on a laptop is a proxy or VPN capturing loopback traffic or a Docker port publish with no container behind it: [docs/reference/local-proxy-and-the-database-port.md](docs/reference/local-proxy-and-the-database-port.md) has the port check and the exclusion for both.
 
@@ -339,7 +350,11 @@ npm run test:lite  # the suite that needs no database
 ```
 
 The files are listed in [tests/test-list.txt](tests/test-list.txt). The database suites write rows and
-use their own two databases, `huntyourtrack_test` and `huntyourtrack_test_catalog`. 121 Playwright specs
+use their own two databases, `huntyourtrack_test` and `huntyourtrack_test_catalog`.
+
+The data checks parse the whole catalogue, so they want about a gigabyte of free memory: on a smaller
+machine the kernel kills the run (exit 137) before any check can fail, and `npm run test:lite` is the
+suite for a box that size. 121 Playwright specs
 run at two viewports, and `scripts/ci/verify-pages.js` walks every page in headless Chrome.
 
 ## Deploy
@@ -351,9 +366,16 @@ which is the catalogue without an account surface. Nine workflows in total.
 
 ## Docs
 
-102 Markdown documents in [docs/](docs/README.md), starting at [docs/README.md](docs/README.md). The
-architecture is seven files, with every diagram kept as a PlantUML source beside its SVG, PNG and
-vector PDF, and a check that compares each source with what was last rendered.
+105 Markdown documents in [docs/](docs/README.md), starting at [docs/README.md](docs/README.md). The
+architecture is seven files plus [fourteen versions](docs/architecture/versions/README.md), with every
+diagram kept as a PlantUML source beside its SVG, PNG and vector PDF, and a check that compares each
+source with what was last rendered. The current whole-system record is
+[V13](docs/architecture/versions/v13-2026-12-24-whole-system/README.md).
+
+The design record is [docs/design/](docs/design/README.md): [the whole design by
+version](docs/design/ui-ux-by-version.md) with the pictures inside it, [the element inventory per
+screen](docs/design/figma-element-inventory.md), and [the version folders](docs/design/versions/README.md)
+of the Figma designs drawn before the build and the captures taken from it.
 
 ## Licence
 

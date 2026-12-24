@@ -1,6 +1,6 @@
 # HuntYourTrack architecture
 
-Architecture is the parent here, and the schema is what it is written around. Below are the thirteen
+Architecture is the parent here, and the schema is what it is written around. Below are the fourteen
 versions of it, oldest first, one folder each, named with the version and its date.
 
 Read in this order and you walk the database from a sketch in October to 49 tables in December. V12 is
@@ -93,6 +93,19 @@ no schema yet | no issue, no SQL | commit `ad566b34`
 One table added since V11 - `student_skills` - and seven column migrations. The document is the whole
 system as it stands at `740dc1bb`: 24 pages, 169 endpoints, 70 migrations, the nightly run, the admin
 console, the seven workflows and the tests, with the gaps named rather than left out.
+
+### V13 - The whole system, re-measured &nbsp; <sub>24 Dec 2026</sub>
+
+50 tables, 2 views, 594 columns, 56 foreign-key columns, 77 migrations | commit `561bbb49`
+
+[Open V13](v13-2026-12-24-whole-system/README.md) | [ERD PDF](v13-2026-12-24-whole-system/v13-erd.pdf) | [the system map](v13-2026-12-24-whole-system/v13-system-map.pdf)
+
+One table added since V12 - `for_you_renders` - and seven migrations. The document is the whole system
+as it stands at `561bbb49`: 24 pages, 179 route registrations, 77 migrations, the nightly run's 40
+steps, the admin console, the nine workflows and the tests, with the three flows that matter most, a
+register of the values that have two writers, a register of what each check catches and misses, and a
+separate section for what is planned rather than built. Every number in it was re-measured at that
+commit; nothing is carried over from V12.
 
 ## How a version was decided
 

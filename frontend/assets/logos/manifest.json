@@ -1072,10 +1072,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "bank-of-america": {
-   "file": "bank-of-america.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 9
+   "file": "bank-of-america-wordmark.png",
+   "source": "https://www.bankofamerica.com/content/images/ContextualSiteGraphics/Logos/en_US/logos/bac-logo-v2.png",
+   "width": 360,
+   "height": 36,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark half moved from the bank-of-america.png raster (96 px) to bank-of-america-wordmark.png (360), fetched from https://www.bankofamerica.com/content/images/ContextualSiteGraphics/Logos/en_US/logos/bac-logo-v2.png on 2026-12-24; same lockup, same colours, shape score 0.97"
   },
   "barclays": {
    "file": "barclays.png",
@@ -3835,10 +3838,13 @@
    "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "heilbronn-university-of-applied-sciences": {
-   "file": "heilbronn-university-of-applied-sciences.jpg",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 32
+   "file": "heilbronn-university-of-applied-sciences-wordmark.png",
+   "source": "http://www.hs-heilbronn.de/assets/logo_color_de.1d2df2ddaca26921d4f3.png",
+   "width": 500,
+   "height": 166,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark half moved from the heilbronn-university-of-applied-sciences.jpg raster (96 px) to heilbronn-university-of-applied-sciences-wordmark.png (500), fetched from http://www.hs-heilbronn.de/assets/logo_color_de.1d2df2ddaca26921d4f3.png on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "hellenic-mediterranean-university": {
    "file": "hellenic-mediterranean-university.png",
@@ -4052,10 +4058,13 @@
    "height": 96
   },
   "hunter-college": {
-   "file": "hunter-college.jpg",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 26
+   "file": "hunter-college-wordmark.svg",
+   "source": "https://hunter.cuny.edu/assets/hunter-cuny-logo.v2.svg",
+   "width": 500,
+   "height": 138,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark half moved from the hunter-college.jpg raster (96 px) to hunter-college-wordmark.svg (vector), fetched from https://hunter.cuny.edu/assets/hunter-cuny-logo.v2.svg on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "hyogo-university-of-teacher-education": {
    "file": "hyogo-university-of-teacher-education.png",
@@ -4145,10 +4154,13 @@
    "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "ikea": {
-   "file": "ikea.jpg",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 38
+   "file": "ikea-wordmark.svg",
+   "source": "https://www.ikea.com/global/assets/logos/brand/ikea.svg",
+   "width": 98,
+   "height": 40,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark half moved from the ikea.jpg raster (96 px) to ikea-wordmark.svg (vector), fetched from https://www.ikea.com/global/assets/logos/brand/ikea.svg on 2026-12-24; same lockup, same colours, shape score 0.99"
   },
   "illinois-institute-of-technology": {
    "file": "illinois-institute-of-technology.png",
@@ -5602,10 +5614,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "marmara-university": {
-   "file": "marmara-university.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 30
+   "file": "marmara-university-wordmark.png",
+   "source": "https://www.marmara.edu.tr/_assets/marmara/custom/images/marmara_universitesi_logo.png?v=1.1",
+   "width": 368,
+   "height": 115,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark half moved from the marmara-university.png raster (96 px) to marmara-university-wordmark.png (368), fetched from https://www.marmara.edu.tr/_assets/marmara/custom/images/marmara_universitesi_logo.png?v=1.1 on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "marriott-international": {
    "file": "marriott-international.png",
@@ -5910,10 +5925,13 @@
    "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "miyagi-university": {
-   "file": "miyagi-university.png",
-   "source": "repo:pre-existing",
-   "width": 48,
-   "height": 48
+   "file": "miyagi-university-wordmark.png",
+   "source": "https://www.myu.ac.jp/packages/main_theme/themes/myu/images/webclip-icon.png",
+   "width": 626,
+   "height": 626,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark half moved from the miyagi-university.png raster (48 px) to miyagi-university-wordmark.png (626), fetched from https://www.myu.ac.jp/packages/main_theme/themes/myu/images/webclip-icon.png on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "miyagi-university-of-education": {
    "file": "miyagi-university-of-education.png",
@@ -8101,10 +8119,13 @@
    "height": 25
   },
   "sans-institute": {
-   "file": "sans-institute.png",
-   "source": "repo:pre-existing",
-   "width": 48,
-   "height": 48
+   "file": "sans-institute-wordmark.png",
+   "source": "https://www.sans.org/en-us/icon1.png?2951f2f1b780f8ac",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark half moved from the sans-institute.png raster (48 px) to sans-institute-wordmark.png (96), fetched from https://www.sans.org/en-us/icon1.png?2951f2f1b780f8ac on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "sap": {
    "file": "sap-wordmark.svg",
@@ -10717,11 +10738,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "university-of-brighton": {
-   "file": "university-of-brighton.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 45,
-   "attributionChanges": "; redrawn from the same source at 192x45 (was 96x22)"
+   "file": "university-of-brighton-wordmark.png",
+   "source": "http://www.brighton.ac.uk/_design/img/uob-logo-black.webp",
+   "width": 2362,
+   "height": 559,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark half moved from the university-of-brighton.png raster (192 px) to university-of-brighton-wordmark.png (2362), fetched from http://www.brighton.ac.uk/_design/img/uob-logo-black.webp on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "university-of-bristol": {
    "file": "university-of-bristol-official.png",

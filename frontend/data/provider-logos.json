@@ -146,7 +146,7 @@
   "spotify": "spotify.png",
   "intel": "intel.png",
   "state university of minas gerais": "state-university-of-minas-gerais.png",
-  "ikea": "ikea.jpg",
+  "ikea": "ikea-wordmark.svg",
   "princeton university": "princeton-university.png",
   "pontifícia universidade católica de minas gerais": "pontif-cia-universidade-cat-lica-de-minas-gerais.png",
   "huawei": "huawei.png",
@@ -220,7 +220,7 @@
   "hsbc": "hsbc-wordmark.svg",
   "university of bonn": "university-of-bonn-wordmark.svg",
   "university of buenos aires": "university-of-buenos-aires.png",
-  "bank of america": "bank-of-america.png",
+  "bank of america": "bank-of-america-wordmark.png",
   "moodle": "moodle.png",
   "samsung electronics": "samsung-electronics.png",
   "taras shevchenko national university of kyiv": "taras-shevchenko-national-university-of-kyiv.png",
@@ -409,7 +409,7 @@
   "hokkaido university": "hokkaido-university.png",
   "king saud university": "king-saud-university.png",
   "kyushu university": "kyushu-university.png",
-  "marmara university": "marmara-university.png",
+  "marmara university": "marmara-university-wordmark.png",
   "national university of kyiv-mohyla academy": "national-university-of-kyiv-mohyla-academy.png",
   "odesa university": "odesa-university.png",
   "stony brook university": "stony-brook-university.png",
@@ -561,7 +561,7 @@
   "s&p global": "s-and-p-global.png",
   "skanska": "skanska.png",
   "university of akureyri": "university-of-akureyri-wordmark.svg",
-  "university of brighton": "university-of-brighton.png",
+  "university of brighton": "university-of-brighton-wordmark.png",
   "university of orléans": "university-of-orl-ans.png",
   "university of waikato": "university-of-waikato.jpg",
   "university toulouse - jean jaurès": "university-toulouse-jean-jaur-s.png",
@@ -611,7 +611,7 @@
   "university of the balearic islands": "university-of-the-balearic-islands.png",
   "bates college": "bates-college.png",
   "hacettepe university": "hacettepe-university.png",
-  "hunter college": "hunter-college.jpg",
+  "hunter college": "hunter-college-wordmark.svg",
   "james madison university": "james-madison-university.png",
   "kddi": "kddi.png",
   "krakow university of economics": "krakow-university-of-economics.png",
@@ -1111,7 +1111,7 @@
   "gombe state university": "gombe-state-university.png",
   "gunadarma university": "gunadarma-university.png",
   "hawler medical university": "hawler-medical-university-wordmark.png",
-  "heilbronn university of applied sciences": "heilbronn-university-of-applied-sciences.jpg",
+  "heilbronn university of applied sciences": "heilbronn-university-of-applied-sciences-wordmark.png",
   "hetman petro sahaidachnyi national army academy": "hetman-petro-sahaidachnyi-national-army-academy.png",
   "hirosaki university": "hirosaki-university.png",
   "international hellenic university": "international-hellenic-university.png",
@@ -1138,7 +1138,7 @@
   "qena university": "qena-university.jpg",
   "saba university school of medicine": "saba-university-school-of-medicine.png",
   "saint petersburg state forest technical university": "saint-petersburg-state-forest-technical-university.png",
-  "sans institute": "sans-institute.png",
+  "sans institute": "sans-institute-wordmark.png",
   "saratov state medical university": "saratov-state-medical-university.png",
   "smolensk state university": "smolensk-state-university.jpg",
   "sri venkateswara university": "sri-venkateswara-university.png",
@@ -1219,7 +1219,7 @@
   "masinde muliro university of science and technology": "masinde-muliro-university-of-science-and-technology.png",
   "matsuyama university": "matsuyama-university-wordmark.svg",
   "meio university": "meio-university.png",
-  "miyagi university": "miyagi-university.png",
+  "miyagi university": "miyagi-university-wordmark.png",
   "mongolian national university of medical sciences": "mongolian-national-university-of-medical-sciences.png",
   "moscow university for the humanities": "moscow-university-for-the-humanities.png",
   "mother teresa university in skopje": "mother-teresa-university-in-skopje.png",
@@ -2148,7 +2148,7 @@
   "spotify": "spotify.png",
   "intel": "intel.png",
   "state-university-of-minas-gerais": "state-university-of-minas-gerais.png",
-  "ikea": "ikea.jpg",
+  "ikea": "ikea-wordmark.svg",
   "princeton-university": "princeton-university.png",
   "pontif-cia-universidade-cat-lica-de-minas-gerais": "pontif-cia-universidade-cat-lica-de-minas-gerais.png",
   "huawei": "huawei.png",
@@ -2222,7 +2222,7 @@
   "hsbc": "hsbc-wordmark.svg",
   "university-of-bonn": "university-of-bonn-wordmark.svg",
   "university-of-buenos-aires": "university-of-buenos-aires.png",
-  "bank-of-america": "bank-of-america.png",
+  "bank-of-america": "bank-of-america-wordmark.png",
   "moodle": "moodle.png",
   "samsung-electronics": "samsung-electronics.png",
   "taras-shevchenko-national-university-of-kyiv": "taras-shevchenko-national-university-of-kyiv.png",
@@ -2412,7 +2412,7 @@
   "hokkaido-university": "hokkaido-university.png",
   "king-saud-university": "king-saud-university.png",
   "kyushu-university": "kyushu-university.png",
-  "marmara-university": "marmara-university.png",
+  "marmara-university": "marmara-university-wordmark.png",
   "national-university-of-kyiv-mohyla-academy": "national-university-of-kyiv-mohyla-academy.png",
   "odesa-university": "odesa-university.png",
   "stony-brook-university": "stony-brook-university.png",
@@ -2564,7 +2564,7 @@
   "s-and-p-global": "s-and-p-global.png",
   "skanska": "skanska.png",
   "university-of-akureyri": "university-of-akureyri-wordmark.svg",
-  "university-of-brighton": "university-of-brighton.png",
+  "university-of-brighton": "university-of-brighton-wordmark.png",
   "university-of-orl-ans": "university-of-orl-ans.png",
   "university-of-waikato": "university-of-waikato.jpg",
   "university-toulouse-jean-jaur-s": "university-toulouse-jean-jaur-s.png",
@@ -2615,7 +2615,7 @@
   "university-of-the-balearic-islands": "university-of-the-balearic-islands.png",
   "bates-college": "bates-college.png",
   "hacettepe-university": "hacettepe-university.png",
-  "hunter-college": "hunter-college.jpg",
+  "hunter-college": "hunter-college-wordmark.svg",
   "james-madison-university": "james-madison-university.png",
   "kddi": "kddi.png",
   "krakow-university-of-economics": "krakow-university-of-economics.png",
@@ -3116,7 +3116,7 @@
   "gombe-state-university": "gombe-state-university.png",
   "gunadarma-university": "gunadarma-university.png",
   "hawler-medical-university": "hawler-medical-university-wordmark.png",
-  "heilbronn-university-of-applied-sciences": "heilbronn-university-of-applied-sciences.jpg",
+  "heilbronn-university-of-applied-sciences": "heilbronn-university-of-applied-sciences-wordmark.png",
   "hetman-petro-sahaidachnyi-national-army-academy": "hetman-petro-sahaidachnyi-national-army-academy.png",
   "hirosaki-university": "hirosaki-university.png",
   "international-hellenic-university": "international-hellenic-university.png",
@@ -3143,7 +3143,7 @@
   "qena-university": "qena-university.jpg",
   "saba-university-school-of-medicine": "saba-university-school-of-medicine.png",
   "saint-petersburg-state-forest-technical-university": "saint-petersburg-state-forest-technical-university.png",
-  "sans-institute": "sans-institute.png",
+  "sans-institute": "sans-institute-wordmark.png",
   "saratov-state-medical-university": "saratov-state-medical-university.png",
   "smolensk-state-university": "smolensk-state-university.jpg",
   "sri-venkateswara-university": "sri-venkateswara-university.png",
@@ -3224,7 +3224,7 @@
   "masinde-muliro-university-of-science-and-technology": "masinde-muliro-university-of-science-and-technology.png",
   "matsuyama-university": "matsuyama-university-wordmark.svg",
   "meio-university": "meio-university.png",
-  "miyagi-university": "miyagi-university.png",
+  "miyagi-university": "miyagi-university-wordmark.png",
   "mongolian-national-university-of-medical-sciences": "mongolian-national-university-of-medical-sciences.png",
   "moscow-university-for-the-humanities": "moscow-university-for-the-humanities.png",
   "mother-teresa-university-in-skopje": "mother-teresa-university-in-skopje.png",
@@ -6117,7 +6117,15 @@
   "revolut-wordmark.svg": "wordmark",
   "scandinavian-airlines-wordmark.svg": "wordmark",
   "snyk-wordmark.svg": "wordmark",
-  "vassar-college-wordmark.svg": "wordmark"
+  "vassar-college-wordmark.svg": "wordmark",
+  "sans-institute-wordmark.png": "wordmark",
+  "miyagi-university-wordmark.png": "wordmark",
+  "bank-of-america-wordmark.png": "wordmark",
+  "marmara-university-wordmark.png": "wordmark",
+  "university-of-brighton-wordmark.png": "wordmark",
+  "ikea-wordmark.svg": "wordmark",
+  "hunter-college-wordmark.svg": "wordmark",
+  "heilbronn-university-of-applied-sciences-wordmark.png": "wordmark"
  },
  "pairBySlug": {
   "coursera": {
@@ -6692,7 +6700,7 @@
   },
   "ikea": {
    "symbol": null,
-   "wordmark": "ikea.jpg"
+   "wordmark": "ikea-wordmark.svg"
   },
   "princeton-university": {
    "symbol": "princeton-university.png",
@@ -6988,7 +6996,7 @@
   },
   "bank-of-america": {
    "symbol": null,
-   "wordmark": "bank-of-america.png"
+   "wordmark": "bank-of-america-wordmark.png"
   },
   "moodle": {
    "symbol": null,
@@ -7728,7 +7736,7 @@
   },
   "marmara-university": {
    "symbol": null,
-   "wordmark": "marmara-university.png"
+   "wordmark": "marmara-university-wordmark.png"
   },
   "national-university-of-kyiv-mohyla-academy": {
    "symbol": "national-university-of-kyiv-mohyla-academy.png",
@@ -8308,7 +8316,7 @@
   },
   "university-of-brighton": {
    "symbol": null,
-   "wordmark": "university-of-brighton.png"
+   "wordmark": "university-of-brighton-wordmark.png"
   },
   "university-of-orl-ans": {
    "symbol": "university-of-orl-ans.png",
@@ -8512,7 +8520,7 @@
   },
   "hunter-college": {
    "symbol": null,
-   "wordmark": "hunter-college.jpg"
+   "wordmark": "hunter-college-wordmark.svg"
   },
   "james-madison-university": {
    "symbol": null,
@@ -10448,7 +10456,7 @@
   },
   "heilbronn-university-of-applied-sciences": {
    "symbol": null,
-   "wordmark": "heilbronn-university-of-applied-sciences.jpg"
+   "wordmark": "heilbronn-university-of-applied-sciences-wordmark.png"
   },
   "hetman-petro-sahaidachnyi-national-army-academy": {
    "symbol": "hetman-petro-sahaidachnyi-national-army-academy.png",
@@ -10552,7 +10560,7 @@
   },
   "sans-institute": {
    "symbol": null,
-   "wordmark": "sans-institute.png"
+   "wordmark": "sans-institute-wordmark.png"
   },
   "saratov-state-medical-university": {
    "symbol": "saratov-state-medical-university.png",
@@ -10872,7 +10880,7 @@
   },
   "miyagi-university": {
    "symbol": null,
-   "wordmark": "miyagi-university.png"
+   "wordmark": "miyagi-university-wordmark.png"
   },
   "mongolian-national-university-of-medical-sciences": {
    "symbol": "mongolian-national-university-of-medical-sciences.png",
@@ -14819,9 +14827,9 @@
    "symbol": "state-university-of-minas-gerais.png",
    "wordmark": null
   },
-  "ikea.jpg": {
+  "ikea-wordmark.svg": {
    "symbol": null,
-   "wordmark": "ikea.jpg"
+   "wordmark": "ikea-wordmark.svg"
   },
   "princeton-university.png": {
    "symbol": "princeton-university.png",
@@ -15115,9 +15123,9 @@
    "symbol": null,
    "wordmark": "university-of-buenos-aires.png"
   },
-  "bank-of-america.png": {
+  "bank-of-america-wordmark.png": {
    "symbol": null,
-   "wordmark": "bank-of-america.png"
+   "wordmark": "bank-of-america-wordmark.png"
   },
   "moodle.png": {
    "symbol": null,
@@ -15863,9 +15871,9 @@
    "symbol": null,
    "wordmark": "kyushu-university.png"
   },
-  "marmara-university.png": {
+  "marmara-university-wordmark.png": {
    "symbol": null,
-   "wordmark": "marmara-university.png"
+   "wordmark": "marmara-university-wordmark.png"
   },
   "national-university-of-kyiv-mohyla-academy.png": {
    "symbol": "national-university-of-kyiv-mohyla-academy.png",
@@ -16451,9 +16459,9 @@
    "symbol": null,
    "wordmark": "university-of-akureyri-wordmark.svg"
   },
-  "university-of-brighton.png": {
+  "university-of-brighton-wordmark.png": {
    "symbol": null,
-   "wordmark": "university-of-brighton.png"
+   "wordmark": "university-of-brighton-wordmark.png"
   },
   "university-of-orl-ans.png": {
    "symbol": "university-of-orl-ans.png",
@@ -16655,9 +16663,9 @@
    "symbol": "hacettepe-university.png",
    "wordmark": null
   },
-  "hunter-college.jpg": {
+  "hunter-college-wordmark.svg": {
    "symbol": null,
-   "wordmark": "hunter-college.jpg"
+   "wordmark": "hunter-college-wordmark.svg"
   },
   "james-madison-university.png": {
    "symbol": null,
@@ -18595,9 +18603,9 @@
    "symbol": null,
    "wordmark": "hawler-medical-university-wordmark.png"
   },
-  "heilbronn-university-of-applied-sciences.jpg": {
+  "heilbronn-university-of-applied-sciences-wordmark.png": {
    "symbol": null,
-   "wordmark": "heilbronn-university-of-applied-sciences.jpg"
+   "wordmark": "heilbronn-university-of-applied-sciences-wordmark.png"
   },
   "hetman-petro-sahaidachnyi-national-army-academy.png": {
    "symbol": "hetman-petro-sahaidachnyi-national-army-academy.png",
@@ -18699,9 +18707,9 @@
    "symbol": "saint-petersburg-state-forest-technical-university.png",
    "wordmark": null
   },
-  "sans-institute.png": {
+  "sans-institute-wordmark.png": {
    "symbol": null,
-   "wordmark": "sans-institute.png"
+   "wordmark": "sans-institute-wordmark.png"
   },
   "saratov-state-medical-university.png": {
    "symbol": "saratov-state-medical-university.png",
@@ -19019,9 +19027,9 @@
    "symbol": "meio-university.png",
    "wordmark": null
   },
-  "miyagi-university.png": {
+  "miyagi-university-wordmark.png": {
    "symbol": null,
-   "wordmark": "miyagi-university.png"
+   "wordmark": "miyagi-university-wordmark.png"
   },
   "mongolian-national-university-of-medical-sciences.png": {
    "symbol": "mongolian-national-university-of-medical-sciences.png",

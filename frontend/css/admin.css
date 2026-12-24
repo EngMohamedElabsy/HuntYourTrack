@@ -2371,3 +2371,17 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
 
 [data-ws-section="pipeline"] > .hyt-page-bar[hidden] { display: none; }
 #admin-pl-panel:fullscreen { overflow: auto; padding: 1rem; background: var(--color-background); }
+
+/* Full screen on the postings table. This belongs here and not in screens.css: admin.html does not
+   load screens.css, which is why the first version of these rules did nothing and the rows stopped
+   around 770 of 900 with dead space underneath.
+   The card stretches to the viewport and the wrap takes what the header does not, so the rows run to
+   the bottom edge and the scrollbar is what says there is more. */
+body.hyt-post-full .panel-card.hyt-cat-panel {
+  display: flex; flex-direction: column;
+  /* A fixed height, not a minimum: with a minimum the card grew to the table's 200 rows (11,835px
+     measured) and the page scrolled instead of the table, which is the opposite of full screen. */
+  height: calc(100vh - 112px);
+}
+body.hyt-post-full .hyt-table-wrap { max-height: none !important; flex: 1 1 auto; min-height: 0; }
+body.hyt-post-full main { padding-top: 0.4rem; }
