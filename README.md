@@ -366,9 +366,16 @@ which is the catalogue without an account surface. Nine workflows in total.
 
 ## Docs
 
-102 Markdown documents in [docs/](docs/README.md), starting at [docs/README.md](docs/README.md). The
-architecture is seven files, with every diagram kept as a PlantUML source beside its SVG, PNG and
-vector PDF, and a check that compares each source with what was last rendered.
+105 Markdown documents in [docs/](docs/README.md), starting at [docs/README.md](docs/README.md). The
+architecture is seven files plus [fourteen versions](docs/architecture/versions/README.md), with every
+diagram kept as a PlantUML source beside its SVG, PNG and vector PDF, and a check that compares each
+source with what was last rendered. The current whole-system record is
+[V13](docs/architecture/versions/v13-2026-12-24-whole-system/README.md).
+
+The design record is [docs/design/](docs/design/README.md): [the whole design by
+version](docs/design/ui-ux-by-version.md) with the pictures inside it, [the element inventory per
+screen](docs/design/figma-element-inventory.md), and [the version folders](docs/design/versions/README.md)
+of the Figma designs drawn before the build and the captures taken from it.
 
 ## Licence
 

@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName Helvetica
+skinparam shadowing false
+skinparam ArrowColor #6B7280
+
+actor student
+participant "pages/roadmap.html\nroadmap*.js" as canvas
+participant "PUT /api/v1/roadmap\nroadmap.api.routes.js" as route
+database "MySQL\nuser_roadmaps" as table
+participant "awardQuietly\nskills + achievements" as award
+
+student -> canvas : edits layers, boxes, arrows, folders
+canvas -> route : {track, projectId, roadmap}
+route -> route : application/json? depth? size?\nunknown keys refused
+route -> table : BEGIN; SELECT ... FOR UPDATE
+alt projectId known
+  route -> table : UPDATE payload, name, track
+else new project
+  route -> table : INSERT (user_id, track, name, payload)
+end
+route -> table : DELETE removed proofs
+route -> table : COMMIT
+route -> award : plan and previous plan
+award --> route : skills and achievements written or none
+route --> canvas : {track, projectId, name, updatedAt}
+canvas -> route : GET /roadmap, GET /roadmaps
+route -> table : read back
+route --> canvas : the plan and the projects
+note over route, table
+  lite mode: backend/lite/routes.js
+  writes .data/lite-state.json
+  with no database at all
+end note
+@enduml

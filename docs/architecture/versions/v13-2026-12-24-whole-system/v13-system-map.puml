@@ -1,0 +1,73 @@
+@startuml
+skinparam defaultFontName Helvetica
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam ArrowColor #6B7280
+skinparam packageBorderColor #9AA3AE
+hide stereotype
+
+
+actor "Visitor / student\n(browser)" as visitor
+actor "Employer seat\n(owner, manager, screener)" as employer
+actor "Admin\n(7 scopes)" as admin
+actor "Provider seat" as provider
+
+package "Static site - frontend/ (24 pages, 120 modules, 32 stylesheets)" {
+  [index, pages/*.html] as pages
+  [js/api-config.js\nmirror or API] as apiconfig
+  [js/guard.js + dock-model.js\nrole decides the page] as guard
+  [data/*.json + shards\n47 files, 128 + 256 + 64 + 256 shards] as shipped
+}
+
+package "One Node process - backend/" {
+  [app.js\nCORS, body limits, api-rate-limit] as app
+  [middleware/auth.js\nsession -> role + scopes] as auth
+  [middleware/page-gate.js\n4 documents] as pagegate
+  [routes/*.api.routes.js\n20 routers, 179 routes] as api
+  [cv/router.js\n6 routes, no database needed] as cvrouter
+  [lite/routes.js\n155 routes from the shipped JSON] as lite
+  [routes/legacy.bridge.js\n5 first-generation routers] as legacy
+}
+
+database "MySQL\n50 tables, 2 views\n77 migrations" as mysql
+database "MongoDB\n6 collections + collector's own" as mongo
+file "LITE_STATE_FILE\n.data/lite-state.json" as litestate
+
+package "Collector - GitHub Actions, 04:00 UTC" {
+  [daily-catalog-sync.yml\n40 steps] as cron
+  [scripts/ingestion/\nfetch, gate, dedupe] as ingest
+  [scripts/export/\nfrontend-data.js] as export
+  [scripts/build/\nderived files] as derive
+  [scripts/ci/\nfloor, counts, guards] as guards
+}
+
+cloud "GitHub Pages\nfrontend/ only, no API" as pages_host
+
+visitor --> pages
+employer --> pages
+admin --> pages
+provider --> pages
+pages --> guard
+pages --> apiconfig
+guard --> shipped : no API configured
+apiconfig --> app : /api/v1/*
+shipped --> pages_host : deploy.yml uploads
+app --> auth
+app --> pagegate
+app --> api
+app --> cvrouter
+app --> lite
+app --> legacy
+api --> mysql
+api --> mongo
+lite --> litestate
+lite --> shipped
+cron --> ingest
+ingest --> export
+export --> shipped
+export --> derive
+derive --> guards
+guards --> cron : commit or stop
+ingest --> mongo : collector's courses, opportunities, logs
+cron --> mysql : migrate + seed
+@enduml
