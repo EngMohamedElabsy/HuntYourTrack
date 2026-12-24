@@ -2947,7 +2947,7 @@ function langAttrFor(item) {
                 <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
             ${plateCover && kindBadge ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindBadge)}</span>` : ''}${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 </div>
-                ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
+                ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p){p.classList.add('is-nocover'); if(window.hytCardCoverFallback) window.hytCardCoverFallback(p);}" />` : ''}
                 ${coverLink}${plateCover || !kindBadge ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindBadge)}</span>`}
             </div>`;
         return `
@@ -7097,7 +7097,13 @@ function langAttrFor(item) {
     // A thumbnail that fails, or answers with something that is not an image, is
     // replaced by the designed cover for that card. Nothing half-painted is left in
     // the media slot: no broken icon, no alt text, no markup coming back as pixels.
+    /* His point of 23 December, measured on a card whose picture could not load: the band fell back
+       to a bare plate with no mark and no name, so a reader saw a hole where a picture belongs and
+       nothing that said who the card was about. The plate the clean-cover class already is draws
+       the provider's mark (or its initials where there is no mark file), and this is that same
+       pass, called from the picture's own error handler. */
     function cardCover(media) {
+        if (typeof window !== 'undefined') window.hytCardCoverFallback = cardCover;
         const card = media.closest('.hyt-unified-card');
         const providerEl = card && card.querySelector('.hyt-card-org-name');
         const trackEl = card && card.querySelector('.hyt-card-tags .hyt-tag-pill');
