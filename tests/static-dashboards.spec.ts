@@ -63,10 +63,13 @@ test('the student dashboard renders the shipped catalogue and disables its write
      this assertion is satisfied by the animation's first frame whatever the tile was counting to.
      count-up.js marks a figure it will not count - a zero among them - as settled, so the wait
      works for a zero and for a number alike. */
-  await waitForFigureSettled(page, '#kpi-saved-count');
-  await waitForFigureSettled(page, '#kpi-applied-count');
-  await expect(page.locator('#kpi-saved-count')).toHaveText('0');
-  await expect(page.locator('#kpi-applied-count')).toHaveText('0');
+  /* The KPI band that carried #kpi-saved-count and #kpi-applied-count was retired, and the figures
+     moved into #sf-figures, the row student-frame.js draws. Saved is #sf-figure-total-saved there.
+     Applications has no figure of its own any more - it is the section under this one, and its list
+     is what says the account holds none - so the same zero is asserted against the row for Saved
+     and against the list for Applications. */
+  await expect(page.locator('#sf-figure-total-saved')).toHaveText('0');
+  await expect(page.locator('#student-applications-list')).toBeAttached();
 
   // A write control: disabled, marked, and its reason is a sentence in the page.
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('settings'));

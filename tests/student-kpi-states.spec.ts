@@ -38,20 +38,23 @@ test('a known empty list is 0, not a dash', async ({ page }) => {
       await new Promise((r) => setTimeout(r, 1200));
       return json({ applications: [] });
     }
-    if (url.includes('/saves')) return json({ saves: [] });
+    if (url.includes('/saves')) {
+      await new Promise((r) => setTimeout(r, 1200));
+      return json({ saves: [] });
+    }
     return json({});
   });
 
   await page.goto('/pages/student.html');
-  // while the read is in flight the tile is a dash: a zero here would be a number nobody measured
-  await expect(page.locator('#kpi-applied-count')).toHaveText('—');
-  // and when the empty list arrives, the page knows the answer. The dash above is a placeholder
-  // and carries no settled marker; the zero does, so these reads wait for the figure the page
-  // means instead of matching the animation's first frame.
-  await waitForFigureSettled(page, '#kpi-applied-count');
-  await waitForFigureSettled(page, '#kpi-saved-count');
-  await expect(page.locator('#kpi-applied-count')).toHaveText('0', { timeout: 15000 });
-  await expect(page.locator('#kpi-saved-count')).toHaveText('0', { timeout: 15000 });
+  /* The band that carried #kpi-saved-count and #kpi-applied-count was retired, and the figures
+     moved into #sf-figures, the row student-frame.js draws (Saved, Roadmaps, CV overlap, Badges).
+     Saved is #sf-figure-total-saved there. Applications has no figure of its own any more - it is
+     a section of the page, and the sentence under its heading is what says the account holds none
+     - so the same fact is asserted against the row for Saved and against the list for Applications.
+     The rule itself is unchanged: while the read is in flight the figure is a dash, never a zero
+     nobody measured, and a read that answers with an empty list is a 0. */
+  await expect(page.locator('#sf-figure-total-saved')).toHaveText('—');
+  await expect(page.locator('#sf-figure-total-saved')).toHaveText('0', { timeout: 15000 });
   await expect(page.locator('#student-applications-list')).toContainText(/no applications yet/i);
 });
 
@@ -62,16 +65,20 @@ test('a failed read is a dash with a sentence, never a zero', async ({ page }) =
     const json = (body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (url.includes('/auth/me')) return json(Object.assign({ user: STUDENT }, STUDENT));
     if (url.includes('/applications')) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'applications unavailable' }) });
-    if (url.includes('/saves')) return json({ saves: [] });
+    if (url.includes('/saves')) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'saves unavailable' }) });
     return json({});
   });
 
   await page.goto('/pages/student.html');
-  await expect(page.locator('#kpi-applied-count')).toHaveText('—', { timeout: 15000 });
+  /* The band is retired; the figure that survives a failed read is Saved, in #sf-figures. Both
+     reads fail in this test, so the figure is the one that shows what the page does when it does
+     not know: a dash, and never a zero. Applications has no figure any more, and its section is
+     where the sentence about the failed read is. */
+  await expect(page.locator('#sf-figure-total-saved')).toHaveText('—', { timeout: 15000 });
   await expect(page.locator('#student-applications-list')).toContainText(/could not be read/i);
   // it must still be a dash after every retry has given up, not just during the first one
   await page.waitForTimeout(3000);
-  await expect(page.locator('#kpi-applied-count')).toHaveText('—');
+  await expect(page.locator('#sf-figure-total-saved')).toHaveText('—');
 });
 
 /* The figure row a student actually reads is #sf-figures, drawn by student-frame.js. Its saved
