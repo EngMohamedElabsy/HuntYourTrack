@@ -808,6 +808,10 @@ async function main() {
         checkPage(docs, notes, counts, runStats, jobsMeta);
         return;
     }
+    /* THE NARROW PATH FOR A STALE PAGE. --check and --write render the page from the data that is
+       already on disk and the probes the last run recorded, so neither touches the network: one
+       second, not minutes. When report:check is red because a count moved, this is the generator
+       that fixes it, and the full run stays the thing that re-probes links. */
     if (process.argv.includes('--render') || process.argv.includes('--write')) {
         checkPage(docs, notes, counts, runStats, jobsMeta, { write: true });
         return;
@@ -820,13 +824,19 @@ async function main() {
     for (const spec of GROUPS) {
         for (const item of urlCandidates(spec, docs[spec.key])) candidates.push({ ...item, group: spec.label });
     }
+    /* SAY SOMETHING WHILE IT WORKS. The full run probes links one slice at a time and was silent for
+       minutes at a stretch, which is why it twice read as a hang and was killed by a call limit. A
+       line before and after each slow stage costs nothing and makes the difference visible. */
+    console.log(`[report] probing ${Math.min(PROBE_LIMIT, candidates.length)} of ${candidates.length} links from cursor ${cursor}...`);
     const probed = await probeSlice(candidates, cursor, PROBE_LIMIT);
+    console.log(`[report] probed ${probed.results.length}; ${probed.nextCursor} is the next cursor`);
     const byState = {};
     for (const result of probed.results) byState[result.state] = (byState[result.state] || 0) + 1;
 
     // The hand-written rows are few enough to ask every run, so the check that names them is
     // answerable tonight instead of after the rotating slice has worked its way round.
     const handItems = handWrittenCandidates(docs);
+    console.log(`[report] checking ${handItems.length} hand-written link(s)...`);
     const handResults = await mapWithConcurrency(handItems, PROBE_CONCURRENCY, async (item) => ({ ...item, ...(await probeUrl(item.url)) }));
     const handByState = {};
     for (const result of handResults) handByState[result.state] = (handByState[result.state] || 0) + 1;

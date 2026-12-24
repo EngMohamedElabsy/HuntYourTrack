@@ -10,7 +10,7 @@ source stopped answering. If a number here disagrees with the site, the site is 
 
 | Group | Rows now | Rows last report | Change |
 | --- | --- | --- | --- |
-| Courses | 34590 | 10121 | +24469 |
+| Courses | 34589 | 10121 | +24468 |
 | Internships and training | 307 | 318 | -11 |
 | Jobs | 2264 | 2480 | -216 |
 | Arabic localizations | 1757 | 1757 | +0 |
@@ -25,23 +25,23 @@ Zero and an empty list count as empty. The course catalogue carries a 300 charac
 of each description and the full text sits in `frontend/data/descriptions/`; empty here means
 the record has neither.
 
-### Courses (34590 rows)
+### Courses (34589 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 34590 | 0 | 0% |
-| provider | 34590 | 0 | 0% |
-| platform | 32886 | 1704 | 4.9% |
-| description | 31735 | 2855 | 8.3% |
-| thumbnail | 32679 | 1911 | 5.5% |
-| language | 33218 | 1372 | 4% |
-| region | 32354 | 2236 | 6.5% |
-| skills | 16058 | 18532 | 53.6% |
-| rating | 1037 | 33553 | 97% |
-| level | 4059 | 30531 | 88.3% |
-| duration | 15419 | 19171 | 55.4% |
-| certificate | 85 | 34505 | 99.8% |
-| isFree | 3379 | 31211 | 90.2% |
+| title | 34589 | 0 | 0% |
+| provider | 34589 | 0 | 0% |
+| platform | 32885 | 1704 | 4.9% |
+| description | 31732 | 2857 | 8.3% |
+| thumbnail | 32678 | 1911 | 5.5% |
+| language | 33217 | 1372 | 4% |
+| region | 32354 | 2235 | 6.5% |
+| skills | 16058 | 18531 | 53.6% |
+| rating | 1037 | 33552 | 97% |
+| level | 4059 | 30530 | 88.3% |
+| duration | 15419 | 19170 | 55.4% |
+| certificate | 85 | 34504 | 99.8% |
+| isFree | 3379 | 31210 | 90.2% |
 
 ### Internships and training (307 rows)
 
@@ -84,7 +84,7 @@ the record has neither.
 
 ### Descriptions blanked on purpose
 
-17 row(s) carry no description because the text that was there named no
+18 row(s) carry no description because the text that was there named no
 course. The row is kept, and so is the text, in `database/registry/blanked-descriptions.json`.
 
 | Course | Provider | Text that was there |
@@ -106,6 +106,7 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 | Supply Chain Network Optimization Using MILP on RStudio | Coursera | Supply Chain Network Optimization |
 | Cloud: Software as a Service - Bachelor's | Illinois Tech | INSERT COURSE DESCRIPTION |
 | Server Side Rendering with React and Redux | Madura State Polytechnic | Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem |
+| hao-public | Hao Test Inst | test |
 
 ## 3. What repeats
 
@@ -179,7 +180,7 @@ its status: 865 distinct URLs, 751 alive, 6 gone,
 | PASS | Printed counts match the data files | counts.json agrees with all three files |
 | PASS | Every source that was called returned something we could keep | 6 sources answered, 57 job boards answered |
 | WARN | Hand-written source links still resolve | 6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder’s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410 |
-| PASS | Coursera rows carry language and duration | 28684 Coursera rows, 5 with no language, 13471 with no duration |
+| PASS | Coursera rows carry language and duration | 28683 Coursera rows, 5 with no language, 13470 with no duration |
 | WARN | Every track is one the current code can produce | 344 rows carry 3 track(s) no current code path returns: mobile-development x20, design x306, agriculture x18 |
 | WARN | The platform field names a platform | 1 rows carry a provider name in the platform field |
 | PASS | Jobs carry the fields the card shows | 2266 rows: 330 with no skills, 1708 with no salary, 0 with no description |
