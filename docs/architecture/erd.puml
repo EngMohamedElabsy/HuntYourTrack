@@ -462,6 +462,7 @@ package "Opportunities" {
       resubmitted_at : datetime
     + created_by_user_id : bigint
       stopped_at : datetime
+      image_url : varchar(1024)
   }
   entity "employer_members" as employer_members {
     * id : bigint
