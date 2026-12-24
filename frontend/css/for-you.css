@@ -974,3 +974,33 @@
   color: var(--color-foreground);
   opacity: .85;
 }
+
+/* ── the merged list: all three kinds behind one bar ────────────────────────────────────────────
+   The chips are the catalogue's own pill (css/catalog-stream.css, the strip the courses page
+   draws), so a chip on this list looks and behaves like the same chip on that page rather than
+   being a second design of the same control. Only the row's spacing and the one difference between
+   the two card grids are declared here. */
+/* Four chips, and the counts on them are the point, so the row wraps instead of scrolling: the
+   shared strip scrolls sideways because a catalogue has ninety groups, and at 375 that put
+   "Internships 57" under the edge with no sign it continued. Four chips fit in two rows. */
+/* Two classes deep: css/catalog-stream.css loads after this sheet and gives .hyt-subbar-row a
+   nowrap scrolling row, which is right for a catalogue's ninety groups and wrong for these four. */
+.hyt-fy-kinds.hyt-subbar-row { margin: 0 0 0.85rem; flex-wrap: wrap; overflow: visible; }
+
+/* Two card shapes meet in this grid, and each was decided on its own: a job card is a fixed 340px
+   slide that takes its own content's height (css/screens.css, his call of 20 December: stretching it
+   left air between its facts and its divider), and a course or internship card fills its track and
+   takes the row's height with its action row pinned to the bottom (his call of 23 December: "a row
+   of them at different heights with the button at a different height in each is not right").
+   In one row holding both, those two cannot both hold. The newer rule wins here and only here: the
+   posting fills its track and the row's height, its button lands on the same line as its
+   neighbours', and the slack goes above the button, which is where the 23 December rule puts it. The
+   jobs tab keeps its own rule - this selector is the merged grid only. */
+.hyt-fy-all-grid .hyt-job-card {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: none;
+  align-self: stretch;
+  max-height: none;
+  height: 100%;
+}

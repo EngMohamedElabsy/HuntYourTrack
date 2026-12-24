@@ -1558,13 +1558,13 @@
     { id: 'jobs', label: 'My Jobs', kind: 'job' }
   ];
 
-  var PAGE_SIZE = { courses: 12, internships: 12, jobs: 12 };
+  var PAGE_SIZE = { all: 12, courses: 12, internships: 12, jobs: 12 };
 
   var S = {
     mounted: false,
     wired: false,
     tab: 'courses',
-    page: { courses: 1, internships: 1, jobs: 1 },
+    page: { all: 1, courses: 1, internships: 1, jobs: 1 },
     q: { courses: '', internships: '', jobs: '' },
     f: {
       courses: { discipline: 'all', subtrack: 'all', language: 'all', region: 'all' },
@@ -1572,6 +1572,19 @@
       jobs: { country: 'all', workplace: 'all', type: 'all', skill: 'all' }
     },
     sort: { courses: 'fit', internships: 'fit', jobs: 'fit' },
+    /* The merged list keeps its own copy of the same three states - the kind the chips have on,
+       one query, one order and one facet set per kind. A second set rather than the tabs' own, so a
+       filter pressed in the merged list never moves a tab's list, and the reverse. */
+    all: {
+      kind: 'all',
+      q: '',
+      sort: 'fit',
+      f: {
+        courses: { discipline: 'all', subtrack: 'all', language: 'all', region: 'all' },
+        internships: { discipline: 'all', region: 'all', type: 'all', org: 'all' },
+        jobs: { country: 'all', workplace: 'all', type: 'all', skill: 'all' }
+      }
+    },
     /* the profile's own stamp at the moment the panel was last drawn from it: see
        redrawIfProfileMoved, which is what notices a profile written by another tab */
     drawnProfileStamp: null
@@ -1582,11 +1595,11 @@
     return r === 'USA' ? 'United States' : r;
   }
 
-  /* The page's views: the profile that defines the track, then the three kinds of thing the
-     track can hold. One bar switches between them - the same .sf-secbar the Saved and Settings
-     sections carry - so the page is not one long surface with the profile block on top of
-     everything it is meant to filter. */
-  var VIEWS = ['profile'].concat(TABS.map(function (t) { return t.id; }));
+  /* The page's views: the profile that defines the track, the merged list of all three kinds, then
+     the three kinds one at a time. One bar switches between them - the same .sf-secbar the Saved
+     and Settings sections carry - so the page is not one long surface with the profile block on top
+     of everything it is meant to filter. */
+  var VIEWS = ['profile', 'all'].concat(TABS.map(function (t) { return t.id; }));
 
   function profileBoxMarkup() {
     return '' +
@@ -1659,6 +1672,16 @@
         '<div class="sf-secbar-tabs">' +
           '<button type="button" class="sf-secbar-tab" role="tab" id="hyt-fy-tab-profile" data-fy-tab="profile" ' +
             'aria-controls="hyt-fy-panel-profile" aria-selected="false" tabindex="-1">My profile</button>' +
+          /* One list of all three kinds, first: the question "what fits me" is not a question about
+             one of the three catalogues. No count badge on this one. Its number is the three chips'
+             sum at every moment - the chips sit a row below it and carry the same figure in each
+             kind's own colour - so a badge here printed one number twice on one screen, which is the
+             fault he has already flagged on this product. The three kind tabs keep theirs: that is
+             what is behind each tab, and it is the only place that number is said when that tab is
+             open. */
+          '<button type="button" class="sf-secbar-tab" role="tab" id="hyt-fy-tab-all" ' +
+            'aria-controls="hyt-fy-panel-all" aria-selected="false" tabindex="-1" data-fy-tab="all">' +
+            'All</button>' +
           TABS.map(function (t) {
             return '<button type="button" class="sf-secbar-tab" role="tab" id="hyt-fy-tab-' + t.id + '" ' +
               'aria-controls="hyt-fy-panel-' + t.id + '" aria-selected="false" tabindex="-1" data-fy-tab="' + t.id + '">' +
@@ -1669,6 +1692,17 @@
       '<p class="hyt-fy-count" id="hyt-fy-internship-basis" hidden></p>' +
       '<section id="hyt-fy-panel-profile" role="tabpanel" aria-labelledby="hyt-fy-tab-profile" data-fy-panel="profile" hidden>' +
         profileBoxMarkup() +
+      '</section>' +
+      /* The merged list. One grid holds cards of all three kinds, drawn by the same card code each
+         kind already uses; the chips above it choose which kind is showing and carry each kind's own
+         count, the same way the catalogue's own strip does on the courses page; one bar filters
+         whatever is on screen and one line says how much of it there is. */
+      '<section id="hyt-fy-panel-all" role="tabpanel" aria-labelledby="hyt-fy-tab-all" data-fy-panel="all" hidden>' +
+        '<div class="hyt-subbar-row hyt-fy-kinds" id="hyt-fy-kinds-all" role="group" aria-label="Kind"></div>' +
+        '<div class="hyt-fy-toolbar" id="hyt-fy-toolbar-all"></div>' +
+        '<p class="hyt-fy-count" id="hyt-fy-count-all"></p>' +
+        '<div class="hyt-unified-grid hyt-fy-all-grid" id="hyt-fy-grid-all"></div>' +
+        '<div class="hyt-fy-pager" id="hyt-fy-pager-all"></div>' +
       '</section>' +
       TABS.map(function (t, i) {
         var gridClass = t.id === 'jobs' ? 'hyt-job-grid' : 'hyt-unified-grid';
@@ -1770,8 +1804,9 @@
       window.setTimeout(function () { if (saved.textContent === 'Saved in this browser') saved.textContent = ''; }, 2200);
     }
     renderProfileCard();
-    S.page = { courses: 1, internships: 1, jobs: 1 };
+    S.page = { all: 1, courses: 1, internships: 1, jobs: 1 };
     TABS.forEach(function (t) { renderTab(t.id); });
+    if (S.tab === 'all') renderAll();
     repaintMarks();
   }
 
@@ -1871,71 +1906,56 @@
       '<select id="' + id + '" data-fy-filter="' + key + '">' + inner + '</select></div>';
   }
 
-  function sortSelect(tab, entries) {
-    return '<div class="hyt-fy-field"><label for="hyt-fy-sort-' + tab + '">Sort by</label>' +
-      '<select id="hyt-fy-sort-' + tab + '" data-fy-sort="' + tab + '">' +
-      entries.map(function (e) { return opt(e.value, e.label, 0, S.sort[tab]); }).join('') +
+  function sortSelect(id, entries, selected) {
+    return '<div class="hyt-fy-field"><label for="' + id + '">Sort by</label>' +
+      '<select id="' + id + '" data-fy-sort="' + esc(id.replace('hyt-fy-sort-', '')) + '">' +
+      entries.map(function (e) { return opt(e.value, e.label, 0, selected); }).join('') +
       '</select></div>';
   }
 
-  function buildToolbar(tab) {
-    var host = document.getElementById('hyt-fy-toolbar-' + tab);
-    if (!host) return;
-    var placeholders = {
-      courses: 'Search these courses by title, provider, skill or track',
-      internships: 'Search these internships by role, organization or skill',
-      jobs: 'Search these jobs by role, company, skill or city'
-    };
-    var html = '<div class="hyt-fy-field is-search">' +
-      '<label for="hyt-fy-q-' + tab + '">Search</label>' +
-      '<input id="hyt-fy-q-' + tab + '" type="search" dir="auto" autocomplete="off" placeholder="' +
-      esc(placeholders[tab]) + '" value="' + esc(S.q[tab]) + '">' +
-      '</div>';
+  var SEARCH_PLACEHOLDERS = {
+    courses: 'Search these courses by title, provider, skill or track',
+    internships: 'Search these internships by role, organization or skill',
+    jobs: 'Search these jobs by role, company, skill or city'
+  };
 
+  /* The facets one kind filters by, as markup. One definition per kind, drawn by the kind's own tab
+     and by the merged list's bar, so the two views cannot offer different filters for the same
+     records. `f` is the state the choices are read from and `prefix` keeps the two sets of controls
+     from sharing an element id, since both bars exist in the page at once. */
+  function facetFields(tab, f, prefix) {
+    var html = '';
     if (tab === 'courses') {
       var fc = facetCounts(DATA.courses, function (c) { return String(c.faculty || '__none'); });
       var tc = facetCounts(DATA.courses, function (c) { return String(c.track || '__none'); });
-      var lc = facetCounts(DATA.courses, function (c) { return String(c.language || 'Not stated'); });
       /* a hand-added row names a world region at most, so its country comes from the provider
          registry: without it the 457 hand-added Egyptian rows are counted under Global here too */
       var rc = facetCounts(DATA.courses, function (c) { return regionName(c.region || c.country); });
-      html += facetSelect('hyt-fy-f-courses-discipline', 'Discipline', 'courses:discipline',
-        entriesFrom(fc, facultyLabel, 'No discipline recorded'), 'All disciplines', S.f.courses.discipline);
-      html += facetSelect('hyt-fy-f-courses-subtrack', 'Sub-track', 'courses:subtrack',
-        subtrackEntries(tc, trackLabel, 'No sub-track recorded'), 'All sub-tracks', S.f.courses.subtrack);
+      html += facetSelect(prefix + 'courses-discipline', 'Discipline', 'courses:discipline',
+        entriesFrom(fc, facultyLabel, 'No discipline recorded'), 'All disciplines', f.discipline);
+      html += facetSelect(prefix + 'courses-subtrack', 'Sub-track', 'courses:subtrack',
+        subtrackEntries(tc, trackLabel, 'No sub-track recorded'), 'All sub-tracks', f.subtrack);
       /* No Language facet in this row. The page carried two language filters doing one job: this
          select, and the eighteen checkboxes under "What you can read", which are the reader's own
          languages and narrow the same list (languageAllowed, applied to every tab). The checkboxes
          win because they carry the counts, take more than one answer, and say what is assumed when
          nothing is picked; a second control for the same question is one too many. */
-      html += facetSelect('hyt-fy-f-courses-region', 'Region', 'courses:region',
-        entriesFrom(rc, function (v) { return v; }), 'All regions', S.f.courses.region);
-      html += sortSelect('courses', [
-        { value: 'fit', label: 'Best fit first' },
-        { value: 'az', label: 'Title A-Z' },
-        { value: 'provider', label: 'Provider' }
-      ]);
+      html += facetSelect(prefix + 'courses-region', 'Region', 'courses:region',
+        entriesFrom(rc, function (v) { return v; }), 'All regions', f.region);
     } else if (tab === 'internships') {
       var dc = facetCounts(DATA.opps, function (o) { return String(o.discipline || o.facultyTrack || '__none'); });
       var oc = facetCounts(DATA.opps, function (o) { return regionName(o.region || 'Global'); });
       var tyc = facetCounts(DATA.opps, function (o) { return oppTypeGroup(o.type); });
       var orgc = facetCounts(DATA.opps, function (o) { return String(o.orgName || o.orgNameEn || '__none'); });
-      html += facetSelect('hyt-fy-f-internships-discipline', 'Discipline', 'internships:discipline',
+      html += facetSelect(prefix + 'internships-discipline', 'Discipline', 'internships:discipline',
         entriesFrom(dc, function (v) { return v.charAt(0).toUpperCase() + v.slice(1); }, 'Not recorded'),
-        'All disciplines', S.f.internships.discipline);
-      html += facetSelect('hyt-fy-f-internships-region', 'Region', 'internships:region',
-        entriesFrom(oc, function (v) { return v; }), 'All regions', S.f.internships.region);
-      html += facetSelect('hyt-fy-f-internships-type', 'Type', 'internships:type',
-        entriesFrom(tyc, function (v) { return oppTypeLabel(v); }), 'All types', S.f.internships.type);
-      html += facetSelect('hyt-fy-f-internships-org', 'Provider', 'internships:org',
-        entriesFrom(orgc, function (v) { return v; }, 'Not recorded'), 'All providers', S.f.internships.org);
-      /* No "Deadline soonest" option: no internship row carries a closing date, because no page
-         on the seed list publishes one, so the sort reordered nothing. Removed with the dates
-         (2026-12-15). */
-      html += sortSelect('internships', [
-        { value: 'fit', label: 'Best fit first' },
-        { value: 'az', label: 'Title A-Z' }
-      ]);
+        'All disciplines', f.discipline);
+      html += facetSelect(prefix + 'internships-region', 'Region', 'internships:region',
+        entriesFrom(oc, function (v) { return v; }), 'All regions', f.region);
+      html += facetSelect(prefix + 'internships-type', 'Type', 'internships:type',
+        entriesFrom(tyc, function (v) { return oppTypeLabel(v); }), 'All types', f.type);
+      html += facetSelect(prefix + 'internships-org', 'Provider', 'internships:org',
+        entriesFrom(orgc, function (v) { return v; }, 'Not recorded'), 'All providers', f.org);
     } else {
       var cc = facetCounts(DATA.jobs, function (j) { return String(j.country || '__none'); });
       var wc = facetCounts(DATA.jobs, function (j) { return j.remote === true ? 'Remote' : 'On site'; });
@@ -1945,20 +1965,52 @@
         (j.skills || []).forEach(function (s) { skc[s] = (skc[s] || 0) + 1; });
       });
       var skillEntries = entriesFrom(skc, function (v) { return v; }).slice(0, 40);
-      html += facetSelect('hyt-fy-f-jobs-country', 'Country', 'jobs:country',
-        entriesFrom(cc, function (v) { return v; }, 'Not stated'), 'All countries', S.f.jobs.country);
-      html += facetSelect('hyt-fy-f-jobs-workplace', 'Workplace', 'jobs:workplace',
-        entriesFrom(wc, function (v) { return v; }), 'Anywhere', S.f.jobs.workplace);
-      html += facetSelect('hyt-fy-f-jobs-type', 'Type', 'jobs:type',
-        entriesFrom(jtc, function (v) { return v; }), 'Any type', S.f.jobs.type);
-      html += facetSelect('hyt-fy-f-jobs-skill', 'Skill', 'jobs:skill',
-        skillEntries, 'Any skill', S.f.jobs.skill);
-      html += sortSelect('jobs', [
-        { value: 'fit', label: 'Best fit first' },
-        { value: 'newest', label: 'Newest posting' },
-        { value: 'az', label: 'Title A-Z' }
-      ]);
+      html += facetSelect(prefix + 'jobs-country', 'Country', 'jobs:country',
+        entriesFrom(cc, function (v) { return v; }, 'Not stated'), 'All countries', f.country);
+      html += facetSelect(prefix + 'jobs-workplace', 'Workplace', 'jobs:workplace',
+        entriesFrom(wc, function (v) { return v; }), 'Anywhere', f.workplace);
+      html += facetSelect(prefix + 'jobs-type', 'Type', 'jobs:type',
+        entriesFrom(jtc, function (v) { return v; }), 'Any type', f.type);
+      html += facetSelect(prefix + 'jobs-skill', 'Skill', 'jobs:skill',
+        skillEntries, 'Any skill', f.skill);
     }
+    return html;
+  }
+
+  /* The orders one kind offers. No "Deadline soonest" for internships: no internship row carries a
+     closing date, because no page on the seed list publishes one, so the sort reordered nothing.
+     Removed with the dates (2026-12-15). */
+  function sortOptions(tab) {
+    if (tab === 'courses') {
+      return [
+        { value: 'fit', label: 'Best fit first' },
+        { value: 'az', label: 'Title A-Z' },
+        { value: 'provider', label: 'Provider' }
+      ];
+    }
+    if (tab === 'internships') {
+      return [
+        { value: 'fit', label: 'Best fit first' },
+        { value: 'az', label: 'Title A-Z' }
+      ];
+    }
+    return [
+      { value: 'fit', label: 'Best fit first' },
+      { value: 'newest', label: 'Newest posting' },
+      { value: 'az', label: 'Title A-Z' }
+    ];
+  }
+
+  function buildToolbar(tab) {
+    var host = document.getElementById('hyt-fy-toolbar-' + tab);
+    if (!host) return;
+    var html = '<div class="hyt-fy-field is-search">' +
+      '<label for="hyt-fy-q-' + tab + '">Search</label>' +
+      '<input id="hyt-fy-q-' + tab + '" type="search" dir="auto" autocomplete="off" placeholder="' +
+      esc(SEARCH_PLACEHOLDERS[tab]) + '" value="' + esc(S.q[tab]) + '">' +
+      '</div>';
+    html += facetFields(tab, S.f[tab], 'hyt-fy-f-');
+    html += sortSelect('hyt-fy-sort-' + tab, sortOptions(tab), S.sort[tab]);
 
     host.innerHTML = html;
 
@@ -2051,8 +2103,27 @@
       .join(' ').toLowerCase();
   }
 
-  function applyFilters(tab, list, skip) {
-    var q = String(S.q[tab] || '').trim();
+  /* The All panel filters its own list, so the query and the facets it filters with are handed in:
+     the three tabs keep theirs in S.q/S.f and the merged list keeps a second set of the same shape,
+     so pressing a filter in one view never moves the other. `scope` is 'all' for that second set and
+     left out everywhere else. */
+  /* A facet choice belongs to the kind whose bar offers it, and it narrows that kind only while that
+     kind is showing. With All showing, the bar carries no facet - the three kinds are narrowed by
+     different questions - so no facet may narrow the merged list behind a control that is not on
+     screen. The reader's choices are kept, and come back with the kind chip that shows them. */
+  var NO_FACETS = {
+    discipline: 'all', subtrack: 'all', language: 'all', region: 'all',
+    type: 'all', org: 'all', country: 'all', workplace: 'all', skill: 'all'
+  };
+
+  function filterState(tab, scope) {
+    if (scope === 'all') return { q: S.all.q, f: S.all.kind === 'all' ? NO_FACETS : S.all.f[tab] };
+    return { q: S.q[tab], f: S.f[tab] };
+  }
+
+  function applyFilters(tab, list, skip, scope) {
+    var state = filterState(tab, scope);
+    var q = String(state.q || '').trim();
     var out = list;
     if (q) {
       if (tab === 'jobs') {
@@ -2072,7 +2143,7 @@
       }
     }
 
-    var f = S.f[tab];
+    var f = state.f;
     if (tab === 'courses') {
       out = out.filter(function (m) {
         var r = m.record;
@@ -2641,7 +2712,42 @@
     }
   }
 
+  /* The line under a list says how much of it is on screen and where the rest of that count comes
+     from. One definition, used by the three tabs and by the merged list, so a number on this page is
+     never described two ways. A silent profile's list is picked from the account's own records
+     rather than fitted to a profile, so it says that instead of "fit you".
+
+     The breakdown belongs to the basis line above the filter bar; restating it here printed the same
+     numbers twice on one screen, ten pixels apart. The catalogue clause stays because it says which
+     population the count came out of, which the basis line does not for two of the three kinds. */
+  function countLine(tab, total, start, shown, ctx) {
+    if (!total) return '';
+    if (tab === 'all') {
+      /* One number for three populations: the kind chips above carry the split, so this line does
+         not repeat it. The merged list has no single catalogue to be a share of. */
+      if (ctx && ctx.silent) {
+        /* The tabs' sentence, carried across three lists: where the list came from, then how much
+           of it this is, then the population it came out of. */
+        var inCatalogues = allKindIds().reduce(function (n, id) { return n + tabSource(id).records.length; }, 0);
+        return (silentBasisLine(ctx) ? silentBasisLine(ctx) + ': ' : '') +
+          fmtN(total) + ' of the ' + fmtN(inCatalogues) + ' courses, internships and jobs.';
+      }
+      return 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + shown, total)) + ' of ' +
+        fmtN(total) + ' that fit you';
+    }
+    var src = tabSource(tab);
+    if (ctx && ctx.silent) {
+      return silentBasisLine(ctx) + ': ' + fmtN(total) + ' of the ' + fmtN(src.records.length) + ' ' + src.noun + '.';
+    }
+    return 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + shown, total)) + ' of ' +
+      fmtN(total) + ' that fit you \u00b7 ' + fmtN(src.records.length) + ' ' + src.noun + ' in the catalogue.';
+  }
+
   function renderTab(tab) {
+    /* The merged list is one more view of the same page, drawn by its own function because its
+       population is three lists rather than one. Everything that addresses a view by id - the pager,
+       the clear-the-filters button, a catalog reload, the tab bar - reaches it through here. */
+    if (tab === 'all') return renderAll();
     var grid = document.getElementById('hyt-fy-grid-' + tab);
     var countEl = document.getElementById('hyt-fy-count-' + tab);
     var pager = document.getElementById('hyt-fy-pager-' + tab);
@@ -2715,17 +2821,7 @@
     var slice = list.slice(start, start + size);
 
     if (countEl) {
-      countEl.textContent = total
-        ? (ctx.silent
-            /* The breakdown belongs to the basis line above the filter bar; restating it here printed
-               the same numbers twice on one screen, ten pixels apart. */
-            ? silentBasisLine(ctx) + ': ' + fmtN(total) + ' of the ' + fmtN(src.records.length) + ' ' + src.noun + '.'
-            : 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + slice.length, total)) + ' of ' +
-              fmtN(total) + ' that fit you \u00b7 ' + fmtN(src.records.length) + ' ' + src.noun
-              /* The breakdown lives on the basis line above the filter bar. Restating it here put the
-                 same numbers on one screen twice, ten pixels apart - the two-producers fault. */
-              + ' in the catalogue.')
-        : '';
+      countEl.textContent = countLine(tab, total, start, slice.length, ctx);
       /* 23 December: the line above is a caveat on a number - what the list holds, and where the
          rest of that count comes from - so it is also the title of the count it qualifies, where a
          reader who wants to check the number can find it without the line being a sentence under
@@ -2800,7 +2896,236 @@
     pager.innerHTML = out.join('');
   }
 
+  /* ── the merged list: all three kinds behind one bar ──────────────────────────────────────
+   *
+   * He asked for it in his own words: courses, internships and jobs are three tabs with three
+   * toolbars, and what he wants is one filtered list of all three with its filter bar on the list.
+   *
+   * The shape is his own, from the courses page: an "All" chip carrying the total and one chip per
+   * group carrying that group's own count. So the count line under the merged list reads one number
+   * for the three lists together, and the chips above it carry the split. The alternative - a line
+   * that describes one population while the grid holds three - is the fault that was taken out of
+   * the courses figure on 23 December, and it is not repeated here.
+   *
+   * Nothing new decides what fits: each kind's list comes from the same scored pool its own tab
+   * draws, through the same filters, and each card is drawn by the same card code. The only new
+   * arithmetic is the order the three lists are interleaved in and the sum on the All chip.
+   */
+  var KIND_LABELS = { courses: 'Courses', internships: 'Internships', jobs: 'Jobs' };
+
+  function allKindIds() {
+    return TABS.map(function (t) { return t.id; });
+  }
+
+  /* Every kind's list under the merged list's own filters, plus the counts the chips carry. The
+     counts are counted here, once, so a chip and the list under it cannot disagree: the chip is this
+     number, and the list is this same list. */
+  function allScored() {
+    var byKind = {}, counts = {}, total = 0;
+    allKindIds().forEach(function (id) {
+      var list = applyFilters(id, scoredPool(id), null, 'all');
+      byKind[id] = list;
+      counts[id] = list.length;
+      total += list.length;
+    });
+    return { byKind: byKind, counts: counts, total: total };
+  }
+
+  /* The matcher's own order, carried across kinds: the same three keys scoreList sorts one list by
+     (fit, then how coherent the reason is, then how rare the matched skill is), then the title, so
+     two rows that tie do not swap places between draws. */
+  function compareFit(a, b) {
+    if ((b.sortKey || 0) !== (a.sortKey || 0)) return (b.sortKey || 0) - (a.sortKey || 0);
+    if ((b.coherence || 0) !== (a.coherence || 0)) return (b.coherence || 0) - (a.coherence || 0);
+    if ((b.rarity || 0) !== (a.rarity || 0)) return (b.rarity || 0) - (a.rarity || 0);
+    return titleOf(a).localeCompare(titleOf(b));
+  }
+
+  function allSorted(list) {
+    var copy = list.slice();
+    if (S.all.sort === 'az') copy.sort(function (a, b) { return titleOf(a).localeCompare(titleOf(b)); });
+    else copy.sort(compareFit);
+    return copy;
+  }
+
+  /* The kind chips: the same pill the catalogue's own strip draws (css/catalog-stream.css), with the
+     count inside it, and the one that is on marked the way that strip marks it. */
+  function paintKindChips(counts, total) {
+    var host = document.getElementById('hyt-fy-kinds-all');
+    if (!host) return;
+    var chips = [{ key: 'all', label: 'All', count: total }];
+    allKindIds().forEach(function (id) {
+      chips.push({ key: id, label: KIND_LABELS[id], count: counts[id] });
+    });
+    host.innerHTML = chips.map(function (c) {
+      var on = c.key === S.all.kind;
+      return '<button type="button" class="hyt-subbar-chip" data-fy-kind="' + esc(c.key) + '"' +
+        (on ? ' aria-current="true"' : '') + '>' + esc(c.label) + ' <em>' + fmtN(c.count) + '</em></button>';
+    }).join('');
+  }
+
+  /* What the bar's search box says it searches. With a kind showing, it says what that kind's own
+     toolbar says, word for word; with all three showing it names the three. */
+  function allSearchPlaceholder() {
+    return SEARCH_PLACEHOLDERS[S.all.kind] || 'Search courses, internships and jobs';
+  }
+
+  /* One bar over the merged grid. It holds the search and the order always, and the facets of the
+     kind that is showing: the three kinds are narrowed by different questions (a course by its
+     discipline and sub-track, a posting by its workplace and employment type), so a bar showing all
+     of them at once would print controls that act on only some of the rows under it. With All
+     showing, the search narrows all three and no facet claims to. */
+  function buildAllToolbar() {
+    var host = document.getElementById('hyt-fy-toolbar-all');
+    if (!host) return;
+    var html = '<div class="hyt-fy-field is-search">' +
+      '<label for="hyt-fy-q-all">Search</label>' +
+      '<input id="hyt-fy-q-all" type="search" dir="auto" autocomplete="off" placeholder="' +
+      esc(allSearchPlaceholder()) + '" value="' + esc(S.all.q) + '">' +
+      '</div>';
+    if (S.all.kind !== 'all') html += facetFields(S.all.kind, S.all.f[S.all.kind], 'hyt-fy-fa-');
+    html += sortSelect('hyt-fy-sort-all', [
+      { value: 'fit', label: 'Best fit first' },
+      { value: 'az', label: 'Title A-Z' }
+    ], S.all.sort);
+    host.innerHTML = html;
+
+    var search = document.getElementById('hyt-fy-q-all');
+    if (search) {
+      search.addEventListener('input', debounce(function () {
+        S.all.q = search.value;
+        S.page.all = 1;
+        renderAll();
+      }, 180));
+    }
+    host.querySelectorAll('[data-fy-filter]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var bits = String(sel.getAttribute('data-fy-filter') || '').split(':');
+        if (bits.length !== 2) return;
+        S.all.f[bits[0]][bits[1]] = sel.value;
+        S.page.all = 1;
+        renderAll();
+      });
+    });
+    var sortEl = document.getElementById('hyt-fy-sort-all');
+    if (sortEl) {
+      sortEl.addEventListener('change', function () {
+        S.all.sort = sortEl.value;
+        S.page.all = 1;
+        renderAll();
+      });
+    }
+  }
+
+  function renderAll() {
+    var grid = document.getElementById('hyt-fy-grid-all');
+    var countEl = document.getElementById('hyt-fy-count-all');
+    var pager = document.getElementById('hyt-fy-pager-all');
+    if (!grid) return;
+
+    /* The internships basis line belongs to the internships list. It sits outside the panels, so a
+       tab render can leave it standing over whichever view is on screen; the merged view says
+       nothing about one kind's provenance, so it clears it. */
+    var basisEl = document.getElementById('hyt-fy-internship-basis');
+    if (basisEl) { basisEl.textContent = ''; basisEl.hidden = true; }
+
+    if (!DATA.loaded) {
+      if (countEl) countEl.textContent = '';
+      if (pager) pager.innerHTML = '';
+      grid.innerHTML = '<div class="hyt-fy-empty" style="grid-column:1/-1;">Loading the catalog\u2026</div>';
+      return;
+    }
+
+    var ctx = context();
+    var set = allScored();
+    paintKindChips(set.counts, set.total);
+
+    if (!ctx || ctx.empty) {
+      if (countEl) countEl.textContent = '';
+      if (pager) pager.innerHTML = '';
+      grid.innerHTML = '<div class="hyt-fy-empty hyt-fy-empty--bare" style="grid-column:1/-1;">' + emptyProfileHtml('all') + '</div>';
+      return;
+    }
+
+    orderPanel('all', grid, false);
+    setToolbarQuiet('all', false);
+
+    var merged = S.all.kind === 'all'
+      ? set.byKind.courses.concat(set.byKind.internships, set.byKind.jobs)
+      : set.byKind[S.all.kind];
+    /* How much there is to fit, before the filters: the same question the tabs ask of their own
+       pool, so "nothing fits your track yet" and "nothing here fits yet" mean the same thing in both
+       views. */
+    var poolSize = (S.all.kind === 'all' ? allKindIds() : [S.all.kind]).reduce(function (n, id) {
+      return n + scoredPool(id).length;
+    }, 0);
+    var list = allSorted(merged);
+    var total = list.length;
+    var size = PAGE_SIZE.all;
+    var pages = Math.max(1, Math.ceil(total / size));
+    var page = Math.min(S.page.all, pages);
+    S.page.all = page;
+    var start = (page - 1) * size;
+    var slice = list.slice(start, start + size);
+
+    if (countEl) {
+      countEl.textContent = countLine('all', total, start, slice.length, ctx);
+      countEl.title = countEl.textContent;
+    }
+
+    if (!slice.length) {
+      /* The same two sentences the tabs use, and the same two ways out: when the filters cut the
+         list down, clearing them is the way back; when nothing in the catalogues fits the profile at
+         all, the way out is the profile. */
+      grid.innerHTML = '<div class="hyt-fy-empty hyt-fy-empty--bare" style="grid-column:1/-1;">' +
+        (poolSize
+          ? 'Nothing here fits yet. '
+          : 'Nothing here fits your track yet. ') +
+        (poolSize
+          ? '<button type="button" class="btn btn-outline btn-sm" data-fy-reset="all">Clear the filters</button>'
+          : '<button type="button" class="btn btn-outline btn-sm" data-fy-open-profile="1">Set up my profile</button>') +
+        '</div>';
+      /* The bar does not move. The three tabs lift the empty sentence above their toolbar (a phone
+         showed six dimmed fields before the sentence that explains them), but here the bar is the
+         control that caused the emptiness and the way out of it, and the reader's own frame read the
+         sentence jumping over the search box that produced it. The message takes the place the count
+         line and the grid had; the chips and the bar stay exactly where they are. */
+      orderPanel('all', grid, false);
+      setToolbarQuiet('all', !poolSize);
+      if (pager) pager.innerHTML = '';
+      return;
+    }
+
+    /* Each row is drawn by the card code its own kind already uses: the job card for a posting, the
+       unified card for a course or an internship. A merged list with a third card design in it would
+       be a second way to read the same record. */
+    grid.innerHTML = slice.map(function (m) {
+      if (m.kind === 'job') return jobCardHtml(m.record, m);
+      return window.HYT_CARDS.renderUnifiedCard(m.record, m.kind === 'course' ? 'course' : 'internship', { inPages: true });
+    }).join('');
+
+    if (window.HYT_CARDS && typeof window.HYT_CARDS.startLiveTimers === 'function') {
+      window.HYT_CARDS.startLiveTimers();
+    }
+    decorateAll(grid);
+    renderPager('all', pager, total, page, size);
+  }
+
   function resetFilters(tab) {
+    if (tab === 'all') {
+      /* The kind the reader chose stays chosen: the filters clear, not the chip. */
+      S.all.q = '';
+      S.all.sort = 'fit';
+      S.all.f = {
+        courses: { discipline: 'all', subtrack: 'all', language: 'all', region: 'all' },
+        internships: { discipline: 'all', region: 'all', type: 'all', org: 'all' },
+        jobs: { country: 'all', workplace: 'all', type: 'all', skill: 'all' }
+      };
+      S.page.all = 1;
+      buildAllToolbar();
+      renderAll();
+      return;
+    }
     S.q[tab] = '';
     S.sort[tab] = 'fit';
     if (tab === 'courses') S.f.courses = { discipline: 'all', subtrack: 'all', language: 'all', region: 'all' };
@@ -3038,6 +3363,20 @@
       }
       var reset = e.target.closest('[data-fy-reset]');
       if (reset) { resetFilters(reset.getAttribute('data-fy-reset')); return; }
+      /* A kind chip chooses which kind the merged list is showing. It is a filter on one list, not a
+         change of view: the panel, the bar and the count line stay where they are. */
+      var kindChip = e.target.closest('[data-fy-kind]');
+      if (kindChip) {
+        var kindKey = kindChip.getAttribute('data-fy-kind') || 'all';
+        if (kindKey !== S.all.kind) {
+          S.all.kind = kindKey;
+          S.page.all = 1;
+          /* the bar's facets and its search placeholder follow the kind that is showing */
+          buildAllToolbar();
+          renderAll();
+        }
+        return;
+      }
       var open = e.target.closest('[data-fy-open-profile]');
       if (open) {
         e.preventDefault();
@@ -3050,8 +3389,13 @@
     });
 
     TABS.forEach(function (t) { buildToolbar(t.id); });
+    buildAllToolbar();
     renderProfileCard();
     TABS.forEach(function (t) { renderTab(t.id); });
+    /* The merged list is drawn with the three kind lists, not when it is first opened: its chip row
+       and its count belong on the tab that names it, and a reader who never opens it still sees the
+       total on the bar. */
+    renderAll();
     /* The page opens on what fits the track, never on a form. A profile with nothing in it
        opens its own view with the fields already showing, so the first click on My profile does
        not have to be followed by a second one on Edit. */
@@ -3614,7 +3958,7 @@
   });
 
   window.HYT_FOR_YOU = {
-    version: '1.1.0',
+    version: '1.2.0',
     profile: readProfile,
     saveProfile: writeProfile,
     /* The account's copy, for a caller that wants the round trip to finish before it draws. */
