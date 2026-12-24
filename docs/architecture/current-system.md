@@ -34,9 +34,9 @@ not a picture in a PDF: no raster image inside, fonts embedded, so zooming does 
 
 One more ERD set, generated from the same replay of the migrations:
 
-- [erd-icons.pdf](erd-icons.pdf) - the whole schema with an OpenIconic glyph on every table header, drawn by
-  hand on 15 December 2026 and kept for that reading: a snapshot of 48 tables and 2 views, not a live view (the
-  migrations now create 51 tables), so show [erd.pdf](erd.pdf) when the question is what the schema is.
+- [table-icons.md](table-icons.md) - which OpenIconic glyph each table carried in the hand-made
+  `erd-icons.pdf` of 15 December 2026, transcribed into a table on 24 December 2026 when the drawing was
+  deleted. Show [erd.pdf](erd.pdf) when the question is what the schema is; no render draws the icons.
 
 The seven domain ERDs that used to be here as PDFs - one per package, `identity-and-access.pdf` and the six
 beside it - are gone, and [mermaid/](mermaid/) replaces them: the same packages, cut from `erd.puml` by

@@ -32,10 +32,7 @@ const ARCH = path.join(__dirname, '..', 'docs', 'architecture');
  * (docs/architecture/03-data-stores.md, current-system.md), so this exception does not have to
  * carry a warning as well.
  */
-const NO_SOURCE = {
-  'erd-icons.pdf': 'an original hand-made drawing, not an export of anything: the schema of 15 '
-    + 'December 2026 with a glyph per table family, and the only copy of that drawing',
-};
+const NO_SOURCE = {};
 
 test('every pdf beside a .puml source is drawn from one', () => {
   const pdfs = fs.readdirSync(ARCH).filter((name) => name.endsWith('.pdf'));
