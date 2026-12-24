@@ -64,6 +64,9 @@ const FIELD_ALIASES = {
   apply_url: ['url', 'applyUrl', 'apply_url'],
   description: ['description', 'desc'],
   seat: ['seat'],
+  /* the picture the publish form collects: a data URL from a picked file or an https link, stored as
+     a URL in the row (the bytes go to account_media, the same trade an account photo makes) */
+  image_url: ['image', 'imageUrl', 'image_url'],
 };
 
 /* The employer page posts its own row shape to this same route (id, status, submittedAt,
@@ -133,6 +136,10 @@ function normalize(body) {
     apply_url: text(firstOf(b, FIELD_ALIASES.apply_url), 1024),
     description: text(firstOf(b, FIELD_ALIASES.description), MAX_TEXT),
     seat: text(b.seat, 120),
+    /* kept as it arrived, whole: a picked file is a data URL and cutting it at 1,024 characters
+       stores a truncated image that still decodes as a PNG header and renders as garbage. The route
+       checks the type and the 2 MB limit, and an https link is cut to the column's width there. */
+    image_url: String(firstOf(b, FIELD_ALIASES.image_url) || '').trim() || null,
   };
 }
 
@@ -149,6 +156,7 @@ function toApi(row) {
     url: row.apply_url || null,
     description: row.description || '',
     seat: row.seat || null,
+    imageUrl: row.image_url || null,
     /* One state per posting, and the order matters: a revoked posting is off the board whatever
        else is true of it; a stopped one is off the board until the employer puts it back; an
        approved one is live. */
@@ -201,6 +209,7 @@ function toOpportunity(row) {
     stipend: null,
     term: null,
     location: api.location,
+    imageUrl: api.imageUrl || null,
     skills: [],
     verified: false,
     region: null,
@@ -208,7 +217,6 @@ function toOpportunity(row) {
     startDate: null,
     endDate: api.deadline,
     applicantsCount: 0,
-    imageUrl: null,
     thumbnail: null,
     verifiedAt: approved && api.approval.at ? api.approval.at : null,
     source: 'employer',

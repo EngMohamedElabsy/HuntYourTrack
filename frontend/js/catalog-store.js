@@ -71,6 +71,13 @@
     }
 
     function opportunityImage(item) {
+        /* A posting's picture is stored by this server and served from /api/v1/media/<id>. That is a
+           site path, not a remote URL and not a repository asset, so without this line a posting with
+           a picture still drew its initials plate - the image was stored and never shown. */
+        const stored = [item.imageUrl, item.thumbnail]
+            .map((value) => String(value || '').trim())
+            .find((value) => /^\/api\/v1\/media\/[A-Za-z0-9_-]{22}$/.test(value));
+        if (stored) return stored;
         const remote = [item.imageUrl, item.thumbnail].find(value => /^(?:https?:)?\/\//i.test(value || ''));
         if (remote) return remote;
         // Old browser caches may still carry the page-relative values.
@@ -3709,7 +3716,11 @@ function langAttrFor(item) {
             /* A photograph is served from the provider's own address; a plate is the art we hold or
                draw, which is a local file or an inline SVG. So the plate - and the mark and the track
                word painted on it - is what a reader sees unless a photograph from elsewhere covers it. */
-            const photoCover = !!thumb && /^https?:/i.test(src);
+            /* A photograph is served from an address; a plate is the art we hold or draw. A posting's
+               picture is served by this server at /api/v1/media/<id>, which is neither a remote
+               address nor a drawn plate - it is a photograph this site stores, so it counts. Without
+               this a posting with a real picture kept the initials plate over it. */
+            const photoCover = !!thumb && (/^https?:/i.test(src) || /^\/api\/v1\/media\//.test(src));
             const plateShowsWord = !!label && !photoCover;
             /* A photograph keeps the mark and gives up the plate's track word: the word belongs to the
                plate, and painted over a picture it is a label on someone else's image. */

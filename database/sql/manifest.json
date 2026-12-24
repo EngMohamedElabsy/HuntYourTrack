@@ -399,6 +399,11 @@
       "seq": 76,
       "folder": "provider",
       "file": "041_opportunity_visibility.sql"
+    },
+    {
+      "seq": 77,
+      "folder": "employer",
+      "file": "075_posting_image.sql"
     }
   ]
 }

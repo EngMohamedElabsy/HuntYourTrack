@@ -28,6 +28,7 @@ const { query, queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const {requireAuth, requireRole, requireScope } = require('../middleware/auth');
 const postings = require('../lib/postings');
+const media = require('../lib/media');
 const { isoAt } = require('../lib/timestamps');
 const applicantsLib = require('../lib/applicants');
 const membership = require('../lib/employer-membership');
@@ -76,6 +77,32 @@ function requireSeatPermission(seat, permission) {
   throw new ApiError(403, `A ${String(label).toLowerCase()} seat cannot do this: ${membership.PERMISSION_WORDS[permission] || permission}.`);
 }
 
+/* The picture the publish form collects.
+ *
+ * The form has always offered one - type, 2 MB limit, preview - and the payload never carried it, so
+ * a picture was accepted and thrown away. A picked file arrives as a data URL: the bytes go into
+ * account_media (the same store an account photo uses) and the row keeps the URL it is served from.
+ * A typed https link is kept as it is. Anything else is refused here rather than stored as a URL a
+ * browser will not load. */
+async function storePostingImage(raw, accountId) {
+  const value = String(raw || '').trim();
+  if (!value) return null;
+  if (/^data:/i.test(value)) {
+    const parsed = media.parseDataUrl(value);
+    if (!parsed) throw new ApiError(400, 'That image is not a PNG, JPEG or WebP under 2 MB.');
+    const id = await media.storeMedia({ accountId, kind: 'posting', mime: parsed.mime, bytes: parsed.bytes });
+    return media.mediaUrl(id);
+  }
+  if (/^https:\/\//i.test(value)) return value.slice(0, 1024);
+  throw new ApiError(400, 'A posting image has to be a file you pick or an https:// link.');
+}
+
+/* The stored id behind a posting's picture, when it is one of ours. */
+function postingImageId(url) {
+  const match = /^\/api\/v1\/media\/([A-Za-z0-9_-]{22})$/.exec(String(url || ''));
+  return match ? match[1] : null;
+}
+
 router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
   const seat = await actingSeat(req);
   requireSeatPermission(seat, 'postings.manage');
@@ -85,6 +112,7 @@ router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asy
   } catch (err) {
     throw new ApiError(err.status || 400, err.message);
   }
+  const imageUrl = await storePostingImage(clean.image_url, req.user.id);
   const postingId = postings.newId();
   /* Who posted it, kept apart from the organisation it is for. req.user carries the token's claims
      and not always a name, so employer_name came back NULL for every posting written through this
@@ -94,8 +122,8 @@ router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asy
     || null;
   await query(
     `INSERT INTO employer_postings
-       (posting_id, employer_user_id, created_by_user_id, employer_name, title, org, kind, faculty, location, deadline, apply_url, description, seat, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+       (posting_id, employer_user_id, created_by_user_id, employer_name, title, org, kind, faculty, location, deadline, apply_url, description, image_url, seat, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
     [
       postingId,
       seat.companyId,
@@ -109,6 +137,7 @@ router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asy
       clean.deadline,
       clean.apply_url,
       clean.description,
+      imageUrl,
       clean.seat,
     ]
   );
@@ -140,15 +169,22 @@ router.patch('/opportunities/:id', requireAuth, asyncHandler(async (req, res) =>
     throw new ApiError(err.status || 400, err.message);
   }
   const backToReview = row.status !== 'pending';
+  const imageUrl = clean.image_url === undefined ? (row.image_url || null) : await storePostingImage(clean.image_url, req.user.id);
+  /* a picture that was replaced is deleted, so the store does not fill with images nothing points
+     at; the old one is only ours when it is one of our media URLs */
+  if (row.image_url && imageUrl !== row.image_url) {
+    const oldId = postingImageId(row.image_url);
+    if (oldId) await media.deleteMedia(oldId).catch(() => {});
+  }
   const values = [
     clean.title, clean.org, clean.kind, clean.faculty, clean.location,
-    clean.deadline, clean.apply_url, clean.description, clean.seat,
+    clean.deadline, clean.apply_url, clean.description, imageUrl, clean.seat,
   ];
   if (backToReview) {
     await query(
       `UPDATE employer_postings
           SET title = ?, org = ?, kind = ?, faculty = ?, location = ?, deadline = ?, apply_url = ?,
-              description = ?, seat = ?, status = 'pending', decided_by = NULL, decided_at = NULL,
+              description = ?, image_url = ?, seat = ?, status = 'pending', decided_by = NULL, decided_at = NULL,
               resubmitted_at = NOW()
         WHERE posting_id = ?`,
       values.concat([req.params.id])
@@ -157,7 +193,7 @@ router.patch('/opportunities/:id', requireAuth, asyncHandler(async (req, res) =>
     await query(
       `UPDATE employer_postings
           SET title = ?, org = ?, kind = ?, faculty = ?, location = ?, deadline = ?, apply_url = ?,
-              description = ?, seat = ?
+              description = ?, image_url = ?, seat = ?
         WHERE posting_id = ?`,
       values.concat([req.params.id])
     );
@@ -217,6 +253,9 @@ router.delete('/opportunities/:id', requireAuth, asyncHandler(async (req, res) =
   requireSeatPermission(seat, 'postings.manage');
   const row = await ownPostingRow(req, seat);
   await query('DELETE FROM employer_postings WHERE posting_id = ?', [req.params.id]);
+  /* the picture goes with the posting: a removed posting does not leave its image in the store */
+  const goneId = postingImageId(row.image_url);
+  if (goneId) await media.deleteMedia(goneId).catch(() => {});
   require('../lib/catalogue-files').invalidate('opportunities.json');
   res.json({ success: true, deleted: row.posting_id });
 }));

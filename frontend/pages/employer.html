@@ -3987,6 +3987,10 @@
                form opened with the literal "undefined" in it and read as a crash. */
             document.getElementById('post-edit-id').value = p.id;
             document.getElementById('post-title').value = p.title || '';
+            /* the picture already on the posting comes back into the picker, so an edit that does not
+               touch it keeps it */
+            pendingPostImage = p.imageUrl || '';
+            showPostPreview(pendingPostImage);
             const editOrg = document.getElementById('post-org');
             if (editOrg) editOrg.value = p.org || (currentUser && currentUser.name) || '';
             document.getElementById('post-kind').value = p.kind || 'internship';
@@ -4256,6 +4260,9 @@
             deadline: document.getElementById('post-deadline').value,
             url: document.getElementById('post-url').value.trim(),
             description: document.getElementById('post-description').value.trim(),
+            /* the picture the picker above collects: it used to be previewed and then dropped, so the
+               card drew initials over a posting that had a picture */
+            image: pendingPostImage || '',
             status: 'Pending review',
             org: (document.getElementById('post-org').value || '').trim() || (currentUser && currentUser.name) || 'Partner Organization',
             seat: 'Employer seat',
