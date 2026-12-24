@@ -117,6 +117,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var ink = (window.HYT_LOGOS && typeof window.HYT_LOGOS.markInkOf === 'function') ? window.HYT_LOGOS.markInkOf(inkFile) : '';
     /* an unmeasured mark gets the dark-ink treatment: white plate in the dark themes */
     mark.setAttribute('data-ink', ink || 'unmeasured');
+    /* the hero draws a dark-ink mark on a white plate in both themes, so a mark whose own ink is
+       too faint for that plate needs the same rim the chip gives it - his outline of 19 December */
+    var halo = (window.HYT_LOGOS && typeof window.HYT_LOGOS.markHaloOf === 'function') ? window.HYT_LOGOS.markHaloOf(inkFile) : false;
+    if (halo) mark.setAttribute('data-halo', '1'); else mark.removeAttribute('data-halo');
 
     /* Two ways a mark fails without anybody noticing, and both used to render as absence.
 

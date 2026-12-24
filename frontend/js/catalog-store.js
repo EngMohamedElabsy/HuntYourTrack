@@ -152,6 +152,16 @@
         return entry && entry.kind ? entry.kind : '';
     }
 
+    /* A mark whose own ink cannot reach 3:1 on the white plate is drawn with a rim, in his words of
+       19 December: where the ground is white, give the letters an outline so they read against it.
+       The record already carries the number; this only reads it, so no mark is outlined by hand and
+       a mark that stops being faint stops being outlined the next time the record is measured. */
+    function markHaloOf(src) {
+        const file = String(src || '').split('/').pop().split('?')[0];
+        const entry = window.HYT_MARK_INK.byFile[file];
+        return !!(entry && entry.kind === 'dark' && typeof entry.white === 'number' && entry.white < 3);
+    }
+
     // Every lookup below returns the mark together with the name it belongs to. The name is
     // not decoration: when the institution has no mark the slot draws the platform's, and the
     // alt, the initials and the color have to name the mark that is actually there.
@@ -455,7 +465,8 @@
             /* A JPEG has no transparency, so whitening the mark to sit on a dark band would fill the
                whole slot with white and leave nothing to see: the file keeps its own colours. */
             const opaqueFile = /\.jpe?g($|\?)/i.test(String(logoSrc));
-            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}"${ink ? ` data-ink="${ink}"` : ''} data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="var p=this.parentElement;if(p){for(var i=p.childNodes.length-1;i>=0;i--){if(p.childNodes[i].nodeType===3)p.removeChild(p.childNodes[i]);}}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
+            const halo = markHaloOf(logoSrc);
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}"${ink ? ` data-ink="${ink}"` : ''}${halo ? ' data-halo="1"' : ''} data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="var p=this.parentElement;if(p){for(var i=p.childNodes.length-1;i>=0;i--){if(p.childNodes[i].nodeType===3)p.removeChild(p.childNodes[i]);}}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
         }
         return monogramMarkup(name, size);
     }
@@ -719,6 +730,7 @@
         getLogoForProvider,
         logoPairFor,
         markInkOf,
+        markHaloOf,
         stampLockupInk,
         /* the initials a mark with no file draws, from the one rule that skips the words that name
            nobody: a page that builds its own initials draws "UO" for University of Colorado */
@@ -2992,7 +3004,7 @@ function langAttrFor(item) {
                             ${(() => {
                                 const issuerName = String(provider || item.orgName || '').trim();
                                 const markBox = cardMarkSrc
-                                    ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(cardMarkSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async" data-initials="${escapeHtml(cardMonogram)}" data-hue="${cardMonogramHue}" onerror="window.HYT_CARD_MARK_FAIL&&window.HYT_CARD_MARK_FAIL(this)"></span>`
+                                    ? `<span class="hyt-issuer-box"${markHaloOf(cardMarkSrc) ? ' data-halo="1"' : ''}><img class="hyt-issuer-mark" src="${escapeHtml(cardMarkSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async" data-initials="${escapeHtml(cardMonogram)}" data-hue="${cardMonogramHue}" onerror="window.HYT_CARD_MARK_FAIL&&window.HYT_CARD_MARK_FAIL(this)"></span>`
                                     : (cardMonogram ? `<span class="hyt-issuer-box hyt-issuer-box--mono" style="--mark-hue: ${cardMonogramHue}" aria-hidden="true">${escapeHtml(cardMonogram)}</span>` : '');
                                 /* Found by the random sample, 20 December: with a mark and a long name in the
                                    row, the title was squeezed to a width of zero and the card rendered with no

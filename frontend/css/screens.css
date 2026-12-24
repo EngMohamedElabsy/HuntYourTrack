@@ -3323,6 +3323,16 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 .hyt-logo-box[data-ink="light"] { --mark-filter: invert(1); }
 .hyt-logo-box[data-ink="light"] img { filter: var(--mark-filter, invert(1)); }
 
+/* His outline of 19 December, applied from the ink record rather than by hand: where a mark's own
+   ink cannot reach 3:1 on the white plate it is drawn on, the mark carries a rim of the plate's
+   opposite extreme so its shape reads at the size it is drawn. Fifty-one of the drawn marks are in
+   that state (frontend/data/mark-ink.json carries the number that says so), and the rim is drawn as
+   eight sub-pixel shadows rather than a stroke, because a mark is a bitmap and has no stroke to
+   give: eight directions of 0.7px make a continuous edge that survives an 18px chip and does not
+   become a sticker at 64px. It is deliberately not theme-scoped - a dark-ink mark sits on a white
+   plate in both themes, so its faintness is the same in both. */
+
+
 /* ── Cards: the void between the last block and the actions is spacing, not a dead gap ── */
 .hyt-card-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .hyt-card-body > .hyt-back-block:last-of-type { margin-top: auto; }
@@ -7639,4 +7649,27 @@ a.hyt-people-card:focus-visible {
   min-height: var(--hyt-row-h) !important;
   max-height: none !important;
   align-self: start;
+}
+
+/* The rim, applied at the end of the sheet so it composes with the ink rules above rather than
+   fighting them: those all say `filter: var(--mark-filter, none) !important`, so the rim is written
+   into the variable they read, and the same rule is repeated here for a surface that does not use
+   the variable. Eight sub-pixel shadows in eight directions make an edge; a mark is a bitmap, so
+   there is no stroke to give it. */
+[data-halo="1"][data-ink="dark"],
+.hyt-lockup[data-halo="1"] {
+  --mark-filter:
+    drop-shadow(0.7px 0 0 #111) drop-shadow(-0.7px 0 0 #111)
+    drop-shadow(0 0.7px 0 #111) drop-shadow(0 -0.7px 0 #111)
+    drop-shadow(0.5px 0.5px 0 #111) drop-shadow(-0.5px -0.5px 0 #111)
+    drop-shadow(0.5px -0.5px 0 #111) drop-shadow(-0.5px 0.5px 0 #111);
+}
+[data-halo="1"] .hyt-issuer-mark,
+[data-halo="1"] img,
+.hyt-lockup[data-halo="1"] img {
+  filter:
+    drop-shadow(0.7px 0 0 #111) drop-shadow(-0.7px 0 0 #111)
+    drop-shadow(0 0.7px 0 #111) drop-shadow(0 -0.7px 0 #111)
+    drop-shadow(0.5px 0.5px 0 #111) drop-shadow(-0.5px -0.5px 0 #111)
+    drop-shadow(0.5px -0.5px 0 #111) drop-shadow(-0.5px 0.5px 0 #111) !important;
 }
