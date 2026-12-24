@@ -195,4 +195,5 @@ The account holds one role. Three cases, three answers:
 - Whether `pages/explore.html` and `pages/splash.html` are deleted or redirected. Both are listed
   above with what replaces them; the mechanism is the shell's.
 - Anything about what a page contains. Every destination named here already exists and is not
-  changed by this document.
+  changed by this document. What each destination's dashboard carries, and what moves out of the one
+  long page a role has today, is [dashboard-split.md](dashboard-split.md).
