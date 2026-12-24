@@ -595,6 +595,13 @@
     btn.title = !signedIn
       ? 'Sign in to keep a roadmap on your account.'
       : (first ? 'Open "' + nameOf(first) + '", the first roadmap on your account' : 'Open your first roadmap');
+    /* The tile says the name of the roadmap it opens. It was built once with the words "My first
+       roadmap" and never repainted, so after a plan was renamed the page named the same plan twice:
+       "My first roadmap" on this button and the real name on the chip below it, and the one at the
+       top was the name the plan no longer had. The account's first roadmap is the one this button
+       opens, so its own name is what belongs on it. */
+    var label = btn.querySelector('span');
+    if (label) label.textContent = first ? nameOf(first) : FIRST_NAME;
   }
 
   function saveFirst(name) {
