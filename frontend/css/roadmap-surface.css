@@ -1861,7 +1861,9 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
 .hyt-rail-courses { display: flex; flex-direction: column; gap: .25rem; }
 .hyt-rail-courses[hidden] { display: none; }
 .hyt-rail-course {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
     width: 100%;
     padding: .4rem .5rem;
     border: 1px solid var(--color-border);
@@ -1871,6 +1873,9 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
     text-align: left;
     cursor: grab;
 }
+.hyt-rail-course-name { flex: 1 1 auto; min-width: 0; }
+/* the press is the way to add a course on a phone, so the row says so where a thumb can see it */
+.hyt-rail-add { flex: 0 0 auto; color: var(--color-primary); font-weight: 600; font-size: .72rem; }
 .hyt-rail-hint, .hyt-rail-more { margin: 0; font-size: .74rem; color: var(--color-muted-foreground); }
 /* At 860 and below the panel is a full-height overlay from the top of the viewport: the figures
    row stacks there, so a panel that started below it would open most of the way down the screen

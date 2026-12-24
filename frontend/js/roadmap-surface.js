@@ -383,14 +383,21 @@
         var barHeight = Math.round(br.height || bar.offsetHeight || 0);
         if (barHeight > 0) gap = barHeight;
       }
+      /* the first selector that answers with a bar, not the first that matches: #hyt-dock-mobile-toggle
+         is in the page and is not the bar, and taking it first read a height of zero */
       var foot = 0;
-      var dock = document.querySelector('nav.hyt-dock, nav.hyt-ws-bottomnav, .hyt-bottom-nav, #hyt-dock-mobile-toggle');
-      if (dock) {
-        var dr = dock.getBoundingClientRect();
-        if (dr.height > 0 && dr.top < window.innerHeight && dr.bottom > window.innerHeight - 140) {
-          foot = Math.max(0, Math.round(window.innerHeight - dr.top));
-        }
-      }
+      ['nav.hyt-dock', 'nav.hyt-ws-bottomnav', '.hyt-bottom-nav'].some(function (sel) {
+        var el = document.querySelector(sel);
+        if (!el) return false;
+        /* its height, for the same reason as the bar above: the dock is a bar at the foot of the
+           screen, and where it reports itself depends on the scroll, how tall it is does not */
+        var rect = el.getBoundingClientRect();
+        var h = Math.round(rect.height || el.offsetHeight || 0);
+        /* its top edge, not its height: the bar sits a little above the viewport's own bottom, so
+           the space it takes is everything below where it starts */
+        if (h > 0 && h < 140 && rect.top > 0) { foot = Math.max(0, Math.round(window.innerHeight - rect.top)); return true; }
+        return false;
+      });
       panel.style.top = gap + 'px';
       panel.style.bottom = foot + 'px';
     }
@@ -400,7 +407,11 @@
         toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
         toggle.classList.toggle('is-on', on);
       }
-      if (on) placeRail();
+      if (on) {
+        placeRail();
+        setTimeout(function () { if (!panel.hidden) placeRail(); }, 300);
+        setTimeout(function () { if (!panel.hidden) placeRail(); }, 900);
+      }
       if (on && window.HYT_ROADMAP && typeof window.HYT_ROADMAP.renderRail === 'function') {
         try { window.HYT_ROADMAP.renderRail(); } catch (e) { /* the rail says nothing rather than breaking the page */ }
       }
@@ -408,6 +419,15 @@
     if (toggle) toggle.addEventListener('click', function () { setRail(panel.hidden); });
     /* a resize re-decides which of the two shapes the panel has, and the figures row re-wraps */
     window.addEventListener('resize', function () { if (!panel.hidden) placeRail(); });
+    /* the dock's bar comes and goes with the scroll on a phone: when it is hidden as the panel
+       opens, its height reads 0 and the panel runs under the bar when it comes back */
+    window.addEventListener('scroll', function () { if (!panel.hidden) placeRail(); }, { passive: true });
+    /* and once more after it has settled: the dock's bar can be on its way out or back in at the
+       moment the panel opens, and a height read mid-flight is a height that is about to change */
+    var dockEl = document.querySelector('nav.hyt-dock, nav.hyt-ws-bottomnav, .hyt-bottom-nav');
+    if (dockEl && window.ResizeObserver) {
+      new ResizeObserver(function () { if (!panel.hidden) placeRail(); }).observe(dockEl);
+    }
     document.addEventListener('hyt:roadmap-change', function () { if (!panel.hidden) placeRail(); });
     if (close) close.addEventListener('click', function () { setRail(false); });
     document.addEventListener('keydown', function (e) {

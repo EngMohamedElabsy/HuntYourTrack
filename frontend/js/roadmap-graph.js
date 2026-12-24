@@ -6414,8 +6414,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var courses = '';
       if (open) {
         courses = '<div class="hyt-rail-courses">' + hits.slice(0, 60).map(function (k) {
-          return '<button type="button" class="hyt-rail-course" draggable="true" data-course="' + esc(k.id) + '" title="Drag onto the canvas, or press to add this box">' + esc(k.title) +
-            (k.provider ? '<span>\u00b7 ' + esc(k.provider) + '</span>' : '') + '</button>';
+          /* the row says it can be pressed, in words on the row: a title never shows on a phone,
+             and the press is the only way to add a course there */
+          return '<button type="button" class="hyt-rail-course" draggable="true" data-course="' + esc(k.id) + '" title="Press to add this box, or drag it onto the canvas">' +
+            '<span class="hyt-rail-course-name">' + esc(k.title) +
+            (k.provider ? '<span>\u00b7 ' + esc(k.provider) + '</span>' : '') + '</span>' +
+            '<span class="hyt-rail-add">+ Add</span></button>';
         }).join('') + (hits.length > 60 ? '<p class="hyt-rail-more">' + (hits.length - 60) + ' more in this step</p>' : '') + '</div>';
       }
       return '<div class="hyt-rail-card-wrap">' +
