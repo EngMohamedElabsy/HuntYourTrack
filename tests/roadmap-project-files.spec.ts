@@ -35,13 +35,30 @@ const pickerValues = async (page: Page) => {
     .evaluateAll((els: Element[]) => els.map((e) => (e as HTMLElement).dataset.id || '').filter(Boolean));
 };
 
+/* A read the account refused and a control that does not work look identical downstream: with no
+ * rows drawn, a press lands on nothing and the case fails saying "the plan did not open", which
+ * names the control and not the refusal. The picker says which it is in its own words
+ * (roadmap-list.js:331), so the presses check for that sentence first and fail naming the refusal.
+ * It lives here rather than in openPicker because one case exists to read the refusal itself. */
+const refuseIfUnread = async (page: Page) => {
+  const note = page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-note');
+  if (!(await note.count())) return;
+  const said = (await note.first().innerText()).trim();
+  const rows = await page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-row[data-pick="doc"]').count();
+  if (!rows && /could not be read/i.test(said)) {
+    throw new Error(`the account's roadmaps were not read, so nothing could be pressed: "${said}"`);
+  }
+};
+
 const choosePlan = async (page: Page, id: string) => {
   await openPicker(page);
+  await refuseIfUnread(page);
   await page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-row[data-id="' + id + '"]').first().click();
 };
 
 const chooseFirstRoadmap = async (page: Page) => {
   await openPicker(page);
+  await refuseIfUnread(page);
   await page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-row[data-pick="first"]').click();
 };
 

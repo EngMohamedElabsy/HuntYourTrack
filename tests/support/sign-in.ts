@@ -37,11 +37,28 @@ export async function signIn(page: Page, email: string, options: SignInOptions =
   await page.fill('#login-email', email);
   await page.fill('#login-password', options.password || DEMO_PASSWORD);
   await page.click('#login-submit-btn');
-  await page.waitForFunction(
-    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
+  /* A 429 on sign-in is the limiter, not a wrong password: the page says so and the session never
+     arrives, so the wait below would spend twenty seconds and report a timeout that names the wrong
+     thing. When the page says it, wait the second the server asked for and press once more - the
+     same contract the register helper follows. */
+  const refused = await page.waitForFunction(
+    () => {
+      if (sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')) return 'session';
+      const text = (document.body && document.body.innerText) || '';
+      return /Too many (attempts|requests)/i.test(text) ? 'refused' : false;
+    },
     null,
     { timeout: 20000 },
-  );
+  ).then((handle) => handle.jsonValue());
+  if (refused === 'refused') {
+    await page.waitForTimeout(1200);
+    await page.click('#login-submit-btn');
+    await page.waitForFunction(
+      () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
+      null,
+      { timeout: 20000 },
+    );
+  }
   /* The session is in storage and the page is still on auth.html: this is the window a caller's own
      goto would abort. Waiting here is the settle; it is not a longer timeout for a slow page. */
   await page.waitForURL(options.landing || ((url) => !/auth\.html/.test(url.pathname)), { timeout: 20000 });
@@ -68,9 +85,22 @@ async function registerAccount(
 ): Promise<{ email: string; password: string; status: number; token: string }> {
   const email = options.email || `${role}-${randomUUID()}@example.test`;
   const password = options.password || DEMO_PASSWORD;
-  const response = await request.post(`${LITE_ORIGIN}/api/v1/auth/register`, {
+  /* The API refuses more than 120 requests a minute from one client, and this suite registers an
+     account per test: parallel shards reach that ceiling and about fifty tests failed at sign-up
+     with 429, which read as product damage in the red count. The refusal is the limiter working,
+     and its envelope says what a client does about it - wait retryAfter and retry once - so this
+     does exactly that, once, and only for 429. Any other status is returned to the caller unchanged,
+     so a spec that asserts on 201 still sees what the server said. */
+  const post = () => request.post(`${LITE_ORIGIN}/api/v1/auth/register`, {
     data: { name: options.name || 'Test Account', email, password, role, faculty: options.faculty },
   });
+  let response = await post();
+  if (response.status() === 429) {
+    const body = await response.json().catch(() => ({} as { retryAfter?: number }));
+    const wait = Math.min(5, Math.max(1, Number(body && body.retryAfter) || 1));
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+    response = await post();
+  }
   /* The token comes back with the row, and a spec that wants to write a profile before the page
      signs in (an avatar, a bio), or to seed the session without driving the form, needs it. */
   let token = '';
