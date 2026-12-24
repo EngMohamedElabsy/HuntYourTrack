@@ -1,8 +1,8 @@
 {
-  "runAt": "2026-12-24T10:51:42.508Z",
-  "runId": "51569450098",
-  "runUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569450098",
-  "commit": "0a72ac7c6203118ddb4bdda6e087f0f7f5830c15",
+  "runAt": "2026-12-24T11:03:03.487Z",
+  "runId": "51571284102",
+  "runUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51571284102",
+  "commit": "12db2e0d0a171471c685b0b0ce81e76e871499c3",
   "branch": "main",
   "historyLimit": 20,
   "checks": [
@@ -10,17 +10,13 @@
       "id": "changes",
       "name": "Which paths changed",
       "jobName": "🧷 0. Suite wiring (the test list)",
-      "startedAt": "2026-12-24T10:40:36Z",
+      "startedAt": "2026-12-24T10:51:23Z",
       "result": "passed",
-      "ranAt": "2026-12-24T10:40:53Z",
+      "ranAt": "2026-12-24T10:51:40Z",
       "durationMs": 17000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159378367750",
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159384207924",
       "excerptSource": null,
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -96,6 +92,10 @@
         {
           "at": "2026-12-24T10:40:53Z",
           "result": "passed"
+        },
+        {
+          "at": "2026-12-24T10:51:40Z",
+          "result": "passed"
         }
       ],
       "excerpt": null
@@ -104,17 +104,13 @@
       "id": "code-standards",
       "name": "Architecture & Asset Standards",
       "jobName": "📐 1. Architecture & Asset Standards",
-      "startedAt": "2026-12-24T10:40:37Z",
+      "startedAt": "2026-12-24T10:51:23Z",
       "result": "failed",
-      "ranAt": "2026-12-24T10:41:06Z",
-      "durationMs": 29000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159378367833",
+      "ranAt": "2026-12-24T10:51:54Z",
+      "durationMs": 31000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159384207869",
       "excerptSource": null,
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -190,6 +186,10 @@
         {
           "at": "2026-12-24T10:41:06Z",
           "result": "failed"
+        },
+        {
+          "at": "2026-12-24T10:51:54Z",
+          "result": "failed"
         }
       ],
       "excerpt": null
@@ -198,17 +198,13 @@
       "id": "security-audit",
       "name": "Security & Zero-Contamination",
       "jobName": "🛡️ 2. Security & Zero-Contamination Audit",
-      "startedAt": "2026-12-24T10:40:36Z",
+      "startedAt": "2026-12-24T10:51:23Z",
       "result": "passed",
-      "ranAt": "2026-12-24T10:40:52Z",
-      "durationMs": 16000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159378367144",
+      "ranAt": "2026-12-24T10:51:45Z",
+      "durationMs": 22000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159384207960",
       "excerptSource": null,
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -284,6 +280,10 @@
         {
           "at": "2026-12-24T10:40:52Z",
           "result": "passed"
+        },
+        {
+          "at": "2026-12-24T10:51:45Z",
+          "result": "passed"
         }
       ],
       "excerpt": null
@@ -292,21 +292,17 @@
       "id": "browser-suites",
       "name": "Every page in a real browser",
       "jobName": "🧪 3. Playwright Browser Smoke Suite",
-      "startedAt": "2026-12-24T10:51:18Z",
+      "startedAt": "2026-12-24T11:02:42Z",
       "result": "failed",
-      "ranAt": "2026-12-24T10:51:20Z",
-      "durationMs": 2000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159384159250",
+      "ranAt": "2026-12-24T11:02:47Z",
+      "durationMs": 5000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159390263004",
       "excerptSource": {
-        "name": "🧪 3. Playwright shard 3 of 6",
-        "url": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159378367717",
+        "name": "🧪 3. Playwright shard 2 of 6",
+        "url": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159384207968",
         "others": 4
       },
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -382,6 +378,10 @@
         {
           "at": "2026-12-24T10:51:20Z",
           "result": "failed"
+        },
+        {
+          "at": "2026-12-24T11:02:47Z",
+          "result": "failed"
         }
       ],
       "excerpt": null
@@ -390,17 +390,13 @@
       "id": "team-metrics",
       "name": "Team Velocity & Deadline Monitor",
       "jobName": "📊 4. Team Velocity & Deadline Monitor",
-      "startedAt": "2026-12-24T10:40:36Z",
+      "startedAt": "2026-12-24T10:51:23Z",
       "result": "passed",
-      "ranAt": "2026-12-24T10:40:44Z",
-      "durationMs": 8000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159378367707",
+      "ranAt": "2026-12-24T10:51:39Z",
+      "durationMs": 16000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159384207518",
       "excerptSource": null,
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -476,6 +472,10 @@
         {
           "at": "2026-12-24T10:40:44Z",
           "result": "passed"
+        },
+        {
+          "at": "2026-12-24T10:51:39Z",
+          "result": "passed"
         }
       ],
       "excerpt": null
@@ -484,17 +484,13 @@
       "id": "quality-gate-signoff",
       "name": "Executive Quality Gate",
       "jobName": "🚀 5. Executive Quality Gate & Visual Dashboard",
-      "startedAt": "2026-12-24T10:40:36Z",
+      "startedAt": "2026-12-24T10:51:23Z",
       "result": "passed",
-      "ranAt": "2026-12-24T10:40:49Z",
-      "durationMs": 13000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159378367832",
+      "ranAt": "2026-12-24T10:51:39Z",
+      "durationMs": 16000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159384208253",
       "excerptSource": null,
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -570,6 +566,10 @@
         {
           "at": "2026-12-24T10:40:49Z",
           "result": "passed"
+        },
+        {
+          "at": "2026-12-24T10:51:39Z",
+          "result": "passed"
         }
       ],
       "excerpt": null
@@ -578,17 +578,13 @@
       "id": "data-path",
       "name": "Data Path",
       "jobName": "🗄️ 6. Data Path (database -> frontend/data)",
-      "startedAt": "2026-12-24T10:40:54Z",
+      "startedAt": "2026-12-24T10:51:38Z",
       "result": "failed",
-      "ranAt": "2026-12-24T10:42:14Z",
-      "durationMs": 80000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159378529830",
+      "ranAt": "2026-12-24T10:52:53Z",
+      "durationMs": 75000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159384344382",
       "excerptSource": null,
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -664,6 +660,10 @@
         {
           "at": "2026-12-24T10:42:14Z",
           "result": "failed"
+        },
+        {
+          "at": "2026-12-24T10:52:53Z",
+          "result": "failed"
         }
       ],
       "excerpt": null
@@ -671,18 +671,14 @@
     {
       "id": "node-tests",
       "name": "Node test suite",
-      "jobName": "🧩 7. Node test suite (1/2)",
-      "startedAt": "2026-12-24T10:40:36Z",
+      "jobName": "🧩 7. Node test suite (2/2)",
+      "startedAt": "2026-12-24T10:51:24Z",
       "result": "failed",
-      "ranAt": "2026-12-24T10:41:43Z",
-      "durationMs": 67000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159378367549",
+      "ranAt": "2026-12-24T10:52:45Z",
+      "durationMs": 81000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159384207832",
       "excerptSource": null,
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -758,6 +754,10 @@
         {
           "at": "2026-12-24T10:41:43Z",
           "result": "failed"
+        },
+        {
+          "at": "2026-12-24T10:52:45Z",
+          "result": "failed"
         }
       ],
       "excerpt": null
@@ -766,17 +766,13 @@
       "id": "full-mode-boot",
       "name": "Full-mode boot",
       "jobName": "🏁 8. Full-mode boot: clean schema, seeded pages",
-      "startedAt": "2026-12-24T10:40:49Z",
+      "startedAt": "2026-12-24T10:51:44Z",
       "result": "passed",
-      "ranAt": "2026-12-24T10:42:59Z",
-      "durationMs": 130000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497857/job/159378489357",
+      "ranAt": "2026-12-24T10:53:43Z",
+      "durationMs": 119000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298084/job/159384390567",
       "excerptSource": null,
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -852,6 +848,10 @@
         {
           "at": "2026-12-24T10:42:59Z",
           "result": "passed"
+        },
+        {
+          "at": "2026-12-24T10:53:43Z",
+          "result": "passed"
         }
       ],
       "excerpt": null
@@ -860,17 +860,13 @@
       "id": "stack-smoke",
       "name": "Image, stack and numbers",
       "jobName": "Stack smoke",
-      "startedAt": "2026-12-24T10:39:20Z",
+      "startedAt": "2026-12-24T10:50:27Z",
       "result": "skipped",
-      "ranAt": "2026-12-24T10:43:10Z",
-      "durationMs": 230000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51567497673",
+      "ranAt": "2026-12-24T10:54:12Z",
+      "durationMs": 225000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51569298025",
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-24T09:38:11Z",
-          "result": "skipped"
-        },
         {
           "at": "2026-12-24T09:38:54Z",
           "result": "skipped"
@@ -945,6 +941,10 @@
         },
         {
           "at": "2026-12-24T10:43:10Z",
+          "result": "skipped"
+        },
+        {
+          "at": "2026-12-24T10:54:12Z",
           "result": "skipped"
         }
       ],
