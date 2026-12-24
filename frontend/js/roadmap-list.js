@@ -512,11 +512,20 @@
     }).catch(function () { say('That roadmap could not be moved just now.'); });
   }
 
+  /* One read at a time. The page asked for this list five times while it started - the first read,
+     one per timer in the ladder below, and one from the plan change - and every one of them asked
+     the same question of the same account. Nothing needs the answer twice: a read in flight is the
+     answer the next caller would have asked for. */
+  var loading = false;
+
   function load() {
     if (!token()) { readState = 'ok'; rows = []; paintAll(); return; }
+    if (loading) return;
+    loading = true;
     fetch(base() + '/roadmaps', { headers: { Authorization: 'Bearer ' + token() }, credentials: 'omit' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (body) {
+        loading = false;
         if (!body || !body.roadmaps) { readState = 'failed'; paintAll(); return; }
         rows = body.roadmaps.filter(function (r) { return r && r.projectId; })
           /* newest first, by the id's own digits: the ids read p12, p9, so a plain numeric cast is
@@ -526,7 +535,7 @@
         loadDocs();
         paintAll();
       })
-      .catch(function () { readState = 'failed'; paintAll(); });
+      .catch(function () { loading = false; readState = 'failed'; paintAll(); });
   }
 
   /* The press id is captured at pointerdown, so a redraw during the press can no longer send the
@@ -825,7 +834,17 @@
     });
     document.addEventListener('hyt:roadmap-project', function () { load(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
-    [600, 1600, 3200].forEach(function (ms) { setTimeout(load, ms); });
+    /* No ladder of blind retries. Three timed re-reads asked the same question whether or not the
+       first had answered, and the only case they were there for is a session that arrives a beat
+       after the page: watch for the token instead, once. */
+    if (!token()) {
+      var waited = 0;
+      var watch = setInterval(function () {
+        waited += 150;
+        if (token()) { clearInterval(watch); load(); }
+        else if (waited >= 3000) clearInterval(watch);
+      }, 150);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

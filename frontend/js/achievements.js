@@ -1253,12 +1253,25 @@
     showView(views.current);
   }
 
+  /* One read at a time: mount asks for the views, and the session-ready event asks again a beat
+     later, so the account was asked for the same plans twice on every load. A read in flight is
+     the answer the second caller would have asked for. */
+  var viewsLoading = null;
+  /* the session whose plans and providers are already in views: mount asks, then the session-ready
+     event asks again a beat later, and the second ask was the same question about the same account */
+  var viewsFor = null;
+
   function loadViews() {
+    if (viewsLoading) return viewsLoading;
+    if (viewsFor !== null && viewsFor === apiToken()) return Promise.resolve();
     wireViews();
-    return Promise.all([loadPlans(), loadProviders()]).then(function () {
+    viewsLoading = Promise.all([loadPlans(), loadProviders()]).then(function () {
       render();
       wireViews();
-    }).catch(function () { render(); });
+      viewsFor = apiToken();
+      viewsLoading = null;
+    }).catch(function () { viewsLoading = null; render(); });
+    return viewsLoading;
   }
 
   window.HYT_ACHIEVEMENTS = {
