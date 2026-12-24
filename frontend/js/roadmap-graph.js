@@ -448,7 +448,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
     return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true, v.due, v.proof, v.proofMedia, v.subs,
-      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true]);
+      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true,
+      /* the track is the person's choice and it belongs in this list for the same reason layout
+         does. Measured on main: name a project, press Create, choose a track - the state said
+         "Other", the snapshot was identical because it never held the track, save() decided nothing
+         had changed, and nothing was written. The page then said "Saved" and the account kept
+         track "". A field a person can set and the page must remember has to be in here. */
+      v.track]);
   }
 
   var lastSavedSnap = null;
@@ -6637,7 +6643,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        to open that track's own plan and leave the project behind, so the account grew a row for a
        track nobody chose a project on. A project that exists keeps its track, and the page says so
        in words rather than silently refusing: a different track is a new project. */
-    if (state.projectId) {
+    /* Only a plan that already HAS a track is refused a different one. A plan on the account with
+       an empty track is the ordinary case now that the writer gives a plan its default name on the
+       first box: choosing a track there is setting it, not switching projects, and this guard used
+       to refuse it and write nothing - measured on main: name a project, press Create, choose a
+       track, and the account keeps the plan with track "" and no write goes out. */
+    if (state.projectId && state.track) {
       announce('This project belongs to ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(state.track) : state.track)
         + '. A different track starts a new project - press + New project to begin one.');
       syncTrackSelect();
@@ -6654,6 +6665,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        does not replace what is on it. Loading the stored plan for the new track threw away a course
        added a moment earlier, which is how a box could vanish between the search box and the track. */
     var keepsPlan = wasDraft && (state.ids.length > 0 || (state.cards || []).length > 0);
+    /* the same rule for a plan already on the account: setting its track must not load another
+       plan over it */
+    if (state.projectId && !state.track) keepsPlan = true;
     save();
     var had = keepsPlan ? true : !!readJson(storeKey(next));
     if (!keepsPlan) load(next);
@@ -6693,6 +6707,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (state.draft && state.folderName && !state.projectId) {
       try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
       if (typeof saveProject === 'function') { try { saveProject(); } catch (e2) { /* the status line says why */ } }
+    } else if (state.projectId) {
+      /* A plan already on the account writes the track it was just given. The branch above only
+         covers a draft with no project id, which was every plan before the writer started naming
+         one on its first box: measured on main, name a project, press Create, choose a track, and
+         the state said "Other" while nothing went out and the account kept track "". */
+      try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+      save();
     }
   }
 
