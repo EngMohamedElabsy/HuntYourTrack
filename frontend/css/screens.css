@@ -7589,3 +7589,39 @@ a.hyt-people-card:focus-visible {
   background: transparent; color: var(--color-muted-foreground, var(--neutral-500));
   border: 1px solid color-mix(in srgb, var(--neutral-500) 26%, transparent);
 }
+
+/* ── One card height per breakpoint, the same number on every card of every board ──────────────
+   His words of 21 December: "card heights vary across the board including courses, where one card
+   is tall and the next short". Measured on main at 1280 before this rule: courses 501 to 544,
+   internships 502 to 576, jobs 500; at 768 courses 477 to 539 and internships 435 to 550; at 375
+   courses 434 to 529 and internships 425 to 540. Every one of those numbers is a row taking the
+   height of its tallest card, so the card's box moved with how many rows its record happened to
+   carry - a track chip, a schedule line, a second title line - and a reader saw a ragged grid with
+   no reason for the raggedness.
+
+   The number is one per breakpoint and it is the same on all three boards: courses, internships
+   and jobs. It is the tallest content any card on any of the three needs at that width, measured
+   with a DOM Range over every line, so the fixed box never cuts a line to reach the number. The
+   jobs board was already level at 500 on every width; it takes the same number as the other two
+   now, because "one height across the board" is a rule about the board, not about a page.
+
+   The stylesheet holds the number; the sizing pass in catalog-store.js raises it on a page load
+   only if a card's own content needs more than the number, which is the one case a fixed height
+   must not clip. */
+:root { --hyt-row-h: 576px; }
+@media (max-width: 900px) { :root { --hyt-row-h: 552px; } }
+@media (max-width: 480px) { :root { --hyt-row-h: 560px; } }
+
+#courses-results-grid .hyt-unified-card:not(.is-showing-all),
+#opp-results-grid .hyt-unified-card:not(.is-showing-all),
+.hyt-unified-grid .hyt-unified-card:not(.is-showing-all),
+#student-saved-grid .hyt-unified-card:not(.is-showing-all),
+#student-recommended-grid .hyt-unified-card:not(.is-showing-all),
+[data-ws-section="roadmap"] .hyt-unified-card:not(.is-showing-all),
+[data-ws-section="saved"] .hyt-unified-card:not(.is-showing-all),
+.hyt-job-grid .hyt-job-card:not(.is-showing-all) {
+  height: var(--hyt-row-h) !important;
+  min-height: var(--hyt-row-h) !important;
+  max-height: none !important;
+  align-self: start;
+}

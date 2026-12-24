@@ -4127,6 +4127,67 @@ function langAttrFor(item) {
             });
         });
         document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
+        raiseRowHeight();
+    }
+
+    /* ── The one height, and the one case that may raise it ─────────────────────────────────────
+       The stylesheet holds one card height per breakpoint (--hyt-row-h) and every card on every
+       board takes it, so a row is level and the next row is level with it. This pass only ever
+       raises that number, for the page load, when a card's own content needs more room than the
+       number gives: a fixed height shorter than its tallest card clips that card, and a clipped
+       line is exactly the fault the fixed height exists to prevent. Raising it is one write for
+       the whole page, never one card at a time, or the rows go ragged again. */
+    function bodyContentNeed(body) {
+        if (!body) return 0;
+        const cs = getComputedStyle(body);
+        const gap = parseFloat(cs.rowGap || 0) || 0;
+        const kids = Array.from(body.children).filter(k => k.getBoundingClientRect().height > 0);
+        const sum = kids.reduce((a, k) => a + k.getBoundingClientRect().height, 0)
+            + gap * Math.max(0, kids.length - 1)
+            + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+        /* The rows' own heights, never the body's scrollHeight: the body is stretched to the card,
+           so its scrollHeight is the card's height read back and the number would chase itself. */
+        return sum;
+    }
+    function cardContentNeed(card) {
+        const front = card.querySelector('.hyt-3d-front') || card.querySelector('.hyt-job-face--front');
+        if (!front) return 0;
+        const cs = getComputedStyle(front);
+        const media = front.querySelector('.hyt-card-media');
+        const body = front.querySelector('.hyt-card-body') || front.querySelector('.hyt-job-card-body');
+        /* In the list view the picture is stretched to the row, so reading its height back would be
+           reading the number we are trying to compute. There the text column is the card's content,
+           which is what the list pass already measures. */
+        const mediaH = media && !inListView(card) ? media.getBoundingClientRect().height : 0;
+        const gap = parseFloat(cs.rowGap || 0) || 0;
+        const need = mediaH + bodyContentNeed(body) + gap
+            + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
+            + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+        return Math.ceil(need);
+    }
+    function raiseRowHeight() {
+        if (typeof document === 'undefined' || !document.documentElement) return;
+        const root = document.documentElement;
+        const base = parseFloat(getComputedStyle(root).getPropertyValue('--hyt-row-h')) || 0;
+        if (!base) return;
+        let need = 0;
+        document.querySelectorAll('.hyt-3d-card, .hyt-job-card').forEach(card => {
+            if (card.classList.contains('is-showing-all')) return;
+            need = Math.max(need, cardContentNeed(card));
+        });
+        if (need > base + 0.5) root.style.setProperty('--hyt-row-h', `${need}px`);
+    }
+    if (typeof window !== 'undefined') window.hytRaiseRowHeight = raiseRowHeight;
+    /* A narrower window changes which breakpoint's number applies, and an inline raise from the
+       wider one would outrank the stylesheet's smaller number for good. The raise is dropped first
+       so the breakpoint's own number is what the next pass starts from. */
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        let rowResizeTimer = null;
+        window.addEventListener('resize', () => {
+            document.documentElement.style.removeProperty('--hyt-row-h');
+            if (rowResizeTimer) clearTimeout(rowResizeTimer);
+            rowResizeTimer = setTimeout(() => { raiseRowHeight(); }, 150);
+        });
     }
     /* His rule of 22 December, and the reason the slack filler that used to sit here is gone: every
        card carries the same three lines of description. A rule that raised the clamp a line at a time
