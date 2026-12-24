@@ -479,7 +479,30 @@ function keyOrderHint(want, have) {
   return a.length === b.length ? 'the same key list' : `${a.length} key(s) against ${b.length}`;
 }
 
-function explain(expected, actual) {
+/* FIELDS THE TABLE DOES NOT HOLD, AND IS NOT MEANT TO.
+ *
+ * jobs-live.json carries two keys no column can carry, and the round trip through the database is
+ * therefore unable to reproduce them:
+ *   skills_source  which the ingest sets from the posting's own text (ats-jobs-ingestion.js) and the
+ *                  backfill maintains. Nothing in backend/ reads it from the table; the only reader
+ *                  anywhere is the file. There is no column for it.
+ *   imageUrl       the ingest's own key for the posting's picture. datasetJob() does not emit it -
+ *                  it emits `image` and `thumbnail`, which are columns - so it is a file-only key
+ *                  too, and nothing reads it from the table.
+ * Comparing those against a table that cannot hold them made the pair agree on the committed tree
+ * and disagree on whichever night the ingest moved a value: 397 rows on skills_source and 82 on
+ * imageUrl in run 63. They are named here, one at a time and with the reason, so a field that is
+ * missing for any other reason is still drift - a blanket "ignore what the table lacks" would hide
+ * exactly the forgotten column this list is not for.
+ */
+const FILE_ONLY_FIELDS = {
+  'jobs-live.json': {
+    skills_source: 'set by the ingest from the posting text; no column, and nothing reads it from the table',
+    imageUrl: 'the ingest writes it and datasetJob does not emit it; the table stores image and thumbnail instead',
+  },
+};
+
+function explain(expected, actual, name) {
   if (expected === actual) return null;
   let want;
   let have;
@@ -490,13 +513,16 @@ function explain(expected, actual) {
     return `not valid JSON on disk (${err.message})`;
   }
   const lines = [];
+  const ignoredSeen = new Set();
   if (Array.isArray(want) && Array.isArray(have)) {
     if (want.length !== have.length) lines.push(`rows: database ${want.length}, file ${have.length}`);
     const limit = Math.min(want.length, have.length);
     for (let i = 0; i < limit; i += 1) {
       if (JSON.stringify(want[i]) === JSON.stringify(have[i])) continue;
       const keys = new Set([...Object.keys(want[i] || {}), ...Object.keys(have[i] || {})]);
-      const differing = [...keys].filter((k) => JSON.stringify(want[i] && want[i][k]) !== JSON.stringify(have[i] && have[i][k]));
+      const ignore = (FILE_ONLY_FIELDS[name] || {});
+      for (const k of keys) if (k in ignore) ignoredSeen.add(k);
+      const differing = [...keys].filter((k) => !(k in ignore) && JSON.stringify(want[i] && want[i][k]) !== JSON.stringify(have[i] && have[i][k]));
       if (!differing.length) {
         // every field on the row compares equal and the row still serialises differently, which
         // means the keys sit in a different order. Say that: CI printed "row 8:" and then nothing,
@@ -509,7 +535,9 @@ function explain(expected, actual) {
     }
   } else if (want && have && typeof want === 'object' && typeof have === 'object') {
     const keys = new Set([...Object.keys(want), ...Object.keys(have)]);
-    const differing = [...keys].filter((k) => JSON.stringify(want[k]) !== JSON.stringify(have[k]));
+    const ignoreHere = (FILE_ONLY_FIELDS[name] || {});
+    for (const k of keys) if (k in ignoreHere) ignoredSeen.add(k);
+    const differing = [...keys].filter((k) => !(k in ignoreHere) && JSON.stringify(want[k]) !== JSON.stringify(have[k]));
     lines.push(`keys: ${differing.slice(0, 8).join(', ')}${differing.length > 8 ? ', ...' : ''}`);
     if (!differing.length) lines.push(`the same keys in a different order (${keyOrderHint(want, have)})`);
     // A document whose rows differ says nothing useful with only the key name. Compare the rows by
@@ -533,10 +561,16 @@ function explain(expected, actual) {
       for (const [id, row] of mineById) {
         const other = theirsById.get(id);
         if (!other || JSON.stringify(row) === JSON.stringify(other)) continue;
-        changed += 1;
+        const ignoreRow = (FILE_ONLY_FIELDS[name] || {});
+        for (const field of Object.keys(row || {})) if (field in ignoreRow) ignoredSeen.add(field);
+        for (const field of Object.keys(other || {})) if (field in ignoreRow) ignoredSeen.add(field);
+        let named = 0;
         for (const field of new Set([...Object.keys(row || {}), ...Object.keys(other || {})])) {
-          if (JSON.stringify((row || {})[field]) !== JSON.stringify((other || {})[field])) fields.set(field, (fields.get(field) || 0) + 1);
+          if (field in ignoreRow) continue;
+          if (JSON.stringify((row || {})[field]) !== JSON.stringify((other || {})[field])) { fields.set(field, (fields.get(field) || 0) + 1); named += 1; }
         }
+        /* a row whose only differences are fields the table does not hold is not a changed row */
+        if (named) changed += 1;
       }
       if (onlyFile.length) line.push(`${onlyFile.length} only in the file (${onlyFile.slice(0, 3).join(', ')}${onlyFile.length > 3 ? ', ...' : ''})`);
       if (onlyDatabase.length) line.push(`${onlyDatabase.length} only in the database (${onlyDatabase.slice(0, 3).join(', ')}${onlyDatabase.length > 3 ? ', ...' : ''})`);
@@ -553,6 +587,14 @@ function explain(expected, actual) {
      same document written two ways, which happens when one writer escapes a character the other
      leaves literal (\u2014 against an em dash). An empty message here read as "drift" with nothing
      after the colon and cost a session, so say what the difference actually is. */
+  /* Every difference that was found is a field the table does not hold and is not meant to. That is
+     * not drift, and it is not silent either: the caller reports it and does not fail the run. */
+  /* The container lines ("keys: jobs", "jobs: database 3, file 3") are all that is left when the only
+     row difference was a field the table does not hold, so they do not count as a finding alone. */
+  const onlyContainers = lines.length > 0 && lines.every((line) => /^keys: /.test(line) || /^[\w-]+: database \d+, file \d+$/.test(line));
+  if (ignoredSeen.size && (lines.length === 0 || onlyContainers)) {
+    return `only fields the table does not hold differ (${[...ignoredSeen].join(', ')}): ${name}`;
+  }
   if (!lines.length) {
     let at = 0;
     while (at < expected.length && at < actual.length && expected[at] === actual[at]) at += 1;
@@ -625,7 +667,7 @@ async function main() {
       if (current === text) continue;
       if (check) {
         failures += 1;
-        console.error(`DRIFT ${path.relative(ROOT, mirror)}: ${explain(text, current || '')}`);
+        console.error(`DRIFT ${path.relative(ROOT, mirror)}: ${explain(text, current || '', name)}`);
       } else {
         fs.writeFileSync(mirror, text);
         if (name === 'courses-catalog.json') catalogueWritten = true;
@@ -664,11 +706,11 @@ async function main() {
       continue;
     }
     if (check) {
-      const why = explain(text, current || '');
+      const why = explain(text, current || '', name);
       /* A rebuild that parses to the same document as the file is not drift, however the bytes
          spell it: the check asks whether the shipped data is what the database holds. It is
          reported, so the difference is on the record, and it does not fail the run. */
-      if (/^the same data written differently/.test(why || '')) {
+      if (/^the same data written differently/.test(why || '') || /^only fields the table does not hold differ/.test(why || '')) {
         console.log(`ok ${name} (${why})`);
         continue;
       }
@@ -718,7 +760,8 @@ async function main() {
   if (check) console.log('frontend/data matches the database');
 }
 
-module.exports = { FLOORS, DESCRIPTIONS_FLOOR, floorFailures, explain, MIRRORS, EXPORTED_FILES: FILES.map((file) => file.name) };
+module.exports = {
+    explain, FLOORS, DESCRIPTIONS_FLOOR, floorFailures, explain, MIRRORS, EXPORTED_FILES: FILES.map((file) => file.name) };
 
 if (require.main === module) {
   main().catch(async (err) => {

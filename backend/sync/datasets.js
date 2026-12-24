@@ -150,7 +150,13 @@ function buildJobRows(providerMap) {
   return rows;
 }
 
-const JOB_COLUMNS = ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification'];
+/* The columns a job row is written to and read from. It has to name every column the seed writes,
+ * because this list is what the sync moves: `thumbnail` and `image` are stored by the seed
+ * (backend/seed/seed.js, the jobs insert) and read back by the export
+ * (backend/lib/dataset-shapes.js datasetJob reads row.thumbnail), and leaving them out of this list
+ * made a synced row lose its picture - which the export then wrote as nothing, so the shipped file
+ * and the table disagreed on 82 rows the night the ingest refreshed them. */
+const JOB_COLUMNS = ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'thumbnail', 'image'];
 
 module.exports = {
   readJson,

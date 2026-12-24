@@ -142,3 +142,40 @@ test('the floor file is not what moves: the recorded floor still counts the rows
   assert.equal(DESCRIPTIONS_FLOOR.entries, fs.readdirSync(path.join(DATA, 'descriptions')).filter((n) => n.endsWith('.json'))
     .reduce((total, file) => total + Object.keys(read(path.join('descriptions', file))).length, 0));
 });
+
+/* A field the table cannot hold is not drift, and a field the table should hold still is.
+ *
+ * jobs-live.json carries skills_source and imageUrl, neither of which has a column; the export
+ * cannot reproduce them, so comparing them made the pair agree on the committed tree and disagree
+ * on whichever night the ingest moved a value (397 rows on skills_source, 82 on imageUrl in run 63).
+ * The exclusion is two names with a reason each, not "ignore what the table lacks": a forgotten
+ * column must still be drift. */
+test('a difference only in fields the table does not hold is reported and is not drift', () => {
+  const { explain } = require(path.join(ROOT, 'scripts', 'export', 'frontend-data.js'));
+  const rebuilt = JSON.stringify({ jobs: [{ id: 'a', title: 't', skills_source: 'text', imageUrl: 'https://x/1.png' }] });
+  const onDisk = JSON.stringify({ jobs: [{ id: 'a', title: 't' }] });
+  const why = explain(rebuilt, onDisk, 'jobs-live.json');
+  assert.match(why, /^only fields the table does not hold differ \(skills_source, imageUrl\)/, why);
+});
+
+test('the same difference on any other document is still drift', () => {
+  const { explain } = require(path.join(ROOT, 'scripts', 'export', 'frontend-data.js'));
+  const rebuilt = JSON.stringify({ jobs: [{ id: 'a', title: 't', skills_source: 'text' }] });
+  const onDisk = JSON.stringify({ jobs: [{ id: 'a', title: 't' }] });
+  assert.match(explain(rebuilt, onDisk, 'opportunities.json'), /row\(s\) differ in content/, 'only jobs-live.json is exempt');
+});
+
+test('a forgotten column is still drift: a real field on the same file still fails', () => {
+  const { explain } = require(path.join(ROOT, 'scripts', 'export', 'frontend-data.js'));
+  const rebuilt = JSON.stringify({ jobs: [{ id: 'a', title: 't', skills_source: 'text', thumbnail: 'https://x/1.png' }] });
+  const onDisk = JSON.stringify({ jobs: [{ id: 'a', title: 't' }] });
+  const why = explain(rebuilt, onDisk, 'jobs-live.json');
+  assert.match(why, /thumbnail on 1/, 'thumbnail has a column, so losing it is drift and it is named');
+});
+
+test('a row that is only on one side is still drift', () => {
+  const { explain } = require(path.join(ROOT, 'scripts', 'export', 'frontend-data.js'));
+  const rebuilt = JSON.stringify({ jobs: [{ id: 'a', title: 't' }, { id: 'b', title: 'u' }] });
+  const onDisk = JSON.stringify({ jobs: [{ id: 'a', title: 't' }] });
+  assert.match(explain(rebuilt, onDisk, 'jobs-live.json'), /only in the database/);
+});
