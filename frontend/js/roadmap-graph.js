@@ -79,9 +79,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* A change made while the gate is closed is held, not dropped: the person's box is written the
      moment the page has finished opening, without waiting for a next change that may never come. */
   var heldPush = false;
+  /* A change that arrived while the gate was closed, so the seed marker must not adopt it and the
+     write is owed the moment the gate opens. */
+  var changedWhileOpening = false;
   function openGate() {
     opening = false;
-    if (heldPush) { heldPush = false; apiPush(); }
+    /* The gate is a queue, not a flag. One flush was enough while the only thing held was a change
+       already in the state, but a change can also arrive between the flush and the end of the
+       opening, and a flag consumed once leaves that change held for ever: measured, a box added
+       with no pause between the press and the typing produced no request at all. Every request made
+       while the gate is closed sets heldPush again, and the flush runs until nothing is waiting. */
+    var guard = 0;
+    while (heldPush && guard < 3) { heldPush = false; apiPush(); guard += 1; }
   }
   /* true once the plan's own record has been read for this page: a plan that was loaded and is now
      empty is not the same thing as a plan that has not been loaded yet */
@@ -759,7 +768,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        account was empty and the board was not. A student who reloaded in that window, or whose
        connection dropped, kept the empty one. The opening finishes with one write, and it carries
        what the page put on the canvas. */
-    if (opening) { heldPush = true; return; }
+    if (opening) { heldPush = true; changedWhileOpening = true; return; }
     if (isUntouchedSeed()) return;
     if (isDraftProject()) { setSaveState('local'); return; }
     ensurePlanName();
@@ -8184,7 +8193,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         applyView();
       }
       else ensureVisibleView();
-      if (!hadRecord) markSeed();
+      /* The marker says this is the ladder the page drew, and it is taken at the end of the
+         opening. A box the person added while the page was opening is on the board by then, so the
+         marker adopted their work as the page's own: measured, a box added with no pause between the
+         press and the typing was marked as the seed, the gate flush saw an untouched seed and wrote
+         nothing, and the plan stayed in the browser while the page said local. A plan the person
+         touched while it was opening is theirs and is never marked. */
+      if (!hadRecord && !changedWhileOpening) markSeed();
       /* the page has finished opening. The one path that had something to write opened the gate
          just before its own save; anything a person changed while it was closed is written now. */
       openGate();
