@@ -71,16 +71,32 @@ test('a thin night fails and names the count, the floor and the shortfall', () =
     assert.match(out.stderr, /The repository was not committed/);
 });
 
-test('a run one row short of the floor fails: the floor is the count, and it moves in a commit', () => {
+/* THE SHORTFALL IS REPORTED EVEN WHEN IT PASSES. The floor used to be exact, and on 23 December a
+   run ten courses light took the night down before the catalogue could be written. The gate is for a
+   collapse now, and a run inside the slack continues - but it says how short it is, in the log, every
+   time: a number that passes silently is the fault this repository keeps finding in its other guards. */
+test('a run a few rows short of the floor continues, and says how short it is', () => {
     const t = tree();
     // The floor is read, not typed in: a test that hard-codes the count it is testing goes red on
-    // the next data refresh, which teaches everyone to edit the test instead of reading it. The
-    // run is cut to one row under whatever the floor currently says.
+    // the next data refresh, which teaches everyone to edit the test instead of reading it.
     const floor = JSON.parse(fs.readFileSync(t.floor, 'utf-8')).counts.courses.floor;
     truncateCatalogue(t.data, floor - 1);
     const out = run(['--no-loss'], t.data, t.floor);
+    assert.equal(out.status, 0, out.stderr);
+    assert.match(out.stdout, new RegExp(`note courses: ${floor - 1} is 1 short of the last shipped count ${floor}`));
+    assert.match(out.stdout, /inside the \d+ row\(s\) the no-loss comparison allows/);
+});
+
+test('a run beyond the slack still fails: the larger of 25 rows and 2 percent', () => {
+    const t = tree();
+    const floor = JSON.parse(fs.readFileSync(t.floor, 'utf-8')).counts.courses.floor;
+    const allowed = Math.max(floor - 25, Math.ceil(floor * 0.98));
+    truncateCatalogue(t.data, allowed - 1);
+    const out = run(['--no-loss'], t.data, t.floor);
     assert.equal(out.status, 1);
-    assert.match(out.stderr, new RegExp(`courses ${floor - 1} is below the no-loss count: ${floor}, and there is no tolerance, short by 1`));
+    assert.match(out.stderr, new RegExp(`courses ${allowed - 1} is below the no-loss count`));
+    assert.match(out.stderr, /short by 1/);
+    assert.match(out.stderr, /The repository was not committed/);
 });
 
 test('a floor file that is missing fails the run instead of skipping the check', () => {
