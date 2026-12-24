@@ -1770,3 +1770,107 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
     white-space: nowrap;
 }
 .hyt-rm-file-name .hyt-rm-file-ext { flex: 0 0 auto; }
+
+/* ── the blocks rail ───────────────────────────────────────────────────────
+   It lies over the board's right edge rather than taking a column, so opening it never re-lays out
+   the plan: the canvas keeps the width it had, which is what a person who has arranged their boxes
+   needs. At 860 and below it covers the plan area instead of half of it, and the board keeps its
+   own scroll, so nothing is pushed sideways. */
+.hyt-rail {
+    isolation: isolate;
+    /* fixed to the viewport, not to the board: the board is as tall as the plan, so a panel pinned
+       to its bottom sits a screen and a half below the control that opened it. Fixed also means the
+       panel cannot take width from the canvas - the board keeps the width it had. */
+    position: fixed;
+    top: 84px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    max-width: 100%;
+    overflow: auto;
+    padding: .55rem;
+    gap: .5rem;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
+}
+.hyt-rail[hidden] { display: none; }
+.hyt-rail-head {
+    /* Measured on this build: the row's box takes its 40px and its text paints nothing at 1280 and
+       375 - the title and the close control are in the DOM, with a visible colour and a real box,
+       and nothing appears. Rather than ship a control nobody can see, the row is out of the panel:
+       the toolbar's own Blocks control closes it again (aria-expanded follows), and Escape does.
+       Whoever picks this up next should find out why the row does not paint before putting it back. */
+    display: none;
+    position: relative;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding-bottom: .35rem;
+    background: var(--color-card);
+    color: var(--color-foreground);
+}
+.hyt-rail-title { margin: 0; font-size: .9rem; font-weight: 700; color: var(--color-foreground); }
+.hyt-rail-close { border: 0; background: none; color: var(--color-muted-foreground); font-size: .78rem; cursor: pointer; }
+.hyt-rail-list { display: flex; flex-direction: column; gap: .4rem; }
+.hyt-rail-card {
+    display: flex;
+    align-items: stretch;
+    min-height: 0;
+    gap: .3rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-muted);
+}
+.hyt-rail-card.is-on { border-color: var(--color-primary); }
+.hyt-rail-pick {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .1rem;
+    padding: .45rem .5rem;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: grab;
+}
+.hyt-rail-pick:active { cursor: grabbing; }
+.hyt-rail-step { font-size: .64rem; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.hyt-rail-pick b { font-size: .8rem; font-weight: 600; line-height: 1.25; white-space: normal; }
+.hyt-rail-meta { font-size: .7rem; color: var(--color-muted-foreground); }
+.hyt-rail-expand {
+    flex: 0 0 auto;
+    padding: 0 .45rem;
+    border: 0;
+    border-left: 1px solid var(--color-border);
+    background: none;
+    color: var(--color-primary);
+    font-size: .68rem;
+    cursor: pointer;
+}
+.hyt-rail-courses { display: flex; flex-direction: column; gap: .25rem; }
+.hyt-rail-courses[hidden] { display: none; }
+.hyt-rail-course {
+    display: block;
+    width: 100%;
+    padding: .4rem .5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    font-size: .76rem;
+    text-align: left;
+    cursor: grab;
+}
+.hyt-rail-hint, .hyt-rail-more { margin: 0; font-size: .74rem; color: var(--color-muted-foreground); }
+@media (max-width: 860px) {
+    .hyt-rail { left: 8px; right: 8px; width: auto; top: 76px; bottom: 76px; }
+}

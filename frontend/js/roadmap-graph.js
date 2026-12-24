@@ -8206,6 +8206,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     projectId: projectId,
     projectName: projectName,
     missing: missingChecks,
+    /* the blocks rail draws from the plan's own list, so the surface asks it to draw when the
+       panel opens rather than keeping a second copy of that list */
+    renderRail: renderRail,
     startProject: startProject,
     namePlan: namePlan,
     saveProject: saveProject,

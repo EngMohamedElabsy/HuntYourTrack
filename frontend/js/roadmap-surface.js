@@ -138,6 +138,9 @@
             <button type="button" id="hyt-full" class="hyt-tool-btn hyt-tool-icon" aria-expanded="false" aria-controls="hyt-plan-panel" aria-label="Open the plan full screen" data-tip="Full screen — the plan takes the whole screen (Esc returns)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
             </button>
+            <button type="button" id="hyt-rail-toggle" class="hyt-tool-btn hyt-tool-icon" aria-expanded="false" aria-controls="hyt-rail" aria-label="Open the blocks rail" data-tip="Blocks — this track's steps and their courses, drag one onto the plan">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>
+            </button>
             </div>
             <!-- The row used to end in a visible "Saved" badge. It was a static word reading as a
                  live status, and it could disagree with the one real status on the page - the
@@ -241,6 +244,20 @@
         <p id="hyt-plan-course-count" class="hyt-plan-count" hidden></p>
         <div class="hyt-graph-wrap">
         <section id="hyt-graph" class="hyt-graph" aria-label="Roadmap graph"></section>
+        <!-- The blocks rail: this track's steps, and the courses behind each one, each draggable
+             onto the plan. renderRail() in roadmap-graph.js was written to fill exactly these two
+             hosts and had no page to sit on - no page carried #hyt-rail-list and no stylesheet
+             carried .hyt-rail-card - so the panel is added here rather than a second card design
+             being invented beside it. It lies over the board's right edge instead of taking a
+             column: a plan that loses width to a panel re-lays itself out every time it opens. -->
+        <aside id="hyt-rail" class="hyt-rail" aria-label="Blocks you can put on the plan" hidden>
+            <div class="hyt-rail-head">
+                <h2 class="hyt-rail-title">Blocks</h2>
+                <button type="button" id="hyt-rail-close" class="hyt-rail-close">Close</button>
+            </div>
+            <div id="hyt-rail-list" class="hyt-rail-list"></div>
+            <div id="hyt-rail-courses" class="hyt-rail-courses" hidden></div>
+        </aside>
         <!-- Zoom lives in the graph's own corner rather than in the bar: it acts on the picture,
              not on the plan, and it should be where the picture is. A sibling of the canvas, not a
              child, because the canvas is repainted on every change and would take it along. -->
@@ -314,6 +331,31 @@
     explore: { panel: 'hyt-map-panel', lede: 'data-lede-map', hash: '#explore', mode: 'catalogue' },
     done: { panel: 'hyt-done-panel', lede: 'data-lede-done', hash: '#done', mode: '' }
   };
+
+  /* The blocks rail: one control opens it, one closes it, and the panel is filled by the module
+     that owns the plan (renderRail), so the list a person drags from is the plan's own list. */
+  function wireRail() {
+    var panel = document.getElementById('hyt-rail');
+    var toggle = document.getElementById('hyt-rail-toggle');
+    var close = document.getElementById('hyt-rail-close');
+    if (!panel) return;
+    function setRail(on) {
+      panel.hidden = !on;
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+        toggle.classList.toggle('is-on', on);
+      }
+      if (on && window.HYT_ROADMAP && typeof window.HYT_ROADMAP.renderRail === 'function') {
+        try { window.HYT_ROADMAP.renderRail(); } catch (e) { /* the rail says nothing rather than breaking the page */ }
+      }
+    }
+    if (toggle) toggle.addEventListener('click', function () { setRail(panel.hidden); });
+    if (close) close.addEventListener('click', function () { setRail(false); });
+    document.addEventListener('keydown', function (e) {
+      if (panel.hidden) return;
+      if (e.key === 'Escape' || e.key === 'Esc') setRail(false);
+    });
+  }
 
   function showTab(which, opts) {
     var key = TABS[which] ? which : 'plan';
@@ -477,6 +519,7 @@
     if (!host) return null;
     if (!host.firstChild) host.innerHTML = MARKUP;
     wireTabs();
+    wireRail();
     showTab(/^#done/.test(String(location.hash || '')) ? 'done'
       : (/^#map/.test(String(location.hash || '')) ? 'map' : 'plan'), { writeUrl: false });
     /* A surface mounted inside a section that is hidden at boot measures zero, and both modules
