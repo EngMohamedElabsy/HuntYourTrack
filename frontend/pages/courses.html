@@ -268,7 +268,21 @@
 <script src="../js/opportunity-label.js"></script>
 <script src="../js/card-identity.js"></script>
 <script src="../js/job-identity.js"></script>
-<script src="../js/card-images.js"></script>
+<!-- The picture map for every card: 2.9 MB raw, 520 KB gzipped. No card's words need it, and on
+     the parser path it was 2.6 s of the 7.5 s a reader at 4G waited before the first card drew.
+     It loads beside the page instead, and the cards already on screen take their covers when it
+     lands (repaintCardCovers in frontend/js/catalog-store.js). -->
+<script>
+  (function () {
+    var s = document.createElement('script');
+    s.src = '../js/card-images.js';
+    s.async = true;
+    /* the picture every card is waiting for is worth more than the next script in the queue */
+    try { s.fetchPriority = 'high'; } catch (e) {}
+    s.onload = function () { try { document.dispatchEvent(new Event('hyt:card-images')); } catch (e) {} };
+    document.head.appendChild(s);
+  })();
+</script>
 <script src="../js/home-covers.js"></script>
 <script src="../js/language-tags.js"></script>
 <script src="../js/catalog-store.js"></script>

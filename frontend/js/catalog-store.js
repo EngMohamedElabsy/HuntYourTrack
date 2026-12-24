@@ -2224,6 +2224,11 @@ function langAttrFor(item) {
     return tag ? ' lang="' + tag + '"' : '';
 }
 
+    /* The record behind every card on the page, by the key the card itself carries. It is what a
+       card drawn before its picture arrived is drawn again from (repaintCardCovers below). Bounded
+       by the number of cards a page draws, which is what the reader can see or scroll to. */
+    const DRAWN = new Map();
+
     function renderUnifiedCard(item, kind = 'course', opts = {}) {
         if (item && item.compact) return renderCompactCard(item);
         const isJob = kind === 'job';
@@ -2231,6 +2236,12 @@ function langAttrFor(item) {
         const normalizedKind = isJob ? 'job' : (isCourse ? 'course' : 'internship');
         // Use the same posting identity as the job board and details page.
         if (isJob) item = { ...item, id: jobIdentity(item) };
+        /* The record this card was drawn from, kept so the card can be drawn again if something it
+           needed arrives after it. The picture map (js/card-images.js, 520 KB gzipped) is no longer
+           on the parser path - see frontend/pages/courses.html - so a card drawn in the first second
+           has no cover until that file lands, and this is what lets it take its cover then instead
+           of staying a bare band. Keyed the way the card is keyed, so a redraw finds the same row. */
+        DRAWN.set(normalizedKind + ':' + item.id, { item: item, kind: kind, opts: opts });
         const prefix = opts.inPages ? '' : 'pages/';
         const detailsUrl = `${prefix}details.html?type=${normalizedKind}&id=${encodeURIComponent(item.id)}`;
         const jobApplyUrl = isJob ? (item.apply_url || item.applyUrl || '') : '';
@@ -6325,11 +6336,52 @@ function langAttrFor(item) {
     var FAV_UNSAVE_DELAY_MS = 300;
     var favPendingUnsave = Object.create(null);
 
+    /* ── the cards that were drawn before their pictures arrived ────────────────────────────────
+       js/card-images.js carries the picture for every record and is loaded off the parser path on
+       the catalogue page. A card drawn before it lands has data-cover-art="none" and an empty
+       cover band: no plate, no photograph, nothing where the picture goes. This pass draws those
+       cards again now that the map is here - the whole card, through the same renderer, so the
+       result is the card the reader would have got if the map had been first. A card that is
+       already complete (or that the map has nothing for) is left exactly as it is.
+
+       The DOM observer above re-runs the measuring passes (cover marks, band heights, logo shapes)
+       on the elements this replaces, so nothing else has to be called here. */
+    function repaintCardCovers() {
+        if (!window.HYT_CARD_IMAGES) return 0;
+        const cards = Array.from(document.querySelectorAll('.hyt-unified-card[data-cover-art="none"]'));
+        let redrawn = 0;
+        cards.forEach((card) => {
+            const kind = card.getAttribute('data-kind') || 'course';
+            const id = card.getAttribute('data-id') || '';
+            const drawn = DRAWN.get(kind + ':' + id) || DRAWN.get('course:' + id) || DRAWN.get('internship:' + id);
+            if (!drawn || !id) return;
+            /* A card that already has a picture in its band is finished: it was drawn after the map
+               arrived, or its record carries a thumbnail of its own. Only an empty band is redrawn. */
+            if (card.querySelector('.hyt-card-thumb')) return;
+            /* Ask the map the same question the renderer asks. A record it has nothing for keeps
+               the card it already has: a redraw that changes nothing is a reflow for no reason. */
+            if (!cardArt(drawn.kind === 'course' || drawn.kind === undefined ? 'course' : 'internship', id)) return;
+            const holder = document.createElement('div');
+            holder.innerHTML = renderUnifiedCard(drawn.item, drawn.kind, drawn.opts || {});
+            const fresh = holder.firstElementChild;
+            if (!fresh) return;
+            card.replaceWith(fresh);
+            redrawn += 1;
+        });
+        return redrawn;
+    }
+    if (typeof document !== 'undefined') {
+        /* The loader in frontend/pages/courses.html announces the map; the map itself is also
+           checked when a page asks, because a cached copy can arrive before this file ran. */
+        document.addEventListener('hyt:card-images', () => { repaintCardCovers(); });
+    }
+
     window.HYT_CARDS = {
         courseCredit,
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
+        repaintCardCovers,
         opportunityImage,
         recordedRegion,
         jobIdentity,
