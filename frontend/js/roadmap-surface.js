@@ -929,8 +929,18 @@
       var source = document.getElementById('hyt-rm-track');
       var track = source ? String(source.value || '') : '';
       /* A plan that is already on the canvas is named, not begun: Create would blank the board and
-         take the course that was just added with it. */
-      if (namingExisting && R && typeof R.namePlan === 'function') {
+         take the course that was just added with it.
+       *
+       * AND IT IS DECIDED FROM THE CANVAS, NOT FROM A FLAG. namingExisting is set by the event that
+         asks for a name and cleared by anything that closes the form, so a press that arrives after
+         a close - or in a page whose surface was wired twice - read it as false and went to
+         startProject, which blanks the board and writes the default name. Measured on a loaded
+         machine: the field held "Python path" and the plan held one box at the moment of the press,
+         and the page came back with no boxes, the default name and one write carrying zero boxes.
+         So the guard is the work on screen: a plan with boxes on it and no project yet is named
+         here, whatever the flag says. A plan with nothing on it still starts fresh. */
+      var boxesOnBoard = !!(R && R.state && Array.isArray(R.state.ids) && R.state.ids.length);
+      if ((namingExisting || boxesOnBoard) && R && typeof R.namePlan === 'function') {
         var named = R.namePlan(name);
         if (!named || !named.ok) { announceOnce('Give the project a name first.'); return; }
         namingExisting = false;
