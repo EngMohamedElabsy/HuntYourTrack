@@ -926,7 +926,10 @@
         closeForm();
         if (nameInput) nameInput.value = '';
         if (!track) {
-          announceOnce('Named \"' + name + '\". Pick its track beside the search box and it saves to your account.');
+          /* The rename has already written to the account by the time this line is read, so the
+             second sentence says what is left - a track, whenever they like - instead of saying a
+             save is still pending when it has happened. */
+          announceOnce('Named \"' + name + '\". Pick a track whenever you like; it saves as you work.');
           refreshDraft();
           return;
         }
