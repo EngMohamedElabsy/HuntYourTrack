@@ -32,9 +32,33 @@ test('a removal dated after the catalogue that finds no row is refused as a typo
   const catalogue = rows('a', 'b');
   const corrections = { removed: [{ id: 'course-typo', removed: '2026-12-23' }] };
   assert.throws(
-    () => shippedCourseCount({ catalogue, corrections, counts: counts('2026-12-21') }),
+    () => shippedCourseCount({ catalogue, corrections, counts: counts('2026-12-21'), generation: '2026-12-21' }),
     /course-typo.*subtracts nothing/,
   );
+});
+
+test('a removal dated on the catalogue\'s own day that finds no row is refused too', () => {
+  /* The day the copies were written is not a licence to remove nothing: an id recorded the same day
+     as the catalogue and absent from it, from the run, and from the writers' record is still a typo.
+     Without this, dating the catalogue by its own stamp would have been a loosening. */
+  const catalogue = rows('a', 'b');
+  const corrections = { removed: [{ id: 'course-typo-today', removed: '2026-12-24' }] };
+  assert.throws(
+    () => shippedCourseCount({ catalogue, corrections, counts: counts('2026-12-21'), generation: '2026-12-24' }),
+    /course-typo-today.*subtracts nothing/,
+  );
+});
+
+test('a caller that hands in the catalogue still gets the writers\' stamp, not counts.json', () => {
+  /* shippedCourseCount() reads the file and passes it in, which used to switch the guard off the
+     stamp and onto counts.json - the date a run last committed. On 24 December that dated a
+     catalogue written that morning to 21 December and refused the run's own merge as a typo. */
+  const { readGeneration } = require('../backend/lib/catalogue-copies');
+  const stamp = readGeneration();
+  assert.match(stamp, /^\d{4}-\d{2}-\d{2}$/, 'the checkout carries a generation stamp');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'scripts', 'ci', 'shipped-course-count.js'), 'utf-8');
+  assert.match(src, /const day = generation !== undefined\s*\n\s*\? String\(generation \|\| ''\)\s*\n\s*: \(catalogueGeneration\(\) \|\| catalogueDay\(countsDoc\)\)/, 'the stamp is asked whatever catalogue the caller supplied');
+  assert.doesNotMatch(src, /aboutThisRepo/, 'the condition that skipped the stamp is gone');
 });
 
 test('a corrections document that cannot be read is an error, not a silent full count', () => {

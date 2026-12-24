@@ -32,12 +32,15 @@ test('a removal absent from the shipped copy but present in what this run fetche
 });
 
 test('the same removal without the run\'s own ids is reported, and names both generations', () => {
+  /* The generation is stated here rather than read from the checkout: the point of the test is what
+     the guard does with a removal newer than the copies, and the checkout's own stamp moves nightly. */
+  const generation = '2026-12-21';
   assert.throws(
-    () => pendingRemovalIds({ catalogue: shipped, corrections, counts }),
+    () => pendingRemovalIds({ catalogue: shipped, corrections, counts, generation }),
     /does not hold/,
   );
   assert.throws(
-    () => pendingRemovalIds({ catalogue: shipped, corrections, counts }),
+    () => pendingRemovalIds({ catalogue: shipped, corrections, counts, generation }),
     /2026-12-21/,
     'the message names the catalogue it compared against',
   );
@@ -47,6 +50,16 @@ test('the export asks with the ids the harvest published and the ids the merge t
   const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'export', 'frontend-data.js'), 'utf-8');
   assert.match(src, /harvestedIds\(\)/, 'the export must pass the harvest\'s ids, or a merge recorded this run stops it');
   assert.match(src, /MERGE\.ids/, 'the export must pass the ids the merge pass removed: by export time neither catalogue holds them');
+});
+
+test('a merge records the ids it took out in the writers\' dropped record', () => {
+  /* The record is what tells the guard a removal was applied rather than mistyped. A merge is a
+     writer: it takes rows out of the catalogue and lists them as removals, so the export and the
+     count guard have to be able to see that the row went on purpose. Run 63 stopped at its test step
+     because its own merge (mit-learn-3345 into mit-learn-117452) read as a typo. */
+  const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ci', 'course-merges.js'), 'utf-8');
+  assert.match(src, /recordDropped\(/, 'course-merges must write the dropped record');
+  assert.match(src, /applied\.removed\.map/, 'and it must name every id it removed, not a sample');
 });
 
 test('the merge report carries the ids it removed, not only the count', () => {
