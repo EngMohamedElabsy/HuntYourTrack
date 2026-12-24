@@ -3686,7 +3686,7 @@
    "width": 96,
    "height": 96,
    "source": "https://www.sans.org/en-us/icon1.png?2951f2f1b780f8ac",
-   "note": "Drawn at 48 px today from a 48 px file while the record page box asks for 138 device px at ratio 3. Replaced with the file the provider publishes, raster 96, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.91.",
+   "note": "Drawn at 48 px today from a 48 px file. The record page asks for 192 device px at ratio 3 on a desktop (460 x 64 CSS) and 138 on a phone (300 x 46 CSS). Replaced with the file the provider publishes, raster 96, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.91.",
    "attributionChanges": "wordmark half moved from the sans-institute.png raster (48 px) to sans-institute-wordmark.png (96), fetched from https://www.sans.org/en-us/icon1.png?2951f2f1b780f8ac on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "miyagi-university": {
@@ -3697,7 +3697,7 @@
    "width": 626,
    "height": 626,
    "source": "https://www.myu.ac.jp/packages/main_theme/themes/myu/images/webclip-icon.png",
-   "note": "Drawn at 48 px today from a 48 px file while the record page box asks for 138 device px at ratio 3. Replaced with the file the provider publishes, raster 626, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.99.",
+   "note": "Drawn at 48 px today from a 48 px file. The record page asks for 192 device px at ratio 3 on a desktop (460 x 64 CSS) and 138 on a phone (300 x 46 CSS). Replaced with the file the provider publishes, raster 626, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.99.",
    "attributionChanges": "wordmark half moved from the miyagi-university.png raster (48 px) to miyagi-university-wordmark.png (626), fetched from https://www.myu.ac.jp/packages/main_theme/themes/myu/images/webclip-icon.png on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "bank-of-america": {
@@ -3708,7 +3708,7 @@
    "width": 360,
    "height": 36,
    "source": "https://www.bankofamerica.com/content/images/ContextualSiteGraphics/Logos/en_US/logos/bac-logo-v2.png",
-   "note": "Drawn at 96 px today from a 96 px file while the record page box asks for 576 device px at ratio 3. Replaced with the file the provider publishes, raster 360, compared with the file it replaces at the same width: shape score 0.97, ink-mask IoU 0.89.",
+   "note": "Drawn at 96 px today from a 96 px file. The record page asks for 1380 device px at ratio 3 on a desktop (460 x 64 CSS) and 900 on a phone (300 x 46 CSS). Replaced with the file the provider publishes, raster 360, compared with the file it replaces at the same width: shape score 0.97, ink-mask IoU 0.89.",
    "attributionChanges": "wordmark half moved from the bank-of-america.png raster (96 px) to bank-of-america-wordmark.png (360), fetched from https://www.bankofamerica.com/content/images/ContextualSiteGraphics/Logos/en_US/logos/bac-logo-v2.png on 2026-12-24; same lockup, same colours, shape score 0.97"
   },
   "marmara-university": {
@@ -3719,7 +3719,7 @@
    "width": 368,
    "height": 115,
    "source": "https://www.marmara.edu.tr/_assets/marmara/custom/images/marmara_universitesi_logo.png?v=1.1",
-   "note": "Drawn at 96 px today from a 96 px file while the record page box asks for 442 device px at ratio 3. Replaced with the file the provider publishes, raster 368, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.94.",
+   "note": "Drawn at 96 px today from a 96 px file. The record page asks for 614 device px at ratio 3 on a desktop (460 x 64 CSS) and 442 on a phone (300 x 46 CSS). Replaced with the file the provider publishes, raster 368, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.94.",
    "attributionChanges": "wordmark half moved from the marmara-university.png raster (96 px) to marmara-university-wordmark.png (368), fetched from https://www.marmara.edu.tr/_assets/marmara/custom/images/marmara_universitesi_logo.png?v=1.1 on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "university-of-brighton": {
@@ -3730,7 +3730,7 @@
    "width": 2362,
    "height": 559,
    "source": "http://www.brighton.ac.uk/_design/img/uob-logo-black.webp",
-   "note": "Drawn at 192 px today from a 192 px file while the record page box asks for 576 device px at ratio 3. Replaced with the file the provider publishes, raster 2362, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.95.",
+   "note": "Drawn at 192 px today from a 192 px file. The record page asks for 811 device px at ratio 3 on a desktop (460 x 64 CSS) and 583 on a phone (300 x 46 CSS). Replaced with the file the provider publishes, raster 2362, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.95.",
    "attributionChanges": "wordmark half moved from the university-of-brighton.png raster (192 px) to university-of-brighton-wordmark.png (2362), fetched from http://www.brighton.ac.uk/_design/img/uob-logo-black.webp on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "ikea": {
@@ -3741,7 +3741,7 @@
    "width": 98,
    "height": 40,
    "source": "https://www.ikea.com/global/assets/logos/brand/ikea.svg",
-   "note": "Drawn at 96 px today from a 96 px file while the record page box asks for 349 device px at ratio 3. Replaced with the file the provider publishes, svg vector, compared with the file it replaces at the same width: shape score 0.99, ink-mask IoU 0.98.",
+   "note": "Drawn at 96 px today from a 96 px file. The record page asks for 472 device px at ratio 3 on a desktop (460 x 64 CSS) and 339 on a phone (300 x 46 CSS). Replaced with the file the provider publishes, svg vector, compared with the file it replaces at the same width: shape score 0.99, ink-mask IoU 0.98.",
    "attributionChanges": "wordmark half moved from the ikea.jpg raster (96 px) to ikea-wordmark.svg (vector), fetched from https://www.ikea.com/global/assets/logos/brand/ikea.svg on 2026-12-24; same lockup, same colours, shape score 0.99"
   },
   "hunter-college": {
@@ -3752,7 +3752,7 @@
    "width": 500,
    "height": 138,
    "source": "https://hunter.cuny.edu/assets/hunter-cuny-logo.v2.svg",
-   "note": "Drawn at 96 px today from a 96 px file while the record page box asks for 510 device px at ratio 3. Replaced with the file the provider publishes, svg vector, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.93.",
+   "note": "Drawn at 96 px today from a 96 px file. The record page asks for 692 device px at ratio 3 on a desktop (460 x 64 CSS) and 498 on a phone (300 x 46 CSS). Replaced with the file the provider publishes, svg vector, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.93.",
    "attributionChanges": "wordmark half moved from the hunter-college.jpg raster (96 px) to hunter-college-wordmark.svg (vector), fetched from https://hunter.cuny.edu/assets/hunter-cuny-logo.v2.svg on 2026-12-24; same lockup, same colours, shape score 1.0"
   },
   "heilbronn-university-of-applied-sciences": {
@@ -3763,7 +3763,7 @@
    "width": 500,
    "height": 166,
    "source": "http://www.hs-heilbronn.de/assets/logo_color_de.1d2df2ddaca26921d4f3.png",
-   "note": "Drawn at 96 px today from a 96 px file while the record page box asks for 414 device px at ratio 3. Replaced with the file the provider publishes, raster 500, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.92.",
+   "note": "Drawn at 96 px today from a 96 px file. The record page asks for 578 device px at ratio 3 on a desktop (460 x 64 CSS) and 416 on a phone (300 x 46 CSS). Replaced with the file the provider publishes, raster 500, compared with the file it replaces at the same width: shape score 1.0, ink-mask IoU 0.92.",
    "attributionChanges": "wordmark half moved from the heilbronn-university-of-applied-sciences.jpg raster (96 px) to heilbronn-university-of-applied-sciences-wordmark.png (500), fetched from http://www.hs-heilbronn.de/assets/logo_color_de.1d2df2ddaca26921d4f3.png on 2026-12-24; same lockup, same colours, shape score 1.0"
   }
  }

@@ -2,11 +2,12 @@
 
 The old gate refused a candidate for being under a fixed 380 px. That number has nothing to do
 with the slot: the record page draws a wordmark in a box 192 CSS px wide, at most 46 CSS px tall,
-so at device pixel ratio 3 the box asks for up to 576 device pixels. A file is soft when it is
+so at device pixel ratio 3 the box asks for up to 1380 device pixels on a desktop
+(460 x 64 CSS) and up to 900 on a phone (300 x 46 CSS). A file is soft when it is
 smaller than what the box asks for, and one file is better than another when it gets closer to it.
 
 So every provider is scored as a fraction of its own target:
-    target = min(192, aspect * 46) * 3        device pixels the box asks for at ratio 3
+    target = min(460, aspect * 64) * 3        device pixels the largest surface asks for at ratio 3
     score  = file width / target
 A candidate is taken when it scores higher than the file we hold and passes the same-artwork gate.
 The verdict says both numbers, so the next reader sees what was refused and why.
@@ -25,7 +26,7 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fronte
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 
-BOX_W, BOX_H, DPR = 192.0, 46.0, 3.0
+BOX_W, BOX_H, DPR = 460.0, 64.0, 3.0   # the largest surface: the desktop hero, 460 x 64 CSS
 
 
 def fetch(url, timeout=25):

@@ -290,10 +290,10 @@ not.
 ## 24 December, second pass: the gate was the fault
 
 The first pass refused any candidate under a fixed 380 px. That number has nothing to do with the
-slot a mark is drawn in: the record page draws a wordmark in a box 192 CSS px wide and at most 46
-CSS px tall, so at device pixel ratio 3 the box asks for up to 576 device pixels, and a 200 px file
-is twice the resolution of a 96 px one even though neither reaches 380. Sixty-one providers were
-refused by that number alone.
+slot a mark is drawn in. Measured in a browser on the record page at ratio 3: the hero's mark box is
+300 x 46 CSS at a 390 px viewport and 460 x 64 CSS from 768 px up, so the box asks for up to 900
+device pixels on a phone and 1380 on a desktop, and a 200 px file is twice the resolution of a 96 px
+one even though neither reaches 380. Sixty-one providers were refused by that number alone.
 
 The gate now scores a candidate against what its own box asks for:
 `target = min(192, aspect x 46) x 3`, `score = width / target`, and a candidate is taken when it
