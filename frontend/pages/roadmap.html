@@ -308,19 +308,32 @@
         return out;
       }
 
+      /* What the canvas holds, by the graph's own test: a box, a card or a note. A plan holding
+         work that is not on the account must not read "Nothing saved" - that was the page telling
+         a person their box had gone when it was in this browser. */
+      function holdsWork() {
+        var st = (R && R.state) ? R.state : null;
+        if (!st) return false;
+        return !!(st.ids && st.ids.length) || !!(st.cards && st.cards.length)
+          || !!(st.notes && Object.keys(st.notes).length);
+      }
+
       function keptCaption() {
         var source = (R && typeof R.source === 'function') ? R.source() : '';
-        if (source === 'account') return 'where this plan is saved';
-        if (source === 'unread') return 'your account could not be read just now';
-        return 'where this plan is saved';
+        /* The way out sits under the figure it belongs to, and only in the one state that needs it:
+           boxes on the canvas that the account does not have. Every other state keeps the bare
+           figure, because a line of grey print under a number he did not ask for is the thing he
+           had stripped from every other card. */
+        if (source !== 'account' && source !== 'unread' && holdsWork()) return 'Not on your account yet.';
+        return '';
       }
 
       function keptValue() {
         var source = (R && typeof R.source === 'function') ? R.source() : '';
         if (source === 'account') return 'On your account';
         if (source === 'unread') return 'Not read';
-        if (source === 'empty') return 'Nothing saved';
-        return 'In this browser';
+        if (holdsWork()) return 'This browser only';
+        return 'Nothing saved';
       }
 
       function paint() {
@@ -392,7 +405,7 @@
            inferred from the CV they uploaded are different claims, so the figure says which. */
         F.set(host, 'track', rows.track ? rows.track.value : (trackName(track) || 'No track yet'), trackSourceLine());
         F.set(host, 'next', rows['next step'] ? rows['next step'].value : 'Nothing next yet', '');
-        F.set(host, 'kept', keptValue() || 'Nothing saved', '');
+        F.set(host, 'kept', keptValue() || 'Nothing saved', keptCaption());
 
         if (note) {
           var unread = (typeof R.source === 'function') && R.source() === 'unread';
