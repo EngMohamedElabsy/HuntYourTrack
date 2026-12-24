@@ -73,9 +73,16 @@ test('a description that was nothing but the announcement is written empty, not 
 test('every shape the check refuses is a shape the stripper removes, wherever it sits', () => {
   /* The two literals are the check's own, copied here on purpose: the check is the independent
      witness, and this test fails if it starts refusing a shape the writer cannot remove. */
+  /* THE CHECK NO LONGER CARRIES ITS OWN COPY OF THE RULE. Five runs between 23 and 24 December were
+     lost to the writer and the check disagreeing about this one text, so the check now imports the
+     same module the writer calls: there is one definition, and a sixth shape cannot split them. What
+     this test still holds is the shapes themselves - if the module stops recognising one, the writer
+     stops removing it and this fails before a run does. */
   const checkSource = fs.readFileSync(path.join(ROOT, 'scripts', 'ci', 'verify-data-counts.js'), 'utf8');
-  assert.match(checkSource, /\/features Coursera Coach!\/i/, 'the check still refuses "features Coursera Coach!"');
-  assert.match(checkSource, /\/This course now features Coursera Coach\/i/, 'the check still refuses "This course now features Coursera Coach"');
+  assert.match(checkSource, /require\('\.\.\/\.\.\/scripts\/ingestion\/platform-announcements'\)/,
+    "the check asks the writer's module what an announcement is");
+  assert.doesNotMatch(checkSource, /features Coursera Coach!/,
+    'and does not keep a second copy of the patterns to drift from it');
 
   const refused = [/features Coursera Coach!/i, /This course now features Coursera Coach/i];
   const samples = [

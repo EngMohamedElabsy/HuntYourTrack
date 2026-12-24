@@ -1498,10 +1498,15 @@ const cardWindow = (row) => cardWindowOf(row && row.description);
  * whose rows were read; anything else that repeats still fails.
  */
 
-const PLATFORM_BOILERPLATE = [
-  /features Coursera Coach!/i,
-  /This course now features Coursera Coach/i,
-];
+/* ONE DEFINITION, IMPORTED BY BOTH SIDES. This check used to carry its own two patterns while the
+ * writer carried four of its own, and between 23 and 24 December that split cost five runs: each fix
+ * taught the writer a shape the check already refused, and the next row with a shape neither had
+ * thought of stopped the night again. A check that refuses what the writer was willing to write is
+ * only useful if the two ask the same question, so the question is now scripts/ingestion/
+ * platform-announcements.js's - the module the writer itself calls - and there is no second copy of
+ * it to drift. The check stays the independent witness on whether the strip ran: it reads the files
+ * the run wrote, which the writer cannot make true by agreeing with itself. */
+const { hasPlatformAnnouncement } = require('../../scripts/ingestion/platform-announcements');
 
 // Every copy the site and the mirrors carry is checked, not just the one the card reads. A mirror
 // that keeps an announcement while the frontend is clean is the failure nobody notices until the
@@ -1555,7 +1560,7 @@ if (seriesCardGroups.length) {
 
 const boilerplateByCopy = new Map();
 for (const copy of DESCRIPTION_COPIES) {
-  const hits = rowsOf(copy).filter((row) => PLATFORM_BOILERPLATE.some((rx) => rx.test(String(row.description || ''))));
+  const hits = rowsOf(copy).filter((row) => hasPlatformAnnouncement(row.description));
   if (hits.length) boilerplateByCopy.set(copy, hits);
 }
 const boilerplateCount = [...boilerplateByCopy.values()].reduce((total, hits) => total + hits.length, 0);
