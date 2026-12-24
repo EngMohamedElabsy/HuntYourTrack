@@ -116,7 +116,7 @@ const COURSE_ORDER = [
  * A catalogue row. `attributes` holds the source's own keys (topics, courseNumber,
  * asTaughtIn, license, ...) that no column names, keyed by name.
  */
-function datasetCourse(row, skills = [], attributes = {}) {
+function datasetCourse(row, skills = [], attributes = {}, providerFacts = null) {
   const values = {
     // the id the dataset publishes: 932 catalogue rows repeat one, so the unique
     // external_id and the published id are not the same value
@@ -147,6 +147,14 @@ function datasetCourse(row, skills = [], attributes = {}) {
   if (row.source_url !== null && row.source_url !== undefined) values.source_url = row.source_url;
   if (row.free_checked_at_text !== null && row.free_checked_at_text !== undefined) values.freeCheckedAt = row.free_checked_at_text;
   const out = withAttributes(ordered(row, values, COURSE_ORDER), attributes, row.field_order);
+  // the provider's own skills list, with the page it was read from and the day. Absent means the
+  // provider published none we could publish - not that it published none - so a row with no facts
+  // carries no key rather than an empty list. It sits before descriptionSource, which the exporter
+  // keeps last (tests/catalogue-key-order asserts the order on every row of every copy).
+  if (providerFacts) {
+    out.providerSkills = providerFacts.skills.slice();
+    out.providerSkillsFrom = { url: providerFacts.url, readAt: providerFacts.readAt, heading: providerFacts.heading };
+  }
   // provenance the site can act on. Absent means unknown, which is not the same as
   // 'page': only a row that proves its text came from the page carries the key.
   if (row.description_source) out.descriptionSource = row.description_source;

@@ -30,6 +30,7 @@ const {
   datasetOpportunity,
   datasetJob,
 } = require('./dataset-shapes');
+const { providerSkillsByCourse } = require('./provider-skills');
 const { countsFromFiles, jobsGeneratedFrom } = require('./counts-from-files');
 const { shippedDescription } = require('./description-minimum');
 
@@ -102,7 +103,17 @@ async function buildCourses() {
     // mysql2 hands a JSON column back already parsed
     attributes.get(row.course_id)[row.name] = row.value_json;
   }
-  return rows.map((row) => datasetCourse(row, skills.get(row.id) || [], attributes.get(row.id) || {}));
+  /* The provider's own skills, read off its course page by the enrichment and kept in
+     database/registry/page-reads/courses.json (backend/lib/provider-skills.js says why the merge is
+     here rather than only in the writer that has no database behind it). Keyed by the id the
+     catalogue publishes, which is what the page reader was given. */
+  const providerFacts = providerSkillsByCourse();
+  return rows.map((row) => datasetCourse(
+    row,
+    skills.get(row.id) || [],
+    attributes.get(row.id) || {},
+    providerFacts.get(String(row.dataset_id || row.external_id)) || null,
+  ));
 }
 
 /**

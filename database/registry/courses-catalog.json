@@ -69266,7 +69266,20 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "providerSkills": [
+      "Listening",
+      "Reading",
+      "Writing",
+      "Speaking",
+      "Grammar",
+      "Vocabulary"
+    ],
+    "providerSkillsFrom": {
+      "url": "https://www.goethe.de/prj/dlp/en/teachingmaterials/series/master_german_through_play",
+      "readAt": "2026-12-13T22:52:13.759Z",
+      "heading": "Skill"
+    }
   },
   {
     "id": "course-university-of-alberta-7ba647",

@@ -24,6 +24,20 @@
 const { pageIdentityEvidence } = require('../../ingestion/lib/page-identity');
 
 const SKILL_HEADING = /^(?:core\s+)?skills?(?:\s+(?:you.?ll|you will)\s+gain)?$|^what\s+you(?:\u2019|')?ll\s+learn$|^what\s+you\s+will\s+learn$|^you\s+will\s+learn$|^learning\s+outcomes$|^topics\s+covered$|^skills?\s+you\s+will\s+acquire$/i;
+/* Which of those headings name SKILLS, and which only introduce a list worth reading.
+ *
+ * The reader accepts six headings, because all six carry a list the page states. Only some of them
+ * name skills: "Skills you'll gain" and "Skill" do. "What you'll learn", "Learning outcomes" and
+ * "Topics covered" introduce outcomes - what a course will let you do - and a course's outcomes are
+ * not the skills it teaches. The list is still read from every one of them, because the page states
+ * it; whether it may be published as the course's skills is the narrower question answered here, so
+ * the reader and the writer that ships a list cannot disagree about which heading counts. */
+const SKILLS_NAMED_HEADING = /^(?:core\s+)?skills?(?:\s+(?:you.?ll|you will)\s+gain)?$|^skills?\s+you\s+will\s+acquire$/i;
+
+function headingNamesSkills(heading) {
+    return SKILLS_NAMED_HEADING.test(String(heading || '').replace(/[:\u2019']+$/, '').trim());
+}
+
 const LEVEL_LABEL = /^(?:course\s+)?(?:study\s+)?level$/i;
 const DURATION_LABEL = /^(?:course\s+)?duration$|^course\s+length$|^length\s+of\s+course$/i;
 const CERTIFICATE_LABEL = /^certification$|^credential$|^award$|^certificate$/i;
@@ -252,4 +266,4 @@ function extractCourse(html, context = {}) {
     };
 }
 
-module.exports = { extractCourse, stripTags, lines, labelledValue, labelledList, metaContent, decode, MIN_DESCRIPTION };
+module.exports = { extractCourse, stripTags, lines, labelledValue, labelledList, metaContent, decode, headingNamesSkills, MIN_DESCRIPTION };
