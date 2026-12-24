@@ -32,15 +32,21 @@ async function signIn(page: Page) {
   await expect(page.locator('#student-settings-form')).toBeVisible({ timeout: 20000 });
 }
 
-/* The account as the server holds it, read with the page's own token. */
+/* The account as the server holds it, read with the page's own token.
+ *
+ * The read goes to the API's own origin, not to a relative /api path: the page is served by the
+ * static server and only turns the API on through ?api=<origin>, so a relative fetch lands on the
+ * static server, which answers with a document - and res.json() then dies on "<!DOCTYPE". That was
+ * the whole of the "Unexpected token '<'" failure here: the instrument was asking the wrong host,
+ * not the page holding the wrong account. */
 async function storedName(page: Page): Promise<string> {
-  return page.evaluate(async () => {
+  return page.evaluate(async (apiBase) => {
     const token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || '';
-    const res = await fetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(`${apiBase}/api/v1/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
     const body = await res.json();
     const user = body.user || body.data || body;
     return String(user.name || '');
-  });
+  }, LITE);
 }
 
 test('Enter in the name field leaves the account alone', async ({ page }) => {
