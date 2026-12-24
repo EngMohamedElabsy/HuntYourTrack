@@ -12,9 +12,22 @@ name: Commit identity
 # address that belongs to the repository owner, a collaborator, or GitHub itself. A new machine
 # identity fails here even though nobody wrote a rule naming it.
 
+# THE ONLY WORKFLOW THAT RAN ON EVERY BRANCH, AND THE WORST OFFENDER BY VOLUME. On 22 December the
+# pool reached 131 active runs and about 380 cancellations, after which GitHub stopped assigning
+# runners for roughly twenty minutes and the live site sat eight merges behind. This check is cheap,
+# but it ran on every push to every lane branch and again on every pull request event.
+#
+# A lane branch does not need it: the commits it carries are checked when they reach main, and a pull
+# request to main checks the whole range before anything lands. What the check is for - no commit
+# under an address no account stands behind - is decided by the commits, not by the paths they touch,
+# so there is no path filter here on purpose: a docs-only commit still carries an author.
 on:
   push:
+    branches:
+      - main
   pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
