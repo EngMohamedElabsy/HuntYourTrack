@@ -1063,6 +1063,14 @@
                     <span style="display:flex;align-items:center;gap:.75rem;">
                         <span class="text-muted" id="admin-post-table-count" style="font-size:.84rem;"></span>
                         <button type="button" class="btn btn-secondary btn-sm" id="admin-post-export">Export this view (CSV)</button>
+                        <!-- Full screen here is the feature worth having: the first posting row sits at
+                             y=717 of a 900 screen, under the figures block and two strips, so a person
+                             sees about four rows while 2,264 sit behind them. This hides the chrome
+                             above the rows and keeps the table header, the export and the view tabs. -->
+                        <button type="button" class="btn btn-outline btn-sm" id="admin-post-full" aria-pressed="false"
+                                title="Full screen: hide the figures and the console chrome and keep the table">
+                            <span id="admin-post-full-label">Full screen</span>
+                        </button>
                     </span>
                 </div>
                 <div class="hyt-table-wrap" style="max-height:62vh;overflow:auto;">
@@ -6664,6 +6672,61 @@
     <script src="../js/admin-catalogue-views.js"></script>
     <script src="../js/admin-cat-pages.js"></script>
     <script src="../js/admin-groups.js"></script>
+<script>
+/* Full screen for the postings export. The chrome above the rows steps aside - the figures block,
+   the strips above the section and the site bar - and the table keeps its own header, its count, its
+   export button and the view tabs, because those are how a person chooses what they are exporting.
+   The elements are found by walking up from the figures block rather than by naming each id: the
+   strips above the section carry no ids, and a rule that names them would rot the first time one is
+   renamed. The tab bar is skipped by name - hiding it would leave a person unable to change the view
+   they are looking at. */
+(function () {
+  'use strict';
+  var btn = document.getElementById('admin-post-full');
+  if (!btn) return;
+  var label = document.getElementById('admin-post-full-label');
+  var hidden = [];
+  function chromeAbove() {
+    var out = [];
+    var figures = document.getElementById('admin-post-figures');
+    var bar = document.getElementById('hyt-sitebar');
+    if (bar) out.push(bar);
+    if (!figures) return out;
+    out.push(figures);
+    var el = figures;
+    while (el && el !== document.body) {
+      var sib = el.previousElementSibling;
+      while (sib) {
+        var keep = sib.classList && (sib.classList.contains('hyt-cat-bar') || sib.querySelector && sib.querySelector('#admin-post-table'));
+        var r = sib.getBoundingClientRect();
+        if (!keep && r.height > 8) out.push(sib);
+        sib = sib.previousElementSibling;
+      }
+      el = el.parentElement;
+    }
+    return out;
+  }
+  function paint() {
+    var on = document.body.classList.contains('hyt-post-full');
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (label) label.textContent = on ? 'Exit' : 'Full screen';
+    btn.title = on ? 'Exit full screen: bring the figures and the console chrome back' : 'Full screen: hide the figures and the console chrome and keep the table';
+  }
+  btn.addEventListener('click', function () {
+    var on = document.body.classList.toggle('hyt-post-full');
+    if (on) {
+      hidden = chromeAbove();
+      hidden.forEach(function (e) { e.style.display = 'none'; });
+      window.scrollTo(0, 0);
+    } else {
+      hidden.forEach(function (e) { e.style.display = ''; });
+      hidden = [];
+    }
+    paint();
+  });
+  paint();
+})();
+</script>
 <!-- /@@body -->
 
 </body>
