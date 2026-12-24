@@ -250,13 +250,13 @@ test('a row that would leave the catalogue with nothing saying why stops the wri
   const copy = path.join(dir, 'courses-catalog.json');
   const corrections = path.join(dir, 'course-corrections.json');
   fs.writeFileSync(corrections, JSON.stringify({ removed: [] }));
-  const row = (id) => ({ id, title: id, provider: 'P', enrollmentUrl: `https://x/${id}`, description: 'A sentence the source published here.' });
+  const row = (id) => ({ id, title: `The ${id} course`, provider: 'P', enrollmentUrl: `https://x/${id}`, description: 'A sentence the source published here.' });
   writeCatalogueCopies([row('a'), row('b')], { copies: [{ path: copy }], root, today: '2026-12-24' });
 
   assert.throws(
     () => writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-25' }),
-    /would leave .* with nothing saying why: b/,
-    'a fetch that stopped returning a row cannot just disappear inside the allowance',
+    /would leave .* with nothing saying why: b \[P\] "The b course"/,
+    'a fetch that stopped returning a row cannot just disappear inside the allowance, and the refusal names it the way a person can act on: id, provider, title',
   );
 
   fs.writeFileSync(corrections, JSON.stringify({ removed: [{ id: 'b', removed: '2026-12-25', reason: 'the provider stopped listing it' }] }));

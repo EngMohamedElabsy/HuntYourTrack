@@ -295,7 +295,18 @@ function writeCatalogueCopies(rows, options = {}) {
     const after = new Set(deduped.map(idOf).filter(Boolean));
     const lost = before.map(idOf).filter((id) => id && !after.has(id) && !named.has(id));
     if (lost.length) {
-      throw new Error(`${lost.length} row(s) would leave ${path.relative(root, previousCopy) || previousCopy} with nothing saying why: ${lost.slice(0, 8).join(', ')}${lost.length > 8 ? ', ...' : ''}. A row may leave when course-corrections.json lists it under \`removed\`, or when the dedupe pass folds it into another row; a fetch that stopped returning it has to say so in the corrections document rather than disappear inside a no-loss allowance. Nothing was written: the copy on disk is the last good catalogue, so the counts and the site still show that one while this run is red`);
+      /* The ids are not enough to act on. Whoever has to decide whether a course really went needs
+         its provider and its title, and the only place those survive is the copy being replaced -
+         the row is already absent from what this run fetched, so nothing else in the run knows it. */
+      const held = new Map(before.map((row) => [idOf(row), row || {}]));
+      const describe = (id) => {
+        const row = held.get(id) || {};
+        const provider = String(row.provider || row.source || row.platform || '').trim();
+        const title = String(row.title || row.name || '').trim();
+        return `${id}${provider ? ` [${provider}]` : ''}${title ? ` "${title}"` : ''}`;
+      };
+      const namedList = lost.slice(0, 25).map(describe).join(', ');
+      throw new Error(`${lost.length} row(s) would leave ${path.relative(root, previousCopy) || previousCopy} with nothing saying why: ${namedList}${lost.length > 25 ? `, and ${lost.length - 25} more` : ''}. A row may leave when course-corrections.json lists it under \`removed\`, or when the dedupe pass folds it into another row; a fetch that stopped returning it has to say so in the corrections document rather than disappear inside a no-loss allowance. Nothing was written: the copy on disk is the last good catalogue, so the counts and the site still show that one while this run is red`);
     }
   }
   const today = String(options.today || new Date().toISOString()).slice(0, 10);
@@ -325,8 +336,22 @@ function writeCatalogueCopies(rows, options = {}) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `${JSON.stringify(declarationOf({ groups: duplicateGroups, dropped: duplicateRows }, today), null, 2)}\n`, 'utf8');
   }
+  /* The two records describe the copies this writer wrote, and they live in the repository beside
+     them. A copy written outside the repository - a publish into a temporary directory, a test that
+     builds one - is not one of the shipped copies, and letting it stamp them dates the shipped
+     catalogue by a write it never received. On 24 December a local publish did exactly that: it moved
+     catalogue-generation.json's day and set its row count to the two rows of a fixture, and that
+     stamp is what the export dates a removal against. */
+  const shipped = written.filter((file) => {
+    const rel = path.relative(root, file);
+    return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+  });
+  if (!shipped.length) {
+    console.log('[catalogue] the copies this write made are outside the repository, so the generation stamp and the dropped-row record were left alone: neither describes a copy that ships');
+    return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, written, recorded: { added: 0, file: null } };
+  }
   const recorded = recordDropped(dropped, { root, today });
-  writeGeneration({ root, today, rows: deduped.length, copies: written });
+  writeGeneration({ root, today, rows: deduped.length, copies: shipped });
   return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, written, recorded };
 }
 
