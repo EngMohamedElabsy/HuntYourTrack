@@ -7504,7 +7504,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        after it, which is not a sentence and told the reader nothing about where their boxes went. */
     var where = String(state.folderName || '').trim() || labelForTrack(track) || '';
     var said = 'Imported ' + boxes + (boxes === 1 ? ' box' : ' boxes') + (where ? ' into ' + where : ' into a new plan') + '.';
-    if (!String(state.folderName || '').trim()) said += ' Name it and it saves to your account.';
+    /* It saves without a name now. The writer gives a plan the product's default name on its first
+       write, so "name it and it saves" described a rule the page no longer has: the boxes are on
+       the account already, and the name is a thing the reader can change rather than a condition
+       on saving. */
+    if (!String(state.folderName || '').trim()) said += ' It saves under the name "' + DEFAULT_PLAN_NAME + '"; rename it whenever you like.';
     if (unknown.length) {
       said += ' ' + unknown.length + (unknown.length === 1 ? ' box names' : ' boxes name')
         + ' a course this catalogue does not have, so ' + (unknown.length === 1 ? 'it is' : 'they are')
@@ -8435,6 +8439,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* where the plan on the canvas came from, so a page that prints figures about it can say
        when it is printing figures about a ladder nobody saved */
     source: function () { return planSource; },
+    /* Where the plan really is, as the write path last decided it: 'server' once the account has
+       answered, 'local' when a write did not land, 'pending' while one is on its way. The figures
+       above the canvas read this rather than counting boxes, because a name or a track that never
+       reached the account is a difference a box-shaped test cannot see. */
+    saveState: function () { return remote; },
     save: save,
     undo: undo,
     resetLayout: resetLayout,

@@ -324,14 +324,23 @@
            boxes on the canvas that the account does not have. Every other state keeps the bare
            figure, because a line of grey print under a number he did not ask for is the thing he
            had stripped from every other card. */
-        if (source !== 'account' && source !== 'unread' && holdsWork()) return 'Not on your account yet.';
+        var st2 = (R && typeof R.saveState === 'function') ? R.saveState() : '';
+        var onAcct = st2 === 'server' || (st2 === 'pending' && !!(R && R.state && R.state.projectId));
+        if (source !== 'unread' && !onAcct && holdsWork()) return 'Not on your account yet.';
         return '';
       }
 
+      /* Where the plan really is, from the write path's own answer rather than from a count of
+         boxes. The box-shaped version said "On your account" for a plan whose name or track had
+         never reached it - the field that went missing was never a box, so a test that only looked
+         at boxes could not see it. 'pending' with a project id means the last write landed and
+         another is on its way, which is not a state to alarm anyone about. */
       function keptValue() {
         var source = (R && typeof R.source === 'function') ? R.source() : '';
-        if (source === 'account') return 'On your account';
+        var st = (R && typeof R.saveState === 'function') ? R.saveState() : '';
+        var onAccount = st === 'server' || (st === 'pending' && !!(R && R.state && R.state.projectId));
         if (source === 'unread') return 'Not read';
+        if (onAccount) return 'On your account';
         if (holdsWork()) return 'This browser only';
         return 'Nothing saved';
       }
