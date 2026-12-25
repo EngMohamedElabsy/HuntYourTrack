@@ -70,6 +70,7 @@ tests/correction-goes-with-the-row.test.js
 tests/cors-forwarded-host.test.js
 tests/cors-origin-policy.test.js
 tests/count-up.test.js
+tests/country-key-survives-without-a-row.test.js
 tests/country-label.test.js
 tests/counts-count-the-files-the-page-draws.test.js
 tests/counts-name-their-source.test.js

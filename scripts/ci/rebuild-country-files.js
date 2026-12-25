@@ -28,8 +28,18 @@ const DATA = path.join(ROOT, 'frontend', 'data');
 function main() {
   const check = process.argv.includes('--check');
   const catalogue = JSON.parse(fs.readFileSync(path.join(DATA, 'courses-catalog.json'), 'utf8'));
+  /* The same provider join the export uses, from the file this tree ships: the two producers of
+     country-courses.json have to agree about a country a provider states and no row names. */
+  const stated = new Map();
+  try {
+    for (const row of JSON.parse(fs.readFileSync(path.join(DATA, 'providers.json'), 'utf8'))) {
+      const name = String((row && row.name) || '').trim();
+      const country = String((row && row.country) || '').trim();
+      if (name && country) stated.set(name, country);
+    }
+  } catch (err) { /* a tree without providers.json falls back to the rows' own country labels */ }
   const files = [
-    { name: 'country-courses.json', build: countryCoursesFrom },
+    { name: 'country-courses.json', build: (rows) => countryCoursesFrom(rows, stated) },
     { name: 'region-courses.json', build: regionCoursesFrom },
   ];
   let changed = 0;

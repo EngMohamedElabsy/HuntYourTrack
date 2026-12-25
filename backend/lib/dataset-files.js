@@ -415,7 +415,7 @@ const { worldRegions, isWorldRegion, isCountryLabel } = require('./region-vocabu
  * fell 102 rows behind, because the only thing that could rebuild them was an export with a MySQL
  * connection. scripts/ci/rebuild-country-files.js reads the catalogue and calls this.
  */
-function countryCoursesFrom(rows) {
+function countryCoursesFrom(rows, providerCountries = new Map()) {
   // "USA" is folded into "United States", empty regions and "Global" are left out, and the key order
   // is the order each region first appears in the catalogue
   const alias = { USA: 'United States', US: 'United States', 'United States of America': 'United States', 'U.S.': 'United States' };
@@ -428,6 +428,24 @@ function countryCoursesFrom(rows) {
     if (!isCountryLabel(country)) continue;
     counts.set(country, (counts.get(country) || 0) + 1);
   }
+  /* A COUNTRY A PROVIDER STATES SURVIVES A NIGHT WHEN NO ROW NAMES IT, because the provider join
+     knows it even when the catalogue row does not.
+     Uruguay is the case: one course, Universidad ORT Uruguay, whose row names "Latin America &
+     Caribbean" while the provider record states Uruguay. On the tree that ships the country reached
+     the row through a duplicate the fold merged - the harvest's own row named it - and on 25 December
+     the fetch produced no duplicate, so the key left with it and the export refused the write at 132
+     against a floor of 133.
+     A key is only added when it would list a course: a country with nothing behind it is a filter
+     option that yields an empty list, which is the fault this file exists to avoid. */
+  const added = new Map();
+  for (const row of rows) {
+    const raw = row && row.region !== null && row.region !== undefined ? String(row.region) : '';
+    if (isCountryLabel(alias[raw] || raw)) continue;
+    const stated = providerCountries.get(String((row && (row.provider || row.provider_name)) || '').trim());
+    if (!stated || !isCountryLabel(stated) || counts.has(stated)) continue;
+    added.set(stated, (added.get(stated) || 0) + 1);
+  }
+  for (const [country, count] of added) counts.set(country, count);
   return biggestFirst(counts);
 }
 
@@ -442,7 +460,16 @@ function biggestFirst(counts) {
 }
 
 async function buildCountryCourses() {
-  return countryCoursesFrom(await queryAll('SELECT region FROM courses ORDER BY dataset_position, id'));
+  const rows = await queryAll('SELECT region, provider_name FROM courses ORDER BY dataset_position, id');
+  /* the provider join, from the database rather than from the file the export is about to write */
+  const providers = await queryAll('SELECT name, country FROM providers');
+  const stated = new Map();
+  for (const row of providers) {
+    const name = String((row && row.name) || '').trim();
+    const country = String((row && row.country) || '').trim();
+    if (name && country) stated.set(name, country);
+  }
+  return countryCoursesFrom(rows, stated);
 }
 
 /**
