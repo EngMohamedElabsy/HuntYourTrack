@@ -5265,6 +5265,47 @@ function langAttrFor(item) {
         return scored.slice(0, 4).map(s => s.cand);
     }
 
+    /* ONE PRODUCER FOR THE COURSE ANSWER, BECAUSE TWO OF THEM DISAGREED.
+       The header dropdown's "Courses (n)" and the results page's Courses tab print the same number
+       for the same query, and each one used to compute it from its own list: the box counted what
+       its own search returned, while the page counted its own filtered rows with a `||` fallback to
+       a company's rows when nothing matched (pages/search.html). Two computations over two row sets
+       agree only while every branch that separates them stays empty - and the branch that separates
+       them is reachable: a query that names a provider matches the directory and no row, so the page
+       printed that provider's courses and the box printed nothing, for one query and one reader.
+
+       So there is one answer to "which courses does this query show", and both surfaces take their
+       number from its `items.length`:
+
+         1. the rows the query matches as typed;
+         2. otherwise, when the query names a provider, that provider's rows - a company name is a
+            question about the organisation, not a row match, and the catalogue's own rows answer it;
+         3. otherwise, when the caller has a correction to offer and shows it, the corrected rows.
+            The correction is an argument rather than a computation here, because each surface shows
+            its own "Did you mean" line and the number has to count the rows that line explains;
+         4. otherwise nothing.
+
+       A count is never typed, cached or read from another table: it is `items.length` of the set the
+       caller then draws, so changing the rows changes the number. tests/course-count-one-producer
+       holds both surfaces to this function, and search-count-agreement.spec.ts holds their two
+       printed numbers to each other.
+
+       options: { providers, variants, suggestion }
+         providers  - the provider rows this query matched in the directory, in rank order
+         variants   - provider-identity.json's `variants` map (a variant name -> its organisation)
+         suggestion - the correction this surface is showing, or null when it shows none */
+    function canonicalProviderName(value, variants) {
+        const name = String(value || '').trim();
+        const hit = variants && variants[name];
+        return String(hit || name).trim().toLowerCase();
+    }
+
+    function companyRowsFor(list, provider, variants) {
+        const target = canonicalProviderName(provider && provider.name, variants);
+        if (!target) return [];
+        return list.filter(c => canonicalProviderName(c.provider, variants) === target);
+    }
+
     window.HYT_SEARCH = {
         searchAndRank(items, query) {
             const q = String(query || '').trim().toLowerCase();
@@ -5283,6 +5324,28 @@ function langAttrFor(item) {
         },
         suggestCorrection: suggestQueryCorrection,
         getAlternatives: getAlternativeSuggestions,
+        /* The one producer. See the block above this object for what each branch means and why the
+           count is never computed anywhere else. */
+        courseAnswer(rows, query, options) {
+            const opts = options || {};
+            const list = Array.isArray(rows) ? rows : [];
+            const q = String(query || '').trim();
+            if (!q) return { items: list.slice(), via: 'all' };
+            const direct = this.searchAndRank(list, q);
+            if (direct.length > 0) return { items: direct, via: 'match' };
+            const providers = Array.isArray(opts.providers) ? opts.providers : [];
+            if (providers.length) {
+                const own = companyRowsFor(list, providers[0], opts.variants);
+                if (own.length > 0) return { items: own, via: 'provider' };
+            }
+            const suggestion = String(opts.suggestion || '').trim();
+            if (suggestion) {
+                const corrected = this.searchAndRank(list, suggestion);
+                if (corrected.length > 0) return { items: corrected, via: 'corrected', suggestion };
+            }
+            return { items: [], via: 'none' };
+        },
+        canonicalProviderName,
         searchWithSuggestion(items, query) {
             const direct = this.searchAndRank(items, query);
             if (direct.length > 0 || !String(query || '').trim()) {
@@ -5788,6 +5851,26 @@ function langAttrFor(item) {
         bind: bindPeople
     };
 
+    /* The one map that says "Google Cloud Platform" and "Google Cloud" are the same organisation.
+       The results page has read it since a company query resolved through the catalogue; the box
+       needs it for the same reason now that both take their Courses number from one answer
+       (HYT_SEARCH.courseAnswer). Read on the first provider query that matches no row, not at page
+       load: a reader who never types a company name pays nothing for it. */
+    let _identityVariants = null;
+    let _identityLoading = null;
+    function loadIdentityOnce() {
+        if (_identityVariants || _identityLoading) return _identityLoading || Promise.resolve(_identityVariants);
+        const url = getAssetPrefix() + 'data/provider-identity.json';
+        const read = window.HYT_FETCH_JSON
+            ? window.HYT_FETCH_JSON(url)
+            : fetch(url).then(r => (r.ok ? r.json() : null));
+        _identityLoading = Promise.resolve(read).then((doc) => {
+            _identityVariants = (doc && doc.variants) || {};
+            return _identityVariants;
+        }).catch(() => { _identityVariants = {}; return _identityVariants; });
+        return _identityLoading;
+    }
+
     window.HYT_PROVIDER_SEARCH = {
         load: loadProvidersOnce,
         isLoaded: () => _providersLoaded,
@@ -5943,9 +6026,26 @@ function langAttrFor(item) {
                 const suggestion = (_providersLoaded && !hasDirectHit)
                     ? (window.HYT_SEARCH.suggestCorrection(q, courses) || window.HYT_SEARCH.suggestCorrection(q, opps))
                     : null;
-                const courseRes = suggestion
-                    ? { items: window.HYT_SEARCH.searchAndRank(courses, suggestion) }
-                    : { items: courseDirect };
+                /* The box's Courses number is the results page's Courses number, because both are
+                   `items.length` of this one answer (HYT_SEARCH.courseAnswer, near the top of this
+                   file). The box used to count its own search while the page counted its own list,
+                   and a query that named a provider was answered with 0 here and that provider's
+                   courses there. */
+                const providerOnly = providerRes.length > 0 && courseDirect.length === 0;
+                if (providerOnly && !_identityVariants) {
+                    /* the identity map is what makes a company's rows one set rather than a name and
+                       its variants; the pass that ran without it is replaced when it lands, the same
+                       way the provider index replaces its own first pass */
+                    loadIdentityOnce().then(() => {
+                        if (!dropdown.hidden && input.value === rawVal) renderDropdown(rawVal);
+                    });
+                }
+                const courseAnswer = window.HYT_SEARCH.courseAnswer(courses, q, {
+                    providers: providerRes,
+                    variants: _identityVariants,
+                    suggestion
+                });
+                const courseRes = { items: courseAnswer.items };
                 const oppRes = suggestion
                     ? { items: window.HYT_SEARCH.searchAndRank(opps, suggestion) }
                     : { items: oppDirect };

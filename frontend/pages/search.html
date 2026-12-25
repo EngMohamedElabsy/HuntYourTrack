@@ -181,11 +181,10 @@
         }
         try { loadIdentity(); } catch (e) {}
 
-        function canonicalProvider(v) {
-            const name = String(v || '').trim();
-            const hit = IDENTITY_VARIANTS && IDENTITY_VARIANTS[name];
-            return String(hit || name).toLowerCase();
-        }
+        /* The rule that says two provider strings are one organisation lives with the producer that
+           needs it (frontend/js/catalog-store.js, canonicalProviderName), not here: a second copy of
+           it on this page is how the page and the header box came to answer one query with two
+           numbers in the first place. */
 
         /* Which halves of the answer the reader wants. Both on is the whole answer; unticking one
            drops that half from the results, and the rail's counts follow because the same pass
@@ -396,9 +395,24 @@
             /* searchWithSuggestion substitutes the corrected list into .items, so .items cannot
                answer "did anything match as typed?" - and that question decides whether a
                correction is shown at all. Asked here against the uncorrected match. */
-            let matchedCourses = typoSuggestion
-                ? courseRes.items
-                : (cleanQuery ? window.HYT_SEARCH.searchAndRank(allCourses, cleanQuery) : allCourses);
+            /* THE COURSE ROWS AND THE COURSE NUMBER COME FROM ONE PLACE.
+               This page used to count its own filtered list, with a `||` fallback to a company's
+               rows when the match set was empty, while the header dropdown counted its own search:
+               two computations over two row sets that agreed only while every branch separating
+               them stayed empty. HYT_SEARCH.courseAnswer (frontend/js/catalog-store.js) is the one
+               answer now, and both surfaces print `items.length` of it. The split below is display
+               only: a company query draws its rows in the provider section further down, the same
+               way it always has, and every other query draws them in the Courses section. */
+            if (matchedProviders.length && !IDENTITY_VARIANTS) {
+                loadIdentity().then(() => runUnifiedSearch());
+            }
+            const courseAnswer = window.HYT_SEARCH.courseAnswer(allCourses, cleanQuery, {
+                providers: matchedProviders,
+                variants: IDENTITY_VARIANTS,
+                suggestion: typoSuggestion
+            });
+            let matchedCourses = courseAnswer.via === 'provider' ? [] : courseAnswer.items;
+            let companyCourses = courseAnswer.via === 'provider' ? courseAnswer.items : [];
             let matchedOpps = typoSuggestion
                 ? oppRes.items
                 : (cleanQuery ? window.HYT_SEARCH.searchAndRank(allOpps, cleanQuery) : allOpps);
@@ -414,17 +428,8 @@
                 : (cleanQuery ? window.HYT_SEARCH.searchAndRank(allJobs, cleanQuery) : allJobs);
             const alternatives = Array.from(new Set([...(courseRes.alternatives || []), ...(oppRes.alternatives || [])])).slice(0, 3);
             let matchedOrgs = buildOrgDirectory(matchedCourses, matchedOpps, typoSuggestion || rawInput, matchedProviders);
-            /* A company query resolves courses through its provider, not through a row match. They
-               are counted once, here, so the Courses tab and the grid beneath it cannot disagree:
-               zero above a hundred and sixty-two cards reads as a broken page even when both
-               numbers are true. */
-            if (matchedProviders.length && matchedCourses.length === 0 && !IDENTITY_VARIANTS) {
-                loadIdentity().then(() => runUnifiedSearch());
-            }
-            let companyCourses = (matchedProviders.length && matchedCourses.length === 0 && IDENTITY_VARIANTS)
-                ? (store.getAllCourses() || []).filter(c =>
-                    canonicalProvider(c.provider) === canonicalProvider(matchedProviders[0].name))
-                : [];
+            /* The course count is the two halves of the one answer above, added and never guessed:
+               a provider query puts its rows in the provider section, and the number names them. */
 
             const facets = window.HYT_SEARCH_FACETS;
             if (facets) {
@@ -470,7 +475,7 @@
                     document.getElementById('tab-count-' + k).textContent = '…';
                 });
             }
-            document.getElementById('tab-count-courses').textContent = (matchedCourses.length || companyCourses.length).toLocaleString('en-US');
+            document.getElementById('tab-count-courses').textContent = (matchedCourses.length + companyCourses.length).toLocaleString('en-US');
             /* With nothing typed, that number is the whole course pool: the harvested catalogue
                plus the rows an administrator added. The catalogue page prints the same total as a
                sum (10,063 catalogue courses + 442 added by admin), and a bare "Courses (10,505)"

@@ -72,3 +72,66 @@ for (const query of QUERIES) {
     expect(courses, `the results page counts ${courses} courses for "${query}", the dropdown counted ${dropdownCount}`).toBe(dropdownCount);
   });
 }
+
+/* THE NUMBER IS THE LENGTH OF ITS ROWS, AND BOTH SURFACES READ THE ONE PRODUCER.
+ *
+ * The two assertions above pin the two printed numbers to each other, which is what a reader sees.
+ * They cannot, by themselves, say where the number came from: two computations over two row sets
+ * can agree for a year and disagree the moment a branch they never took is reached - a query that
+ * names a provider matched the directory and no row, so the results page printed that provider's
+ * courses while the header box printed nothing.
+ *
+ * So this one holds the number to its data. It asks the producer both surfaces now call
+ * (window.HYT_SEARCH.courseAnswer) for the answer to a query, then adds a row that matches the
+ * query and removes one that does, and requires the count to move by one each time. A constant, a
+ * cached literal, or a count read from a different table than the rows being drawn fails here: none
+ * of them can follow a row in or out. The page's own printed number is then required to be that
+ * length, not a number that merely happens to equal it today.
+ */
+test('the Courses number is the length of the row set both surfaces print it for', async ({ page }) => {
+  test.skip((page.viewportSize()?.width || 0) < 900, 'the header search is collapsed at this width');
+  const query = 'python';
+  await page.goto('/pages/courses.html');
+  const input = page.locator('#hyt-topbar-search-input');
+  await expect(input).toBeVisible({ timeout: 30000 });
+  await input.click();
+  await input.fill(query);
+  await waitForSearchDropdown(page, query);
+  const dropdownCount = await dropdownCourseCount(page);
+
+  await input.press('Enter');
+  await expect(page).toHaveURL(/q=/, { timeout: 15000 });
+  await waitForSearchResults(page, query);
+  const printed = await tabCount(page, 'courses');
+
+  const measured = await page.evaluate((q) => {
+    const w = window as any;
+    const rows = w.HYT_CATALOG.getAllCourses();
+    const options = { providers: [], variants: null, suggestion: null };
+    const base = w.HYT_SEARCH.courseAnswer(rows, q, options);
+    const matching = base.items[0];
+    const grown = Object.assign({}, rows[0], {
+      id: 'row-the-count-must-see',
+      title: q + ' the count must see',
+      provider: 'Nobody At All',
+      track: '',
+      skills: [],
+      description: '',
+    });
+    const after = (list: any[]) => w.HYT_SEARCH.courseAnswer(list, q, options).items.length;
+    return {
+      base: base.items.length,
+      via: base.via,
+      added: after(rows.concat([grown])),
+      removed: after(rows.filter((r: any) => r.id !== matching.id)),
+      empty: w.HYT_SEARCH.courseAnswer(rows, 'zzzznotathing', options).items.length,
+    };
+  }, query);
+
+  expect(measured.base, `"${query}" is answered from rows, not from a constant`).toBeGreaterThan(0);
+  expect(measured.added, 'one matching row in moves the count up by one').toBe(measured.base + 1);
+  expect(measured.removed, 'one matching row out moves the count down by one').toBe(measured.base - 1);
+  expect(measured.empty, 'a query with no rows counts nothing').toBe(0);
+  expect(printed, `the results page prints ${printed}, the producer counts ${measured.base}`).toBe(measured.base);
+  expect(dropdownCount, `the dropdown prints ${dropdownCount}, the producer counts ${measured.base}`).toBe(measured.base);
+});
