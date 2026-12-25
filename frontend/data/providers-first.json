@@ -8,10 +8,10 @@
     "website": "https://www.coursera.org",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Coursera_logo_%282020%29.svg/500px-Coursera_logo_%282020%29.svg.png",
     "has_courses": true,
-    "course_count": 3560,
+    "course_count": 3517,
     "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "coursera-logo.png"
+    "logo_kind": "wordmark",
+    "logo_file": "coursera-wordmark.svg"
   },
   {
     "name": "EDUCBA",
@@ -22,7 +22,7 @@
     "website": "https://educba.com/",
     "logo_url": "../assets/logos/educba-official.png",
     "has_courses": true,
-    "course_count": 1958,
+    "course_count": 1747,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "educba-official.png"
@@ -36,10 +36,10 @@
     "website": "https://www.microsoft.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/500px-Microsoft_logo_%282012%29.svg.png",
     "has_courses": true,
-    "course_count": 534,
+    "course_count": 508,
     "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "microsoft-symbol.png"
+    "logo_kind": "wordmark",
+    "logo_file": "microsoft-logo.svg"
   },
   {
     "name": "Skillshare",
@@ -50,7 +50,7 @@
     "website": "https://www.skillshare.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 250,
+    "course_count": 243,
     "site_reachable": true,
     "logo_file": "skillshare.svg"
   },
@@ -63,7 +63,7 @@
     "website": "https://www.ibm.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/500px-IBM_logo.svg.png",
     "has_courses": true,
-    "course_count": 349,
+    "course_count": 323,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "ibm-logo.svg"
@@ -77,7 +77,7 @@
     "website": "https://jhu.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Hopkinslogo2.jpeg/500px-Hopkinslogo2.jpeg",
     "has_courses": true,
-    "course_count": 379,
+    "course_count": 331,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "johns-hopkins-university.png"
@@ -91,7 +91,7 @@
     "website": "https://www.colorado.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/UC_Boulder_logo.svg/500px-UC_Boulder_logo.svg.png",
     "has_courses": true,
-    "course_count": 491,
+    "course_count": 443,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-colorado-boulder-symbol.png"
@@ -119,7 +119,7 @@
     "website": "https://illinois.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/University_of_Illinois_at_Urbana%E2%80%93Champaign_logo.svg/500px-University_of_Illinois_at_Urbana%E2%80%93Champaign_logo.svg.png",
     "has_courses": true,
-    "course_count": 374,
+    "course_count": 322,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-illinois-urbana-champaign-symbol.png"
@@ -133,7 +133,7 @@
     "website": "https://umich.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/University_of_Michigan_logo.svg/500px-University_of_Michigan_logo.svg.png",
     "has_courses": true,
-    "course_count": 363,
+    "course_count": 320,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-michigan-symbol.png"
@@ -147,7 +147,7 @@
     "website": "https://about.google/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Google_2026_logo.svg/500px-Google_2026_logo.svg.png",
     "has_courses": true,
-    "course_count": 371,
+    "course_count": 358,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "google-wordmark.svg"
@@ -161,7 +161,7 @@
     "website": "https://www.asu.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Arizona_State_University_logo.svg/500px-Arizona_State_University_logo.svg.png",
     "has_courses": true,
-    "course_count": 214,
+    "course_count": 192,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "arizona-state-university-symbol.png"
@@ -175,7 +175,7 @@
     "website": "https://aws.amazon.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Amazon_Web_Services_Logo.svg/500px-Amazon_Web_Services_Logo.svg.png",
     "has_courses": true,
-    "course_count": 352,
+    "course_count": 295,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "amazon-web-services.svg"
@@ -189,7 +189,7 @@
     "website": "https://edureka.co/",
     "logo_url": "../assets/logos/edureka.png",
     "has_courses": true,
-    "course_count": 323,
+    "course_count": 315,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "edureka.png"
@@ -203,7 +203,7 @@
     "website": "https://learnkarts.com/",
     "logo_url": "../assets/logos/learnkarts-official.png",
     "has_courses": true,
-    "course_count": 267,
+    "course_count": 248,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "learnkarts-official.png"
@@ -217,7 +217,7 @@
     "website": "https://boardinfinity.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 304,
+    "course_count": 288,
     "site_reachable": true
   },
   {
@@ -229,7 +229,7 @@
     "website": "https://whizlabs.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 240,
+    "course_count": 232,
     "site_reachable": true,
     "logo_file": "whizlabs.png"
   },
@@ -242,7 +242,7 @@
     "website": "https://www.simplilearn.com/",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Simplilearn_Company_Logo.png",
     "has_courses": true,
-    "course_count": 154,
+    "course_count": 146,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "simplilearn.png"
@@ -256,7 +256,7 @@
     "website": "https://logicaloperations.com/",
     "logo_url": "../assets/logos/logical-operations-official.png",
     "has_courses": true,
-    "course_count": 134,
+    "course_count": 133,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "logical-operations-official-symbol.png"
@@ -270,7 +270,7 @@
     "website": "https://theskillvalley.com/",
     "logo_url": "../assets/logos/the-skill-valley-official.png",
     "has_courses": true,
-    "course_count": 277,
+    "course_count": 275,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "the-skill-valley-official-symbol.png"
@@ -284,7 +284,7 @@
     "website": "https://duke.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Duke_University_logo.svg/500px-Duke_University_logo.svg.png",
     "has_courses": true,
-    "course_count": 228,
+    "course_count": 192,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "duke-university.png"
@@ -298,7 +298,7 @@
     "website": "https://ucdavis.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/The_University_of_California_Davis.svg/500px-The_University_of_California_Davis.svg.png",
     "has_courses": true,
-    "course_count": 166,
+    "course_count": 138,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-california-davis.png"
@@ -312,7 +312,7 @@
     "website": "https://www.cu.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Colorado_univ_system_logo.png/500px-Colorado_univ_system_logo.png",
     "has_courses": true,
-    "course_count": 167,
+    "course_count": 145,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-colorado-wordmark.svg"
@@ -326,7 +326,7 @@
     "website": "https://www.deeplearning.ai/",
     "logo_url": "../assets/logos/deeplearning-ai-official.png",
     "has_courses": true,
-    "course_count": 151,
+    "course_count": 143,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "deeplearning-ai-official-symbol.png"

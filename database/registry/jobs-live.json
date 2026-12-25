@@ -1869,7 +1869,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/a905b7ef-1a1f-4470-ac7a-26de46b06d08",
@@ -8774,7 +8773,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/7fb8b7be-2f14-4587-b11f-3019be8f87a2",
@@ -22445,7 +22443,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/6e0ac589-3fba-429a-8ce4-5c48a2cf0e2d",
@@ -22479,7 +22476,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/aaae7990-493d-4359-afc5-8e118e8f0d04",
@@ -22511,15 +22507,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/96a11fc3-d786-4e85-933c-1155cb9217a7",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Bulgarian (Bulgaria)",
@@ -22544,15 +22539,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/c4be4ad6-47ca-4e8b-a6a9-751565b4c62a",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Cantonese (Hong Kong)",
@@ -22577,15 +22571,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/e2f42ff3-3d00-468c-8be4-e00b33e3eccd",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Catalan (Spain)",
@@ -22610,15 +22603,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/ed2b0ed2-9c0b-4088-9bdb-e06029747338",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Croatian (Croatia)",
@@ -22643,15 +22635,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/fabbdf47-d94c-4b9b-9280-e08b74252765",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Czech (Slovakia)",
@@ -22676,15 +22667,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/23f99692-f72b-401f-88bc-419a7816b18d",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Dutch (Belgium)",
@@ -22709,15 +22699,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/5d97e69c-0e16-46e0-9c15-c25f7c317687",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Dutch (France)",
@@ -22742,15 +22731,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/51ba0c2f-fbde-40bc-a673-e130bd84a24a",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Dutch (Netherlands)",
@@ -22775,15 +22763,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/c0b8dc85-0abb-4c71-904c-f4d3727af5f6",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Farsi (Turkey)",
@@ -22808,15 +22795,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/ce9b21f9-4a91-4763-966e-1fd83ca8d3b6",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Filipino (Philippines)",
@@ -22841,15 +22827,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/57c971f9-c1da-4aa6-87f2-23b93a9d097d",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Finnish (Finland)",
@@ -22874,15 +22859,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/f29e31ea-e094-4794-97bb-fc64f49416b4",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - German (Brazil)",
@@ -22907,15 +22891,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/31bad8e4-811a-4d38-94ab-81b5238b017b",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Hebrew (Israel)",
@@ -22940,15 +22923,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/aa63eeee-a82d-4d4c-ae06-e54084a87a9f",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Hungarian (Hungary)",
@@ -22973,15 +22955,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/3afbd291-9720-4e22-8863-d0dc0cae62dd",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Icelandic (Iceland)",
@@ -23006,15 +22987,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/d3612c79-981b-435c-bcb1-10dad7b1c840",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Indonesian (Indonesia)",
@@ -23039,15 +23019,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/d16a8aa6-84fd-40f8-bf52-c51c663cdaab",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Italian (Brazil)",
@@ -23072,15 +23051,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/b782302b-3ac6-4069-b295-1b0eb194329c",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Italian (Germany)",
@@ -23105,15 +23083,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/705e9c30-137e-4083-91f2-fbde6a2ff64c",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Italian (Italy)",
@@ -23138,15 +23115,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/deb9578f-bc9e-4203-9364-21bfbe57de21",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Korean [Remote & Online]",
@@ -23173,7 +23149,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/40f3e59d-35fc-4431-8fad-d5b97900b962",
@@ -23205,15 +23180,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/994ab8ea-1cc1-4211-91e2-38192ef12fe0",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Application Engineer - Bilingual Mandarin",
@@ -57168,15 +57142,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/bbd04b5f-9482-49b7-91ae-5aceecadb1c3",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Mandarin (Taiwan)",
@@ -57201,15 +57174,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/c43ab912-0d54-431a-abb4-e9b2c1ca9749",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Norwegian (Norway)",
@@ -57234,15 +57206,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/f9446c68-6ec0-4c97-96b6-33a5c5e8b0b6",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Slovak (Slovakia)",
@@ -57267,15 +57238,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/ea80b159-e6f2-4ae9-a118-ecfd0f7d0e57",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Slovenian (Slovenia)",
@@ -57300,15 +57270,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/32b294f3-745e-4500-ba0b-c6ac08bd13cf",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Spanish (Argentina)",
@@ -57333,15 +57302,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/d9a91e49-8052-4ce6-836d-9ee264214b7d",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Spanish (Mexico)",
@@ -57366,15 +57334,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/2c640bb3-55d0-40b7-9724-1169443d4431",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Tamil (India)",
@@ -57399,15 +57366,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/bd85bc2d-573c-46bf-a78e-4a3899f8ad16",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Telugu (India)",
@@ -57432,15 +57398,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/7d252a28-9043-4dcc-b7e9-6fa3aef3bf50",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Thai (Thailand)",
@@ -57465,15 +57430,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/f2992036-c748-4e78-8e48-97454465bb01",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Urdu (India)",
@@ -57498,15 +57462,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/97ed976d-a938-4ebd-9e9a-6e5a287ff307",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater - Vietnamese (Vietnam)",
@@ -57531,15 +57494,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/a46af707-c39e-4b0e-9744-5b59e621e085",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater – German (Austria)",
@@ -57564,15 +57526,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/811da5ff-47b5-4a97-ad0b-534861873995",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Ads Quality Rater – Język polski (Polska)",
@@ -57597,15 +57558,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/3432853b-fb26-42dd-92ed-d56969e5844f",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "AI Data Annotator - French (Canada)",
@@ -57633,7 +57593,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/a4eea322-dd9f-49ef-8b5b-df7620786b91",
@@ -57668,7 +57627,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/ea42356e-a02c-4d58-8257-7f1cf606a8fe",
@@ -57703,7 +57661,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/6d10f2c0-ad1c-4432-be17-f04175a56367",
@@ -57738,7 +57695,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/12499f58-91b4-43a1-8bf8-6b2bf73849c6",
@@ -57773,7 +57729,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/44d6ca77-3703-4293-a6a4-9a7aa639dad4",
@@ -57805,15 +57760,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/a808d5c0-b4cc-4a3e-b328-bd3b82576976",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "AI Trainers Network - Azerbaijani",
@@ -57841,7 +57795,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/e0af350d-f782-4fd7-9f4a-7a011df6bcab",
@@ -57876,7 +57829,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/4a1fa6fa-72bc-408f-90df-1153125048af",
@@ -57911,7 +57863,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/63cff927-d6ac-4769-b594-00686ede8e40",
@@ -57946,7 +57897,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/622bd924-7c24-42dc-9f31-8a4c54d84138",
@@ -57981,7 +57931,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/bf4e3b3b-f551-462b-ac47-0c700e7a8de1",
@@ -58016,7 +57965,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/0a9bee34-29b8-43b6-9eee-213dccf6f250",
@@ -58051,7 +57999,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/335dfa7a-457a-4906-b76c-de63760ebd93",
@@ -58086,7 +58033,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/322e610e-9097-4a6f-bde0-2caed21b1be9",
@@ -58118,15 +58064,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/ff73fc3c-fbd3-4c55-bd04-59d96ae7edf1",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "AI Trainers Network - Catalan",
@@ -58154,7 +58099,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/7d1352d3-ea02-4799-b709-9e998733eb42",
@@ -58189,7 +58133,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/2445262b-2153-4ea8-9be9-23d1155c0f3d",
@@ -58221,15 +58164,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/b426802e-e06a-48a9-94cf-58741da49675",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "AI Trainers Network - Croatian Talent Hub",
@@ -58257,7 +58199,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/400285dd-6338-4bcf-a89b-492d9846e5e5",
@@ -58292,7 +58233,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/8b4f5f1d-f741-4b47-b6d9-db2a9f5a1071",
@@ -58327,7 +58267,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/0332ff0f-2661-4b7f-9ae4-e730b5fb0c33",
@@ -58362,7 +58301,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/abac48e2-a1eb-4271-87f8-00be0f0c8a59",
@@ -58397,7 +58335,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/5017a880-aea8-47cd-82ea-9dd1cb9f9d33",
@@ -58432,7 +58369,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/c690322c-982a-4b4e-9274-17b19c2af626",
@@ -58467,7 +58403,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/ce7d7ad2-a85e-4e63-a352-d42f839eb61b",
@@ -58502,7 +58437,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/c0ffa753-2bad-47ff-8e32-d33ddcffc12d",
@@ -58537,7 +58471,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/787da036-5e7a-4962-b172-7b0ffee013ea",
@@ -58576,7 +58509,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/584e0d8f-e7f2-4383-baee-87811f936989",
@@ -58611,7 +58543,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/b8146850-c5c7-45d9-ad5a-93d20b88c2a0",
@@ -58646,7 +58577,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/4d0af7a9-e0f7-43b4-a55c-986a5dd29a26",
@@ -58681,7 +58611,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/bf6b00c0-7ed5-45f6-ac16-be9bf9657eb4",
@@ -58716,7 +58645,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/1b681d64-f6b0-4b63-bd3f-2e82d126e15e",
@@ -58751,7 +58679,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/47011529-0a0d-45e3-8e15-84dcd9bc99e4",
@@ -58786,7 +58713,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/d8d09622-d7cd-4736-af68-a6dd8efbd1d5",
@@ -58821,7 +58747,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/af11ac13-d4d8-44bc-897f-4faf65cd6030",
@@ -67216,7 +67141,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/a5a093a9-2153-4ec0-b8b0-3b9da42fc51d",
@@ -67251,7 +67175,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/667df651-666b-4099-872f-02da2d24188b",
@@ -67286,7 +67209,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/0e5ece86-9904-4928-a80e-a33e2f4a3794",
@@ -67321,7 +67243,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/356f0d57-704e-4d0a-94dc-bd1c60aaaf35",
@@ -67356,7 +67277,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/8c05c2f5-4df1-4310-99f5-11dc8531d73c",
@@ -70242,7 +70162,6 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/591e301b-2ae6-415f-97b5-65fee1b7ad4b",
@@ -83076,15 +82995,14 @@
         "date": "2026-12-16",
         "how": "feed"
       },
-      "thumbnail": "",
       "image": {
         "kind": "",
         "page": "https://jobs.lever.co/weloglobal/66c7a0de-67a3-49a2-b9d2-0e65780c296e",
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": "",
-      "skills_source": "text"
+      "skills_source": "text",
+      "imageUrl": ""
     },
     {
       "title": "Founding Tech Lead Applied AI Engineering, South Korea",
