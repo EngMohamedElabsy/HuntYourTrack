@@ -124,6 +124,28 @@ export default defineConfig({
          * A fresh file per run also means the seats, the catalogue and the applications start where
          * the seed puts them, which is what the specs assume. */
         LITE_STATE_FILE,
+        /* THE RATE LIMITER IS OFF FOR THIS SUITE, AND THIS IS WHY.
+         *
+         * backend/middleware/api-rate-limit.js spends from a 120-a-minute bucket keyed by the
+         * account, the session token, or - for a request that carries neither - the client address.
+         * Every request in this suite comes from the loopback address, so every request that goes
+         * out before a token is attached spends the same bucket as every other spec in the worker.
+         * One write-heavy spec drains it and the next spec is refused: measured on 2026-12-25 at
+         * --workers=1, achievement-plan-tick-live followed by pin-one-save-control, the profile save
+         * answered "Not saved: Too many requests. Wait 1 second, then try again." and the spec that
+         * passes alone in 28.8s failed in sequence. roadmap-project-files.spec.ts already carries a
+         * fetchOnceMoreOn429 retry for the same ceiling, which is that workaround in one place.
+         *
+         * The limiter's behaviour is asserted in its own tests, each of which runs its own server:
+         * tests/api-rate-limit.test.js, tests/rate-limit.test.js and tests/signin-limiter-spend.test.js.
+         * Nothing in this browser suite asserts a 429 as behaviour.
+         *
+         * WHAT THIS SUITE THEREFORE NO LONGER CATCHES: a page that fires enough requests to trip
+         * the ceiling in real use - the admin console was loading in 142 requests not long ago, and
+         * that is inside this bucket's minute. Request-count regressions are guarded by the
+         * page-weight work, not by this suite. A switch that turns a check off has to say what
+         * covers the thing it stopped checking. */
+        RATE_LIMIT_OFF: '1',
       },
     },
   ],
