@@ -621,9 +621,13 @@ function copyDisagreements(rows, options = {}) {
          disagreement on 25 December (course-madura-state-polytechnic-5cec0a), which is the same
          absence compared to itself. Both sides go through the one placeholder rule the writer uses
          (backend/lib/placeholder-descriptions.js), and two texts that genuinely differ still fail. */
-      const want = wanted === null ? null : excerptOf(placeholderReason(wanted) ? '' : wanted);
-      const mine = String((row && row.description) || '');
-      const theirs = excerptOf(otherText.get(id));
+      /* all three sides go through the placeholder rule, not just the document that states one: the
+         database's row still carries the placeholder, the copy beside it carries the blank the writer
+         produced, and comparing those two raw is comparing two states of the same absence */
+      const blanked = (text) => (placeholderReason(text) ? '' : text);
+      const want = wanted === null ? null : excerptOf(blanked(wanted));
+      const mine = excerptOf(blanked(String((row && row.description) || '')));
+      const theirs = excerptOf(blanked(String(otherText.get(id) || '')));
       if (want !== null && (mine !== want || theirs !== want)) drifted.push(id);
       else if (want === null && mine !== theirs) drifted.push(id);
     }
