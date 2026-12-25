@@ -205,8 +205,11 @@ const STRIP = {
   // word; a legend counts what it draws.
   // "catalog courses", not "courses": the home band counts the browsable list (the catalogue plus the
   // rows an administrator added) and this strip counts the catalogue rows the map plots, so the two
-  // may not wear the same word.
-  'catalog courses': { field: 'c.courses', source: 'data/courses-catalog.json', rows: null, counts: 'courses' },
+  // may not wear the same word. The figure it is held to is counts.json's "catalogueCourses", the
+  // catalogue-only part of the split: it was "courses" until 25 December, when "courses" became the
+  // drawn list (34,589 catalogue rows plus 457 hand-added) and this entry started comparing the
+  // 34,589 rows the file holds against the 35,046 the split total names.
+  'catalog courses': { field: 'c.courses', source: 'data/courses-catalog.json', rows: null, counts: 'catalogueCourses' },
   // "tracked", not "in the catalog": the same strip's hint says 1,156 of the 5,346 have courses, so
   // calling all of them providers "in the catalog" claimed a course count the data does not back.
   // The field is unchanged: frontend/data/providers.json, held equal to counts.json by
