@@ -93,3 +93,32 @@ test('the floor check requires the declaration to match what disappeared, in bot
   assert.match(src, /declared folded and are still in the catalogue/, 'a declared id that did not vanish is a failure too');
   assert.match(src, /checkDeclaration\(\{ root, file: path\.resolve\(dedupeFile\), currentIds \}\)/, 'and the check is handed the ids that are actually there');
 });
+
+test('a fold keeps the only row that names a country', () => {
+  /* Uruguay has one course and the catalogue held it twice: the harvest's row named the country and
+     had no description, the Coursera row carried the text and named the region of the world. Keeping
+     the Coursera row lost the country, and country-courses.json fell to 132 keys against a floor of
+     133 - one country gone from the site to remove one duplicate. */
+  const { rows, dropped } = dedupeCatalogue([
+    { id: 'course-universidad-ort-uruguay-ce24bb', title: 'A Programar', provider: 'Universidad ORT Uruguay', enrollmentUrl: 'https://x/course/p', region: 'Uruguay', description: '' },
+    { id: 'coursera-SpWNUyTfEeWxbhIkPfddLQ', title: 'A Programar', provider: 'Universidad ORT Uruguay', enrollmentUrl: 'https://x/course/p', startDate: '2026-01-10', region: 'Latin America & Caribbean', description: 'the course text' },
+  ]);
+  assert.strictEqual(rows.length, 1, 'one course, one row');
+  assert.deepStrictEqual(dropped, ['course-universidad-ort-uruguay-ce24bb'], 'the newer session still survives');
+  assert.strictEqual(rows[0].description, 'the course text', 'and it keeps the text the dropped row never had');
+  assert.strictEqual(rows[0].region, 'Uruguay', 'a country a visitor can choose is not lost to the duplicate it removed');
+});
+
+test('a country another row still names stays where the survivor put it', () => {
+  /* The rows disagree on a place in 1,075 groups, nearly all of them a region of the world against a
+     country that hundreds of other rows still name. Moving those would be a change to the data
+     dressed up as a fix, so the fold only rescues a country it is about to delete. */
+  const { rows } = dedupeCatalogue([
+    { id: 'old', title: 'A Programar', provider: 'Universidad ORT Uruguay', enrollmentUrl: 'https://x/course/p', region: 'Uruguay' },
+    { id: 'new', title: 'A Programar', provider: 'Universidad ORT Uruguay', enrollmentUrl: 'https://x/course/p', startDate: '2026-01-10', region: 'Latin America & Caribbean' },
+    { id: 'other', title: 'Another course', provider: 'Universidad ORT Uruguay', enrollmentUrl: 'https://x/course/q', region: 'Uruguay' },
+  ]);
+  assert.strictEqual(rows.length, 2);
+  const survivor = rows.find((r) => r.id === 'new');
+  assert.strictEqual(survivor.region, 'Latin America & Caribbean', 'the country is still named by a row that survived, so the survivor is left alone');
+});

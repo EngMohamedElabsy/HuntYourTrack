@@ -22,6 +22,10 @@
  * The survivor is the newest session: the row a student can still enrol in.
  */
 
+/* The country vocabulary is asked here and in backend/lib/dataset-files.js, from one file, so the
+   two cannot disagree about whether a label is a country. */
+const { isCountryLabel } = require('./region-vocabulary');
+
 const normalise = (value) => String(value === undefined || value === null ? '' : value)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
@@ -74,6 +78,7 @@ function dedupeCatalogue(rows) {
     const groups = [];
     const dropped = [];
     const folded = new Map();
+    const keptGroups = [];
     for (const group of byKey.values()) {
         if (group.length < 2) continue;
         const survivor = group.reduce((best, row) => newerSession(best, row), group[0]);
@@ -103,6 +108,36 @@ function dedupeCatalogue(rows) {
             dropped.push(String(row.id || ''));
         }
         groups.push({ ids, kept: String(survivor.id || '') });
+        keptGroups.push({ survivor, group });
+    }
+    /* A FOLD MAY NOT DELETE A COUNTRY.
+       Uruguay has one course, and the catalogue held it twice: the harvest's own row named the
+       country and carried no description, the Coursera row carried the description and named the
+       region of the world the course sits in. Keeping the Coursera row is right - it is the session
+       a student can enrol in, and it is the row with the text - but the country left with the row
+       the fold dropped, and country-courses.json then held 132 keys against a floor of 133. A
+       country a visitor can choose is not a field like another: losing the last row that names it
+       takes it off the site, which is a worse outcome than the duplicate the fold removed.
+       So the survivor takes a country label when the group is about to drop the only row that names
+       it - and only then. The rows disagree on a place in 1,075 other groups, all of them countries
+       that many surviving rows still name; moving those would be a change to the data dressed up as
+       a fix. */
+    const written = (row) => folded.get(row) || row;
+    const countriesKept = new Set();
+    for (const row of list) {
+        if (!keep.has(row)) continue;
+        const region = written(row).region;
+        if (isCountryLabel(region)) countriesKept.add(String(region).trim().toLowerCase());
+    }
+    for (const { survivor, group } of keptGroups) {
+        if (isCountryLabel(written(survivor).region)) continue;
+        const lost = group
+            .filter((row) => row !== survivor)
+            .map((row) => String(row.region === null || row.region === undefined ? '' : row.region).trim())
+            .find((label) => isCountryLabel(label) && !countriesKept.has(label.toLowerCase()));
+        if (!lost) continue;
+        folded.set(survivor, Object.assign({}, written(survivor), { region: lost }));
+        countriesKept.add(lost.toLowerCase());
     }
     return { rows: list.filter((row) => keep.has(row)).map((row) => folded.get(row) || row), groups, dropped };
 }
