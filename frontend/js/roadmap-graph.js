@@ -120,7 +120,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     deferredGate = false;
     var holds = !!(remoteDoc && ((Array.isArray(remoteDoc.ids) && remoteDoc.ids.length)
       || (Array.isArray(remoteDoc.cards) && remoteDoc.cards.length)));
-    if (holds) { opening = false; heldPush = false; return; }
+    /* A HELD CHANGE IS NOT DISCARDED WHEN IT IS ABOUT THE PLAN THIS READ ANSWERED FOR. The gate is
+       there so a page that has not been told what the account holds cannot write over it, and that
+       is still true for a read that came back with somebody else's boxes. It is not true for a row
+       this page wrote a moment ago: there the state on screen IS that row, and a change held while
+       the read was out is newer than the read. Measured on the rename case under load: choose a
+       track, name the plan, press Create - the name was held by the gate, the read answered with
+       the row the track had just created, and this line threw the name away; the page said
+       "Created ..." and the account kept "My first roadmap". */
+    var sameProject = !!(remoteDoc && state.projectId
+      && String(remoteDoc.projectId || '') === String(state.projectId));
+    if (holds && !sameProject) { opening = false; heldPush = false; return; }
     openGate();
   }
   function openGate() {
@@ -1270,6 +1280,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (state.projectId) return Promise.resolve({ ok: true, projectId: state.projectId });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
+    /* The name this write carries. The answer comes back with the row's name, and a person can type
+       a new one while it is in flight - the form is open beside it. Taking the answer's name then
+       put the old one back over the new one, which is how a rename disappeared under load: measured,
+       the POST carried "My first roadmap", the field said "Cloud Foundations", the answer set the
+       state back to "My first roadmap", and no later write had anything to send. */
+    var sentName = projectName();
     var write = window.fetch(base + API_PATH + '/projects', {
       method: 'POST', headers: headers, credentials: 'omit',
       /* THE TRACK THE PAGE IS ON, WHICH IS THE TRACK THE READ WILL ASK FOR. The page reads its
@@ -1287,13 +1303,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (!project || !project.projectId) return { ok: false, why: 'refused' };
         state.projectId = String(project.projectId);
         state.draft = false;
-        if (project.name) state.folderName = String(project.name).slice(0, 80);
+        /* the row's name is taken only while it is still the name the person is on */
+        if (project.name && (!state.folderName || state.folderName === sentName)) {
+          state.folderName = String(project.name).slice(0, 80);
+        }
         save({ localOnly: true });
         lastSavedSnap = planSnapshot();
         planSource = 'account';
         setSaveState('server');
         document.dispatchEvent(new CustomEvent('hyt:roadmap-project', { detail: { projectId: state.projectId, name: state.folderName } }));
         document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+        /* the row exists now, so a change the gate held while this write was out is safe to send:
+           it is about this plan, and the page's state is this plan */
+        if (heldPush) openGate();
         return { ok: true, projectId: state.projectId };
       });
     }).catch(function () { return { ok: false, why: 'unreachable' }; });
