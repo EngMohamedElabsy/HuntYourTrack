@@ -7,8 +7,8 @@
     "downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml."
   ],
   "shardCount": 6,
-  "weightsFrom": "a downloaded set of playwright JSON reports plus 129 file(s) carrying the weight they already had in this map, unchanged since it was measured",
-  "balance": "whole file-and-project groups onto four workers per shard, the 6 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 575.1, 204.1, 204.0, 204.0, 204.0, 204.0 seconds",
+  "weightsFrom": "a downloaded set of playwright JSON reports plus 130 file(s) carrying the weight they already had in this map, unchanged since it was measured",
+  "balance": "whole file-and-project groups onto four workers per shard, the 6 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 575.1, 204.3, 203.9, 203.9, 204.0, 204.0 seconds",
   "files": {
     "tests/achievement-plan-tick-live.spec.ts": 55.1,
     "tests/admin-kebab-menu.spec.ts": 16,
@@ -79,6 +79,7 @@
     "tests/raw-values.spec.ts": 16.6,
     "tests/responsive.spec.ts": 575.1,
     "tests/roadmap-add-visible.spec.ts": 13,
+    "tests/roadmap-adopt-race.spec.ts": 9.4,
     "tests/roadmap-arrange-fill.spec.ts": 28.4,
     "tests/roadmap-band-cta.spec.ts": 22.6,
     "tests/roadmap-canvas-controls.spec.ts": 62.5,
@@ -151,6 +152,7 @@
       "tests/auth-overlay-redirect.spec.ts",
       "tests/card-mount-state.spec.ts",
       "tests/catalogue-search-latin-unchanged.spec.ts",
+      "tests/course-card-learning.spec.ts",
       "tests/courses-region-facet-absence-label.spec.ts",
       "tests/details-tracks.spec.ts",
       "tests/dock-answer-visible.spec.ts",
@@ -173,6 +175,7 @@
       "tests/provider-page-kinds.spec.ts",
       "tests/raw-values.spec.ts",
       "tests/roadmap-add-visible.spec.ts",
+      "tests/roadmap-adopt-race.spec.ts",
       "tests/roadmap-card-step-five.spec.ts",
       "tests/roadmap-chain.spec.ts",
       "tests/roadmap-empty-canvas-cta.spec.ts",
@@ -195,38 +198,36 @@
       "tests/static-dashboards.spec.ts",
       "tests/student-scroll.spec.ts",
       "tests/stylesheet-order.spec.ts",
-      "tests/workspace-header-width.spec.ts",
       "tests/workspace-theme-follows-store.spec.ts"
     ],
     [
+      "tests/card-block-join.spec.ts",
       "tests/catalogue-menus-flags.spec.ts",
-      "tests/course-card-learning.spec.ts",
       "tests/course-skills.spec.ts",
-      "tests/description-clip.spec.ts",
-      "tests/details-empty-state.spec.ts",
+      "tests/details-cost-wording.spec.ts",
       "tests/filter-menus-open.spec.ts",
       "tests/filter-rail-panel-head-count.spec.ts",
       "tests/filter-rail-placeholder-options.spec.ts",
       "tests/filter-rail-reset-and-details-sidebar.spec.ts",
       "tests/for-you-cards.spec.ts",
       "tests/job-identity.spec.ts",
+      "tests/messages-composer-keys.spec.ts",
+      "tests/motion.spec.ts",
       "tests/roadmap-canvas-controls.spec.ts",
       "tests/roadmap-canvas-convert.spec.ts",
       "tests/roadmap-edit-safety.spec.ts",
       "tests/roadmap-plan-name.spec.ts",
       "tests/roadmap-tidy-cases.spec.ts",
       "tests/roadmap-tools-bar.spec.ts",
-      "tests/search-facet-aliases.spec.ts",
       "tests/student-recommendations.spec.ts"
     ],
     [
       "tests/admin-table-pagination.spec.ts",
+      "tests/details-empty-state.spec.ts",
       "tests/employer-posting-preview.spec.ts",
       "tests/guards.spec.ts",
       "tests/guest-saves.spec.ts",
       "tests/header-account-avatar.spec.ts",
-      "tests/messages-composer-keys.spec.ts",
-      "tests/motion.spec.ts",
       "tests/profile-radar.spec.ts",
       "tests/rail.spec.ts",
       "tests/roadmap-arrange-fill.spec.ts",
@@ -235,6 +236,7 @@
       "tests/roadmap-proof-picture.spec.ts",
       "tests/roadmap-view.spec.ts",
       "tests/scored-cover-rule.spec.ts",
+      "tests/search-facet-aliases.spec.ts",
       "tests/search-provider-facet-find.spec.ts",
       "tests/student-kpi-states.spec.ts",
       "tests/subbar-scroll.spec.ts",
@@ -243,6 +245,7 @@
     [
       "tests/achievement-plan-tick-live.spec.ts",
       "tests/auth-overlay-close.spec.ts",
+      "tests/description-clip.spec.ts",
       "tests/dock-remove-and-restore.spec.ts",
       "tests/employer-group-message-cohort.spec.ts",
       "tests/filter-rail-overflow.spec.ts",
@@ -259,13 +262,10 @@
       "tests/roadmap-map.spec.ts",
       "tests/roadmap-numbers.spec.ts",
       "tests/roadmap-project-files.spec.ts",
-      "tests/roadmap-side-look.spec.ts",
-      "tests/signed-out-saves.spec.ts"
+      "tests/roadmap-side-look.spec.ts"
     ],
     [
-      "tests/card-block-join.spec.ts",
       "tests/card-surface.spec.ts",
-      "tests/details-cost-wording.spec.ts",
       "tests/dock-scroll-after-unpin.spec.ts",
       "tests/for-you-render-live.spec.ts",
       "tests/held-read-pages.spec.ts",
@@ -280,9 +280,11 @@
       "tests/roadmap-tracks-from-api.spec.ts",
       "tests/search-facets.spec.ts",
       "tests/search-single-way-in.spec.ts",
+      "tests/signed-out-saves.spec.ts",
       "tests/static-preview.spec.ts",
       "tests/student-follow-count.spec.ts",
-      "tests/subbar-chips.spec.ts"
+      "tests/subbar-chips.spec.ts",
+      "tests/workspace-header-width.spec.ts"
     ]
   ]
 }
