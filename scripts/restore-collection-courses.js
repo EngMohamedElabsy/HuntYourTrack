@@ -95,6 +95,25 @@ function get(url) {
   });
 }
 
+/** The slug a course page URL names: coursera.org/learn/<slug>, and the /projects/ form too. */
+function slugOf(url) {
+  const match = String(url || '').match(/coursera\.org\/(?:learn|projects|specializations|professional-certificates)\/([^/?#]+)/i);
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
+/** The partner names an answer carries, resolved through the includes the request asked for. */
+function withPartners(payload) {
+  const partners = (payload.linked && payload.linked['partners.v1']) || [];
+  const elements = payload.elements || [];
+  for (const item of elements) {
+    item.partnerNames = (item.partnerIds || []).map((id) => {
+      const partner = partners.find((p) => String(p.id) === String(id));
+      return partner ? String(partner.name || '').trim() : '';
+    }).filter(Boolean);
+  }
+  return elements;
+}
+
 async function readFromProvider(ids) {
   const elements = [];
   for (let i = 0; i < ids.length; i += 50) {
@@ -103,15 +122,33 @@ async function readFromProvider(ids) {
       + `?ids=${batch.map(encodeURIComponent).join(',')}`
       + `&fields=${FIELDS}&includes=partnerIds`;
     const payload = await get(url);
-    const partners = (payload.linked && payload.linked['partners.v1']) || [];
-    for (const item of payload.elements || []) {
-      item.partnerNames = (item.partnerIds || []).map((id) => {
-        const partner = partners.find((p) => String(p.id) === String(id));
-        return partner ? String(partner.name || '').trim() : '';
-      }).filter(Boolean);
-      elements.push(item);
-    }
-    console.log(`  asked ${batch.length}, answered ${(payload.elements || []).length}`);
+    const answered = withPartners(payload);
+    console.log(`  asked ${batch.length} by id, answered ${answered.length}`);
+    elements.push(...answered);
+    await sleep(400);
+  }
+  return elements;
+}
+
+/**
+ * THE SAME QUESTION, ASKED THE WAY THE PROVIDER KNOWS THE COURSE.
+ *
+ * The removal list carries ids this tree minted - `coursera-<hash>` - and Coursera has never had
+ * them. Asked by id on 24 December, every one of the 21 collection-blurb entries came back empty and
+ * the dry run read that as "no longer published", which is a claim about the world drawn from a
+ * lookup that could not have answered. The course pages answer 200, so the rows are there; the
+ * identifier the page itself publishes is the slug in its URL, and that is what this asks with.
+ */
+async function readFromProviderBySlug(slugs) {
+  const elements = [];
+  for (const slug of slugs) {
+    const url = 'https://api.coursera.org/api/courses.v1'
+      + `?q=slug&slug=${encodeURIComponent(slug)}`
+      + `&fields=${FIELDS}&includes=partnerIds`;
+    const payload = await get(url);
+    const answered = withPartners(payload);
+    console.log(`  asked slug ${slug}, answered ${answered.length}`);
+    elements.push(...answered);
     await sleep(400);
   }
   return elements;
@@ -199,10 +236,18 @@ function repairDescriptionShards() {
   const collectionEntries = removed.filter((entry) => COLLECTION_REASON.test(String(entry.reason || '')));
   console.log(`${collectionEntries.length} rows in the removal list are collection-blurb removals`);
 
-  const providerIds = collectionEntries.map((entry) => String(entry.id).replace(/^coursera-/, ''));
-  console.log(`asking the provider for ${providerIds.length} ids`);
-  const records = await readFromProvider(providerIds);
-  const answered = new Set(records.map((item) => `coursera-${item.id}`));
+  const slugFor = new Map(collectionEntries.map((entry) => [String(entry.id), slugOf(entry.enrollmentUrl)]));
+  const withSlug = collectionEntries.filter((entry) => slugFor.get(String(entry.id)));
+  const withoutSlug = collectionEntries.filter((entry) => !slugFor.get(String(entry.id)));
+  console.log(`asking the provider by slug for ${withSlug.length}, by id for the ${withoutSlug.length} whose url names no slug`);
+  const records = await readFromProviderBySlug(withSlug.map((entry) => slugFor.get(String(entry.id))));
+  if (withoutSlug.length) {
+    records.push(...await readFromProvider(withoutSlug.map((entry) => String(entry.id).replace(/^coursera-/, ''))));
+  }
+  console.log(`answered ${records.length} record(s) for ${collectionEntries.length} entr(y/ies)`);
+  const entryBySlug = new Map(withSlug.map((entry) => [slugFor.get(String(entry.id)), String(entry.id)]));
+  const entryById = new Map(withoutSlug.map((entry) => [`coursera-${String(entry.id).replace(/^coursera-/, '')}`, String(entry.id)]));
+  const answeredEntries = new Set();
 
   const guided = guidedProjectUrls();
   /* The shipped copy the site serves is the reference for what already exists: a run that stops
@@ -214,22 +259,36 @@ function repairDescriptionShards() {
   const restored = [];
   const duplicate = [];
   const gone = [];
+  /* the id the row is restored under is the provider's, not the one this tree minted for it, so the
+     removal-list entry is retired through this map rather than by comparing ids */
+  const restoredOf = new Map();
   for (const item of records) {
+    const entryId = entryBySlug.get(String(item.slug)) || entryById.get(`coursera-${item.id}`);
+    if (entryId) answeredEntries.add(entryId);
     const row = rowFor(item);
-    if (!row.provider || !row.title || !row.thumbnail) { gone.push({ id: row.id, why: 'no partner, title or image on the record' }); continue; }
-    if (shippedIds.has(row.id)) { duplicate.push({ id: row.id, of: row.id }); continue; }
+    if (!row.provider || !row.title || !row.thumbnail) { gone.push({ id: row.id, slug: item.slug, why: 'no partner, title or image on the record' }); continue; }
+    if (shippedIds.has(row.id)) { duplicate.push({ id: row.id, of: row.id, slug: item.slug, entry: entryId }); continue; }
     const existing = shippedUrls.get(urlKey(row.enrollmentUrl));
-    if (existing) { duplicate.push({ id: row.id, of: existing }); continue; }
+    if (existing) { duplicate.push({ id: row.id, of: existing, slug: item.slug, entry: entryId }); continue; }
     if (guided.has(urlKey(row.enrollmentUrl))) row.type = 'Guided Project';
     restored.push(row);
+    if (entryId) restoredOf.set(entryId, row.id);
   }
   for (const entry of collectionEntries) {
-    if (!answered.has(entry.id)) gone.push({ id: entry.id, why: 'the provider answers no record for it' });
+    if (answeredEntries.has(String(entry.id))) continue;
+    const slug = slugFor.get(String(entry.id)) || '';
+    gone.push({ id: entry.id, slug, why: slug ? 'the provider answers no record for that slug' : 'the row records no slug to ask by' });
   }
 
   console.log(`restorable ${restored.length}, already shipped under another id ${duplicate.length}, no longer published ${gone.length}`);
+  for (const entry of gone) console.log(`  no record: ${entry.id} (slug ${entry.slug || 'none'}) - ${entry.why}`);
+  for (const entry of duplicate) console.log(`  already ships: ${entry.id} is ${entry.of} (slug ${entry.slug})`);
 
   if (!WRITE) {
+    if (!restored.length) {
+      console.log('dry run: nothing written, and no row came back to sample.');
+      return;
+    }
     console.log('dry run: nothing written. Sample row:');
     console.log(JSON.stringify(restored[0], null, 1).slice(0, 900));
     return;
@@ -252,10 +311,19 @@ function repairDescriptionShards() {
     const ids = new Set(rows.map((row) => row.id));
     const urls = new Set(rows.map((row) => urlKey(row.enrollmentUrl)));
     const add = restored.filter((row) => !ids.has(row.id) && !urls.has(urlKey(row.enrollmentUrl)));
+    /* A COPY WITH NOTHING TO ADD IS NOT REWRITTEN. The three copies do not share a byte format - the
+       registry file and the shipped file are written by different serialisers - so writing a copy that
+       gained no row reformats every one of its 32,645 rows to say exactly what it already said. On a
+       retirement run, where the list is what changes and the catalogue does not, that is 61 MB of churn
+       with no content in it, and it hides the one line that did change. */
+    if (!add.length) {
+      counts.push({ file: path.relative(ROOT, copy.file), before: rows.length, after: rows.length, added: 0, openings: 0, written: false });
+      continue;
+    }
     const next = rows.concat(add.map(copy.shape));
     const { rows: stripped, stripped: openings } = stripSharedOpenings(next);
     writeJson(copy.file, stripped);
-    counts.push({ file: path.relative(ROOT, copy.file), before: rows.length, after: stripped.length, added: add.length, openings: openings.length });
+    counts.push({ file: path.relative(ROOT, copy.file), before: rows.length, after: stripped.length, added: add.length, openings: openings.length, written: true });
   }
   console.log(JSON.stringify(counts, null, 1));
   console.log(`description shards: ${repairDescriptionShards()} entries written`);
@@ -263,12 +331,14 @@ function repairDescriptionShards() {
   /* The list keeps what is still true. A restored row is no longer removed; a row the provider no
      longer publishes says that; a row whose course already ships under another id says which. */
   const restoredIds = new Set(restored.map((row) => row.id));
-  const duplicateOf = new Map(duplicate.map((entry) => [entry.id, entry.of]));
+  /* keyed by the removal entry the answer belongs to, not by the row id: the entry carries the id
+     this tree minted and the answer carries the provider's, and comparing the two retired nothing. */
+  const duplicateOf = new Map(duplicate.filter((entry) => entry.entry).map((entry) => [String(entry.entry), entry.of]));
   const nextRemoved = [];
   let taken = 0;
   for (const entry of removed) {
     if (!COLLECTION_REASON.test(String(entry.reason || ''))) { nextRemoved.push(entry); continue; }
-    if (restoredIds.has(entry.id)) { taken += 1; continue; }
+    if (restoredIds.has(entry.id) || restoredOf.has(String(entry.id))) { taken += 1; continue; }
     if (duplicateOf.has(entry.id)) {
       nextRemoved.push(Object.assign({}, entry, {
         reason: `the same course as ${duplicateOf.get(entry.id)}: both rows enrol to ${entry.enrollmentUrl}, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.`,
