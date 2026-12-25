@@ -1578,12 +1578,12 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-24T13:24:06.728Z",
+  "readAt": "2026-12-25T20:31:46.672Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
    "found": true,
-   "steps": 42
+   "steps": 44
   },
   "steps": [
    {
@@ -1781,7 +1781,7 @@
       },
       "lastRanAt": "2026-12-15T17:57:25.081Z",
       "lastRanFrom": "database/registry/ingestion-run.json",
-      "lastWrittenAt": "2026-12-24T11:06:51.815Z",
+      "lastWrittenAt": "2026-12-25T14:03:24.154Z",
       "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=0"
      },
      {
@@ -1794,7 +1794,7 @@
       },
       "lastRanAt": "2026-12-16",
       "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-23T14:26:50.690Z",
+      "lastWrittenAt": "2026-12-25T14:03:39.312Z",
       "command": "node scripts/ingestion/ats-jobs-ingestion.js"
      }
     ],
@@ -1840,12 +1840,12 @@
      },
      {
       "label": "courses in the catalogue now",
-      "value": 34589,
+      "value": 33102,
       "note": ""
      },
      {
       "label": "internships now",
-      "value": 307,
+      "value": 301,
       "note": ""
      },
      {
@@ -1913,7 +1913,7 @@
       },
       "lastRanAt": "2026-12-15T17:57:42.519Z",
       "lastRanFrom": "database/registry/ingestion-run-report.json",
-      "lastWrittenAt": "2026-12-24T09:46:54.325Z",
+      "lastWrittenAt": "2026-12-25T14:03:53.419Z",
       "command": "node scripts/ingestion/run-providers.js --concurrency=4"
      }
     ],
@@ -1986,7 +1986,7 @@
       "file": "scripts/ci/data-floor.js",
       "verdict": {
        "state": "none",
-       "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-23. Press Verify now to run the check here."
+       "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-25. Press Verify now to run the check here."
       },
       "lastRanAt": null,
       "lastRanFrom": null,
@@ -2053,7 +2053,7 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 34,589 · floor 34,589 · 0 above"
+        "detail": "now 33,102 · floor 32,645 · 457 above"
        },
        {
         "name": "providers",
@@ -2065,7 +2065,7 @@
        },
        {
         "name": "internships",
-        "detail": "now 307 · floor 307 · 0 above"
+        "detail": "now 301 · floor 301 · 0 above"
        },
        {
         "name": "arabicEditions",
@@ -2073,7 +2073,7 @@
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json · floor 28,730"
+        "detail": "not in counts.json · floor 27,710"
        },
        {
         "name": "jobDescriptions",
@@ -2081,7 +2081,7 @@
        },
        {
         "name": "countryKeys",
-        "detail": "not in counts.json · floor 133"
+        "detail": "not in counts.json · floor 135"
        }
       ]
      }
@@ -2136,7 +2136,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-24T13:14:42.632Z",
+      "lastWrittenAt": "2026-12-25T19:52:07.855Z",
       "command": "npm run data:export -- --merged-file /tmp/course-merges-applied.json"
      },
      {
@@ -2188,7 +2188,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-24T06:32:20.582Z",
+      "lastWrittenAt": "2026-12-25T14:03:39.379Z",
       "command": "node scripts/admin/build-provider-connectors.js"
      }
     ],
@@ -2226,12 +2226,12 @@
     "figures": [
      {
       "label": "the shipped projection was written",
-      "value": "2026-12-21",
+      "value": "2026-12-25",
       "note": "from counts.json"
      },
      {
       "label": "courses in the projection",
-      "value": 34589,
+      "value": 33102,
       "note": ""
      },
      {
@@ -2241,7 +2241,7 @@
      },
      {
       "label": "internships in the projection",
-      "value": 307,
+      "value": 301,
       "note": ""
      },
      {
@@ -2699,23 +2699,23 @@
     "number": 10,
     "title": "Everything the catalogue is the source of, rebuilt",
     "short": "Derived",
-    "why": "These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These stages rebuild them, ask for every card photograph at the size a card draws it, hold the index to the shards that complete its rows, and then hold three of the rebuilt files to the catalogue they came from; the rest are held by the node suite.",
-    "state": "no record",
-    "stageCount": 5,
-    "stagesRan": 0,
-    "stagesWrote": 0,
+    "why": "These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These stages rebuild them, ask for every card photograph at the size a card draws it, hold the index to the shards that complete its rows, and then hold three of the rebuilt files to the catalogue they came from; the rest are held by the node suite. Two of these stages came out of failures the suite itself reported rather than out of a decision: the internships copies the writer would write are repaired after the settle, and the unbacked ceiling is lowered to what the run measured - a move written into the commit message, so the commit that ships the data is the commit that says why.",
+    "state": "warned",
+    "stageCount": 7,
+    "stagesRan": 1,
+    "stagesWrote": 1,
     "stages": [
      {
       "number": 32,
       "name": "Write this run's record",
       "file": "scripts/ci/run-report.js",
       "verdict": {
-       "state": "unknown",
-       "note": "this console has no reader for this step, so it cannot say what it left behind"
+       "state": "warn",
+       "note": "6 PASS, 4 WARN, no FAIL: the data is honest but thinner than the page suggests. It counted 34,454 courses and the catalogue holds 32,645 now, so the report is older than the data it describes."
       },
-      "lastRanAt": null,
-      "lastRanFrom": null,
-      "lastWrittenAt": null,
+      "lastRanAt": "2026-12-21T20:51:44.550Z",
+      "lastRanFrom": "frontend/data/run-report.json",
+      "lastWrittenAt": "2026-12-25T20:29:55.608Z",
       "command": "node scripts/ci/run-report.js"
      },
      {
@@ -2733,6 +2733,32 @@
      },
      {
       "number": 34,
+      "name": "Repair the internships copies the writer would write",
+      "file": "scripts/ci/repair-internships.js",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "node scripts/ci/repair-internships.js"
+     },
+     {
+      "number": 35,
+      "name": "Lower the unbacked ceiling to what this run measured",
+      "file": "scripts/ci/lower-unbacked-ceiling.js",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "node scripts/ci/lower-unbacked-ceiling.js"
+     },
+     {
+      "number": 36,
       "name": "Every card photograph is asked for at card size",
       "file": "scripts/build/size-card-photos.js",
       "verdict": {
@@ -2745,7 +2771,7 @@
       "command": "node scripts/build/size-card-photos.js --enforce"
      },
      {
-      "number": 35,
+      "number": 37,
       "name": "Every row the index names is a row a shard can complete",
       "file": "scripts/ci/verify-catalogue-index.js",
       "verdict": {
@@ -2758,7 +2784,7 @@
       "command": "node scripts/ci/verify-catalogue-index.js"
      },
      {
-      "number": 36,
+      "number": 38,
       "name": "The derived files are what the catalogue produces",
       "file": "scripts/ci/verify-ladder-build.js",
       "verdict": {
@@ -2779,6 +2805,8 @@
     "commands": [
      "node scripts/ci/run-report.js",
      "node scripts/build/data-settle.js --allow-dirty",
+     "node scripts/ci/repair-internships.js",
+     "node scripts/ci/lower-unbacked-ceiling.js",
      "node scripts/build/size-card-photos.js --enforce",
      "node scripts/ci/verify-catalogue-index.js",
      "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
@@ -2787,6 +2815,8 @@
     "walkCommands": [
      "node scripts/ci/run-report.js",
      "node scripts/build/data-settle.js --allow-dirty",
+     "node scripts/ci/repair-internships.js",
+     "node scripts/ci/lower-unbacked-ceiling.js",
      "node scripts/build/size-card-photos.js --enforce",
      "node scripts/ci/verify-catalogue-index.js",
      "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
@@ -2809,7 +2839,7 @@
      },
      {
       "label": "courses with an instructor",
-      "value": 27131,
+      "value": 25210,
       "note": ""
      }
     ],
@@ -2868,13 +2898,13 @@
     "title": "The counts check, and the floor it raises",
     "short": "Counts",
     "why": "The check that can stop a commit: the numbers the site prints must match the files it serves. It leaves no file behind, so its verdict exists only where it was run, here or in a CI log. The raise that follows writes the new floor from what this run shipped.",
-    "state": "no record",
+    "state": "ran, no verdict",
     "stageCount": 2,
-    "stagesRan": 0,
-    "stagesWrote": 0,
+    "stagesRan": 1,
+    "stagesWrote": 1,
     "stages": [
      {
-      "number": 37,
+      "number": 39,
       "name": "Verify data counts before committing",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -2887,17 +2917,17 @@
       "command": "node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json"
      },
      {
-      "number": 38,
+      "number": 40,
       "name": "Move the floor to what this run shipped",
       "file": "scripts/ci/data-floor.js",
       "verdict": {
-       "state": "unknown",
-       "note": "this console has no reader for this step, so it cannot say what it left behind"
+       "state": "none",
+       "note": "the file records the floor and the day it was raised; it does not record which run raised it"
       },
-      "lastRanAt": null,
-      "lastRanFrom": null,
-      "lastWrittenAt": null,
-      "command": "node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json"
+      "lastRanAt": "2026-12-25",
+      "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
+      "lastWrittenAt": "2026-12-25T16:14:01.386Z",
+      "command": "node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json --dedupe-file database/registry/catalogue-duplicates-folded.json"
      }
     ],
     "budgetMs": 240000,
@@ -2910,13 +2940,13 @@
     ],
     "heldBack": [
      {
-      "command": "node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json",
+      "command": "node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json --dedupe-file database/registry/catalogue-duplicates-folded.json",
       "why": "this moves the recorded floor to what a run shipped, which is a committed file, and it is only safe on a run whose gates have all passed. The button leaves it to the workflow."
      }
     ],
     "walkCommands": [
      "node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json",
-     "node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json"
+     "node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json --dedupe-file database/registry/catalogue-duplicates-folded.json"
     ],
     "figures": [
      {
@@ -2931,7 +2961,7 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 34,589 · floor 34,589 · 0 above"
+        "detail": "now 33,102 · floor 32,645 · 457 above"
        },
        {
         "name": "providers",
@@ -2943,7 +2973,7 @@
        },
        {
         "name": "internships",
-        "detail": "now 307 · floor 307 · 0 above"
+        "detail": "now 301 · floor 301 · 0 above"
        },
        {
         "name": "arabicEditions",
@@ -2951,7 +2981,7 @@
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json · floor 28,730"
+        "detail": "not in counts.json · floor 27,710"
        },
        {
         "name": "jobDescriptions",
@@ -2959,7 +2989,7 @@
        },
        {
         "name": "countryKeys",
-        "detail": "not in counts.json · floor 133"
+        "detail": "not in counts.json · floor 135"
        }
       ]
      }
@@ -2979,7 +3009,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 39,
+      "number": 41,
       "name": "The repository's own tests pass on this tree",
       "file": "scripts/run-tests.js",
       "verdict": {
@@ -2992,7 +3022,7 @@
       "command": "npm test"
      },
      {
-      "number": 40,
+      "number": 42,
       "name": "Keep the built tree",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -3037,7 +3067,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 41,
+      "number": 43,
       "name": "Commit Updated Catalog Data",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -3047,10 +3077,10 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n"
+      "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\n# The commit that ships the data is the commit that says why a record moved with it.\nMESSAGE=\"chore(catalog): automated daily courses & internships sync\"\nif [ -s /tmp/ceiling-move.txt ]; then\nMESSAGE=\"$MESSAGE\"$'\\n\\n'\"$(cat /tmp/ceiling-move.txt)\"\nfi\ngit commit -m \"$MESSAGE\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n"
      },
      {
-      "number": 42,
+      "number": 44,
       "name": "Keep the run report on failure",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -3071,7 +3101,7 @@
     "commands": [],
     "heldBack": [
      {
-      "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n",
+      "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\n# The commit that ships the data is the commit that says why a record moved with it.\nMESSAGE=\"chore(catalog): automated daily courses & internships sync\"\nif [ -s /tmp/ceiling-move.txt ]; then\nMESSAGE=\"$MESSAGE\"$'\\n\\n'\"$(cat /tmp/ceiling-move.txt)\"\nfi\ngit commit -m \"$MESSAGE\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n",
       "why": "this commits and pushes the data. The button never commits or pushes: that is the step that belongs to the workflow, and to whoever runs it on GitHub."
      }
     ],
@@ -3084,7 +3114,7 @@
      },
      {
       "label": "the projection in this checkout was written",
-      "value": "2026-12-21",
+      "value": "2026-12-25",
       "note": ""
      }
     ],
@@ -3096,10 +3126,10 @@
   "unplaced": [],
   "summary": {
    "steps": 14,
-   "withARecord": 2,
-   "ranNoVerdict": 1,
-   "withoutARecord": 11,
-   "stages": 42,
+   "withARecord": 3,
+   "ranNoVerdict": 2,
+   "withoutARecord": 9,
+   "stages": 44,
    "unplacedStages": 0
   },
   "provenance": [
@@ -3177,7 +3207,7 @@
    },
    {
     "file": "country-courses.json",
-    "rows": 133,
+    "rows": 135,
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the course table, grouped by country",
@@ -3185,7 +3215,7 @@
    },
    {
     "file": "counts.json",
-    "rows": 34589,
+    "rows": 33102,
     "detail": "the course count the site prints",
     "writer": "scripts/export/frontend-data.js",
     "from": "the files it writes in the same run, counted after they are built",
@@ -3209,7 +3239,7 @@
    },
    {
     "file": "courses-catalog.json",
-    "rows": 34589,
+    "rows": 32645,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the courses table, seeded from database/registry/courses-catalog.json (the harvest) and corrected by database/registry/course-corrections.json",
@@ -3225,7 +3255,7 @@
    },
    {
     "file": "cv-index.json",
-    "rows": 323,
+    "rows": 324,
     "detail": "",
     "writer": "no producer recorded",
     "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
@@ -3233,7 +3263,7 @@
    },
    {
     "file": "descriptions",
-    "rows": 28730,
+    "rows": 27710,
     "detail": "entries across 256 shard file(s)",
     "writer": "scripts/export/frontend-data.js",
     "from": "the full description text in the course table",
@@ -3329,7 +3359,7 @@
    },
    {
     "file": "opportunities.json",
-    "rows": 307,
+    "rows": 301,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the internships table, seeded from database/registry/opportunities.json",
