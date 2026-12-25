@@ -90,7 +90,10 @@ test('a name written in Arabic is found by either spelling, on the lite layer to
   const found = exact.body.people.find((p) => p.name === 'Salma Ibrahim');
   assert.ok(found, `سلمى did not find Salma Ibrahim on lite: ${JSON.stringify(exact.body)}`);
   assert.equal(found.nameAr, 'سلمى إبراهيم', 'the row carries the Arabic name it was matched on');
-  assert.equal(String(found.id), String(salma.id));
+  /* The row carries the identifier the other people routes key on: the uuid when the account has
+     one, the internal number otherwise. This assertion used to require the internal number, which is
+     what made the search row and the follow route disagree. */
+  assert.equal(String(found.id), String(salma.uuid || salma.id));
 
   /* The same name typed the other way: alef maqsura against yaa. */
   const otherSpelling = await search(viewer, 'سلمي');
