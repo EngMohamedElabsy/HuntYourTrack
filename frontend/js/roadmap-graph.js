@@ -6358,7 +6358,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
-  function emptyHtml() {
+  function emptyHtml(undrawnCount) {
+    /* A board that draws no box is not always a plan with no boxes on it: a box whose course left
+       the catalogue is kept and cannot be drawn, and the notice under the board says so. The board
+       used to say "No boxes yet" beside that notice - the page telling the person two different
+       things about the same plan in one frame. It now explains the empty canvas and sends the eye
+       down; the notice explains the kept box and offers the way out, so the two do different jobs
+       rather than saying the same sentence twice. */
+    if (undrawnCount > 0) {
+      return '<div class="hyt-graph-empty"><p>Nothing to draw here yet. The note below says why.</p></div>';
+    }
     return '<div class="hyt-graph-empty"><p>No boxes yet. Pick a block from the rail above, search a course, or add a box of your own.</p></div>';
   }
 
@@ -6373,7 +6382,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var start = document.createElement('button');
     start.type = 'button';
     start.className = 'btn btn-primary btn-sm';
-    start.textContent = 'Add your first box';
+    /* A plan that keeps a box it cannot draw still has a box on it, so this control may not call the
+       next one the first. What decides the word is whether anything exists on the plan, not what the
+       board managed to draw. */
+    start.textContent = (undrawnIds() || []).length ? 'Add another box' : 'Add your first box';
     start.addEventListener('click', function () {
       /* The panel this button is for lives inside the "your own box" kind, and only the chosen
          kind is on screen. Opening the bar without choosing the kind put the cursor in an input
@@ -6629,7 +6641,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        wiped by this branch on the next render, so the pen's first shape on a new plan vanished the
        moment it was drawn. */
     if (!list.length && !state.cards.length && !(state.shapes || []).length && !drawNoteArmed) {
-      host.innerHTML = emptyHtml();
+      host.innerHTML = emptyHtml((undrawnIds() || []).length);
       el.cv = null;
       /* Every empty state that tells a person to add a box lets them add one. Free canvas was the
          one view that carried the sentence without the button, so a new plan in the canvas had

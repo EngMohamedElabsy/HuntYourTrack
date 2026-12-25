@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { shot } from './support/shots';
 
 /* The connection map on the Roadmap page.
  *
@@ -478,6 +479,16 @@ test('the plan keeps a box whose course left the catalogue, and says so', async 
   await expect(notice).toBeVisible();
   await expect(notice).toContainText(/no longer in the catalog\b/);
   await expect(notice).toContainText('The box is kept');
+  /* the picture he reads: the notice on screen with the plan under it, at 1440 and at 375 */
+  const wide = (page.viewportSize()?.width || 0) >= 1000;
+  await page.setViewportSize(wide ? { width: 1440, height: 900 } : { width: 375, height: 812 });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    const n = document.getElementById('hyt-rm-orphans');
+    if (n) window.scrollTo(0, Math.max(0, n.getBoundingClientRect().top + window.scrollY - 160));
+  });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: shot(wide ? 'orphan-notice-1440.png' : 'orphan-notice-375.png') });
 
   // kept: the id is still in the saved plan, not silently pruned on the next render
   await expect.poll(accountPlanIds, { timeout: 15000 }).toBe(1);
