@@ -50,6 +50,21 @@ export async function chooseTrack(page: Page, track: string): Promise<string> {
   return select.inputValue();
 }
 
+/** Type `track` into the menu without requiring the control to keep it.
+ *
+ * For the choices the page is expected to refuse - a different track while a project that already
+ * has one is open, where the page says so and puts the menu back on the project's own track - the
+ * keystrokes still have to be a person's, and the value afterwards is the page's answer. */
+export async function typeTrack(page: Page, track: string): Promise<string> {
+  const select = await menu(page);
+  const label = String(await select.locator(`option[value="${track}"]`).textContent() || '').trim();
+  if (!label) throw new Error(`the track menu offers no "${track}"`);
+  await select.focus();
+  await select.pressSequentially(label.slice(0, 5), { delay: 40 });
+  await page.waitForTimeout(300);
+  return select.inputValue();
+}
+
 /** Pick the track and wait for the page to say it took it, the way the status line reports it. */
 export async function chooseTrackAndSettle(page: Page, track: string): Promise<string> {
   await chooseTrack(page, track);

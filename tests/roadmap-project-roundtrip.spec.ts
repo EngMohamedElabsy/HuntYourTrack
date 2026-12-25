@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
+import { chooseTrack, typeTrack } from './support/track-pick';
 
 /* He named a project, chose a track, and the page told him two things at once: the status said the
  * track was set while the checklist said a track was still missing, and the project was not on the
@@ -11,6 +12,10 @@ import { shot } from './support/shots';
 
 const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
+/* Named, not taken off the menu: the track these cases are about, and the one they check the page
+   refuses while a project that already has a track is open. */
+const TRACK = 'agriculture';
+const OTHER_TRACK = 'data-science';
 
 test.setTimeout(150_000);
 
@@ -25,9 +30,6 @@ test('a named project with a track saves itself and is still there after a reloa
   await signIn(page, email, { origin: SITE });
   await page.goto(SITE + '/pages/roadmap.html');
   await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible({ timeout: 25000 });
-
-  const tracks = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
-    els.map((e) => ({ v: (e as HTMLOptionElement).value, t: (e.textContent || '').trim() })).filter((o) => o.v));
 
   /* The draft panel is hidden the moment the project is on the account, and its list is left in the
      DOM as it was last drawn - hidden, holding the last draft's rows. Reading the list without
@@ -63,7 +65,10 @@ test('a named project with a track saves itself and is still there after a reloa
     const u = new URL(r.url());
     return u.pathname.endsWith('/roadmap') || u.pathname.includes('/roadmap/projects');
   }, { timeout: 20000 });
-  await page.locator('#hyt-rm-track').selectOption(tracks[0].v);
+  /* by keystroke: the page writes a track only for a change a person made (isTrusted), so a
+     programmatic selection is drawn and announced and never written - measured, no request left the
+     page and this wait timed out. See tests/support/track-pick.ts. */
+  await chooseTrack(page, TRACK);
   const post = await saved;
   expect(post.ok(), 'choosing the track saved the project').toBe(true);
   await page.waitForTimeout(1200);
@@ -79,7 +84,7 @@ test('a named project with a track saves itself and is still there after a reloa
 
   const rows1 = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();
   console.log('ROWS1 ' + JSON.stringify((rows1.roadmaps || []).map((r: any) => [r.name, r.track])));
-  expect((rows1.roadmaps || []).some((r: any) => r.name === 'First project' && r.track === tracks[0].v),
+  expect((rows1.roadmaps || []).some((r: any) => r.name === 'First project' && r.track === TRACK),
     'the account holds the project on the track he chose').toBe(true);
 
   /* a reload keeps it */
@@ -92,7 +97,7 @@ test('a named project with a track saves itself and is still there after a reloa
   await page.screenshot({ path: shot('project-roundtrip-1.png') });
 
   /* a second project on a second track: an ordering or id bug shows here */
-  const second = tracks.find((t: any) => t.v !== tracks[0].v)!;
+  const second = { v: OTHER_TRACK };
   /* the page still has the first project's track chosen, so the second Create has everything the
      account needs and saves on the press itself */
   const saved2 = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/roadmap/projects'), { timeout: 20000 });
@@ -105,21 +110,21 @@ test('a named project with a track saves itself and is still there after a reloa
   /* a project belongs to the track it was made on: choosing another track says so, keeps the
      project where it is, and adds no row for the track nobody made a project on */
   const rowsBefore = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();
-  await page.locator('#hyt-rm-track').selectOption(second.v);
+  await typeTrack(page, second.v);
   await page.waitForTimeout(1200);
   const said = await page.evaluate(() => (document.getElementById('hyt-rm-status')?.textContent || '').trim());
   const selectValue = await page.locator('#hyt-rm-track').inputValue();
   console.log('SAID ' + JSON.stringify({ said, selectValue }));
   expect(said, 'the page says the project belongs to its track').toContain('belongs to');
   expect(said, 'and says what to do instead').toContain('new project');
-  expect(selectValue, 'the track menu goes back to the project\'s own track').toBe(tracks[0].v);
+  expect(selectValue, 'the track menu goes back to the project\'s own track').toBe(TRACK);
   await page.reload();
   await page.waitForTimeout(2500);
   const rows4 = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();
   const pairs4 = (rows4.roadmaps || []).map((r: any) => r.name + '@' + r.track);
   console.log('ROWS4 ' + JSON.stringify(pairs4));
   expect(pairs4, 'both projects are on the account with their own tracks').toEqual(
-    expect.arrayContaining(['First project@' + tracks[0].v, 'Second project@' + tracks[0].v]));
+    expect.arrayContaining(['First project@' + TRACK, 'Second project@' + TRACK]));
   expect(pairs4.filter((p: string) => p.startsWith(second.v + '@')).length,
     'no row for the track nobody made a project on').toBe(0);
   await page.screenshot({ path: shot('project-roundtrip-2.png') });
