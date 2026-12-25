@@ -13,9 +13,9 @@
  * the account has one), and both layers accept either identifier when a follow names a person, so a
  * page holding the old number still works.
  *
- * The accounts are made through the real registration route and the uuid is written into the same
- * state the server reads, which is what a seeded store looks like - the fault only appears once an
- * account has a uuid.
+ * The accounts are made through the real registration route and both identifiers are read back from
+ * its own answer: `user.id` is the uuid and `user.numericId` the internal number. Nothing is written
+ * into the state file - a running server answers from the state it holds, not from the file.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -30,7 +30,6 @@ process.env.LITE_STATE_FILE = STATE_FILE;
 fs.rmSync(STATE_FILE, { force: true });
 
 const { createApp } = require('../backend/app');
-const liteState = require('../backend/lite/state');
 
 const RUN = crypto.randomBytes(4).toString('hex');
 const address = (who) => `${who}-${RUN}@huntyourtrack.test`;
@@ -53,17 +52,15 @@ async function call(method, url, { token, body } = {}) {
 async function register(email, name) {
   const response = await call('POST', '/auth/register', { body: { email, password: 'TestPass123!', name } });
   assert.equal(response.status, 201, `register failed for ${email}: ${JSON.stringify(response.body)}`);
-  return { token: response.body.token, id: response.body.user.id, email };
-}
-
-/** Write a field onto a lite account the way the seeder writes it: into the state the server reads. */
-function patchAccount(email, fields) {
-  const state = liteState.loadState();
-  const user = state.users.find((u) => String(u.email || '').toLowerCase() === email.toLowerCase());
-  assert.ok(user, `no lite account for ${email}`);
-  Object.assign(user, fields);
-  liteState.saveState();
-  return user;
+  /* userOut answers `id` as the account's uuid and `numericId` as the internal number, so both
+     identifiers come from the server's own answer - nothing is written into the state file behind a
+     running server, which never re-reads it. */
+  return {
+    token: response.body.token,
+    id: response.body.user.id,
+    numericId: response.body.user.numericId,
+    email,
+  };
 }
 
 test.before(async () => {
@@ -80,10 +77,9 @@ test.after(async () => {
 
 test('a person found in search can be followed with the id the row carries', async () => {
   const viewer = await register(address('search-viewer'), 'Search Viewer');
-  const personEmail = address('search-person');
-  const registered = await register(personEmail, 'Mariam Adel');
-  const uuid = crypto.randomUUID();
-  const person = patchAccount(personEmail, { uuid });
+  const person = await register(address('search-person'), 'Mariam Adel');
+  const uuid = person.id;
+  assert.ok(uuid && String(uuid) !== String(person.numericId), 'a registered account carries a uuid of its own');
 
   const found = await call('GET', '/people?q=Mariam', { token: viewer.token });
   assert.equal(found.status, 200);
@@ -113,8 +109,7 @@ test('a person found in search can be followed with the id the row carries', asy
      follow: the route accepts either identifier, in the order the other people routes do. */
   const byNumber = await call('POST', '/follows', {
     token: (await register(address('search-viewer-two'), 'Search Viewer Two')).token,
-    body: { entityType: 'person', targetId: String(person.id) },
+    body: { entityType: 'person', targetId: String(person.numericId) },
   });
   assert.equal(byNumber.status, 201, `the internal number was refused: ${JSON.stringify(byNumber.body)}`);
-  assert.ok(registered.id, 'the person registered normally before the uuid was written');
 });
