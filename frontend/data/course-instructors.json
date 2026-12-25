@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "source": "https://api.coursera.org/api/courses.v1?includes=instructorIds (instructors.v1 fullName), public endpoint, no key",
  "note": "Who Coursera says teaches the course. A row with no instructor is absent, not empty. The partner the catalogue files a Coursera row under is not its author unless Coursera names it as the instructor. A name that is a category rather than a person is not written here: those answers are kept in notAPerson, keyed by course id, so the row prints the provider alone and the file still records what the API said.",
  "courses": {
