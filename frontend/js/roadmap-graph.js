@@ -7083,7 +7083,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        the page told him two things and forgot the project on the next reload. The checklist is
        redrawn from the same list the save reads, so the two cannot disagree - nothing here marks
        an item done. */
-    if (state.draft && state.folderName && !state.projectId) {
+    /* A track is what makes the plan a project, so choosing one is what puts the row on the
+       account: the writer names it (saveProject -> ensurePlanName) and writes it. This used to
+       require a draft that already carried a typed name, so a student who chose a track on a fresh
+       board got the form, no row and no write - measured on 25 December at one worker, both
+       projects, every /api/v1 request recorded: GET /roadmaps, GET /roadmap, GET /roadmaps, and the
+       account read back empty. A plan already on the account is the branch below, which writes the
+       track it was just given rather than a second row. */
+    if (!state.projectId) {
       try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
       if (typeof saveProject === 'function') { try { saveProject(); } catch (e2) { /* the status line says why */ } }
     } else if (state.projectId) {
