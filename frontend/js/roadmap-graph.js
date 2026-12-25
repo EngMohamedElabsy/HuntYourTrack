@@ -6998,7 +6998,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (keepsPlan || planLoaded || !storedHasSomething) save();
     var had = keepsPlan ? true : !!readJson(storeKey(next));
     if (!keepsPlan) load(next);
-    if (wasDraft) { state.draft = true; state.folderName = draftName; }
+    /* The draft flag is asked again rather than put back as it was: the switch can outlast the
+       write that makes the plan a project, and restoring a flag captured before that write put a
+       project back into draft - measured, a create with no track on the phone: projectId p1 at
+       700ms with draft false, draft true again at 800ms, so the page went on offering to finish a
+       create that had already happened. The name is still the one he typed, and a plan the account
+       has answered for is not a draft whatever it was when the switch began. */
+    if (wasDraft) { state.draft = !state.projectId; state.folderName = draftName; }
     state.track = next;
     rememberTrack(next);
     /* A plan whose track the person has just chosen opens on the layers, because that is where the
