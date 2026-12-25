@@ -374,7 +374,16 @@ function floorFailures(built, names, merge = MERGE, floors = treeFloors(), fold 
   /* The fold is a catalogue fact: only the counts a merge may reduce are held to it, the same set
      scripts/lib/merge-floor.js uses, so a fold can never excuse a missing internship or country. */
   const { MERGE_REDUCIBLE } = require('../lib/merge-floor');
-  const foldedFor = (name) => (MERGE_REDUCIBLE.has(name) ? Math.max(0, Number((fold && fold.folded) || 0)) : 0);
+  /* The floors here are keyed by the file each count ships in, and the set that says what a fold may
+     reduce is keyed by the count. Two vocabularies, one fact - so the mapping is written down once
+     and an unmapped file is not reducible, which is what keeps a fold out of the country count. */
+  const FOLDABLE_FILES = new Map([
+    ['courses-catalog.json', 'courses'],
+    ['counts.json', 'courses'],
+    ['provider-courses.json', 'providersWithCourses'],
+  ]);
+  const foldAllows = (name) => MERGE_REDUCIBLE.has(FOLDABLE_FILES.get(name) || name);
+  const foldedFor = (name) => (foldAllows(name) ? Math.max(0, Number((fold && fold.folded) || 0)) : 0);
   const covered = new Set(floors.entries.map((entry) => entry.name));
   const out = [];
   const reduced = [];
