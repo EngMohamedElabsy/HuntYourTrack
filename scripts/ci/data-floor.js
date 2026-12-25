@@ -58,7 +58,16 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
+/* The record of the rows a catalogue writer took out, read through the module that writes it. A guard
+   that kept its own copy of the file's shape would be the same rule written twice, which is how the
+   four rows below became an accident. */
+const { readDroppedRecord } = require('../../backend/lib/catalogue-copies');
+
 const root = path.join(__dirname, '..', '..');
+/* A test points this at a tree it owns, the same way DATA_DIR and DATA_FLOOR_FILE do; the run itself
+   reads the record beside the floor. */
+const REGISTRY_ROOT = process.env.DATA_REGISTRY_ROOT || root;
+const DROPPED_RECORD = path.join('database', 'registry', 'removed-rows-dropped.json');
 // DATA_DIR and DATA_FLOOR_FILE exist so a test can point this at a tree it owns; the run itself
 // uses the defaults, which are the files the site serves and the floor that ships beside them.
 const DATA = process.env.DATA_DIR || path.join(root, 'frontend', 'data');
@@ -175,12 +184,25 @@ const NO_LOSS_SLACK_PERCENT = 2;
  *
  * The floor is a count, so a deliberate merge and an accident look the same to it: both lose rows.
  * The declaration is what tells them apart, and it is only worth reading if it is checked from both
- * sides. So every id that vanished from the catalogue since HEAD must be declared, and every declared
- * id must actually be gone. A declaration that says "these ids" while other rows disappeared is a
+ * sides. So every id that vanished from the catalogue since HEAD must be named, and every id declared
+ * folded must actually be gone. A declaration that says "these ids" while other rows disappeared is a
  * permission slip; one that is checked both ways is a record.
  *
+ * TWO WAYS A ROW MAY LEAVE, AND BOTH ARE NAMED. A fold is one: the declaration the run is handed says
+ * which ids it folded into another row. A prune is the other: the link check records a page as 404 and
+ * the pipeline takes the row out, writing it to database/registry/removed-rows-dropped.json with the
+ * url, the status and the day. On 25 December this guard knew only about the fold, so four Pearson
+ * rows the link check had correctly dropped, and recorded, were read as an accident and the night
+ * stopped after a green export. Both records are read through backend/lib/catalogue-copies.js, which
+ * owns the rule and writes the prune record, so the writer's guard and this one cannot drift apart.
+ *
+ * THE SECOND HALF IS MEMBERSHIP, NOT A COUNT. "Declared folded and still in the catalogue" means the
+ * id is in the catalogue in front of us. It used to be computed as declared minus vanished, which
+ * flags every id folded on an earlier night: such a row is in neither HEAD nor tonight's catalogue, so
+ * it can never be in vanished, and 1,944 correctly folded ids were reported as still there.
+ *
  * @param {{root: string, file: string, currentIds: Set<string>}} options
- * @returns {{problems: string[], declared: number, vanished: number}}
+ * @returns {{problems: string[], folded: number, dropped: number, vanished: number}}
  */
 function checkDeclaration({ root, file, currentIds }) {
   const problems = [];
@@ -188,22 +210,23 @@ function checkDeclaration({ root, file, currentIds }) {
   try {
     doc = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (err) {
-    return { problems: [`the dedupe declaration ${path.relative(root, file)} could not be read (${err.message}); without it a merge cannot be told from a loss`], declared: 0, vanished: 0 };
+    return { problems: [`the dedupe declaration ${path.relative(root, file)} could not be read (${err.message}); without it a merge cannot be told from a loss`], folded: 0, dropped: 0, vanished: 0 };
   }
-  const declared = new Set((Array.isArray(doc && doc.rows) ? doc.rows : []).map((row) => String((row && row.id) || '')).filter(Boolean));
+  const folded = new Set((Array.isArray(doc && doc.rows) ? doc.rows : []).map((row) => String((row && row.id) || '')).filter(Boolean));
+  const dropped = new Set(readDroppedRecord({ root: REGISTRY_ROOT }).rows.map((row) => String((row && row.id) || '')).filter(Boolean));
   let previous;
   try {
     const text = execFileSync('git', ['show', 'HEAD:database/registry/courses-catalog.json'], { cwd: root, maxBuffer: 256 * 1024 * 1024, encoding: 'utf8' });
     previous = new Set(JSON.parse(text).map((row) => String((row && row.id) || '')).filter(Boolean));
   } catch (err) {
-    return { problems: [`the catalogue at HEAD could not be read, so what disappeared this run cannot be known (${err.message})`], declared: declared.size, vanished: 0 };
+    return { problems: [`the catalogue at HEAD could not be read, so what disappeared this run cannot be known (${err.message})`], folded: folded.size, dropped: dropped.size, vanished: 0 };
   }
   const vanished = new Set([...previous].filter((id) => !currentIds.has(id)));
-  const undeclared = [...vanished].filter((id) => !declared.has(id));
-  const stillThere = [...declared].filter((id) => !vanished.has(id));
+  const undeclared = [...vanished].filter((id) => !folded.has(id) && !dropped.has(id));
+  const stillThere = [...folded].filter((id) => currentIds.has(id));
   if (undeclared.length) problems.push(`${undeclared.length} row(s) left the catalogue and nothing declared them (first: ${undeclared.slice(0, 5).join(', ')}) - a declared merge is allowed to lose rows, an accident is not`);
   if (stillThere.length) problems.push(`${stillThere.length} id(s) are declared folded and are still in the catalogue (first: ${stillThere.slice(0, 5).join(', ')}) - a declaration that does not match what happened is a permission slip, not a record`);
-  return { problems, declared: declared.size, vanished: vanished.size };
+  return { problems, folded: folded.size, dropped: dropped.size, vanished: vanished.size };
 }
 
 /** the lowest count a run may ship without the no-loss comparison failing */
@@ -241,7 +264,7 @@ function check(exact = false, dedupeFile = '') {
       for (const problem of result.problems) failures.push(`dedupe: ${problem}`);
       if (!result.problems.length) {
         declaredFall = result.vanished;
-        console.log(`ok dedupe: ${result.declared} folded id(s) declared and all of them are gone; ${result.vanished} row(s) left the catalogue and every one was declared`);
+        console.log(`ok dedupe: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}; ${result.vanished} row(s) left the catalogue and every one was named`);
       }
     }
     /* The exact comparison keeps the floor as the count and nothing else. The no-loss comparison
@@ -332,7 +355,7 @@ function sync(merged, dedupeFile = '') {
       process.exit(1);
     }
     declaredFall = result.vanished;
-    console.log(`floor sync: ${result.declared} folded id(s) declared and all of them are gone; ${declaredFall} row(s) left the catalogue and every one was declared`);
+    console.log(`floor sync: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}; ${declaredFall} row(s) left the catalogue and every one was named`);
   }
   const doc = floorDoc();
   const { counts } = measure();

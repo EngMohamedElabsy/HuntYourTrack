@@ -335,6 +335,7 @@ tests/sync-run-record-failure.test.js
 tests/test-database-separation.test.js
 tests/test-suite-wiring.test.js
 tests/the-built-tree-carries-what-the-suite-reads.test.js
+tests/the-fold-declaration-reads-the-prune-record.test.js
 tests/the-in-memory-course-search-folds-arabic.test.js
 tests/the-record-has-one-writer.test.js
 tests/thread-pair.test.js
