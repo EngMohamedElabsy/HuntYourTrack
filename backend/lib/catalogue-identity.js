@@ -46,6 +46,44 @@ function sessionOf(row) {
     return start;
 }
 
+/* THE FIELDS A PAIR IS ALLOWED TO DISAGREE ABOUT, and the ones it is not.
+ *
+ * The rows a fold merges are one course re-listed: the doc above says they differ only on id,
+ * startDate, endDate, verifiedAt, enrolledCount and thumbnail. That claim was false for 1,343 of the
+ * 1,944 pairs the 25 December fold decided - they also disagreed about `track`, and the survivor
+ * rule (newest session) settled every one of them silently. Two ladders lost their last stage to it
+ * before anyone knew: "Agriculture, Economics and Nature" was track agriculture on the row that left
+ * and fintech on the row that stayed.
+ *
+ * Neither value wins by rule - the Coursera row's track is the provider's own domain through our
+ * table, and the other row's was assigned when the row was added - so this does not pick one. It
+ * names the disagreement in the fold declaration, where the floor and a person can both read it.
+ */
+const SESSION_FIELDS = new Set(['id', 'startDate', 'endDate', 'verifiedAt', 'enrolledCount', 'thumbnail']);
+/* The three fields the identity is built from, normalised: a pair is one course BECAUSE these agree
+   once case, spacing and punctuation are set aside, so a raw difference here is cosmetic and not a
+   disagreement to record (40 pairs spell their title differently and 1 spells its link differently). */
+const IDENTITY_FIELDS = new Set(['title', 'provider', 'providerName', 'enrollmentUrl']);
+
+/** The fields two rows of one course state differently, beyond the session fields above. */
+function fieldsThatDisagree(group) {
+    const out = new Set();
+    const rows = Array.isArray(group) ? group : [];
+    for (let i = 0; i < rows.length; i += 1) {
+        for (let j = i + 1; j < rows.length; j += 1) {
+            const a = rows[i] || {};
+            const b = rows[j] || {};
+            for (const field of new Set([...Object.keys(a), ...Object.keys(b)])) {
+                if (SESSION_FIELDS.has(field) || IDENTITY_FIELDS.has(field)) continue;
+                const va = a[field] === undefined || a[field] === null ? '' : String(a[field]).trim();
+                const vb = b[field] === undefined || b[field] === null ? '' : String(b[field]).trim();
+                if (va && vb && va !== vb) out.add(field);
+            }
+        }
+    }
+    return [...out].sort();
+}
+
 /** the newer of two rows of the same course: the one with the later session, then the later id */
 function newerSession(a, b) {
     const sa = sessionOf(a);
@@ -107,7 +145,7 @@ function dedupeCatalogue(rows) {
             keep.delete(row);
             dropped.push(String(row.id || ''));
         }
-        groups.push({ ids, kept: String(survivor.id || '') });
+        groups.push({ ids, kept: String(survivor.id || ''), differs: fieldsThatDisagree(group) });
         keptGroups.push({ survivor, group });
     }
     /* A FOLD MAY NOT DELETE A COUNTRY.
@@ -153,15 +191,26 @@ function dedupeCatalogue(rows) {
 function declarationOf(result, today = new Date().toISOString().slice(0, 10)) {
     const groups = Array.isArray(result && result.groups) ? result.groups : [];
     const rows = [];
+    const disagreements = {};
     for (const group of groups) {
+        const differs = Array.isArray(group.differs) ? group.differs : [];
+        for (const field of differs) disagreements[field] = (disagreements[field] || 0) + 1;
         for (const id of group.ids) {
             if (String(id) === String(group.kept)) continue;
-            rows.push({ id: String(id), kept: String(group.kept) });
+            const row = { id: String(id), kept: String(group.kept) };
+            if (differs.length) row.differs = differs.slice();
+            rows.push(row);
         }
     }
+    const named = Object.keys(disagreements).sort()
+        .map((field) => `${field} in ${disagreements[field]} pair(s)`).join(', ');
     return {
-        note: 'every catalogue id this pass folded into another because the two rows were one course (same title, provider and enrollment link); the floor reads this so a deliberate merge is declared and an accident is still a failure',
+        note: 'every catalogue id this pass folded into another because the two rows were one course (same title, provider and enrollment link); the floor reads this so a deliberate merge is declared and an accident is still a failure'
+            + (named
+                ? `. A pair is expected to differ only on id, startDate, endDate, verifiedAt, enrolledCount and thumbnail, and this pass also records the fields it stated differently beyond those: ${named}. The survivor keeps its own value - neither side wins a disagreement by rule - so the count is named here rather than decided silently.`
+                : ''),
         folded: today,
+        disagreements,
         rows,
     };
 }

@@ -212,6 +212,17 @@ PINS = {
  ('design', 'Layout and typography'): ['coursera-fSXblNYMEfCe_RJCPtJsIQ'],
  ('english-communication', 'Listening'): ['coursera-lf_8aEyaEe6t5QqZGaqvvw'],
  ('civil-engineering', 'Geotechnical'): ['coursera-kPVg0fKPEe-lDA7RWcxbZw'],
+ # Two stages the duplicate fold emptied. Each held one course, and that course's row was folded into
+ # the newer session's row - the same title, the same enrollment link, the provider's own id - which
+ # is the row a student can still enrol in. The surviving row carries a different `track` (the
+ # provider's domain through our table, where the folded row carried the track a person had given it),
+ # and a family's pool is its own tracks, so the stage could no longer see the course it was built on:
+ # "Economics and policy" ended on an empty step, and so did "Practise civil engineering". These are
+ # not new ladder shapes and not a widening of the match: they pin each stage to the row that is the
+ # course it always held. Whether the surviving rows' tracks are right is a separate question, and it
+ # is not answered here.
+ ('agriculture', 'Farm economics'): ['coursera-QsvQ7GGwEeWPRw7SkrQ7NQ'],
+ ('civil-engineering', 'Design project'): ['coursera-OmP4nwi9EeajCxI_63r-IQ'],
 }
 
 seen_titles_global = set()
