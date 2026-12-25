@@ -47,7 +47,24 @@ test('a plan made from the track menu is named by the student, not by its track'
      used to expect zero plans here, which was the old rule and is deliberately false since the
      default name moved into the writer. */
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
-  await expect.poll(async () => (await account()).length, { timeout: 20000 }).toBe(1);
+  /* WHICH OF THE TWO HAPPENED. This poll failed once in CI and never here, and "expected 1, received
+     0" cannot tell a write that never went from a press that never reached the menu: the page's own
+     menu sync can set the select's value before the person's press, and then the press changes
+     nothing and no row is written. The wait is bounded and its message carries the state it read, so
+     the next red says which one it was. */
+  await expect.poll(async () => (await account()).length, {
+    timeout: 20000,
+    message: 'a row is written when the track is chosen - if this reads 0, the press did not reach the menu (the page had already set that value) rather than the write failing',
+  }).toBe(1);
+  /* the page catches up with the row it just wrote; this is bounded and carries the state it read,
+     so a red says whether the press reached the menu or the write did not go */
+  await expect.poll(async () => page.evaluate(() => {
+    const R = (window as any).HYT_ROADMAP;
+    return String(R.state.projectId || '');
+  }), {
+    timeout: 15000,
+    message: 'the plan knows the row it wrote - if the account holds a row and this stays empty, the page wrote without adopting its own answer',
+  }).not.toBe('');
   expect((await account())[0].name, 'written under the default name, not the track').toBe('My first roadmap');
   await page.fill('#hyt-project-name', 'Cloud Foundations');
   await page.getByRole('button', { name: /^Create$/ }).first().click();
