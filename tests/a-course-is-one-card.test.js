@@ -68,7 +68,7 @@ test('the rule applied to the committed catalogue leaves no course twice and is 
 test('the catalogue writer writes what the rule returns', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'backend', 'lib', 'catalogue-copies.js'), 'utf-8');
   assert.match(src, /dedupeCatalogue\(cleaned\)/, 'the writer folds duplicates before it writes');
-  assert.match(src, /JSON\.stringify\(deduped/, 'and the copies are written from the deduped rows');
+  assert.match(src, /const rows = typeof copy\.project === 'function' \? copy\.project\(deduped\) : deduped/, 'and the copies are written from the deduped rows, or a projection of them');
 });
 
 /* The floor reads the declaration, and it must be a record rather than a permission slip: every id
