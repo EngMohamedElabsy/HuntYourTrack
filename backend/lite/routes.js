@@ -2595,6 +2595,18 @@ router.get('/people/:id', requireAuth, (req, res) => {
   const slug = String(person.provider_slug || '').toLowerCase();
   const provider = slug ? providers.find((p) => String(p.slug || '').toLowerCase() === slug) : null;
   const live = liveLinkFor(state, String(person.id));
+  /* The same number the MySQL route counts, from this store's own rows: a lite follow keeps
+     { userId, targetType, targetId } (POST /follows below), and a person is followed by whichever id
+     the caller sent - the uuid the directory shows or the internal number a row written before uuids
+     carries - so both are accepted here, the same way the lookup above accepts them. Distinct
+     userIds, because the question is how many people follow this account, not how many rows exist. */
+  const personIds = [String(person.uuid || ''), String(person.id || '')].filter(Boolean);
+  const followers = new Set(
+    (state.follows || [])
+      .filter((f) => String(f.targetType || '') === 'person' && personIds.indexOf(String(f.targetId || '')) >= 0)
+      .map((f) => String(f.userId || ''))
+      .filter(Boolean)
+  ).size;
   res.json({
     success: true,
     person: {
@@ -2608,7 +2620,10 @@ router.get('/people/:id', requireAuth, (req, res) => {
       /* The account's own words only while it is published: an account that never switched a
          profile on did not choose this audience for them. */
       bio: live ? (person.bio || '') : '',
-      country: live ? (person.country || '') : ''
+      country: live ? (person.country || '') : '',
+      /* The lite twin of the full route's COUNT(DISTINCT user_id); zero is an answer and the page
+         keeps silence at zero. */
+      followers: followers
     },
     published: live ? { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt } : null,
     /* The same rows the public read answers below, so a signed-in reader and a signed-out one cannot
