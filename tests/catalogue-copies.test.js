@@ -294,7 +294,12 @@ test('the copy comparison names a row whose description is not the one the corre
 
   const problems = copyDisagreements(shipped, { root, descriptions });
   assert.strictEqual(problems.length, 1);
-  assert.deepStrictEqual(problems[0].drifted, ['course-b'], 'the id whose text disagrees is named');
+  /* the record carries the three texts, not only the id: a red run that names an id leaves a reader
+     to guess which side is wrong, which is the fault the floor message was fixed for the same day */
+  assert.deepStrictEqual(problems[0].drifted.map((entry) => entry.id), ['course-b'], 'the id whose text disagrees is named');
+  assert.strictEqual(problems[0].drifted[0].corrections, '', 'what the corrections document says is in the record');
+  assert.strictEqual(problems[0].drifted[0].database, 'a placeholder the corrections document blanked');
+  assert.strictEqual(problems[0].drifted[0].copy, 'the text a page published');
   assert.match(describeDisagreements(problems)[0], /course-b/);
 
   /* once the copy on disk holds the text the corrections document decided, the same write agrees */

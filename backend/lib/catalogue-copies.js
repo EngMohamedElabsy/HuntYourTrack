@@ -81,6 +81,7 @@ const CATALOGUE_COPIES = [
 ];
 
 const { dedupeCatalogue, declarationOf } = require('./catalogue-identity');
+const { applyCorrections, correctionsById } = require('./course-corrections');
 const { excerptOf } = require('./course-text');
 
 const idOf = (row) => String((row && row.id) || '').trim();
@@ -212,11 +213,28 @@ function writeCatalogueCopies(rows, options = {}) {
   const root = options.root || ROOT;
   const removals = readRemovals({ root, file: options.corrections });
   const { rows: kept, dropped } = withoutRemoved(rows, removals);
+  /* THE CORRECTIONS DOCUMENT DECIDES WHAT A ROW SAYS, and this writer publishes rows. Until 25
+     December it read that document only for its `removed` list, so a description the document decides
+     reached the database (the seed applies it) and not the copies: the export then found the two
+     copies holding the provider's text against a database holding the correction, and refused to
+     write. The rule is one function in backend/lib/course-corrections.js, called here and in the seed. */
+  const correctionsDoc = (() => {
+    try {
+      /* path.resolve, not path.join: an absolute path handed in must stay absolute */
+      return JSON.parse(fs.readFileSync(path.resolve(root, options.corrections || CORRECTIONS), 'utf8'));
+    } catch (err) {
+      return null;
+    }
+  })();
+  const { rows: corrected, applied: correctedIds } = applyCorrections(kept, correctionsById(correctionsDoc));
+  if (correctedIds.length) {
+    console.log(`[catalogue] ${correctedIds.length} row(s) were written with the description the corrections document decides: ${correctedIds.slice(0, 5).join(', ')}${correctedIds.length > 5 ? ', ...' : ''}`);
+  }
   /* A platform announcement is marketing the platform puts in front of the course's own words, and it
      is long enough to fill the card's excerpt. It is taken out here, before the stub check, so a row
      whose description was nothing but the announcement becomes an empty description - which is the
      truth about it - rather than a description that still opens with the platform talking. */
-  const { rows: announced, stripped: announcements } = withoutAnnouncements(kept);
+  const { rows: announced, stripped: announcements } = withoutAnnouncements(corrected);
   if (announcements.length) {
     console.log(`[catalogue] ${announcements.length} description(s) carried a platform announcement and were written without it: ${announcements.join(', ')}`);
   }
@@ -628,8 +646,20 @@ function copyDisagreements(rows, options = {}) {
       const want = wanted === null ? null : excerptOf(blanked(wanted));
       const mine = excerptOf(blanked(String((row && row.description) || '')));
       const theirs = excerptOf(blanked(String(otherText.get(id) || '')));
-      if (want !== null && (mine !== want || theirs !== want)) drifted.push(id);
-      else if (want === null && mine !== theirs) drifted.push(id);
+      const differs = want !== null ? (mine !== want || theirs !== want) : mine !== theirs;
+      /* THE RECORD CARRIES THE THREE TEXTS, not the id alone. A red run that names an id leaves a
+         reader to guess which side is wrong, and on 25 December one of the three ids had no
+         corrections entry at all - "differs from nothing" is not a fact about anything. Each entry
+         says what the document states (or that it states nothing), what the database built and what
+         the copy holds. */
+      if (differs) {
+        drifted.push({
+          id,
+          corrections: wanted === null ? null : String(wanted),
+          database: String((row && row.description) || ''),
+          copy: String(otherText.get(id) || ''),
+        });
+      }
     }
     if (extra.length || missing.length || drifted.length) out.push({ file: rel, extra, missing, drifted });
   }
@@ -642,7 +672,14 @@ function describeDisagreements(problems, shipped = path.join('frontend', 'data',
     if (problem.unreadable) return `${problem.file} does not parse (${problem.unreadable}), so it cannot be compared with ${shipped}`;
     const sample = (list) => (list.length ? ` (e.g. ${list.slice(0, 3).join(', ')}${list.length > 3 ? `, ${list.length - 3} more` : ''})` : '');
     const drift = problem.drifted && problem.drifted.length
-      ? ` and holding ${problem.drifted.length} row(s) whose description is not the one the corrections document says${sample(problem.drifted)}`
+      ? ` and holding ${problem.drifted.length} row(s) whose description is not the one the corrections document says${sample(problem.drifted.map((entry) => (typeof entry === 'string' ? entry : entry.id)))}`
+        + problem.drifted.filter((entry) => entry && typeof entry === 'object').map((entry) => {
+          const short = (text) => (text === null || text === undefined ? '' : String(text).replace(/\s+/g, ' ').slice(0, 120));
+          const said = entry.corrections === null
+            ? 'the document states nothing for it'
+            : `the document says ${JSON.stringify(short(entry.corrections))}`;
+          return `\n    ${entry.id}: ${said}, the database built ${JSON.stringify(short(entry.database))}, the copy holds ${JSON.stringify(short(entry.copy))}`;
+        }).join('')
       : '';
     return `${problem.file} would be left holding ${problem.extra.length} course(s) ${shipped} does not have${sample(problem.extra)}`
       + ` and missing ${problem.missing.length} it does${sample(problem.missing)}${drift}`;

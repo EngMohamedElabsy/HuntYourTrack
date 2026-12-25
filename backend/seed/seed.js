@@ -18,6 +18,7 @@ const { opportunityImages } = require('../lib/opportunity-images');
 const { excerptOf, sourceAttributes } = require('../lib/course-text');
 const { dedupeCatalogue } = require('../lib/catalogue-identity');
 const { applyToRows, descriptionSourceFor, indexById } = require('../lib/course-enrichment');
+const { applyCorrections } = require('../lib/course-corrections');
 const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
 const { uniqueUsername } = require('../lib/accounts');
 const { seedConnectorSources } = require('./connector-sources');
@@ -311,20 +312,11 @@ async function seedCourses(providers) {
   // a row measured against its own page is corrected here, not by hand in the file:
   // the file is the output, and a re-seed must never lose the correction
   const corrections = readCorrections();
-  for (const c of courses) {
-    const fix = corrections.map.get(String(c.id));
-    if (!fix) continue;
-    if (fix.title) c.title = fix.title;
-    /* A correction that carries an empty description is a decision, not a missing field: it is how a
-       placeholder a provider never filled ("INSERT COURSE DESCRIPTION") or a test fixture ("test")
-       leaves the catalogue, named by id in the document a person can read. Skipping falsy values
-       made that impossible, so the test is on the key being there at all. */
-    if (fix.description !== undefined) c.description = fix.description;
-    if (fix.enrollmentUrl) c.enrollmentUrl = fix.enrollmentUrl;
-    // the language a course is taught in, when the row's own page proves it and the harvest
-    // recorded none: a course with no language can never be printed on the English plan
-    if (fix.language) c.language = fix.language;
-  }
+  /* THE RULE LIVES IN backend/lib/course-corrections.js, because this is not the only writer that
+     publishes a row: backend/lib/catalogue-copies.js writes the copies on disk and applies the same
+     document there. A correction applied by one writer and not the other is a database and a copy that
+     disagree the moment a provider's text changes, which is what the export refused on 25 December. */
+  applyCorrections(courses, corrections.map);
   /* The blanks a person recorded, applied where the row is written: a placeholder, a title repeat or
      a fragment of the title loses its description line and keeps its place in the catalogue. */
   const { applyBlankedDescriptions } = require('../lib/blanked-descriptions');
