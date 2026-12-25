@@ -16,6 +16,7 @@
  * accountings. The next guard that reads a floor should call this rather than re-derive it.
  */
 const fs = require('fs');
+const path = require('path');
 
 /* The counts a merge can reduce, and only these. A merge removes catalogue rows, so it can explain
  * fewer courses, fewer description entries, and fewer providers holding a course. It cannot explain
