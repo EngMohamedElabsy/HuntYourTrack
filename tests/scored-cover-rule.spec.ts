@@ -52,30 +52,54 @@ test.describe('a card cover', () => {
   });
 
   test("a record whose picture address fails paints the plate", async ({ page }) => {
-    // the host is read from a card that actually painted a picture, so the abort cannot miss it
-    await page.goto('/pages/courses.html?q=Cloud');
-    await expect(page.locator('#courses-results-grid article.hyt-unified-card').first()).toBeVisible({ timeout: 30000 });
-    const target = await page.evaluate(() => {
-      const card = [...document.querySelectorAll('#courses-results-grid article.hyt-unified-card')]
-        .find((c) => {
-          const img = c.querySelector('img.hyt-card-thumb');
-          return img && /^https?:\/\//i.test(img.getAttribute('src') || '');
-        });
-      if (!card) return null;
-      const img = card.querySelector('img.hyt-card-thumb');
-      const src = img && img.getAttribute('src');
-      // the fixture is a card that painted a picture: without a src there is nothing to refuse, and
-      // the case must fail here rather than proceed on a null
-      if (!src) return null;
-      return { id: card.getAttribute('data-id') || '', host: new URL(src).host };
-    });
-    expect(target).not.toBeNull();
+    /* THE FIXTURE IS FOUND BY THE PROPERTY, NOT BY A SEARCH WORD. This opened ?q=Cloud and took the
+       first card painting an http picture, so the case was a claim about the catalogue answering
+       'Cloud' with such a record: a catalogue that stopped doing so left the case failing at "no
+       target" rather than at the rule. The words below are candidates, walked until a card that
+       paints a real address is on screen; if none of them finds one, the case says so. */
+    const target = await (async () => {
+      for (const term of ['Cloud', 'python', 'design', 'data', 'marketing']) {
+        await page.goto('/pages/courses.html?q=' + encodeURIComponent(term));
+        await expect(page.locator('#courses-results-grid article.hyt-unified-card').first()).toBeVisible({ timeout: 30000 });
+        const found = await page.evaluate((term: string) => {
+          const card = [...document.querySelectorAll('#courses-results-grid article.hyt-unified-card')]
+            .find((c) => {
+              const img = c.querySelector('img.hyt-card-thumb');
+              return img && /^https?:\/\//i.test(img.getAttribute('src') || '');
+            });
+          if (!card) return null;
+          const img = card.querySelector('img.hyt-card-thumb');
+          const src = img && img.getAttribute('src');
+          // the fixture is a card that painted a picture: without a src there is nothing to refuse,
+          // and the case must fail here rather than proceed on a null
+          if (!src) return null;
+          return { id: card.getAttribute('data-id') || '', host: new URL(src).host, term };
+        }, term);
+        if (found) return found;
+      }
+      return null;
+    })();
+    expect(target, 'no card on the courses page painted a record picture - the catalogue offered none').not.toBeNull();
     let aborted = 0;
     await page.route(`**://${target!.host}/**`, (route) => { aborted += 1; return route.abort(); });
-    await page.goto('/pages/courses.html?q=Cloud');
+    await page.goto('/pages/courses.html?q=' + encodeURIComponent(target!.term));
     const card = page.locator(`article.hyt-unified-card[data-id="${target!.id}"]`).first();
     await expect(card).toBeVisible({ timeout: 30000 });
-    await page.waitForTimeout(2000);
+    /* WAIT FOR THE FALLBACK, DO NOT TIME IT. Two seconds was a bet on how fast the aborted request
+       comes back and the handler paints, and the bet loses when three files share the run: measured
+       in the plan-name + side-spread + scored-cover combination at phone width, twice, the card had
+       already dropped the record's host and had not yet been given its fallback, so the case failed
+       on a page that was still settling. The wait is now on the state the case asserts. */
+    await expect.poll(async () => page.evaluate((id) => {
+      const c = document.querySelector(`article.hyt-unified-card[data-id="${id}"]`);
+      if (!c) return false;
+      const img = c.querySelector('img.hyt-card-thumb');
+      const band = c.querySelector('.hyt-card-media');
+      const src = img ? (img.getAttribute('src') || '') : '';
+      return (img && img.getAttribute('data-designed') === '1')
+        || /^data:image\/svg\+xml/i.test(src)
+        || (!!band && band.classList.contains('is-nocover'));
+    }, target!.id), { timeout: 15000, message: 'the card never painted its fallback after the picture was refused' }).toBe(true);
     expect(aborted).toBeGreaterThan(0);
     const after = await page.evaluate((id) => {
       const card = document.querySelector(`article.hyt-unified-card[data-id="${id}"]`);
