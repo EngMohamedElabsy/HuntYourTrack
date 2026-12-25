@@ -16,6 +16,7 @@
  *   GET    /api/v1/follows, POST /follows    routes/social.api.routes.js, lite/routes.js (session)
  *   GET    /api/v1/notifications,
  *   POST   /api/v1/notifications/read-all    routes/social.api.routes.js, lite/routes.js (session)
+ *   POST   /api/v1/notifications/:id/read    routes/social.api.routes.js, lite/routes.js (session)
  *   POST   /api/v1/admin/sync                routes/admin.api.routes.js, lite/routes.js (manage_catalogue)
  *
  * The reads of /api/v1/reports and /api/v1/messages that used to answer anyone were removed the

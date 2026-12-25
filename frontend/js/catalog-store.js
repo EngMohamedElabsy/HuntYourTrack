@@ -6972,8 +6972,41 @@ function langAttrFor(item) {
                 return false;
             });
         },
-        readAllAndRender(panel) {
-            this._readAllError = '';
+        /* One notification, read. Opening a row is reading that row, and it used to call
+           markAllRead(): a bell with six unread went to zero when the first one was opened, and
+           five notifications nobody had seen were marked read. The row's own id is sent, so the
+           server marks that one row; "Mark all as read" above the list stays the only control
+           that clears everything. */
+        markRead(id) {
+            const list = this.getAll();
+            const row = list.find(n => String(n.id) === String(id) || String(n.serverId || '') === String(id));
+            if (!row) return Promise.resolve(false);
+            row.read = true;
+            safeWriteJson(getUserScopedKey(NOTIFS_KEY), list);
+            this.refreshBadges();
+            if (!row.serverId) return Promise.resolve(true);
+            let token = '';
+            try { token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { token = ''; }
+            if (!token) return Promise.resolve(true);
+            /* keepalive: the row is a link, so the page is leaving as this is sent. A write that
+               failed leaves the row read here and unread on the server, and the next sync puts the
+               server's answer back - the same rule read-all keeps, where a failed write is not
+               papered over with a cleared badge. */
+            const serverId = String(row.serverId).replace(/^srv-/, '');
+            return fetch((window.HYT_API_BASE || '/api/v1') + '/notifications/' + encodeURIComponent(serverId) + '/read', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                credentials: 'omit',
+                keepalive: true
+            }).then(r => {
+                if (!r.ok) throw new Error('read answered ' + r.status);
+                return true;
+            }).catch(err => {
+                console.warn('[notifications] one row could not be marked read:', err && err.message);
+                return false;
+            });
+        },
+        readAllAndRender(panel) {            this._readAllError = '';
             return this.markAllRead().then(ok => {
                 if (!ok) this._readAllError = 'Could not reach the server, so these stay unread. Try again.';
                 this.renderDropdown(panel);
@@ -7113,9 +7146,10 @@ function langAttrFor(item) {
                             <small>${new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>`;
                         const cls = 'hyt-nd-item ' + (n.read ? 'is-read' : 'is-unread');
                         /* A row with a destination opens the thing it is about, and opening it
-                           clears the bell the same way reading a message does. */
+                           marks that row read - not every row in the bell. */
+                        const openId = escapeHtml(String(n.serverId || n.id)).replace(/'/g, '&#39;');
                         return n.link
-                            ? `<a class="${cls}" style="display:block;text-decoration:none;color:inherit;" href="${escapeHtml(n.link)}" onclick="window.HYT_NOTIFICATIONS.markAllRead()">${inner}</a>`
+                            ? `<a class="${cls}" style="display:block;text-decoration:none;color:inherit;" href="${escapeHtml(n.link)}" onclick="window.HYT_NOTIFICATIONS.markRead('${openId}')">${inner}</a>`
                             : `<div class="${cls}">${inner}</div>`;
                     }).join('') : '<div class="hyt-sd-empty">You are all caught up!</div>'}
                 </div>

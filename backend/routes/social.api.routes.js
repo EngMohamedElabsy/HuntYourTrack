@@ -596,4 +596,18 @@ router.post('/notifications/read-all', requireAuth, asyncHandler(async (req, res
   res.json({ success: true, markedRead: result.affectedRows });
 }));
 
+/* One notification, read. The bell's row is the thing a person opened, so the row is what is read:
+   the row used to call read-all, so opening the first of six notifications marked the other five
+   read as well - a count that means "waiting" went to zero over five nobody had seen. The scope is
+   the caller's own rows, so an id from another account answers 0 rather than marking anything. */
+router.post('/notifications/:id/read', requireAuth, asyncHandler(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'A notification id is required.');
+  const result = await queryAll(
+    'UPDATE notifications SET read_at = NOW() WHERE id = ? AND user_id = ? AND read_at IS NULL',
+    [id, req.user.id]
+  );
+  res.json({ success: true, markedRead: result.affectedRows });
+}));
+
 module.exports = router;

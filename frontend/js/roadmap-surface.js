@@ -1032,7 +1032,11 @@
             refreshDraft();
           });
         } else {
-          announceOnce('Created "' + name + '". No track yet - pick one beside the search box whenever you like.');
+          /* No promise back means no write was sent: saveProject answers a promise on every path it
+             has today, so this branch is reached only when it is missing or answers nothing. It
+             used to announce a save ("it saves as you work") over a write that never left, which
+             is the one sentence this page must not print. */
+          announceOnce('Created "' + name + '" on this page. No track yet, and it is not on your account.');
           refreshDraft();
         }
         if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
@@ -1052,7 +1056,9 @@
           refreshDraft();
         });
       } else {
-        announceOnce('Started "' + name + '". It saves itself as you work.');
+        /* The same rule as the no-track branch above: no promise, no write, and the sentence says
+           where the project is instead of promising a save nobody sent. */
+        announceOnce('Started "' + name + '" on this page. It is not on your account yet.');
         refreshDraft();
       }
       if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');

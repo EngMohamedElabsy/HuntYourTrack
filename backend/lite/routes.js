@@ -2898,6 +2898,22 @@ router.post('/notifications/read-all', requireAuth, (req, res) => {
   res.json({ success: true, updated });
 });
 
+/* One row, read - the same rule the MySQL route keeps: the bell marks the notification that was
+   opened, and read-all stays the only control that clears everything. */
+router.post('/notifications/:id/read', requireAuth, (req, res) => {
+  const id = String(req.params.id || '');
+  loadState();
+  let updated = 0;
+  for (const n of loadState().notifications) {
+    if (n.userId === req.user.id && !n.readAt && String(n.id) === id) {
+      n.readAt = new Date().toISOString();
+      updated += 1;
+    }
+  }
+  saveState();
+  res.json({ success: true, updated });
+});
+
 /* An admin ping is a notification row like any other, stored against each recipient and read back
    by that recipient's bell through GET /notifications. It is deliberately not a message the admin
    page writes into the browser: that would only reach the same browser, look right in a frame and
