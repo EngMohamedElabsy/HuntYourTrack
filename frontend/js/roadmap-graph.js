@@ -64,6 +64,26 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      way to say what the shape is before it goes down, it does not change what those buttons do. */
   var penPaint = null, penDragArmed = false;
   var connectFrom = null;
+  /* ── one answer, one rule ─────────────────────────────────────────────────────
+     A read is requested, the person works, the answer lands. Every local write bumps this number,
+     and every read carries the number it was requested at; an answer older than the last write is
+     never put in place of the live plan. Seven sites used to do "state = incoming" with nothing
+     asked in between, and each decided for itself what "later" meant. */
+  var planRevision = 0;
+  function revisionNow() { return planRevision; }
+  /* Answers whether the answer was adopted. A stale one is dropped and the caller re-reads or keeps
+     what the person wrote - the plan on the board is the newer of the two by construction. */
+  function adoptAnswer(incoming, askedAt, site) {
+    if (!incoming) return false;
+    if (askedAt !== undefined && askedAt !== planRevision) {
+      try {
+        window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: site || '', askedAt: askedAt, revision: planRevision } }));
+      } catch (e) { /* old browser */ }
+      return false;
+    }
+    state = incoming;
+    return true;
+  }
   /* the saved course being dragged right now, if any: what lets the page take a drop the board
      cannot see */
   var dragCourseId = '';
@@ -497,6 +517,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* Nobody's plan is written under somebody else's name: see stateOwner. The page keeps drawing
        what it has; it just stops owning it once the account it was opened for has signed out. */
     if (stateOwner !== null && stateOwner !== userKey()) return;
+    /* A save is the person's work leaving the page. Anything a read answers from here on was
+       requested before it and is older news; adoptAnswer checks that. */
+    planRevision += 1;
     var snap = planSnapshot();
     if (snap === lastSavedSnap) return;
     lastSavedSnap = snap;
@@ -532,7 +555,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var incoming = adopt(guest, blank());
     if (!incoming.ids.length && !incoming.cards.length) return false;
     incoming.track = track || incoming.track || '';
-    state = incoming;
+    adoptAnswer(incoming, revisionNow(), 'adoptGuestRoadmap');
     save();
     try { window.localStorage.removeItem(guestKey(track)); } catch (e) { /* nothing to clear */ }
     render();
@@ -1209,7 +1232,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     incoming.draft = true;
     /* it is the person's own arrangement, so the page must not read it as the ladder it drew */
     incoming.imported = true;
-    state = incoming;
+    adoptAnswer(incoming, revisionNow(), 'copyIntoNewProject');
     renderRail();
     render();
     save({ localOnly: true });
@@ -1307,6 +1330,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var base = apiBase();
     var wanted = String(id == null ? '' : id).trim();
     if (!base || !window.fetch || !hasToken() || !wanted) return Promise.resolve(false);
+    var askedAt = revisionNow();
     return window.fetch(base + API_PATH + '/projects/' + encodeURIComponent(wanted), {
       headers: apiHeaders(), cache: 'no-store'
     }).then(function (res) { return res.ok ? res.json() : null; }).then(function (body) {
@@ -1314,11 +1338,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!project) return false;
       var incoming = adopt(project.roadmap, blank());
       rememberRecordedWidth(incoming);
+      /* THE PERSON WROTE WHILE THIS WAS OUT. Their box belongs to the plan they were in, and putting
+         this answer in place of it would delete work they can see. The answer is dropped, the plan
+         they are working on stays, and the open is offered again rather than repeated behind their
+         back. Measured: without this, a box added after pressing a project went 1 -> 0. */
+      if (!adoptAnswer(incoming, askedAt, 'openProject')) {
+        announce('Your change was saved first. Open that roadmap again when you are ready and it will come up as it is.');
+        return false;
+      }
       incoming.projectId = String(project.projectId);
       incoming.track = project.track || incoming.track || '';
       incoming.folderName = String(project.name || incoming.folderName || '').slice(0, 80);
       incoming.layout = state.layout;
-      state = incoming;
       rememberTrack(state.track);
       syncTrackSelect();
       renderRail();
@@ -7930,7 +7961,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        is not that ladder, and this says so for the one push that follows. It is not part of the
        plan shape, so it never travels in a file. */
     incoming.imported = true;
-    state = incoming;
+    adoptAnswer(incoming, revisionNow(), 'importPlanText');
     rememberTrack(track);
     save();
     renderRail();
@@ -7964,7 +7995,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function restorePlan(raw) {
     var incoming;
     try { incoming = adopt(JSON.parse(raw), blank()); } catch (e) { return; }
-    state = incoming;
+    adoptAnswer(incoming, revisionNow(), 'restorePlan');
     rememberTrack(state.track);
     save();
     renderRail();
@@ -8683,6 +8714,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          for a track nobody chose is not a failure - there is no plan here to read - so it answers
          ok with nothing, and the step further down, written for exactly this case, asks the
          account which track holds its newest plan and opens it. */
+      var planAskedAt = revisionNow();
       var planRead = state.track ? apiGet() : Promise.resolve({ ok: true, doc: null, skipped: true });
       planRead.then(function (read) {
         lastReadDoc = read && read.doc;
@@ -8768,7 +8800,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         /* the row this plan is: a save from this page lands on it, not on whatever is newest */
         incoming.projectId = read.projectId ? String(read.projectId) : '';
         if (!incoming.folderName && read.name) incoming.folderName = String(read.name).slice(0, 80);
-        state = incoming;
+        /* THE PERSON WROTE WHILE THIS WAS OUT. The answer is older news than their work: it is
+           dropped and the board keeps what they wrote, and the next change they make pushes it. */
+        if (!adoptAnswer(incoming, planAskedAt, 'boot-track')) {
+          planSource = 'browser'; setSaveState('local'); return;
+        }
         lastSavedSnap = planSnapshot();
         planSource = 'account';
         /* THE GATE OPENS HERE, WHERE THE ACCOUNT'S PLAN IS ACTUALLY ON THE BOARD.
@@ -8802,6 +8838,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            one they are in: this read is older news than their press, so it stops here. This is the
            writer that could put the page back on another roadmap a moment after the press. */
         if (personPickedProject) return null;
+        var latestAskedAt = revisionNow();
         return apiGet(true).then(function (read) {
           var latest = read && read.doc ? read.doc : null;
           /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
@@ -8830,7 +8867,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           incoming.track = latest.track;
           incoming.projectId = latest.projectId ? String(latest.projectId) : '';
           if (!incoming.folderName && latest.name) incoming.folderName = String(latest.name).slice(0, 80);
-          state = incoming;
+          if (!adoptAnswer(incoming, latestAskedAt, 'boot-latest')) return;
           rememberTrack(latest.track);
           if (viewWidthMoved()) fitView();
           renderRail();
