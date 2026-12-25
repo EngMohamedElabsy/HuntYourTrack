@@ -369,7 +369,11 @@ function treeFloors() {
   return { entries: FLOORS, descriptions: DESCRIPTIONS_FLOOR, pending: pendingNow() };
 }
 
-function floorFailures(built, names, merge = MERGE, floors = treeFloors(), fold = FOLD) {
+/* The fold is passed in, not read here: the export's own call passes FOLD, and a caller that models
+ * floors with its own numbers (tests/export-floor-merge.test.js) must not inherit the repository's
+ * declaration behind its back - a 1,944-row declaration swamps a fixture's two-row fall and turns a
+ * refusal into a pass. */
+function floorFailures(built, names, merge = MERGE, floors = treeFloors(), fold = null) {
   const pending = floors.pending || { courses: 0, descriptions: 0 };
   /* The fold is a catalogue fact: only the counts a merge may reduce are held to it, the same set
      scripts/lib/merge-floor.js uses, so a fold can never excuse a missing internship or country. */
@@ -419,12 +423,17 @@ function floorFailures(built, names, merge = MERGE, floors = treeFloors(), fold 
        * one number, one sentence, so a reader is not told half the arithmetic. */
       const declared = merge.merged + folded;
       const used = recorded - declared;
+      /* The sentence names only what actually explained something: with no fold declared it reads
+         exactly as it did before this change, and a fold adds itself and its arithmetic. */
+      const removedWords = folded > 0
+        ? `${declared} row(s) declared removed (${merge.merged} merged, ${folded} folded)`
+        : `${merge.merged} row(s) the merge pass removed`;
       if (declared > 0 && rows >= used) {
-        reduced.push(`${entry.name}: ${rows} row(s), at the floor of ${floorWords} less the ${declared} row(s) declared removed (${merge.merged} merged, ${folded} folded) (${used})`);
+        reduced.push(`${entry.name}: ${rows} row(s), at the floor of ${floorWords} less the ${removedWords} (${used})`);
       } else {
         const why = declared > 0
-          ? `below the floor of ${floorWords} less the ${declared} row(s) declared removed (${used}), and neither the merge report nor the fold declaration explains the difference`
-          : `below the floor of ${floorWords}, and neither the merge report (${merge.said}) nor the fold declaration (${fold.said}) explains the difference`;
+          ? `below the floor of ${floorWords} less the ${removedWords} (${used}), and ${folded > 0 ? 'neither the merge report nor the fold declaration explains' : 'the merge report does not explain'} the difference`
+          : `below the floor of ${floorWords}, and the merge report does not explain the difference (${merge.said})`;
         out.push(`${entry.name}: the database holds ${rows} row(s), ${why}`);
       }
     } else if (pendingRows > 0 && rows < entry.floor) {
@@ -457,12 +466,15 @@ function floorFailures(built, names, merge = MERGE, floors = treeFloors(), fold 
       const folded = foldedFor('descriptions');
       const declaredEntries = merge.merged + folded;
       const used = recordedEntries - declaredEntries;
+      const removedWords = folded > 0
+        ? `${declaredEntries} row(s) declared removed (${merge.merged} merged, ${folded} folded)`
+        : `${merge.merged} row(s) the merge pass removed`;
       if (declaredEntries > 0 && entries >= used) {
-        reduced.push(`descriptions: ${entries} entry(ies), at the floor of ${descriptionFloor} less the ${declaredEntries} row(s) declared removed (${merge.merged} merged, ${folded} folded) (${used})`);
+        reduced.push(`descriptions: ${entries} entry(ies), at the floor of ${descriptionFloor} less the ${removedWords} (${used})`);
       } else {
         const why = declaredEntries > 0
-          ? `below the floor of ${descriptionFloor} less the ${declaredEntries} row(s) declared removed (${used}), and neither the merge report nor the fold declaration explains the difference`
-          : `below the floor of ${descriptionFloor}, and neither the merge report (${merge.said}) nor the fold declaration (${fold.said}) explains the difference`;
+          ? `below the floor of ${descriptionFloor} less the ${removedWords} (${used}), and ${folded > 0 ? 'neither the merge report nor the fold declaration explains' : 'the merge report does not explain'} the difference`
+          : `below the floor of ${descriptionFloor}, and the merge report does not explain the difference (${merge.said})`;
         out.push(`descriptions: ${entries} entry(ies) across the shards, ${why}`);
       }
     }
@@ -685,7 +697,7 @@ async function main() {
 
   // The floor comes first: an empty or collapsed database must fail here, not compare equal to a
   // file that is empty for the same reason. Nothing is written when a floor is missed.
-  const below = floorFailures(built);
+  const below = floorFailures(built, null, MERGE, treeFloors(), FOLD);
   if (below.length) {
     for (const line of below) console.error(`FLOOR ${line}`);
     console.error(`\n${below.length} shipped output(s) are below the row count they must hold; nothing was written.`);
