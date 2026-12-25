@@ -62,13 +62,28 @@ test('the Overview bar does not offer the Pipeline page: the dock is the one rou
   assert.deepStrictEqual(ids, ['overview', 'attention', 'charts']);
 });
 
-test('Testing is a page of the Pipeline group, after the pipeline itself', () => {
+test('Testing is a page of the Pipeline group, directly after the pipeline itself', () => {
   const groups = barGroups();
   const pipeline = groups.find((g) => g.key === 'pipeline');
   assert.ok(pipeline, 'no pipeline group');
-  assert.deepStrictEqual(pipeline.pages.map((p) => p.id), ['pipeline', 'test']);
-  assert.deepStrictEqual(pipeline.pages.map((p) => p.label), ['Data Pipeline', 'Testing']);
+  /* The group carries four pages, and it grew from two on 25 December: the two tables of how data
+     gets in (Reverse API Engineering and Web Scraping) sit beside the run they belong to, because a
+     reader asking "did last night work" and "does this source answer now" is asking one question
+     twice - admin-groups.js says so where they are listed. This case used to pin the group to
+     ['pipeline','test'], which was true before those two landed and then failed on a page that was
+     right. What it asserts now is the rule instead of a length: Testing sits immediately after the
+     pipeline, the group names no page twice, and every page it names is a section the console
+     ships - so a fifth page cannot be added without one, and a page cannot go missing. */
+  const ids = pipeline.pages.map((p) => p.id);
+  assert.strictEqual(new Set(ids).size, ids.length, 'a page is listed twice in the Pipeline bar');
+  assert.ok(ids.includes('pipeline'), 'the pipeline itself is not in its own bar');
+  assert.strictEqual(ids.indexOf('test'), ids.indexOf('pipeline') + 1,
+    'Testing is not directly after Data Pipeline in the bar: ' + ids.join(', '));
+  assert.deepStrictEqual(pipeline.pages.slice(0, 2).map((p) => p.label), ['Data Pipeline', 'Testing']);
   assert.strictEqual(pipeline.label, 'Pipeline');
+  const html = fs.readFileSync(path.join(ROOT, 'frontend/pages/admin.html'), 'utf8');
+  const missing = ids.filter((id) => html.indexOf('data-ws-section="' + id + '"') === -1);
+  assert.deepStrictEqual(missing, [], 'a page of the Pipeline bar has no section on the console: ' + missing.join(', '));
 });
 
 test('Testing is not a destination of its own in the dock any more', () => {
