@@ -1,0 +1,93 @@
+import { test, expect } from '@playwright/test';
+import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
+import { shot } from './support/shots';
+import { announceOrigin } from './support/origin';
+
+/* Item 8 of his list: "drag a saved course in and drop, arrangement organises it".
+ *
+ * The rail offered only the ladder's steps, so a course the person had already saved could not be
+ * brought onto the plan from the page at all. It is a drag source now, with the same payload the
+ * canvas's drop handler already takes, and the arrangement organises what lands: in the ordered
+ * views the board is laid out again, and on the free canvas a box dropped onto another is moved
+ * clear instead of hiding it.
+ *
+ * Two cases, both pressed and read in one session:
+ *   A. two saved courses dragged to the same point both land, and the second is clear of the first
+ *   B. a saved course clicked adds its box too - the keyboard road, not only the pointer
+ */
+
+const SITE = process.env.ROADMAP_SAVED_DROP_TEST_ORIGIN || LITE_ORIGIN;
+const API = SITE + '/api/v1';
+const LANE = process.env.ROADMAP_SAVED_DROP_TEST_ORIGIN ? 'app' : 'lite';
+
+test.beforeEach(({}, testInfo) => {
+  announceOrigin(testInfo, SITE, LANE === 'lite' ? 'lite' : 'the app named by ROADMAP_SAVED_DROP_TEST_ORIGIN');
+});
+
+async function savedAccount(page: any, label: string) {
+  const email = label + '.' + Date.now() + '@example.com';
+  const reg = await fetch(API + '/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name: 'Saves Student', role: 'student', password: DEMO_PASSWORD }),
+  });
+  expect(reg.ok).toBe(true);
+  await signIn(page, email, { origin: SITE });
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.locator('#hyt-graph')).toBeVisible({ timeout: 25000 });
+  await page.waitForFunction(() => (window as any).HYT_CATALOG
+    && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
+  /* the two courses are saved the way a person saves one, through the store the page reads */
+  const ids = await page.evaluate(() => {
+    const C = (window as any).HYT_CATALOG;
+    const picks = C.getAllCourses().slice(0, 2).map((c: any) => String(c.id));
+    picks.forEach((id: string) => C.toggleFavorite('course', id));
+    return picks;
+  });
+  expect(ids.length).toBe(2);
+  return { ids };
+}
+
+const boxes = (page: any) => page.evaluate(() => {
+  const R = (window as any).HYT_ROADMAP;
+  return { ids: R.state.ids.slice(), pos: R.state.pos };
+});
+
+test.setTimeout(90_000);
+
+test(`[${LANE}] two saved courses dragged to the same point both land, and the arrangement keeps them apart`, async ({ page }) => {
+  const { ids } = await savedAccount(page, 'saveddrop');
+  /* the rail is a panel: it opens from the blocks toggle in the tools bar */
+  await page.locator('#hyt-rail-toggle').click();
+  const rail = page.locator('.hyt-rail-saves');
+  await expect(rail).toBeVisible({ timeout: 20000 });
+  await expect(rail.getByText('Your saves')).toBeVisible();
+  await expect(page.locator('[data-saved-course]')).toHaveCount(2);
+  await page.screenshot({ path: shot('saved-rail.png'), fullPage: false });
+
+  const graph = page.locator('#hyt-graph');
+  const box = (await graph.boundingBox())!;
+  const target = { x: box.width / 2, y: 140 };
+  for (const id of ids) {
+    await page.locator(`[data-saved-course="${id}"]`).dragTo(graph, { targetPosition: target });
+    await expect.poll(async () => (await boxes(page)).ids.length, { timeout: 15000 }).toBeGreaterThan(0);
+  }
+
+  const state = await boxes(page);
+  console.log('landed ' + JSON.stringify(state));
+  expect(state.ids.slice().sort()).toEqual(ids.slice().sort());
+  const [a, b] = ids;
+  const pa = state.pos[a], pb = state.pos[b];
+  expect(pa && pb).toBeTruthy();
+  const apart = Math.abs(pa.x - pb.x) >= 180 || Math.abs(pa.y - pb.y) >= 110;
+  expect(apart, `the second box is clear of the first: ${JSON.stringify([pa, pb])}`).toBe(true);
+  await page.screenshot({ path: shot('saved-dropped.png'), fullPage: false });
+});
+
+test(`[${LANE}] a saved course clicked on the rail adds its box, without a drag`, async ({ page }) => {
+  const { ids } = await savedAccount(page, 'savedclick');
+  await page.locator('#hyt-rail-toggle').click();
+  await expect(page.locator('[data-saved-course]')).toHaveCount(2, { timeout: 20000 });
+  await page.locator(`[data-saved-course="${ids[0]}"]`).click();
+  await expect.poll(async () => (await boxes(page)).ids.length, { timeout: 15000 }).toBe(1);
+  expect((await boxes(page)).ids).toEqual([ids[0]]);
+});
