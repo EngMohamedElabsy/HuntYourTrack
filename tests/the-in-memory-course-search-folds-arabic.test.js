@@ -39,7 +39,13 @@ test('a Latin query is untouched by the fold', () => {
   /* The fold is a widening inside the Arabic fold table; a query with no Arabic in it takes the
      path it always did, and the count and the rows have to be identical. */
   const before = ctl.filterCoursesInMemory(rows, { q: 'data' });
-  assert.strictEqual(before.length, 6208);
+  /* The count is measured from the same rows rather than typed in: a constant here goes stale the
+     moment the catalogue changes shape - it read 6,208 until the fold and the excerpt cut it to
+     5,951 - and a test whose number moves with the tree is testing the tree. What it holds is that a
+     Latin query returns exactly the rows that contain the word, with nothing folded in or out. */
+  const expected = rows.filter((c) => /data/i.test([c.title, c.provider, c.institution, c.description, c.track, (c.skills || []).join(' ')].filter(Boolean).join(' '))).length;
+  assert.ok(expected > 0, 'the word is in the catalogue, so the query has something to find');
+  assert.strictEqual(before.length, expected);
   assert.ok(before.every((c) => /data/i.test([c.title, c.provider, c.institution, c.description, c.track, (c.skills || []).join(' ')].filter(Boolean).join(' '))),
     'every row returned for a Latin query contains it');
 });

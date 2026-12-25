@@ -89,7 +89,18 @@ function withoutStubDescriptions(rows) {
  * named on 22 December were Coursera rows the tree at rest holds empty. One rule, both producers.
  */
 function shippedDescription(row) {
-    return isStubDescription(row) ? '' : String((row && row.description) || '');
+    const text = String((row && row.description) || '');
+    /* A PROVIDER'S FORM IS NOT A DESCRIPTION, and the rule for that lives in
+       backend/lib/placeholder-descriptions.js, which the writer already applies. It is applied here
+       too because this function is the other producer's door: the export writes the shipped copy
+       through it, and on 25 December it wrote "Lorem Ipsum is simply dummy text..." onto
+       course-madura-state-polytechnic-5cec0a after the writer had blanked the same placeholder in the
+       registry copy - the card printed the placeholder the rule exists to keep off it. One rule, and
+       both producers ask it. */
+    if (placeholderReason(text)) return '';
+    return isStubDescription(row) ? '' : text;
 }
+
+const { placeholderReason } = require('./placeholder-descriptions');
 
 module.exports = { MIN_DESCRIPTION_CHARS, textLength, sameWords, repeatsTitle, isStubDescription, withoutStubDescriptions, shippedDescription };
