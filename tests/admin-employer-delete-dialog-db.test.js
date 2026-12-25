@@ -206,6 +206,27 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
      document (the page moves it onto the body while it is open, so a row-scoped locator would miss
      it even when it worked), and what is asserted is the item that gets pressed rather than the
      menu's class. */
+  /* WHAT CLOSED THE MENU, RECORDED RATHER THAN GUESSED. The page closes an open row menu on a
+     scroll, a resize, Escape, a press outside it, and on a repaint that takes its row away - and
+     the case could only say that the menu was gone. Each of those is a listener the page installs,
+     so the same events are recorded here before the menu opens, and the failure names the one that
+     fired. That is what tells a page fault from a case that scrolled the row out from under its own
+     press: a scroll that the case itself caused is the case's, not the page's. */
+  const recordMenuClosers = async () => {
+    await page.evaluate(() => {
+      const w = window;
+      w.__menuClosers = [];
+      const note = (kind) => (e) => {
+        w.__menuClosers.push({ kind, t: Math.round(performance.now()), target: (e.target && e.target.tagName) || '' });
+      };
+      window.addEventListener('scroll', note('scroll'), true);
+      window.addEventListener('resize', note('resize'));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') w.__menuClosers.push({ kind: 'escape', t: Math.round(performance.now()), target: '' }); });
+      document.addEventListener('click', note('click'), true);
+    });
+  };
+  await recordMenuClosers();
+
   const openDelete = async () => {
     const menu = page.locator('body > .hyt-kebab-menu.open');
     for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -232,8 +253,12 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
         if (!menu) return false;
         return [...menu.querySelectorAll('button.danger')].some((b) => /Delete account/.test(b.textContent || ''));
       });
+      const closers = await page.evaluate(() => window.__menuClosers || []);
+      const opened = closers.findIndex((c) => c.kind === 'scroll' || c.kind === 'resize' || c.kind === 'escape');
+      const seen = closers.slice(-6).map((c) => `${c.kind}@${c.t}${c.target ? '(' + c.target + ')' : ''}`).join(', ') || 'nothing recorded';
       const cause = !menuOpen
-        ? 'the row menu closed under the press, so the table redrew between opening it and pressing the item'
+        ? `the row menu closed under the press, so the table redrew between opening it and pressing the item; events recorded since the case started listening: ${seen}`
+          + (opened >= 0 ? ' - one of these is a closer the page installs, so the page closed it' : '')
         : itemPresent
           ? 'the Delete item was still in the menu but the node was replaced under the press'
           : 'the menu is open and holds no Delete item, so the press never had a target';
