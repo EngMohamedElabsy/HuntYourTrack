@@ -107,26 +107,44 @@ test.describe('a card cover', () => {
        near the viewport. Scrolling once was not enough: measured at phone width with eight repeats,
        one run timed out on the fallback with the picture never requested at all, which is the
        fixture failing, not the product. Each cycle scrolls again while nothing has been refused. */
+    /* THE CARD'S BAND IS HELD BEFORE ANYTHING IS WAITED ON, and both waits below read that node.
+       The refusal count is scoped to the record's address, not to this card's element: any other
+       element asking for that same picture satisfies it, and a grid that redraws puts a fresh lazy
+       img where the card's was, so a count alone can be answered by a picture this case never
+       refused. The band is the node that survives the product's own answer - the handler either
+       swaps the img's src to the plate or removes the img and marks the band no-cover - so reading
+       the band keeps the request and the fallback about one card, and a redrawn card cannot answer
+       for the one this case meant. */
+    const band = await card.locator('.hyt-card-media').first().elementHandle();
+    expect(band, 'the target card has no media band, so there is no picture to refuse').not.toBeNull();
     await card.scrollIntoViewIfNeeded();
     await expect.poll(async () => {
-      if (refusedThisCard === 0) await card.scrollIntoViewIfNeeded().catch(() => { /* gone */ });
-      return refusedThisCard;
-    }, { timeout: 20000, message: "the card's own picture was never requested, so there was nothing to refuse" }).toBeGreaterThan(0);
+      const asked = await band!.evaluate((el) => {
+        const img = el.querySelector('img.hyt-card-thumb') as HTMLImageElement | null;
+        // a picture that has not been asked for yet is not complete; a refused one is, and the
+        // handler has then either marked it designed or removed it and marked the band no-cover
+        return !img
+          || img.complete
+          || img.getAttribute('data-designed') === '1'
+          || el.classList.contains('is-nocover');
+      }).catch(() => false);
+      if (!asked) await card.scrollIntoViewIfNeeded().catch(() => { /* gone */ });
+      return asked;
+    }, { timeout: 20000, message: "the card's own picture was never requested, so there was nothing to refuse" }).toBe(true);
     /* WAIT FOR THE FALLBACK, DO NOT TIME IT. Two seconds was a bet on how fast the aborted request
        comes back and the handler paints, and the bet loses when three files share the run: measured
        in the plan-name + side-spread + scored-cover combination at phone width, twice, the card had
        already dropped the record's host and had not yet been given its fallback, so the case failed
        on a page that was still settling. The wait is now on the state the case asserts. */
-    await expect.poll(async () => page.evaluate((id) => {
-      const c = document.querySelector(`article.hyt-unified-card[data-id="${id}"]`);
-      if (!c) return false;
-      const img = c.querySelector('img.hyt-card-thumb');
-      const band = c.querySelector('.hyt-card-media');
+    await expect.poll(async () => band!.evaluate((el) => {
+      // a band the grid has replaced is not the card this case refused, and cannot answer for it
+      if (!el.isConnected) throw new Error('the card replaced its media band after the refusal, so the node this case refused is no longer on the page');
+      const img = el.querySelector('img.hyt-card-thumb');
       const src = img ? (img.getAttribute('src') || '') : '';
-      return (img && img.getAttribute('data-designed') === '1')
+      return (!!img && img.getAttribute('data-designed') === '1')
         || /^data:image\/svg\+xml/i.test(src)
-        || (!!band && band.classList.contains('is-nocover'));
-    }, target!.id), { timeout: 15000, message: 'the card never painted its fallback after the picture was refused' }).toBe(true);
+        || el.classList.contains('is-nocover');
+    }), { timeout: 15000, message: 'the card never painted its fallback after the picture was refused' }).toBe(true);
     expect(aborted).toBeGreaterThan(0);
     const after = await page.evaluate((id) => {
       const card = document.querySelector(`article.hyt-unified-card[data-id="${id}"]`);
@@ -140,6 +158,7 @@ test.describe('a card cover', () => {
       };
     }, target!.id);
     expect(after).not.toBeNull();
+    expect(await band!.evaluate((el) => el.isConnected), 'the card this case refused is still the one on the page').toBe(true);
     expect(after!.src.includes(target!.host)).toBe(false);
     expect(after!.designed === '1' || PLATE.test(after!.src) || after!.noCover).toBe(true);
   });
