@@ -2135,6 +2135,8 @@
                 try { m.__home.appendChild(m); } catch (e) { /* the row is gone: the menu goes with it */ }
                 delete m.__home;
             }
+            /* A repaint held while this menu was open is owed now that it is closed. */
+            flushUsersRedraw();
         }
         function closeKebabMenus() {
             document.querySelectorAll('.hyt-kebab-menu.open').forEach(closeOneKebabMenu);
@@ -2843,9 +2845,35 @@
             });
         }
 
+        /* A REPAINT WAITS FOR A MENU A PERSON IS USING. The account read retries while a cold
+           server comes up (readUsersWithRetry, up to a minute), and every non-answer repaints the
+           table through setUsersState. The repaint rebuilds every row, so the open menu's trigger
+           leaves the document and the menu closes - under the hand that was reaching into it, which
+           is how a press on Delete account came back as "the row menu closed under the press". The
+           repaint is held rather than dropped: the first call while a menu holds a row sets the
+           flag, and the repaint runs when that menu closes. A menu whose row has already gone holds
+           nothing back - closeOrphanedKebabMenus takes it away and the repaint proceeds. */
+        let _usersRedrawPending = false;
+        function usersMenuHoldsARow() {
+            const open = document.querySelector('body > .hyt-kebab-menu.open');
+            return !!(open && open.__trigger && document.contains(open.__trigger));
+        }
+        function flushUsersRedraw() {
+            if (!_usersRedrawPending) return;
+            /* after the press that closed the menu has finished, so a menu opened by that same
+               press is not painted away under the hand that just opened it */
+            setTimeout(function () {
+                if (!_usersRedrawPending || usersMenuHoldsARow()) return;
+                _usersRedrawPending = false;
+                try { renderAdminUsersTable(); } catch (e) { /* the table is not built yet */ }
+            }, 0);
+        }
+
         function renderAdminUsersTable() {
             const tbody = document.getElementById('admin-users-tbody');
             if (!tbody) return;
+            if (usersMenuHoldsARow()) { _usersRedrawPending = true; return; }
+            _usersRedrawPending = false;
             adminUsersSourceNote(window.HYT_ADMIN_SERVER_USERS_FAILED || '');
             const q = (document.getElementById('admin-user-search').value || '').trim().toLowerCase();
             const roleF = document.getElementById('admin-role-filter').value;
