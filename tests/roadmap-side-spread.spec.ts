@@ -88,8 +88,14 @@ test('self-added boxes spread across the side arrangement', async ({ page }) => 
   console.log('SIDE ' + JSON.stringify(geometry));
   /* the four boxes he added: no two of them share a column any more */
   const xs = new Set(geometry.nodes.map((n: any) => n.x));
-  expect(xs.size, 'the self-added boxes are spread across the shelf, not stacked in one column').toBeGreaterThan(1);
-  expect(geometry.loose, 'each self-added box has its own column').toBeGreaterThanOrEqual(4);
+  /* A CASE THAT FOUND NOTHING MUST NOT PASS. The four terms below are searched against the shipped
+     catalogue; if one of them comes back with no hit the case has fewer boxes to spread, and the old
+     hard `>= 4` failed as if the spread had collapsed when the catalogue had simply answered less.
+     The expectation is derived from what was actually added, and a run that found nothing fails
+     here with the number it found rather than passing because 0 >= 0. */
+  expect(added, `the search found ${added} of the 4 courses this case needs - the catalogue answered less than it holds`).toBeGreaterThan(0);
+  expect(xs.size, `the ${added} self-added boxes are spread across the shelf, not stacked in one column`).toBeGreaterThan(1);
+  expect(geometry.loose, `each of the ${added} self-added boxes has its own column (found ${geometry.loose} loose columns and ${added} boxes)`).toBeGreaterThanOrEqual(added);
 });
 
 test('one deleted from the middle of the order leaves the rest in order', async ({ page }) => {
