@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
+import { chooseTrack } from './support/track-pick';
 
 /* The plan picker is a combobox, not a <select>: #hyt-roadmap-pick is an <input role="combobox">
  * and the plans live in #hyt-roadmap-pick-list as [role="option"] rows. A query for
@@ -16,6 +17,8 @@ import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 
 const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
+/* Named, not taken off the menu. */
+const TRACK = 'agriculture';
 test.setTimeout(150_000);
 
 async function student(page: any) {
@@ -38,9 +41,11 @@ test('a plan made from the track menu is named by the student, not by its track'
   await page.goto(SITE + '/pages/roadmap.html');
   const sel = page.locator('#hyt-rm-track');
   await expect(sel).toBeEnabled({ timeout: 30000 });
-  const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
-    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
-  await sel.selectOption(tracks[0]);
+  /* By keystroke, because the page writes a plan only for a change a person made (isTrusted):
+     selectOption sets the value and dispatches a synthetic change, which the page draws, announces
+     and never writes - measured, no request left the page and the account stayed empty. See
+     tests/support/track-pick.ts. */
+  await chooseTrack(page, TRACK);
   /* Choosing a track writes a plan at once, under the product's default name - a box or a track
      press is a person's work and it must not wait for a form. The form still opens, and what it
      does now is a RENAME: the row on the account takes the name the student types. This assertion
@@ -71,7 +76,7 @@ test('a plan made from the track menu is named by the student, not by its track'
   await expect.poll(async () => (await account()).map((r) => r.name).join('|'), { timeout: 30000 }).toBe('Cloud Foundations');
   const rows = await account();
   expect(rows[0].name).not.toBe(rows[0].track);
-  expect(rows[0].track).toBe(tracks[0]);
+  expect(rows[0].track).toBe(TRACK);
   /* and the name is what the picker shows */
   await expect.poll(async () => page.locator('#hyt-roadmap-pick-list [role="option"]').evaluateAll((els: Element[]) =>
     (els as HTMLOptionElement[]).map((o) => o.textContent || '').join('|')), { timeout: 20000 }).toContain('Cloud Foundations');
