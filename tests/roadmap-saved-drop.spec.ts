@@ -90,6 +90,14 @@ test(`[${LANE}] two saved courses dragged to the same point both land, and the a
   expect(pa && pb).toBeTruthy();
   const apart = Math.abs(pa.x - pb.x) >= 180 || Math.abs(pa.y - pb.y) >= 110;
   expect(apart, `the second box is clear of the first: ${JSON.stringify([pa, pb])}`).toBe(true);
+  /* the frame that proves it: the drawer closed (it closes itself on a drop, and the second course
+     reopened it), scrolled to the boxes that landed */
+  if (!(await page.locator('#hyt-rail').isHidden())) await page.locator('#hyt-rail-close').click();
+  await page.evaluate(() => {
+    const el = document.querySelector('#hyt-graph .hyt-cv') as HTMLElement | null;
+    if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 100);
+  });
+  await page.waitForTimeout(400);
   await page.screenshot({ path: shot('saved-dropped.png'), fullPage: false });
 });
 
