@@ -77,13 +77,19 @@ test.after(async () => {
 
 test('a person found in search can be followed with the id the row carries', async () => {
   const viewer = await register(address('search-viewer'), 'Search Viewer');
-  const person = await register(address('search-person'), 'Mariam Adel');
+  /* The name carries the run's own suffix on purpose: a lite boot seeds a demo seat called
+     "Mariam Adel" (backend/lite/routes.js, DEMO_ACCOUNTS), so a search for that name answers two
+     people and a `.find` on the name picks whichever sorted first - a different account with a
+     different uuid, which is exactly the confusion this test is meant to rule out rather than
+     reproduce. */
+  const personName = 'Mariam Adel ' + RUN;
+  const person = await register(address('search-person'), personName);
   const uuid = person.id;
   assert.ok(uuid && String(uuid) !== String(person.numericId), 'a registered account carries a uuid of its own');
 
-  const found = await call('GET', '/people?q=Mariam', { token: viewer.token });
+  const found = await call('GET', `/people?q=${encodeURIComponent(personName)}`, { token: viewer.token });
   assert.equal(found.status, 200);
-  const row = found.body.people.find((p) => p.name === 'Mariam Adel');
+  const row = found.body.people.find((p) => p.name === personName);
   assert.ok(row, `the search did not answer the person: ${JSON.stringify(found.body)}`);
   assert.equal(String(row.id), String(uuid), 'the row carries the account uuid, which is what the follow route keys on');
 
