@@ -947,6 +947,24 @@
          here, whatever the flag says. A plan with nothing on it still starts fresh. */
       var boxesOnBoard = !!(R && R.state && Array.isArray(R.state.ids) && R.state.ids.length);
       if ((namingExisting || boxesOnBoard) && R && typeof R.namePlan === 'function') {
+        /* An empty field is not a dead end. The plan on the board already carries a name - the one
+           the writer gave it when the track was chosen - so pressing Create with nothing typed keeps
+           that name and closes the form, instead of answering "give the project a name first" over a
+           plan that has one. Measured 25 December on a fresh board after choosing a track: the
+           account held "My first roadmap" and the page asked for a name. A plan with no name yet
+           still gets the refusal below, because there is nothing to keep. */
+        if (!name) {
+          var kept = (typeof R.projectName === 'function' ? String(R.projectName() || '').trim() : '')
+            || String((R.state && R.state.folderName) || '').trim();
+          if (kept) {
+            announceOnce('Kept the name "' + kept + '". It is on your account.');
+            namingExisting = false;
+            closeForm();
+            if (nameInput) nameInput.value = '';
+            if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
+            return;
+          }
+        }
         var named = R.namePlan(name);
         if (!named || !named.ok) { announceOnce('Give the project a name first.'); return; }
         namingExisting = false;
