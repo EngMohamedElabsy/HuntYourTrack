@@ -234,13 +234,6 @@
   "family": "agriculture",
   "layer": 4,
   "layerName": "Economics and policy",
-  "node": "Farm economics",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "agriculture",
-  "layer": 4,
-  "layerName": "Economics and policy",
   "node": "Markets and trade",
   "why": "the catalogue holds no course for this step"
  },
@@ -333,13 +326,6 @@
   "layer": 4,
   "layerName": "Infrastructure",
   "node": "Transport",
-  "why": "the catalogue holds no course for this step"
- },
- {
-  "family": "civil-engineering",
-  "layer": 5,
-  "layerName": "Practise civil engineering",
-  "node": "Design project",
   "why": "the catalogue holds no course for this step"
  },
  {

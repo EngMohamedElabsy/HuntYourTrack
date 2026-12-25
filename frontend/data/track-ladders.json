@@ -243,13 +243,6 @@
     "family": "agriculture",
     "layer": 4,
     "layerName": "Economics and policy",
-    "node": "Farm economics",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "agriculture",
-    "layer": 4,
-    "layerName": "Economics and policy",
     "node": "Markets and trade",
     "why": "the catalogue holds no course for this step"
    },
@@ -342,13 +335,6 @@
     "layer": 4,
     "layerName": "Infrastructure",
     "node": "Transport",
-    "why": "the catalogue holds no course for this step"
-   },
-   {
-    "family": "civil-engineering",
-    "layer": 5,
-    "layerName": "Practise civil engineering",
-    "node": "Design project",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -12712,8 +12698,30 @@
        "rural"
       ]
      },
-     "nodes": [],
-     "steps": []
+     "nodes": [
+      {
+       "name": "Farm economics",
+       "match": [
+        "economic",
+        "farm management",
+        "cost"
+       ],
+       "courses": [
+        "coursera-QsvQ7GGwEeWPRw7SkrQ7NQ"
+       ]
+      }
+     ],
+     "steps": [
+      {
+       "course": "coursera-QsvQ7GGwEeWPRw7SkrQ7NQ",
+       "title": "Agriculture, Economics and Nature",
+       "provider": "University of Western Australia",
+       "free": false
+      }
+     ],
+     "drawsOn": [
+      "fintech"
+     ]
     }
    ],
    "chain": [
@@ -13672,8 +13680,30 @@
        "climate"
       ]
      },
-     "nodes": [],
-     "steps": []
+     "nodes": [
+      {
+       "name": "Design project",
+       "match": [
+        "project",
+        "capstone",
+        "design project"
+       ],
+       "courses": [
+        "coursera-OmP4nwi9EeajCxI_63r-IQ"
+       ]
+      }
+     ],
+     "steps": [
+      {
+       "course": "coursera-OmP4nwi9EeajCxI_63r-IQ",
+       "title": "Construction Project Management",
+       "provider": "Columbia University",
+       "free": false
+      }
+     ],
+     "drawsOn": [
+      "business"
+     ]
     }
    ],
    "chain": [

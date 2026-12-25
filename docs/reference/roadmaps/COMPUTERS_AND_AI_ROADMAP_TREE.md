@@ -12,7 +12,7 @@ resolve, so nothing on this page is a course that does not exist.
 The path is HuntYourTrack's own recommendation. It is not a requirement or a stated
 prerequisite of any provider or university, and it is not drawn from a provider syllabus.
 
-31 families · 152 layers · 405 steps · 722 courses
+31 families · 152 layers · 407 steps · 724 courses
 
 | # | Family | Layers | Steps | Courses | Where a step has no course |
 |---|---|---|---|---|---|
@@ -43,10 +43,10 @@ prerequisite of any provider or university, and it is not drawn from a provider 
 | 25 | Electrical Engineering | 5 | 13 | 13 | 2 named below |
 | 26 | Medicine and Clinical Care | 5 | 15 | 24 | — |
 | 27 | Entrepreneurship | 5 | 14 | 24 | 1 named below |
-| 28 | Agriculture and Food Systems | 4 | 3 | 3 | 9 named below |
+| 28 | Agriculture and Food Systems | 4 | 4 | 4 | 8 named below |
 | 29 | English and Communication | 5 | 15 | 30 | — |
 | 30 | Sustainable Agriculture | 4 | 8 | 8 | 4 named below |
-| 31 | Civil Engineering | 5 | 4 | 4 | 11 named below |
+| 31 | Civil Engineering | 5 | 5 | 5 | 10 named below |
 
 ## 1. General Studies
 
@@ -1536,7 +1536,7 @@ Costs, prices and the rules.
 
 | Step | Courses |
 |---|---|
-| **Farm economics** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Farm economics** | Agriculture, Economics and Nature — University of Western Australia `coursera-QsvQ7GGwEeWPRw7SkrQ7NQ` |
 | **Markets and trade** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 | **Policy and extension** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
@@ -1688,13 +1688,13 @@ A project with safety, cost and the environment around it.
 
 | Step | Courses |
 |---|---|
-| **Design project** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Design project** | Construction Project Management — Columbia University `coursera-OmP4nwi9EeajCxI_63r-IQ` |
 | **Safety and standards** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 | **Sustainability** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## Where the catalogue has nothing
 
-51 steps across 14 families have no honest course in the catalogue.
+49 steps across 14 families have no honest course in the catalogue.
 The ladder says so instead of filling the step with a course that is not about it.
 
 | Family | Layer | Step |
@@ -1732,7 +1732,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | agriculture | 2. Farming practice | Pest and disease |
 | agriculture | 3. Sustainability | Agroforestry |
 | agriculture | 3. Sustainability | Food systems |
-| agriculture | 4. Economics and policy | Farm economics |
 | agriculture | 4. Economics and policy | Markets and trade |
 | agriculture | 4. Economics and policy | Policy and extension |
 | sustainable-agriculture | 2. Sustainable practice | Agroforestry and biodiversity |
@@ -1747,7 +1746,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | civil-engineering | 3. Construction | Methods and equipment |
 | civil-engineering | 3. Construction | Cost and contracts |
 | civil-engineering | 4. Infrastructure | Transport |
-| civil-engineering | 5. Practise civil engineering | Design project |
 | civil-engineering | 5. Practise civil engineering | Safety and standards |
 | civil-engineering | 5. Practise civil engineering | Sustainability |
 
