@@ -273,10 +273,18 @@ const DESCRIPTIONS_FLOOR = { shards: 256, entries: Number(dataFloor.counts.descr
 /* The reader and the rule both live in scripts/lib/merge-floor.js, because this file and
  * scripts/ci/verify-data-counts.js have to subtract the same number or one of them calls a merge a
  * collapse. See that file for why the bound is the merge count itself. */
-const { readMergeReport } = require('../lib/merge-floor');
+const { readMergeReport, readFoldDeclaration } = require('../lib/merge-floor');
 const { pendingRemovalIds, droppedIds, catalogueGeneration } = require('../ci/shipped-course-count');
 
 const MERGE = readMergeReport(process.argv.slice(2));
+/* The second declared reason the database holds fewer catalogue rows than the floor: the fold.
+ * backend/seed/seed.js writes one row for two ids that are one course, and the pass that folded
+ * them declares the ids in database/registry/catalogue-duplicates-folded.json. scripts/ci/data-floor.js
+ * has read that document through --dedupe-file since 822ec22405; the export did not, so a correctly
+ * folded database came out 1,944 rows short and this file called it a collapse. The reader and the
+ * bound live in scripts/lib/merge-floor.js, with the merge's, so the gate and the export subtract
+ * the same numbers. */
+const FOLD = readFoldDeclaration(process.argv.slice(2));
 
 /* The removal list is the second recorded reason the database holds fewer rows than the floor, and
  * it is not a merge: nothing was merged, and no number in the floor file moves for it.
@@ -361,8 +369,12 @@ function treeFloors() {
   return { entries: FLOORS, descriptions: DESCRIPTIONS_FLOOR, pending: pendingNow() };
 }
 
-function floorFailures(built, names, merge = MERGE, floors = treeFloors()) {
+function floorFailures(built, names, merge = MERGE, floors = treeFloors(), fold = FOLD) {
   const pending = floors.pending || { courses: 0, descriptions: 0 };
+  /* The fold is a catalogue fact: only the counts a merge may reduce are held to it, the same set
+     scripts/lib/merge-floor.js uses, so a fold can never excuse a missing internship or country. */
+  const { MERGE_REDUCIBLE } = require('../lib/merge-floor');
+  const foldedFor = (name) => (MERGE_REDUCIBLE.has(name) ? Math.max(0, Number((fold && fold.folded) || 0)) : 0);
   const covered = new Set(floors.entries.map((entry) => entry.name));
   const out = [];
   const reduced = [];
@@ -387,20 +399,23 @@ function floorFailures(built, names, merge = MERGE, floors = treeFloors()) {
     /* The floor the database is held to is the recorded floor less the rows the removal list names
      * that the shipped catalogue still carries: the seed filters them, so the database holds one
      * fewer for each and counting them against it would call a recorded removal a collapse. */
+    const folded = foldedFor(entry.name);
     const pendingRows = entry.pending ? pending.courses : 0;
     const recorded = entry.floor - pendingRows;
     const floorWords = pendingRows > 0
       ? `${entry.floor} less the ${pendingRows} row(s) the removal list names that the shipped catalogue still holds (${recorded})`
       : `${entry.floor}`;
     if (!(rows >= recorded)) {
-      const used = recorded - merge.merged;
-      if (merge.merged > 0 && rows >= used) {
-        // a merge explains the fall, so the floor that applies is the floor less the merge count
-        reduced.push(`${entry.name}: ${rows} row(s), at the floor of ${floorWords} less the ${merge.merged} row(s) the merge pass removed (${used})`);
+      /* A merge and a fold are both declared removals, and both are subtracted here or neither is:
+       * one number, one sentence, so a reader is not told half the arithmetic. */
+      const declared = merge.merged + folded;
+      const used = recorded - declared;
+      if (declared > 0 && rows >= used) {
+        reduced.push(`${entry.name}: ${rows} row(s), at the floor of ${floorWords} less the ${declared} row(s) declared removed (${merge.merged} merged, ${folded} folded) (${used})`);
       } else {
-        const why = merge.merged > 0
-          ? `below the floor of ${floorWords} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
-          : `below the floor of ${floorWords}, and the merge report does not explain the difference (${merge.said})`;
+        const why = declared > 0
+          ? `below the floor of ${floorWords} less the ${declared} row(s) declared removed (${used}), and neither the merge report nor the fold declaration explains the difference`
+          : `below the floor of ${floorWords}, and neither the merge report (${merge.said}) nor the fold declaration (${fold.said}) explains the difference`;
         out.push(`${entry.name}: the database holds ${rows} row(s), ${why}`);
       }
     } else if (pendingRows > 0 && rows < entry.floor) {
@@ -430,13 +445,15 @@ function floorFailures(built, names, merge = MERGE, floors = treeFloors()) {
       const descriptionFloor = pending.descriptions > 0
         ? `${floors.descriptions.entries} less the ${pending.descriptions} entry(ies) the removal list names that the shipped shards still hold (${recordedEntries})`
         : `${floors.descriptions.entries}`;
-      const used = recordedEntries - merge.merged;
-      if (merge.merged > 0 && entries >= used) {
-        reduced.push(`descriptions: ${entries} entry(ies), at the floor of ${descriptionFloor} less the ${merge.merged} row(s) the merge pass removed (${used})`);
+      const folded = foldedFor('descriptions');
+      const declaredEntries = merge.merged + folded;
+      const used = recordedEntries - declaredEntries;
+      if (declaredEntries > 0 && entries >= used) {
+        reduced.push(`descriptions: ${entries} entry(ies), at the floor of ${descriptionFloor} less the ${declaredEntries} row(s) declared removed (${merge.merged} merged, ${folded} folded) (${used})`);
       } else {
-        const why = merge.merged > 0
-          ? `below the floor of ${descriptionFloor} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
-          : `below the floor of ${descriptionFloor}, and the merge report does not explain the difference (${merge.said})`;
+        const why = declaredEntries > 0
+          ? `below the floor of ${descriptionFloor} less the ${declaredEntries} row(s) declared removed (${used}), and neither the merge report nor the fold declaration explains the difference`
+          : `below the floor of ${descriptionFloor}, and neither the merge report (${merge.said}) nor the fold declaration (${fold.said}) explains the difference`;
         out.push(`descriptions: ${entries} entry(ies) across the shards, ${why}`);
       }
     }
