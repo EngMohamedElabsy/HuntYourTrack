@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
+import { chooseTrack } from './support/track-pick';
 
 /* The plan picker is a combobox, not a <select>: #hyt-roadmap-pick is an <input role="combobox">
  * and the plans live in #hyt-roadmap-pick-list as [role="option"] rows. A query for
@@ -15,6 +16,10 @@ import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 
 const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
+/* The track these cases are about: one that carries an authored ladder, because the board they read
+   is the ladder's boxes. Named, and picked by keystroke - the menu-order fallback that used to be
+   here (tracks[1] || tracks[0]) was whatever the catalogue offered that day. */
+const TRACK = 'agriculture';
 test.setTimeout(180_000);
 
 async function student(page: any) {
@@ -41,10 +46,7 @@ async function planWithBoxes(page: any) {
      the control to be merely enabled */
   await expect.poll(async () => sel.locator('option').evaluateAll((els: Element[]) =>
     (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean).length), { timeout: 30000 }).toBeGreaterThan(1);
-  const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
-    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
-  const withLadder = tracks.indexOf('agriculture') >= 0 ? 'agriculture' : tracks[1] || tracks[0];
-  await sel.selectOption(withLadder);
+  await chooseTrack(page, TRACK);
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
   await page.fill('#hyt-project-name', 'Join me');
   await page.getByRole('button', { name: /^Create$/ }).first().click();
@@ -143,9 +145,7 @@ test('at 375 the own-box form opens on the layer the reader was last in', async 
   await expect(sel).toBeEnabled({ timeout: 30000 });
   await expect.poll(async () => sel.locator('option').evaluateAll((els: Element[]) =>
     (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean).length), { timeout: 30000 }).toBeGreaterThan(1);
-  const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
-    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
-  await sel.selectOption(tracks.indexOf('agriculture') >= 0 ? 'agriculture' : tracks[1]);
+  await chooseTrack(page, TRACK);
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
   await page.fill('#hyt-project-name', 'Layer three');
   await page.getByRole('button', { name: /^Create$/ }).first().click();
