@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
+import { addCoursesBySearch } from './support/course-pick';
 import { announceOrigin } from './support/origin';
 
 /* The whole way a roadmap comes to exist, driven the way a person does it.
@@ -59,11 +60,14 @@ test(`[${LANE}] a course added through the search box is a box, and it survives 
   await page.goto(SITE + '/pages/roadmap.html');
   await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
   await page.locator('#hyt-rm-q').click();
-  await page.locator('#hyt-rm-q').type('python', { delay: 30 });
-  const hits = page.locator('#hyt-rm-results .hyt-rm-hit');
-  await expect(hits.first()).toBeVisible({ timeout: 25000 });
-  await hits.first().click();
-  await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 20000 });
+  /* The search box is the surface this case is about, so the box stays; what changes is that the
+     record is named. It used to type 'python' and take the first hit, which made the case a claim
+     about the catalogue answering 'python' - a term it stops answering leaves the case red on data
+     that got smaller. The ids clicked come back, and the box on the board is checked against them. */
+  const added = await addCoursesBySearch(page, 1, {
+    afterEach: async () => { await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 20000 }); },
+  });
+  expect(added.length, 'the search box found no course at all - the catalogue offered nothing to add').toBe(1);
   /* A plan with no name and no track is not written - the page asks for the name in its own form
      rather than inventing one, and the plan reaches the account once it has both. */
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
