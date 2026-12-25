@@ -1386,6 +1386,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }).then(function (res) { return res.ok ? res.json() : null; }).then(function (body) {
       var project = body && body.project ? body.project : null;
       if (!project) return false;
+      /* WHAT THE PAGE IS ON, BEFORE THIS ANSWER REPLACES IT. The track a person has just chosen is
+         theirs, and an open of the project they are already on must not put the row's older track
+         back over it: measured under load, the track was chosen while the boot's open was out, the
+         answer carried the row's empty track, and the project kept "" while the page showed the
+         track it had been given. The revision check below cannot see this one - the open was issued
+         after the choice, so its revision is current and its answer is "newer" by that test. */
+      var wasPid = String(state.projectId || '');
+      var wasTrack = String(state.track || '');
       var incoming = adopt(project.roadmap, blank());
       rememberRecordedWidth(incoming);
       /* THE PERSON WROTE WHILE THIS WAS OUT. Their box belongs to the plan they were in, and putting
@@ -1398,6 +1406,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       incoming.projectId = String(project.projectId);
       incoming.track = project.track || incoming.track || '';
+      /* the same project, and the page already knows the track it was given: that is newer news */
+      if (wasTrack && wasPid && wasPid === String(project.projectId)) incoming.track = wasTrack;
       incoming.folderName = String(project.name || incoming.folderName || '').slice(0, 80);
       incoming.layout = state.layout;
       rememberTrack(state.track);
