@@ -2185,7 +2185,10 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
    measured 1253x147 at 129,478 with the selector above and the filter still in place. The filter is
    what gives the card its glass; in full screen the card IS the full-screen surface, so it is turned
    off for exactly as long as the table is filling the window. */
-@media (max-width: 899px) {
+/* The dock's own breakpoint, not a number that happens to work: dock.css turns the rail into the
+   phone bar at 960px, so the reserved width goes away at the same 960px the rail does. Two numbers
+   for one behaviour is how they drift apart later. */
+@media (max-width: 960px) {
   .hyt-table-full .hyt-table-full-target { left: 0; }
 }
 
