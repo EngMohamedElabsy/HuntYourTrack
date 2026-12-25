@@ -193,8 +193,11 @@
     var btn = document.getElementById(cfg.button);
     var summary = document.getElementById(cfg.summary);
     if (!btn || !STATE) return;
-    var ids = cfg.of(STATE).filter(function (r) { return r.probe; }).map(function (r) { return r.id; });
-    if (!ids.length) { if (summary) summary.textContent = 'No row in this table has an endpoint to ask.'; return; }
+    /* Every row is asked, including the ones with nothing to ask: the answer for those is the
+       sentence that says why there is no check, which belongs in the column rather than a blank
+       that reads as "not tried yet". */
+    var ids = cfg.of(STATE).map(function (r) { return r.id; });
+    if (!ids.length) { if (summary) summary.textContent = 'This table has no row to ask.'; return; }
     btn.disabled = true;
     var was = btn.textContent;
     btn.textContent = 'Asking ' + ids.length + ' source' + (ids.length === 1 ? '' : 's') + '…';
@@ -219,14 +222,20 @@
       .then(function () { btn.disabled = false; btn.textContent = was; });
   }
 
-  function wire(key) {
-    var btn = document.getElementById(TABLES[key].button);
-    if (btn) btn.addEventListener('click', function () { checkAll(key); });
+  /* The console copies a page's action row into its bar and hides the original, so a listener on the
+     button itself would sit on the copy nobody can see. The attribute survives the copy, so the click
+     is caught on the document and the row it belongs to is read off it. */
+  function wire() {
+    document.addEventListener('click', function (event) {
+      var btn = event.target && event.target.closest ? event.target.closest('[data-src-check]') : null;
+      if (!btn) return;
+      event.preventDefault();
+      checkAll(btn.getAttribute('data-src-check'));
+    });
   }
 
   if (!document.getElementById(TABLES.routes.root) && !document.getElementById(TABLES.pages.root)) return;
-  wire('routes');
-  wire('pages');
+  wire();
   load();
   /* The console repaints a section when it is opened; the tables keep what they read, and a row
      whose section has just been drawn is redrawn from that same answer rather than re-asked. */

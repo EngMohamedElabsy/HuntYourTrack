@@ -778,7 +778,17 @@
                    the console already uses for a verdict, and every state is a word as well as a
                    colour, so it survives a monochrome screen. No red paragraph anywhere: the word
                    carries the colour, the sentence under it says what came back. */
-                .hyt-src-table{min-width:900px}
+                .hyt-src-table{min-width:900px;table-layout:fixed}
+                /* The console's tables do not wrap their cells; these two carry sentences, so the
+                   check column wraps and keeps its own width instead of pushing the row off the edge. */
+                .hyt-src-table th,.hyt-src-table td{white-space:normal;word-break:break-word}
+                .hyt-src-table col.hyt-src-c-company{width:19%}
+                .hyt-src-table col.hyt-src-c-route{width:14%}
+                .hyt-src-table col.hyt-src-c-connector{width:15%}
+                .hyt-src-table col.hyt-src-c-ran{width:15%}
+                .hyt-src-table col.hyt-src-c-hold{width:12%}
+                .hyt-src-table col.hyt-src-c-state{width:9%}
+                .hyt-src-table col.hyt-src-c-check{width:16%}
                 .hyt-src-table td{vertical-align:top}
                 .hyt-src-name{font-weight:600}
                 .hyt-src-muted{font-size:.78rem;color:var(--color-muted-foreground);line-height:1.35}
@@ -798,7 +808,7 @@
                 .hyt-page-actions{display:flex;gap:.5rem;flex-wrap:wrap}
             </style>
             <div class="hyt-page-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="hyt-src-routes-check">Check every route</button>
+                <button type="button" class="btn btn-primary btn-sm" id="hyt-src-routes-check" data-src-check="routes">Check every route</button>
             </div>
             <p class="hyt-src-summary" id="hyt-src-routes-summary" aria-live="polite">Reading the inventory&hellip;</p>
             <div class="panel-card hyt-cat-panel">
@@ -808,6 +818,7 @@
                 </div>
                 <div class="table-responsive hyt-src-wrap">
                     <table class="hyt-table hyt-src-table" id="hyt-src-routes-table">
+                        <colgroup><col class="hyt-src-c-company"><col class="hyt-src-c-route"><col class="hyt-src-c-connector"><col class="hyt-src-c-ran"><col class="hyt-src-c-hold"><col class="hyt-src-c-state"><col class="hyt-src-c-check"></colgroup>
                         <thead><tr><th>Company</th><th>Route</th><th>Connector</th><th>Last ran</th><th>What we hold</th><th>State</th><th>Last check</th></tr></thead>
                         <tbody id="hyt-src-routes-rows"><tr><td colspan="7" class="hyt-cat-empty">Reading the inventory&hellip;</td></tr></tbody>
                     </table>
@@ -819,7 +830,7 @@
              and a check that the site answers. -->
         <section class="hyt-ws-section" data-ws-section="scraping" id="hyt-src-pages">
             <div class="hyt-page-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="hyt-src-pages-check">Check every site</button>
+                <button type="button" class="btn btn-primary btn-sm" id="hyt-src-pages-check" data-src-check="pages">Check every site</button>
             </div>
             <p class="hyt-src-summary" id="hyt-src-pages-summary" aria-live="polite">Reading the inventory&hellip;</p>
             <div class="panel-card hyt-cat-panel">
@@ -829,6 +840,7 @@
                 </div>
                 <div class="table-responsive hyt-src-wrap">
                     <table class="hyt-table hyt-src-table" id="hyt-src-pages-table">
+                        <colgroup><col style="width:26%"><col style="width:26%"><col style="width:22%"><col style="width:26%"></colgroup>
                         <thead><tr><th>Source</th><th>What we read</th><th>Last ran</th><th>Last check</th></tr></thead>
                         <tbody id="hyt-src-pages-rows"><tr><td colspan="4" class="hyt-cat-empty">Reading the inventory&hellip;</td></tr></tbody>
                     </table>
