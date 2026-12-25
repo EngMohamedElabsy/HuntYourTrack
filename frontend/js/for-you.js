@@ -2833,7 +2833,7 @@
         var ratedInPool = pool.filter(function (m) { return Number(m.record.rating) >= 4.5; });
         var reviewsInPool = ratedInPool.reduce(function (n, m) { return n + (Number(m.record.reviewsCount) || 0); }, 0);
         var note = wl.querySelector('.hyt-fy-wellrated-note');
-        if (note) note.textContent = '4.5+ \u00b7 ' + fmtN(reviewsInPool) + ' reviews';
+        if (note) note.textContent = 'rated 4.5+ from ' + fmtN(reviewsInPool) + ' reviews';
         wl.hidden = !ratedInPool.length;
       }
     } catch (e) {}
