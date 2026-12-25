@@ -9,10 +9,59 @@
   "steps": "Every course a node names is a row in frontend/data/courses-catalog.json. scripts/ci/verify-track-ladders.js fails the build if one does not resolve.",
   "gaps": [
    {
+    "family": "health",
+    "layer": 1,
+    "layerName": "The body",
+    "node": "Anatomy",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "web",
+    "layer": 1,
+    "layerName": "The page",
+    "node": "HTML",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
     "family": "web",
     "layer": 1,
     "layerName": "The page",
     "node": "Accessibility and the browser",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "web",
+    "layer": 3,
+    "layerName": "A framework",
+    "node": "Vue or Angular",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "web",
+    "layer": 4,
+    "layerName": "The server",
+    "node": "APIs and auth",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "mobile",
+    "layer": 1,
+    "layerName": "Programming before platforms",
+    "node": "Programming basics",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "mobile",
+    "layer": 2,
+    "layerName": "Build a screen",
+    "node": "SwiftUI and iOS",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "mobile",
+    "layer": 2,
+    "layerName": "Build a screen",
+    "node": "Cross-platform UI",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -37,6 +86,20 @@
     "why": "the catalogue holds no course for this step"
    },
    {
+    "family": "mobile",
+    "layer": 4,
+    "layerName": "Quality",
+    "node": "Accessibility",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "design-practice",
+    "layer": 2,
+    "layerName": "Visual craft",
+    "node": "Drawing and composition",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
     "family": "design-practice",
     "layer": 2,
     "layerName": "Visual craft",
@@ -44,10 +107,66 @@
     "why": "the catalogue holds no course for this step"
    },
    {
+    "family": "design-practice",
+    "layer": 2,
+    "layerName": "Visual craft",
+    "node": "Image and illustration",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "design-practice",
+    "layer": 3,
+    "layerName": "Make in a medium",
+    "node": "3D and Blender",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "design-practice",
+    "layer": 4,
+    "layerName": "Design at scale",
+    "node": "Interiors and exhibition",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "design-practice",
+    "layer": 5,
+    "layerName": "A body of work",
+    "node": "Documentation",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "engineering",
+    "layer": 1,
+    "layerName": "Foundations",
+    "node": "Mathematics and physics",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "engineering",
+    "layer": 2,
+    "layerName": "Design and drawing",
+    "node": "CAD and modelling",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
     "family": "global-languages",
     "layer": 5,
     "layerName": "Culture and proof",
     "node": "Translation and interpreting",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "humanities",
+    "layer": 3,
+    "layerName": "Philosophy and ethics",
+    "node": "Logic and argument",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "corporate-law",
+    "layer": 5,
+    "layerName": "Rights and the international picture",
+    "node": "Human rights",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -82,6 +201,13 @@
     "family": "agriculture",
     "layer": 1,
     "layerName": "Soil, plants and climate",
+    "node": "Plant and crop science",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "agriculture",
+    "layer": 1,
+    "layerName": "Soil, plants and climate",
     "node": "Climate and water",
     "why": "the catalogue holds no course for this step"
    },
@@ -104,6 +230,20 @@
     "layer": 3,
     "layerName": "Sustainability",
     "node": "Agroforestry",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "agriculture",
+    "layer": 3,
+    "layerName": "Sustainability",
+    "node": "Food systems",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "agriculture",
+    "layer": 4,
+    "layerName": "Economics and policy",
+    "node": "Farm economics",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -157,6 +297,13 @@
    },
    {
     "family": "civil-engineering",
+    "layer": 1,
+    "layerName": "Mechanics and materials",
+    "node": "Mathematics and physics",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "civil-engineering",
     "layer": 2,
     "layerName": "Structures",
     "node": "Loads and analysis",
@@ -171,9 +318,37 @@
    },
    {
     "family": "civil-engineering",
+    "layer": 3,
+    "layerName": "Construction",
+    "node": "Construction management",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "civil-engineering",
+    "layer": 3,
+    "layerName": "Construction",
+    "node": "Methods and equipment",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "civil-engineering",
+    "layer": 3,
+    "layerName": "Construction",
+    "node": "Cost and contracts",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "civil-engineering",
     "layer": 4,
     "layerName": "Infrastructure",
     "node": "Transport",
+    "why": "the catalogue holds no course for this step"
+   },
+   {
+    "family": "civil-engineering",
+    "layer": 5,
+    "layerName": "Practise civil engineering",
+    "node": "Design project",
     "why": "the catalogue holds no course for this step"
    },
    {
@@ -239,7 +414,7 @@
        ],
        "courses": [
         "coursera-cVZVZO9jEfGctBL_wip0Ew",
-        "course-deep-teaching-solutions-26f4f9"
+        "coursera-H9ijwcbvEfCdRxI8njT0XQ"
        ]
       },
       {
@@ -250,7 +425,7 @@
        ],
        "courses": [
         "course-massachusetts-institute--1d4b9a",
-        "course-university-of-pennsylvan-c9515c"
+        "course-catholic-university-of-m-93c09a"
        ]
       }
      ],
@@ -274,9 +449,9 @@
        "free": false
       },
       {
-       "course": "course-deep-teaching-solutions-26f4f9",
-       "title": "Critical Thinking & Logic: Real-World Skills",
-       "provider": "Deep Teaching Solutions",
+       "course": "coursera-H9ijwcbvEfCdRxI8njT0XQ",
+       "title": "Critical Thinking for Decision Making",
+       "provider": "Creo Incubator",
        "free": false
       },
       {
@@ -286,9 +461,9 @@
        "free": true
       },
       {
-       "course": "course-university-of-pennsylvan-c9515c",
-       "title": "Computational Thinking for Problem Solving",
-       "provider": "University of Pennsylvania",
+       "course": "course-catholic-university-of-m-93c09a",
+       "title": "Consulting Approach to Problem Solving – UCM",
+       "provider": "Catholic University of Mozambique",
        "free": false
       }
      ]
@@ -343,8 +518,8 @@
         "communication"
        ],
        "courses": [
-        "course-university-of-pennsylvan-017bee",
-        "coursera-ZCmnLCwWEfGT9Qr_3Ae42Q"
+        "coursera-ZCmnLCwWEfGT9Qr_3Ae42Q",
+        "coursera-Jejq_DONEe2tpQ5y4J14fw"
        ]
       }
      ],
@@ -374,15 +549,15 @@
        "free": true
       },
       {
-       "course": "course-university-of-pennsylvan-017bee",
-       "title": "Creating a Team Culture of Continuous Learning",
-       "provider": "University of Pennsylvania",
-       "free": false
-      },
-      {
        "course": "coursera-ZCmnLCwWEfGT9Qr_3Ae42Q",
        "title": "Business Communication for Career Growth",
        "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-Jejq_DONEe2tpQ5y4J14fw",
+       "title": "Communication as a Technical Leader",
+       "provider": "University of Colorado Boulder",
        "free": false
       }
      ]
@@ -417,7 +592,7 @@
        ],
        "courses": [
         "coursera-9IJndtEOEfGgOg7_1h4IWw",
-        "course-coursera-22431f"
+        "course-africa-international-uni-b2a0e2"
        ]
       },
       {
@@ -441,7 +616,7 @@
        ],
        "courses": [
         "coursera-fDXd-b4ZEfCXDBKsCHYbwQ",
-        "course-university-of-california-362f50"
+        "coursera-40FkQCghEe-I1wr_7a5dgw"
        ]
       }
      ],
@@ -453,9 +628,9 @@
        "free": false
       },
       {
-       "course": "course-coursera-22431f",
-       "title": "Digital Literacy: Introduction to Using Computers",
-       "provider": "Coursera",
+       "course": "course-africa-international-uni-b2a0e2",
+       "title": "International Certification of Digital Literacy (ICDL)",
+       "provider": "Africa International University",
        "free": false
       },
       {
@@ -477,9 +652,9 @@
        "free": false
       },
       {
-       "course": "course-university-of-california-362f50",
-       "title": "Communication in Remote Work",
-       "provider": "University of California, Irvine",
+       "course": "coursera-40FkQCghEe-I1wr_7a5dgw",
+       "title": "Leading with Power Skills: Working with Personality Types",
+       "provider": "University of Maryland, College Park",
        "free": false
       }
      ],
@@ -512,7 +687,7 @@
        ],
        "courses": [
         "course-massachusetts-institute--2c6e5a",
-        "course-university-of-california-ba3195"
+        "coursera-faJf_fX1Ee6g9w7H2zB4Lw"
        ]
       },
       {
@@ -523,8 +698,7 @@
         "evidence"
        ],
        "courses": [
-        "course-coursera-55b6db",
-        "course-johns-hopkins-university-f1d964"
+        "coursera-oItbXfUOEfCkURJ26JwNHQ"
        ]
       },
       {
@@ -548,21 +722,15 @@
        "free": true
       },
       {
-       "course": "course-university-of-california-ba3195",
+       "course": "coursera-faJf_fX1Ee6g9w7H2zB4Lw",
        "title": "Academic Research Types and Methods",
        "provider": "University of California, Davis",
        "free": false
       },
       {
-       "course": "course-coursera-55b6db",
-       "title": "Audit Evidence & Document Control",
+       "course": "coursera-oItbXfUOEfCkURJ26JwNHQ",
+       "title": "Empathic AI Communication and Analysis",
        "provider": "Coursera",
-       "free": false
-      },
-      {
-       "course": "course-johns-hopkins-university-f1d964",
-       "title": "Pillar #3: Drug Effectiveness - Real-World Evidence",
-       "provider": "Johns Hopkins University",
        "free": false
       },
       {
@@ -616,7 +784,7 @@
        ],
        "courses": [
         "course-infosec-institute-22800b",
-        "course-university-of-california-83b232"
+        "coursera-Fle9Xzu7EeW6UhL5OnDMBQ"
        ]
       },
       {
@@ -627,8 +795,8 @@
         "capstone"
        ],
        "courses": [
-        "course-michigan-state-universit-37fd43",
-        "course-28digital-145fde"
+        "coursera-Itd64lRbEfGwUwr__lZG-w",
+        "course-university-of-sydney-074156"
        ]
       }
      ],
@@ -652,21 +820,21 @@
        "free": false
       },
       {
-       "course": "course-university-of-california-83b232",
-       "title": "Computational Social Science Capstone Project",
-       "provider": "University of California, Davis",
+       "course": "coursera-Fle9Xzu7EeW6UhL5OnDMBQ",
+       "title": "Conflict Management Project",
+       "provider": "University of California, Irvine",
        "free": false
       },
       {
-       "course": "course-michigan-state-universit-37fd43",
-       "title": "Capstone: Create your own professional journalistic portfolio",
-       "provider": "Michigan State University",
+       "course": "coursera-Itd64lRbEfGwUwr__lZG-w",
+       "title": "Presentation Skills for Beginners",
+       "provider": "Packt",
        "free": false
       },
       {
-       "course": "course-28digital-145fde",
-       "title": "Capstone Value Creation through Innovation",
-       "provider": "28DIGITAL",
+       "course": "course-university-of-sydney-074156",
+       "title": "Academic Skills for University Success: Capstone",
+       "provider": "University of Sydney",
        "free": false
       }
      ]
@@ -718,8 +886,8 @@
         "modern business"
        ],
        "courses": [
-        "course-corporate-finance-instit-42cd85",
-        "coursera-zPU_kmRfEe-e0g4kKcdYJQ"
+        "coursera-zPU_kmRfEe-e0g4kKcdYJQ",
+        "coursera-rDis-afYEeiRNw4jwPDDmA"
        ]
       },
       {
@@ -730,7 +898,7 @@
        ],
        "courses": [
         "coursera-Ak4dtIBiEfGVHwr_-s5Tdw",
-        "course-coursera-79db9f"
+        "coursera-uqV8ciJFEe-I1wr_7a5dgw"
        ]
       },
       {
@@ -748,15 +916,15 @@
      ],
      "steps": [
       {
-       "course": "course-corporate-finance-instit-42cd85",
-       "title": "Introduction to Business Valuation",
-       "provider": "Corporate Finance Institute",
-       "free": false
-      },
-      {
        "course": "coursera-zPU_kmRfEe-e0g4kKcdYJQ",
        "title": "Introduction to Business Analysis",
        "provider": "IBM",
+       "free": false
+      },
+      {
+       "course": "coursera-rDis-afYEeiRNw4jwPDDmA",
+       "title": "Introduction to Business Analytics: Communicating with Data",
+       "provider": "University of Illinois Urbana-Champaign",
        "free": false
       },
       {
@@ -766,7 +934,7 @@
        "free": false
       },
       {
-       "course": "course-coursera-79db9f",
+       "course": "coursera-uqV8ciJFEe-I1wr_7a5dgw",
        "title": "Business Strategy: Value Proposition Essentials",
        "provider": "Coursera",
        "free": false
@@ -820,7 +988,7 @@
        ],
        "courses": [
         "course-massachusetts-institute--9c9702",
-        "course-university-of-illinois-u-b2ced4"
+        "coursera-gWWiutmoEfCilA75SlTASQ"
        ]
       },
       {
@@ -831,8 +999,8 @@
         "financial management"
        ],
        "courses": [
-        "course-iese-business-school-c5d26a",
-        "course-macquarie-university-169cca"
+        "course-erasmus-university-rotte-6fb094",
+        "course-paragon-international-un-c05221"
        ]
       }
      ],
@@ -856,21 +1024,21 @@
        "free": true
       },
       {
-       "course": "course-university-of-illinois-u-b2ced4",
-       "title": "Managerial Accounting: Cost Behaviors, Systems, and Analysis",
-       "provider": "University of Illinois Urbana-Champaign",
+       "course": "coursera-gWWiutmoEfCilA75SlTASQ",
+       "title": "Analyze & Apply Cost Accounting Fundamentals",
+       "provider": "EDUCBA",
        "free": false
       },
       {
-       "course": "course-iese-business-school-c5d26a",
-       "title": "Corporate Finance Essentials",
-       "provider": "IESE Business School",
+       "course": "course-erasmus-university-rotte-6fb094",
+       "title": "Course MOOC Sustainable Corporate Finance",
+       "provider": "Erasmus University Rotterdam",
        "free": false
       },
       {
-       "course": "course-macquarie-university-169cca",
-       "title": "Corporate finance: Know your numbers 2",
-       "provider": "Macquarie University",
+       "course": "course-paragon-international-un-c05221",
+       "title": "Financial Management I",
+       "provider": "Paragon International University",
        "free": false
       }
      ]
@@ -926,7 +1094,7 @@
        ],
        "courses": [
         "coursera-VM4sk6EcEfGF_Q7DKi9yzw",
-        "course-o-p-jindal-global-univer-2c05a1"
+        "coursera-Svw7kKXDEeiuigqo2O4RrA"
        ]
       }
      ],
@@ -962,9 +1130,9 @@
        "free": false
       },
       {
-       "course": "course-o-p-jindal-global-univer-2c05a1",
-       "title": "Conflict Resolution, Negotiations and Crisis Management",
-       "provider": "O.P. Jindal Global University",
+       "course": "coursera-Svw7kKXDEeiuigqo2O4RrA",
+       "title": "Negotiation skills: Negotiate and resolve conflict",
+       "provider": "Macquarie University",
        "free": false
       }
      ],
@@ -996,7 +1164,7 @@
        ],
        "courses": [
         "course-massachusetts-institute--a8dd0c",
-        "coursera-uqV8ciJFEe-I1wr_7a5dgw"
+        "coursera-_Ah_FH-lEe2MDA4NmZ7FXQ"
        ]
       },
       {
@@ -1008,7 +1176,7 @@
         "process"
        ],
        "courses": [
-        "course-hrci-b37a02",
+        "coursera-2KsSlxHHEfGJVwr_09NUnQ",
         "coursera-dwUPa14hEeWhGRIiCxDaqw"
        ]
       },
@@ -1033,13 +1201,13 @@
        "free": true
       },
       {
-       "course": "coursera-uqV8ciJFEe-I1wr_7a5dgw",
-       "title": "Business Strategy: Value Proposition Essentials",
-       "provider": "Coursera",
+       "course": "coursera-_Ah_FH-lEe2MDA4NmZ7FXQ",
+       "title": "Agile Leadership and Data-Driven Strategy",
+       "provider": "University of Glasgow",
        "free": false
       },
       {
-       "course": "course-hrci-b37a02",
+       "course": "coursera-2KsSlxHHEfGJVwr_09NUnQ",
        "title": "Foundations of HR Operations",
        "provider": "HRCI",
        "free": false
@@ -1204,7 +1372,7 @@
        ],
        "courses": [
         "course-massachusetts-institute--3df8b8",
-        "course-university-of-leeds-12c09d"
+        "coursera-Djz8n7ROEe2GGAqyWdJs5Q"
        ]
       },
       {
@@ -1224,7 +1392,7 @@
         "java\\b"
        ],
        "courses": [
-        "course-microsoft-c723d0",
+        "coursera-9y4JG4yvEfC1HQ5qEZO1qw",
         "coursera-NvqXZeTXEfGfjA7__gzdJw"
        ]
       }
@@ -1237,7 +1405,7 @@
        "free": true
       },
       {
-       "course": "course-university-of-leeds-12c09d",
+       "course": "coursera-Djz8n7ROEe2GGAqyWdJs5Q",
        "title": "An Introduction to Programming using Python",
        "provider": "University of Leeds",
        "free": false
@@ -1255,7 +1423,7 @@
        "free": false
       },
       {
-       "course": "course-microsoft-c723d0",
+       "course": "coursera-9y4JG4yvEfC1HQ5qEZO1qw",
        "title": "C++ Programming Fundamentals",
        "provider": "Microsoft",
        "free": false
@@ -1312,8 +1480,8 @@
         "optimiz"
        ],
        "courses": [
-        "course-university-of-california-e43e28",
-        "course-massachusetts-institute--ead922"
+        "course-massachusetts-institute--ead922",
+        "coursera-F9U644l-EfCTCQ7va5w3pQ"
        ]
       }
      ],
@@ -1343,16 +1511,16 @@
        "free": false
       },
       {
-       "course": "course-university-of-california-e43e28",
-       "title": "Advanced Algorithms and Complexity",
-       "provider": "University of California, San Diego",
-       "free": false
-      },
-      {
        "course": "course-massachusetts-institute--ead922",
        "title": "Automata, Computability, and Complexity",
        "provider": "Massachusetts Institute of Technology",
        "free": true
+      },
+      {
+       "course": "coursera-F9U644l-EfCTCQ7va5w3pQ",
+       "title": "Algorithms and Complexity",
+       "provider": "University of London",
+       "free": false
       }
      ],
      "drawsOn": [
@@ -1491,8 +1659,8 @@
         "kanban"
        ],
        "courses": [
-        "course-university-of-colorado-s-3b27d1",
-        "coursera-JTNEg_LCEfGhdQ7_wAjrTQ"
+        "coursera-JTNEg_LCEfGhdQ7_wAjrTQ",
+        "coursera-KsqbpvCQEeuaOxJclk1ROQ"
        ]
       },
       {
@@ -1523,15 +1691,15 @@
        "free": false
       },
       {
-       "course": "course-university-of-colorado-s-3b27d1",
-       "title": "Agile Leadership: Introduction to Change",
-       "provider": "University of Colorado System",
-       "free": false
-      },
-      {
        "course": "coursera-JTNEg_LCEfGhdQ7_wAjrTQ",
        "title": "Agile Project Management Essentials",
        "provider": "Whizlabs",
+       "free": false
+      },
+      {
+       "course": "coursera-KsqbpvCQEeuaOxJclk1ROQ",
+       "title": "Introduction to Agile Development and Scrum",
+       "provider": "IBM",
        "free": false
       },
       {
@@ -1600,8 +1768,8 @@
         "project"
        ],
        "courses": [
-        "course-meta-c79e55",
-        "coursera-qnjhdI7-Ee6xzArT8MnIvQ"
+        "coursera-qnjhdI7-Ee6xzArT8MnIvQ",
+        "coursera-X-rCCAmgEeuICA5G5305fQ"
        ]
       }
      ],
@@ -1631,20 +1799,17 @@
        "free": false
       },
       {
-       "course": "course-meta-c79e55",
-       "title": "Back-End Developer Capstone",
-       "provider": "Meta",
-       "free": false
-      },
-      {
        "course": "coursera-qnjhdI7-Ee6xzArT8MnIvQ",
        "title": "JavaScript Full Stack Capstone Project",
        "provider": "IBM",
        "free": false
+      },
+      {
+       "course": "coursera-X-rCCAmgEeuICA5G5305fQ",
+       "title": "Application Programming Fundamentals",
+       "provider": "LearnQuest",
+       "free": false
       }
-     ],
-     "drawsOn": [
-      "web-development"
      ]
     }
    ],
@@ -1686,16 +1851,6 @@
      },
      "nodes": [
       {
-       "name": "Anatomy",
-       "match": [
-        "anatomy"
-       ],
-       "courses": [
-        "course-immersify-72c352",
-        "course-rice-university-eae485"
-       ]
-      },
-      {
        "name": "Physiology",
        "match": [
         "physiolog",
@@ -1721,18 +1876,6 @@
       }
      ],
      "steps": [
-      {
-       "course": "course-immersify-72c352",
-       "title": "Foundations of Human Anatomy and Physiology",
-       "provider": "Immersify",
-       "free": false
-      },
-      {
-       "course": "course-rice-university-eae485",
-       "title": "Anatomy & Physiology: Exchange and Energy",
-       "provider": "Rice University",
-       "free": false
-      },
       {
        "course": "coursera-5zjIsJq-EeW_wArffOXkOw",
        "title": "Vital Signs: Understanding What the Body Is Telling Us",
@@ -1784,7 +1927,7 @@
        ],
        "courses": [
         "course-massachusetts-institute--39f0bf",
-        "course-university-of-michigan-d839ec"
+        "coursera--rvqdeRJEfClPRLQcNlmyw"
        ]
       },
       {
@@ -1794,7 +1937,7 @@
        ],
        "courses": [
         "coursera--vwROeU9EemxcA6MYUxOhg",
-        "course-utrecht-university-bc6e79"
+        "course-harvard-university-b3bef0"
        ]
       },
       {
@@ -1805,8 +1948,8 @@
         "equity"
        ],
        "courses": [
-        "course-university-of-pennsylvan-3137a2",
-        "course-george-mason-university-8167cd"
+        "course-george-mason-university-8167cd",
+        "coursera-P2DL3y-pEe2rxxLf5KsrIw"
        ]
       }
      ],
@@ -1818,9 +1961,9 @@
        "free": true
       },
       {
-       "course": "course-university-of-michigan-d839ec",
-       "title": "Breastfeeding: Public Health Perspectives",
-       "provider": "University of Michigan",
+       "course": "coursera--rvqdeRJEfClPRLQcNlmyw",
+       "title": "GIS Fundamentals for Public Health Research",
+       "provider": "Icahn School of Medicine at Mount Sinai",
        "free": false
       },
       {
@@ -1830,21 +1973,21 @@
        "free": false
       },
       {
-       "course": "course-utrecht-university-bc6e79",
-       "title": "Clinical Epidemiology",
-       "provider": "Utrecht University",
-       "free": false
-      },
-      {
-       "course": "course-university-of-pennsylvan-3137a2",
-       "title": "Comparative Health Systems",
-       "provider": "University of Pennsylvania",
+       "course": "course-harvard-university-b3bef0",
+       "title": "Public Health in Epidemiology",
+       "provider": "Harvard University",
        "free": false
       },
       {
        "course": "course-george-mason-university-8167cd",
        "title": "Health Systems Management, MHA",
        "provider": "George Mason University",
+       "free": false
+      },
+      {
+       "course": "coursera-P2DL3y-pEe2rxxLf5KsrIw",
+       "title": "Advancing Health Equity: A Guide to Reducing Bias in Healthcare",
+       "provider": "University of Michigan",
        "free": false
       }
      ]
@@ -1877,7 +2020,7 @@
        ],
        "courses": [
         "course-massachusetts-institute--c819bc",
-        "course-university-of-minnesota-bc377e"
+        "coursera-dZf5DItZEfGQCAr_15449Q"
        ]
       },
       {
@@ -1914,9 +2057,9 @@
        "free": true
       },
       {
-       "course": "course-university-of-minnesota-bc377e",
-       "title": "Aromatherapy: Clinical Use of Essential Oils",
-       "provider": "University of Minnesota",
+       "course": "coursera-dZf5DItZEfGQCAr_15449Q",
+       "title": "AI-Driven Clinical Documentation",
+       "provider": "Microsoft",
        "free": false
       },
       {
@@ -1972,8 +2115,8 @@
         "anxiety"
        ],
        "courses": [
-        "course-american-council-on-exer-2060ca",
-        "edx-curtin-university-autism-and-mental-health"
+        "edx-curtin-university-autism-and-mental-health",
+        "coursera-ZOv33klgEfGWZw5xfE8yjQ"
        ]
       },
       {
@@ -1984,7 +2127,6 @@
         "behavior"
        ],
        "courses": [
-        "course-imperial-college-london-0ab150",
         "coursera-Tk_e46U_EeiIkg4uk05_oA"
        ]
       },
@@ -2004,21 +2146,15 @@
      ],
      "steps": [
       {
-       "course": "course-american-council-on-exer-2060ca",
-       "title": "A Holistic Approach to Mental Health",
-       "provider": "American Council on Exercise",
-       "free": false
-      },
-      {
        "course": "edx-curtin-university-autism-and-mental-health",
        "title": "Autism and Mental Health",
        "provider": "Curtin University",
        "free": false
       },
       {
-       "course": "course-imperial-college-london-0ab150",
-       "title": "Foundations of Public Health Practice: Behaviour & Behaviour Change",
-       "provider": "Imperial College London",
+       "course": "coursera-ZOv33klgEfGWZw5xfE8yjQ",
+       "title": "Mental Health Medicines Management for Nurses",
+       "provider": "Sage Publications",
        "free": false
       },
       {
@@ -2197,7 +2333,7 @@
        ],
        "courses": [
         "coursera-XiKGp-DYEeqx-gqteejjRw",
-        "course-educba-c39d9c"
+        "coursera-afGrduSzEfClPRLQcNlmyw"
        ]
       },
       {
@@ -2232,7 +2368,7 @@
        "free": false
       },
       {
-       "course": "course-educba-c39d9c",
+       "course": "coursera-afGrduSzEfClPRLQcNlmyw",
        "title": "Apply SPSS Fundamentals for Data Analysis",
        "provider": "EDUCBA",
        "free": false
@@ -2303,8 +2439,8 @@
         "dashboard"
        ],
        "courses": [
-        "course-simplilearn-cbba04",
-        "coursera-wqw4sT1hEeq9NgqbACiS5w"
+        "coursera-wqw4sT1hEeq9NgqbACiS5w",
+        "coursera-I8mIMYbZEe--oAr_y6Q6Xw"
        ]
       }
      ],
@@ -2334,15 +2470,15 @@
        "free": false
       },
       {
-       "course": "course-simplilearn-cbba04",
-       "title": "Business Analytics using Excel",
-       "provider": "Simplilearn",
-       "free": false
-      },
-      {
        "course": "coursera-wqw4sT1hEeq9NgqbACiS5w",
        "title": "Everyday Excel: Essential Skills",
        "provider": "University of Colorado Boulder",
+       "free": false
+      },
+      {
+       "course": "coursera-I8mIMYbZEe--oAr_y6Q6Xw",
+       "title": "Excel and Copilot Fundamentals",
+       "provider": "Microsoft",
        "free": false
       }
      ]
@@ -2556,8 +2692,8 @@
         "capstone"
        ],
        "courses": [
-        "course-ibm-19e295",
-        "course-university-of-california-563452"
+        "coursera-uZZCOk-0Eei5shJ0GHcv-g",
+        "coursera-50CbBIXOEeuuVxILgxt9Nw"
        ]
       },
       {
@@ -2568,7 +2704,7 @@
         "applied"
        ],
        "courses": [
-        "course-university-of-california-6fbbe9",
+        "coursera-djn5oBJgEeaoZBKRisF_Dw",
         "coursera-hqM8lCdHEe6Ksg4d3AQmNQ"
        ]
       },
@@ -2588,19 +2724,19 @@
      ],
      "steps": [
       {
-       "course": "course-ibm-19e295",
+       "course": "coursera-uZZCOk-0Eei5shJ0GHcv-g",
        "title": "Applied Data Science Capstone",
        "provider": "IBM",
        "free": false
       },
       {
-       "course": "course-university-of-california-563452",
+       "course": "coursera-50CbBIXOEeuuVxILgxt9Nw",
        "title": "Bayesian Statistics: Capstone Project",
        "provider": "University of California, Santa Cruz",
        "free": false
       },
       {
-       "course": "course-university-of-california-6fbbe9",
+       "course": "coursera-djn5oBJgEeaoZBKRisF_Dw",
        "title": "Big Data - Capstone Project",
        "provider": "University of California, San Diego",
        "free": false
@@ -2670,7 +2806,7 @@
        ],
        "courses": [
         "course-ai-04",
-        "course-educba-0a9b7a"
+        "coursera-hzqayoJOEfCp9hJwUBtuaw"
        ]
       },
       {
@@ -2708,7 +2844,7 @@
        "free": true
       },
       {
-       "course": "course-educba-0a9b7a",
+       "course": "coursera-hzqayoJOEfCp9hJwUBtuaw",
        "title": "AI Foundations with Python: Build & Visualize",
        "provider": "EDUCBA",
        "free": false
@@ -2980,7 +3116,7 @@
         "transformer"
        ],
        "courses": [
-        "course-coursera-56c0ff",
+        "coursera-X32yXvmOEe-jCgr_wH8PfQ",
         "coursera-qBs8GX1TEfCk5w7INpzfPQ"
        ]
       }
@@ -3011,7 +3147,7 @@
        "free": false
       },
       {
-       "course": "course-coursera-56c0ff",
+       "course": "coursera-X32yXvmOEe-jCgr_wH8PfQ",
        "title": "Building AI Agents: Automation and NLP Foundations",
        "provider": "Coursera",
        "free": false
@@ -3355,8 +3491,8 @@
         "container"
        ],
        "courses": [
-        "course-kodekloud-175f98",
-        "coursera-GckA20H9EfC0sQr_9lgCRw"
+        "coursera-GckA20H9EfC0sQr_9lgCRw",
+        "coursera-ucbht3cWEfCUqgr_z0SQKQ"
        ]
       },
       {
@@ -3379,22 +3515,22 @@
         "infrastructure as code"
        ],
        "courses": [
-        "course-codio-943a3c",
-        "coursera-Mrw6tOPdEfGQHxL_4tri4w"
+        "coursera-uJ9tNVb3Ee2O6hIM21GqbQ",
+        "coursera-MesYzsenEe2nBBITKf7k-Q"
        ]
       }
      ],
      "steps": [
       {
-       "course": "course-kodekloud-175f98",
-       "title": "Docker Basics for DevOps",
-       "provider": "KodeKloud",
-       "free": false
-      },
-      {
        "course": "coursera-GckA20H9EfC0sQr_9lgCRw",
        "title": "Intro to Docker",
        "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "coursera-ucbht3cWEfCUqgr_z0SQKQ",
+       "title": "Introduction to Docker and Containers",
+       "provider": "Pearson",
        "free": false
       },
       {
@@ -3410,15 +3546,15 @@
        "free": false
       },
       {
-       "course": "course-codio-943a3c",
+       "course": "coursera-uJ9tNVb3Ee2O6hIM21GqbQ",
        "title": "Introduction to Terraform",
        "provider": "Codio",
        "free": false
       },
       {
-       "course": "coursera-Mrw6tOPdEfGQHxL_4tri4w",
-       "title": "HashiCorp Terraform Associate (004): Terraform Fundamentals",
-       "provider": "Pearson",
+       "course": "coursera-MesYzsenEe2nBBITKf7k-Q",
+       "title": "Infrastructure Automation with Terraform",
+       "provider": "Whizlabs",
        "free": false
       }
      ]
@@ -3451,7 +3587,7 @@
        ],
        "courses": [
         "coursera-Yi8ZqIqrEfC3UBLmYzJYIQ",
-        "course-educba-f6b3b3"
+        "coursera-x6-Zz9pIEfCNpAr_9XdsMQ"
        ]
       },
       {
@@ -3463,7 +3599,7 @@
        ],
        "courses": [
         "coursera-SH0EY6YWEfGIQBJejkoLQQ",
-        "course-amazon-web-services-699438"
+        "coursera-_wAorUwnEe6XUQp7mwOjCw"
        ]
       },
       {
@@ -3488,7 +3624,7 @@
        "free": false
       },
       {
-       "course": "course-educba-f6b3b3",
+       "course": "coursera-x6-Zz9pIEfCNpAr_9XdsMQ",
        "title": "Build DevOps CI/CD Pipelines with Jenkins and Ansible",
        "provider": "EDUCBA",
        "free": false
@@ -3500,7 +3636,7 @@
        "free": false
       },
       {
-       "course": "course-amazon-web-services-699438",
+       "course": "coursera-_wAorUwnEe6XUQp7mwOjCw",
        "title": "Automation in the AWS Cloud",
        "provider": "Amazon Web Services",
        "free": false
@@ -3687,7 +3823,7 @@
        ],
        "courses": [
         "coursera-VRRFmnCSEeuGxgrFdetpfQ",
-        "course-google-df08a4"
+        "coursera-7LHOTGUJEe21jBLFGcIQ1w"
        ]
       }
      ],
@@ -3723,7 +3859,7 @@
        "free": false
       },
       {
-       "course": "course-google-df08a4",
+       "course": "coursera-7LHOTGUJEe21jBLFGcIQ1w",
        "title": "Automate Cybersecurity Tasks with Python",
        "provider": "Google",
        "free": false
@@ -3758,7 +3894,7 @@
        ],
        "courses": [
         "course-sec-02",
-        "course-university-of-minnesota-7f6e68"
+        "edx-universidad-carlos-iii-de-madrid-cyber-security-basics-a-hands-on-approach"
        ]
       },
       {
@@ -3795,9 +3931,9 @@
        "free": true
       },
       {
-       "course": "course-university-of-minnesota-7f6e68",
-       "title": "Cloud Security Basics",
-       "provider": "University of Minnesota",
+       "course": "edx-universidad-carlos-iii-de-madrid-cyber-security-basics-a-hands-on-approach",
+       "title": "Cyber Security Basics: A Hands-on Approach",
+       "provider": "Universidad Carlos III de Madrid",
        "free": false
       },
       {
@@ -3870,7 +4006,7 @@
         "soc"
        ],
        "courses": [
-        "course-educba-575fe9",
+        "coursera-z803El-hEe6yuQ41HILERQ",
         "coursera-jzbpPAmrEeutYApDK7IjMQ"
        ]
       },
@@ -3882,8 +4018,8 @@
         "exploit"
        ],
        "courses": [
-        "course-whizlabs-a168a2",
-        "coursera-vcS7oev_EfCNCQr_98rv0Q"
+        "coursera-vcS7oev_EfCNCQr_98rv0Q",
+        "coursera-J4DastTPEfCbngr_8AODCQ"
        ]
       }
      ],
@@ -3901,7 +4037,7 @@
        "free": false
       },
       {
-       "course": "course-educba-575fe9",
+       "course": "coursera-z803El-hEe6yuQ41HILERQ",
        "title": "Automated Cyber Security Incident Response",
        "provider": "EDUCBA",
        "free": false
@@ -3913,15 +4049,15 @@
        "free": false
       },
       {
-       "course": "course-whizlabs-a168a2",
-       "title": "AWS: Threat Detection, Logging and Monitoring",
-       "provider": "Whizlabs",
-       "free": false
-      },
-      {
        "course": "coursera-vcS7oev_EfCNCQr_98rv0Q",
        "title": "CFR: Risk and Threat Analysis",
        "provider": "CertNexus",
+       "free": false
+      },
+      {
+       "course": "coursera-J4DastTPEfCbngr_8AODCQ",
+       "title": "Cloud Security Governance and Threat Modeling",
+       "provider": "LearnKartS",
        "free": false
       }
      ]
@@ -3968,7 +4104,7 @@
        ],
        "courses": [
         "coursera-Q-t361-8Ee-vHBLsSjPJnw",
-        "course-university-of-minnesota-f7bd6b"
+        "coursera-tMXd-ji4EfGgXQ42HdZC0w"
        ]
       },
       {
@@ -4005,9 +4141,9 @@
        "free": false
       },
       {
-       "course": "course-university-of-minnesota-f7bd6b",
-       "title": "Cloud Application Security",
-       "provider": "University of Minnesota",
+       "course": "coursera-tMXd-ji4EfGgXQ42HdZC0w",
+       "title": "OWASP Web Application Security",
+       "provider": "Edureka",
        "free": false
       },
       {
@@ -4161,15 +4297,6 @@
      },
      "nodes": [
       {
-       "name": "HTML",
-       "match": [
-        "html"
-       ],
-       "courses": [
-        "course-scrimba-45067a"
-       ]
-      },
-      {
        "name": "CSS",
        "match": [
         "css",
@@ -4177,28 +4304,15 @@
         "responsive"
        ],
        "courses": [
-        "course-the-odin-project-8f7ea9",
-        "course-scrimba-e9e524"
+        "course-the-odin-project-8f7ea9"
        ]
       }
      ],
      "steps": [
       {
-       "course": "course-scrimba-45067a",
-       "title": "Build a Responsive Website with HTML and CSS",
-       "provider": "Scrimba",
-       "free": false
-      },
-      {
        "course": "course-the-odin-project-8f7ea9",
        "title": "Advanced HTML and CSS",
        "provider": "The Odin Project",
-       "free": false
-      },
-      {
-       "course": "course-scrimba-e9e524",
-       "title": "Build a Responsive Layout with CSS Grid",
-       "provider": "Scrimba",
        "free": false
       }
      ],
@@ -4242,7 +4356,7 @@
         "jquery"
        ],
        "courses": [
-        "course-university-of-california-5e90b8"
+        "coursera-hZJZZN8lEfChOg4rqm_L-w"
        ]
       },
       {
@@ -4254,7 +4368,7 @@
         "\\bapi\\b"
        ],
        "courses": [
-        "course-scrimba-c59844"
+        "coursera-baumlTm8Eeeahg4SvlLy9A"
        ]
       }
      ],
@@ -4266,19 +4380,20 @@
        "free": true
       },
       {
-       "course": "course-university-of-california-5e90b8",
-       "title": "Animation with JavaScript and jQuery",
-       "provider": "University of California, Davis",
+       "course": "coursera-hZJZZN8lEfChOg4rqm_L-w",
+       "title": "Build Interactive Web Apps Using jQuery UI",
+       "provider": "EDUCBA",
        "free": false
       },
       {
-       "course": "course-scrimba-c59844",
-       "title": "API Basics 1: Build a Bot (Fetch, JSON & Async JavaScript)",
-       "provider": "Scrimba",
+       "course": "coursera-baumlTm8Eeeahg4SvlLy9A",
+       "title": "API Security with the Apigee API Platform",
+       "provider": "Google Cloud",
        "free": false
       }
      ],
      "drawsOn": [
+      "software-engineering",
       "web-development"
      ]
     },
@@ -4302,18 +4417,7 @@
         "react"
        ],
        "courses": [
-        "course-meta-75c907"
-       ]
-      },
-      {
-       "name": "Vue or Angular",
-       "match": [
-        "vue",
-        "angular",
-        "svelte"
-       ],
-       "courses": [
-        "course-learnquest-a359cb"
+        "coursera-lJK0_SK6EfGElg5jGUWygQ"
        ]
       },
       {
@@ -4328,15 +4432,9 @@
      ],
      "steps": [
       {
-       "course": "course-meta-75c907",
-       "title": "Capstone (React App)",
-       "provider": "Meta",
-       "free": false
-      },
-      {
-       "course": "course-learnquest-a359cb",
-       "title": "Angular 17 Overview & Basics",
-       "provider": "LearnQuest",
+       "course": "coursera-lJK0_SK6EfGElg5jGUWygQ",
+       "title": "React Foundations & Core Frontend Development",
+       "provider": "Packt",
        "free": false
       },
       {
@@ -4378,7 +4476,7 @@
         "express"
        ],
        "courses": [
-        "course-niit-2fdd5f"
+        "coursera-jZPeA8oUEfCeRwr_9S6d4Q"
        ]
       },
       {
@@ -4392,25 +4490,13 @@
        "courses": [
         "coursera-NGt9qDv4EeuwehK5Ir7QEw"
        ]
-      },
-      {
-       "name": "APIs and auth",
-       "match": [
-        "rest",
-        "api",
-        "auth",
-        "graphql"
-       ],
-       "courses": [
-        "coursera-baumlTm8Eeeahg4SvlLy9A"
-       ]
       }
      ],
      "steps": [
       {
-       "course": "course-niit-2fdd5f",
-       "title": "Building RESTful APIs Using Node.js and Express",
-       "provider": "NIIT",
+       "course": "coursera-jZPeA8oUEfCeRwr_9S6d4Q",
+       "title": "Design Patterns & Fundamentals in Node.js",
+       "provider": "Packt",
        "free": false
       },
       {
@@ -4418,17 +4504,10 @@
        "title": "Database Design and Basic SQL in PostgreSQL",
        "provider": "University of Michigan",
        "free": false
-      },
-      {
-       "course": "coursera-baumlTm8Eeeahg4SvlLy9A",
-       "title": "API Security with the Apigee API Platform",
-       "provider": "Google Cloud",
-       "free": false
       }
      ],
      "drawsOn": [
-      "software-engineering",
-      "web-development"
+      "software-engineering"
      ]
     },
     {
@@ -4553,16 +4632,6 @@
      },
      "nodes": [
       {
-       "name": "Programming basics",
-       "match": [
-        "programming",
-        "introduction to programming"
-       ],
-       "courses": [
-        "course-dartmouth-college-cabde5"
-       ]
-      },
-      {
        "name": "Swift or Kotlin",
        "match": [
         "swift",
@@ -4580,17 +4649,11 @@
         "dart"
        ],
        "courses": [
-        "course-educba-b52b01"
+        "coursera-JGtfBv-zEe-glg6vww23RQ"
        ]
       }
      ],
      "steps": [
-      {
-       "course": "course-dartmouth-college-cabde5",
-       "title": "C Programming: Getting Started - 1",
-       "provider": "Dartmouth College",
-       "free": false
-      },
       {
        "course": "coursera-rwpF95OoEfC0whK_moloMQ",
        "title": "SwiftUI Covid19 Statistics Tracker with REST API & Swift 5",
@@ -4598,14 +4661,13 @@
        "free": false
       },
       {
-       "course": "course-educba-b52b01",
-       "title": "Apply Flutter Fundamentals to Build Interactive Apps",
-       "provider": "EDUCBA",
+       "course": "coursera-JGtfBv-zEe-glg6vww23RQ",
+       "title": "Getting Started with Flutter & Dart",
+       "provider": "Packt",
        "free": false
       }
      ],
      "drawsOn": [
-      "software-engineering",
       "web-development"
      ]
     },
@@ -4629,17 +4691,6 @@
      },
      "nodes": [
       {
-       "name": "SwiftUI and iOS",
-       "match": [
-        "swiftui",
-        "\\bios\\b",
-        "uikit"
-       ],
-       "courses": [
-        "course-meta-f44500"
-       ]
-      },
-      {
        "name": "Android and Compose",
        "match": [
         "android",
@@ -4649,41 +4700,16 @@
        "courses": [
         "coursera-XsJx2AxYEe2inQ7Ty0HBww"
        ]
-      },
-      {
-       "name": "Cross-platform UI",
-       "match": [
-        "flutter",
-        "react native",
-        "mobile ui",
-        "user interface"
-       ],
-       "courses": [
-        "coursera-JGtfBv-zEe-glg6vww23RQ"
-       ]
       }
      ],
      "steps": [
-      {
-       "course": "course-meta-f44500",
-       "title": "Create the User Interface with SwiftUI",
-       "provider": "Meta",
-       "free": false
-      },
       {
        "course": "coursera-XsJx2AxYEe2inQ7Ty0HBww",
        "title": "Working with Data in Android",
        "provider": "Meta",
        "free": false
-      },
-      {
-       "course": "coursera-JGtfBv-zEe-glg6vww23RQ",
-       "title": "Getting Started with Flutter & Dart",
-       "provider": "Packt",
-       "free": false
       }
      ],
-     "fork": true,
      "drawsOn": [
       "web-development"
      ]
@@ -4757,16 +4783,6 @@
        "courses": [
         "coursera-kDy16R-8Eee1gxLK2jyL4g"
        ]
-      },
-      {
-       "name": "Accessibility",
-       "match": [
-        "accessib",
-        "inclusive"
-       ],
-       "courses": [
-        "course-university-of-illinois-u-6f8534"
-       ]
       }
      ],
      "steps": [
@@ -4775,16 +4791,9 @@
        "title": "Web and Mobile Testing with Selenium",
        "provider": "University of Minnesota",
        "free": false
-      },
-      {
-       "course": "course-university-of-illinois-u-6f8534",
-       "title": "An Introduction to Accessibility and Inclusive Design",
-       "provider": "University of Illinois Urbana-Champaign",
-       "free": false
       }
      ],
      "drawsOn": [
-      "design",
       "software-engineering"
      ]
     }
@@ -5418,54 +5427,8 @@
        "graphic design"
       ]
      },
-     "nodes": [
-      {
-       "name": "Drawing and composition",
-       "match": [
-        "draw",
-        "sketch",
-        "composition",
-        "figure"
-       ],
-       "courses": [
-        "course-california-institute-of--eaf4de"
-       ]
-      },
-      {
-       "name": "Image and illustration",
-       "match": [
-        "illustrat",
-        "image",
-        "photoshop",
-        "illustrator",
-        "graphic design"
-       ],
-       "courses": [
-        "course-adobe-a6132b",
-        "course-skillshare-a3bed5"
-       ]
-      }
-     ],
-     "steps": [
-      {
-       "course": "course-california-institute-of--eaf4de",
-       "title": "The Art of Filmmaking: Composition and Moving Image",
-       "provider": "California Institute of the Arts",
-       "free": false
-      },
-      {
-       "course": "course-adobe-a6132b",
-       "title": "Adobe Photoshop Foundations",
-       "provider": "Adobe",
-       "free": false
-      },
-      {
-       "course": "course-skillshare-a3bed5",
-       "title": "Adobe Illustrator Basics for Beginners",
-       "provider": "Skillshare",
-       "free": false
-      }
-     ]
+     "nodes": [],
+     "steps": []
     },
     {
      "n": 3,
@@ -5487,18 +5450,6 @@
       ]
      },
      "nodes": [
-      {
-       "name": "3D and Blender",
-       "match": [
-        "3d",
-        "blender",
-        "sculpt"
-       ],
-       "courses": [
-        "course-educba-30e355",
-        "course-university-of-london-616c5c"
-       ]
-      },
       {
        "name": "Games and interactive",
        "match": [
@@ -5527,18 +5478,6 @@
       }
      ],
      "steps": [
-      {
-       "course": "course-educba-30e355",
-       "title": "3D Design in Blender: Learn, Create & Build",
-       "provider": "EDUCBA",
-       "free": false
-      },
-      {
-       "course": "course-university-of-london-616c5c",
-       "title": "3D Interaction Design in Virtual Reality",
-       "provider": "University of London",
-       "free": false
-      },
       {
        "course": "course-massachusetts-institute--fc5b32",
        "title": "Introduction to Game Design Methods",
@@ -5610,18 +5549,6 @@
         "course-massachusetts-institute--a294a7",
         "edx-delft-university-of-technology-urban-ecology-design"
        ]
-      },
-      {
-       "name": "Interiors and exhibition",
-       "match": [
-        "interior",
-        "exhibition",
-        "spatial"
-       ],
-       "courses": [
-        "course-coursera-8b3ac3",
-        "course-educba-750916"
-       ]
       }
      ],
      "steps": [
@@ -5647,18 +5574,6 @@
        "course": "edx-delft-university-of-technology-urban-ecology-design",
        "title": "Urban Ecology Design",
        "provider": "Delft University of Technology",
-       "free": false
-      },
-      {
-       "course": "course-coursera-8b3ac3",
-       "title": "Blueprint to Brilliance Through Interior Design",
-       "provider": "Coursera",
-       "free": false
-      },
-      {
-       "course": "course-educba-750916",
-       "title": "3ds Max Interior Design: Model & Create Spaces",
-       "provider": "EDUCBA",
        "free": false
       }
      ]
@@ -5694,18 +5609,6 @@
        ]
       },
       {
-       "name": "Documentation",
-       "match": [
-        "documentation",
-        "document design",
-        "process",
-        "case study"
-       ],
-       "courses": [
-        "course-adobe-ee2a41"
-       ]
-      },
-      {
        "name": "Portfolio",
        "match": [
         "portfolio",
@@ -5728,12 +5631,6 @@
        "title": "Civic Media Codesign Studio",
        "provider": "Massachusetts Institute of Technology",
        "free": true
-      },
-      {
-       "course": "course-adobe-ee2a41",
-       "title": "Document Design",
-       "provider": "Adobe",
-       "free": false
       },
       {
        "course": "coursera-e7Q_luaOEfCd-xKyx35L5Q",
@@ -5992,8 +5889,8 @@
         "defi"
        ],
        "courses": [
-        "course-university-at-buffalo-43f158",
-        "course-insead-d2f704"
+        "course-infosec-institute-886112",
+        "coursera-LXZMbQ14EfGRuRI3dERAEQ"
        ]
       },
       {
@@ -6005,8 +5902,8 @@
         "digital banking"
        ],
        "courses": [
-        "coursera-7l39iwgNEfGYhxIF_W8Tiw",
-        "coursera-sKnc674YEfCxsAr_0lD4gw"
+        "coursera-sKnc674YEfCxsAr_0lD4gw",
+        "coursera-GA5E99r9EemVeQo24Bmtqg"
        ]
       }
      ],
@@ -6024,20 +5921,14 @@
        "free": false
       },
       {
-       "course": "course-university-at-buffalo-43f158",
-       "title": "Blockchain Basics",
-       "provider": "University at Buffalo",
+       "course": "course-infosec-institute-886112",
+       "title": "Blockchain Security",
+       "provider": "InfoSec Institute",
        "free": false
       },
       {
-       "course": "course-insead-d2f704",
-       "title": "Blockchain Opportunity Analysis",
-       "provider": "INSEAD",
-       "free": false
-      },
-      {
-       "course": "coursera-7l39iwgNEfGYhxIF_W8Tiw",
-       "title": "Analyze Payment & Settlement Systems in Banking",
+       "course": "coursera-LXZMbQ14EfGRuRI3dERAEQ",
+       "title": "Learn Bitcoin, Blockchain & Crypto Basics",
        "provider": "EDUCBA",
        "free": false
       },
@@ -6045,6 +5936,12 @@
        "course": "coursera-sKnc674YEfCxsAr_0lD4gw",
        "title": "Payment Controls and Approvals",
        "provider": "Coursera",
+       "free": false
+      },
+      {
+       "course": "coursera-GA5E99r9EemVeQo24Bmtqg",
+       "title": "The Future of Payment Technologies",
+       "provider": "University of Michigan",
        "free": false
       }
      ]
@@ -6204,7 +6101,7 @@
         "markets"
        ],
        "courses": [
-        "course-university-of-cape-town-1bcb01",
+        "coursera-z9pU78ZoEeeDPAp85ryzQg",
         "course-massachusetts-institute--aa583a"
        ]
       }
@@ -6235,8 +6132,8 @@
        "free": false
       },
       {
-       "course": "course-university-of-cape-town-1bcb01",
-       "title": "Building Fintech Startups in Emerging Markets",
+       "course": "coursera-z9pU78ZoEeeDPAp85ryzQg",
+       "title": "Financial Regulation in Emerging Markets and the Rise of Fintech Companies",
        "provider": "University of Cape Town",
        "free": false
       },
@@ -6295,7 +6192,7 @@
         "how science"
        ],
        "courses": [
-        "course-duke-university-81e540",
+        "coursera-p9eJp_A0Ee6_hQ5vjY2P8w",
         "coursera-uLFwV58zEfCl0Qr_2HraxQ"
        ]
       },
@@ -6327,7 +6224,7 @@
      ],
      "steps": [
       {
-       "course": "course-duke-university-81e540",
+       "course": "coursera-p9eJp_A0Ee6_hQ5vjY2P8w",
        "title": "Climate Science for Everyone",
        "provider": "Duke University",
        "free": false
@@ -6594,8 +6491,8 @@
         "climate"
        ],
        "courses": [
-        "coursera-p9eJp_A0Ee6_hQ5vjY2P8w",
-        "coursera-7CqdrKGqEeua9hJHpJ2HqQ"
+        "coursera-7CqdrKGqEeua9hJHpJ2HqQ",
+        "coursera-wmoTBzyAEeWFSA6UPWxRyQ"
        ]
       },
       {
@@ -6605,7 +6502,7 @@
         "space"
        ],
        "courses": [
-        "course-university-of-arizona-b9acd2",
+        "coursera-usIwBhODEeWfzgpfp_iBVw",
         "course-massachusetts-institute--f69800"
        ]
       }
@@ -6624,19 +6521,19 @@
        "free": false
       },
       {
-       "course": "coursera-p9eJp_A0Ee6_hQ5vjY2P8w",
-       "title": "Climate Science for Everyone",
-       "provider": "Duke University",
-       "free": false
-      },
-      {
        "course": "coursera-7CqdrKGqEeua9hJHpJ2HqQ",
        "title": "Science and Engineering of Climate Change",
        "provider": "EDHEC Business School",
        "free": false
       },
       {
-       "course": "course-university-of-arizona-b9acd2",
+       "course": "coursera-wmoTBzyAEeWFSA6UPWxRyQ",
+       "title": "Global Warming I: The Science and Modeling of Climate Change",
+       "provider": "University of Chicago",
+       "free": false
+      },
+      {
+       "course": "coursera-usIwBhODEeWfzgpfp_iBVw",
        "title": "Astronomy: Exploring Time and Space",
        "provider": "University of Arizona",
        "free": false
@@ -6800,7 +6697,7 @@
        ],
        "courses": [
         "course-massachusetts-institute--4152ca",
-        "course-isae-supaero-d111dc"
+        "course-massachusetts-institute--c8c7ac"
        ]
       },
       {
@@ -6813,18 +6710,6 @@
         "edx-eth-zurich-regenerative-materials",
         "course-massachusetts-institute--224b02"
        ]
-      },
-      {
-       "name": "Mathematics and physics",
-       "match": [
-        "engineering mathematics",
-        "statics",
-        "physics for engineer",
-        "calculus"
-       ],
-       "courses": [
-        "course-birla-institute-of-techn-c5b5f3"
-       ]
       }
      ],
      "steps": [
@@ -6835,10 +6720,10 @@
        "free": true
       },
       {
-       "course": "course-isae-supaero-d111dc",
-       "title": "Developments of structural dynamics",
-       "provider": "ISAE-SUPAERO",
-       "free": false
+       "course": "course-massachusetts-institute--c8c7ac",
+       "title": "Engineering Dynamics",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
       },
       {
        "course": "edx-eth-zurich-regenerative-materials",
@@ -6851,12 +6736,6 @@
        "title": "Civil Engineering Materials Laboratory",
        "provider": "Massachusetts Institute of Technology",
        "free": true
-      },
-      {
-       "course": "course-birla-institute-of-techn-c5b5f3",
-       "title": "Basic Engineering Mathematics",
-       "provider": "Birla Institute of Technology & Science, Pilani",
-       "free": false
       }
      ]
     },
@@ -6893,18 +6772,6 @@
        ]
       },
       {
-       "name": "CAD and modelling",
-       "match": [
-        "\\bcad\\b",
-        "solidworks",
-        "autocad",
-        "3d model"
-       ],
-       "courses": [
-        "course-national-taiwan-universi-cf7e52"
-       ]
-      },
-      {
        "name": "Manufacturing",
        "match": [
         "manufactur",
@@ -6929,12 +6796,6 @@
        "course": "edx-delft-university-of-technology-engineering-design-for-a-circular-economy",
        "title": "Engineering Design for a Circular Economy",
        "provider": "Delft University of Technology",
-       "free": false
-      },
-      {
-       "course": "course-national-taiwan-universi-cf7e52",
-       "title": "3D CAD Fundamental",
-       "provider": "National Taiwan University",
        "free": false
       },
       {
@@ -6993,8 +6854,8 @@
         "automatic"
        ],
        "courses": [
-        "course-columbia-university-b114af",
-        "course-massachusetts-institute--f73d13"
+        "course-massachusetts-institute--f73d13",
+        "course-massachusetts-institute--415962"
        ]
       },
       {
@@ -7025,14 +6886,14 @@
        "free": false
       },
       {
-       "course": "course-columbia-university-b114af",
-       "title": "Construction Cost Estimating and Cost Control",
-       "provider": "Columbia University",
-       "free": false
-      },
-      {
        "course": "course-massachusetts-institute--f73d13",
        "title": "Control of Manufacturing Processes (SMA 6303)",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "course-massachusetts-institute--415962",
+       "title": "Human Supervisory Control of Automated Systems",
        "provider": "Massachusetts Institute of Technology",
        "free": true
       },
@@ -7302,7 +7163,6 @@
         "sound"
        ],
        "courses": [
-        "course-university-of-california-b951be",
         "futurelearn-vrije-universiteit-amsterdam-english-pronunciation"
        ]
       }
@@ -7324,12 +7184,6 @@
        "course": "coursera-II_nhZTSEfCghgr__zRXCw",
        "title": "Basic Spanish 1: Getting started",
        "provider": "Universitat Politècnica de València",
-       "free": false
-      },
-      {
-       "course": "course-university-of-california-b951be",
-       "title": "Consonants of American English Pronunciation",
-       "provider": "University of California, Irvine",
        "free": false
       },
       {
@@ -7627,7 +7481,7 @@
        ],
        "courses": [
         "course-massachusetts-institute--77eeea",
-        "course-nanjing-university-2a58ee"
+        "course-utrecht-university-f1b9d2"
        ]
       },
       {
@@ -7651,9 +7505,9 @@
        "free": true
       },
       {
-       "course": "course-nanjing-university-2a58ee",
-       "title": "Chinese Culture and Contemporary China",
-       "provider": "Nanjing University",
+       "course": "course-utrecht-university-f1b9d2",
+       "title": "English Language and Culture",
+       "provider": "Utrecht University",
        "free": false
       },
       {
@@ -7910,18 +7764,6 @@
         "course-massachusetts-institute--1fa000",
         "course-massachusetts-institute--91f5e3"
        ]
-      },
-      {
-       "name": "Logic and argument",
-       "match": [
-        "logic",
-        "argument",
-        "reasoning"
-       ],
-       "courses": [
-        "course-deep-teaching-solutions-26f4f9",
-        "course-the-university-of-north--541164"
-       ]
       }
      ],
      "steps": [
@@ -7948,18 +7790,6 @@
        "title": "Moral Problems and the Good Life",
        "provider": "Massachusetts Institute of Technology",
        "free": true
-      },
-      {
-       "course": "course-deep-teaching-solutions-26f4f9",
-       "title": "Critical Thinking & Logic: Real-World Skills",
-       "provider": "Deep Teaching Solutions",
-       "free": false
-      },
-      {
-       "course": "course-the-university-of-north--541164",
-       "title": "Reasoning Across the Disciplines",
-       "provider": "The University of North Carolina at Chapel Hill",
-       "free": false
       }
      ],
      "drawsOn": [
@@ -8020,7 +7850,7 @@
         "culture"
        ],
        "courses": [
-        "course-o-p-jindal-global-univer-e2763d",
+        "coursera-d6Rqo9N9Ee2JTRI1JsrK-w",
         "coursera-Ms2NYEUuEfGWAQr_yUmaWw"
        ]
       }
@@ -8051,7 +7881,7 @@
        "free": false
       },
       {
-       "course": "course-o-p-jindal-global-univer-e2763d",
+       "course": "coursera-d6Rqo9N9Ee2JTRI1JsrK-w",
        "title": "American Politics, Society, and History",
        "provider": "O.P. Jindal Global University",
        "free": false
@@ -8403,7 +8233,7 @@
         "optimiz"
        ],
        "courses": [
-        "course-educba-58a1f2",
+        "coursera-edM4LhF0EfG1vgr_yrrntw",
         "coursera-CmMEyO5uEfCkURJ26JwNHQ"
        ]
       }
@@ -8434,7 +8264,7 @@
        "free": false
       },
       {
-       "course": "course-educba-58a1f2",
+       "course": "coursera-edM4LhF0EfG1vgr_yrrntw",
        "title": "Content Marketing: Strategy, SEO & Conversion",
        "provider": "EDUCBA",
        "free": false
@@ -8777,7 +8607,7 @@
         "react"
        ],
        "courses": [
-        "course-meta-75c907",
+        "coursera-0BGCkdBCEeyDjw4-lQuHnw",
         "coursera-lJK0_SK6EfGElg5jGUWygQ"
        ]
       },
@@ -8792,7 +8622,7 @@
        ],
        "courses": [
         "coursera-XpyBqJpCEfGF_Q7DKi9yzw",
-        "course-educba-90b1e0"
+        "course-frontend-masters-87528f"
        ]
       }
      ],
@@ -8810,7 +8640,7 @@
        "free": false
       },
       {
-       "course": "course-meta-75c907",
+       "course": "coursera-0BGCkdBCEeyDjw4-lQuHnw",
        "title": "Capstone (React App)",
        "provider": "Meta",
        "free": false
@@ -8828,9 +8658,9 @@
        "free": false
       },
       {
-       "course": "course-educba-90b1e0",
-       "title": "Angular Fundamentals: Building Responsive Web Apps with Ease",
-       "provider": "EDUCBA",
+       "course": "course-frontend-masters-87528f",
+       "title": "Course Introduction - Reactive Angular with NgRx",
+       "provider": "Frontend Masters",
        "free": false
       }
      ]
@@ -8860,8 +8690,8 @@
         "express"
        ],
        "courses": [
-        "course-niit-2fdd5f",
-        "coursera-zajw6R0xEfGUcgr_06u69Q"
+        "coursera-zajw6R0xEfGUcgr_06u69Q",
+        "coursera-uALB7eACEfC37RJJJiRs9w"
        ]
       },
       {
@@ -8885,22 +8715,22 @@
         "\\bapi\\b"
        ],
        "courses": [
-        "coursera-rCMyr92CEfCEtA75x5Rx3w",
-        "course-board-infinity-759e10"
+        "coursera-SQiumRcdEe6UeQ59aGEAdw",
+        "coursera-qPLrXFKKEe2-qxLbP0AeSQ"
        ]
       }
      ],
      "steps": [
       {
-       "course": "course-niit-2fdd5f",
-       "title": "Building RESTful APIs Using Node.js and Express",
-       "provider": "NIIT",
-       "free": false
-      },
-      {
        "course": "coursera-zajw6R0xEfGUcgr_06u69Q",
        "title": "Foundations of Node.js Development",
        "provider": "Packt",
+       "free": false
+      },
+      {
+       "course": "coursera-uALB7eACEfC37RJJJiRs9w",
+       "title": "Build and Analyze a Node.js Website",
+       "provider": "EDUCBA",
        "free": false
       },
       {
@@ -8916,15 +8746,15 @@
        "free": false
       },
       {
-       "course": "coursera-rCMyr92CEfCEtA75x5Rx3w",
-       "title": "Apply API Testing Fundamentals Using Postman",
-       "provider": "EDUCBA",
+       "course": "coursera-SQiumRcdEe6UeQ59aGEAdw",
+       "title": "Building Services with ASP.NET Web API",
+       "provider": "Board Infinity",
        "free": false
       },
       {
-       "course": "course-board-infinity-759e10",
-       "title": "Building Services with ASP.NET Web API",
-       "provider": "Board Infinity",
+       "course": "coursera-qPLrXFKKEe2-qxLbP0AeSQ",
+       "title": "APIs in Java: Call and Integrate an API",
+       "provider": "Coursera",
        "free": false
       }
      ],
@@ -8958,7 +8788,7 @@
         "application"
        ],
        "courses": [
-        "course-board-infinity-59a3ab",
+        "coursera-QOm0KRGOEe6I-w6lZDgRDw",
         "course-geeksforgeeks-def481"
        ]
       },
@@ -8989,8 +8819,8 @@
      ],
      "steps": [
       {
-       "course": "course-board-infinity-59a3ab",
-       "title": ".Net Full Stack Foundation",
+       "course": "coursera-QOm0KRGOEe6I-w6lZDgRDw",
+       "title": "Backend Development for .Net Full Stack",
        "provider": "Board Infinity",
        "free": false
       },
@@ -9075,7 +8905,7 @@
        ],
        "courses": [
         "coursera-KzHeEyKxEfGNHxIVhECE1Q",
-        "course-educba-434ec7"
+        "coursera-x-bBTeruEfCFuQ5WSY7A7w"
        ]
       }
      ],
@@ -9099,7 +8929,7 @@
        "free": false
       },
       {
-       "course": "course-educba-434ec7",
+       "course": "coursera-x-bBTeruEfCFuQ5WSY7A7w",
        "title": "Build a Construction Website Using WordPress",
        "provider": "EDUCBA",
        "free": false
@@ -9352,8 +9182,8 @@
         "distance"
        ],
        "courses": [
-        "course-duke-university-72601f",
-        "coursera-ByERfTcTEfGXARJht8jAvw"
+        "coursera-ByERfTcTEfGXARJht8jAvw",
+        "coursera-3ZJmzRusEfGNCQ7sHipDIw"
        ]
       },
       {
@@ -9383,15 +9213,15 @@
      ],
      "steps": [
       {
-       "course": "course-duke-university-72601f",
-       "title": "ART of the MOOC: Arte Público y Pedagogía",
-       "provider": "Duke University",
-       "free": false
-      },
-      {
        "course": "coursera-ByERfTcTEfGXARJht8jAvw",
        "title": "Build Interactive E-Learning Courses",
        "provider": "EDUCBA",
+       "free": false
+      },
+      {
+       "course": "coursera-3ZJmzRusEfGNCQ7sHipDIw",
+       "title": "MOOC about MOOCs: design and develop high-quality MOOCs",
+       "provider": "Politecnico di Milano",
        "free": false
       },
       {
@@ -9629,7 +9459,7 @@
        ],
        "courses": [
         "coursera-W-ayAiM9EeSjriIACzaDig",
-        "course-university-of-pennsylvan-137190"
+        "coursera-jh4YTdysEeSnbSIACyCHUg"
        ]
       },
       {
@@ -9641,7 +9471,7 @@
        ],
        "courses": [
         "coursera-YXDFz6KXEeWM5RIHOLu8Dw",
-        "course-university-of-california-a0c292"
+        "coursera-Fvjz5_3aEeWosAqqqSjfcQ"
        ]
       },
       {
@@ -9666,7 +9496,7 @@
        "free": false
       },
       {
-       "course": "course-university-of-pennsylvan-137190",
+       "course": "coursera-jh4YTdysEeSnbSIACyCHUg",
        "title": "An Introduction to American Law",
        "provider": "University of Pennsylvania",
        "free": false
@@ -9678,8 +9508,8 @@
        "free": false
       },
       {
-       "course": "course-university-of-california-a0c292",
-       "title": "Chemerinsky on Constitutional Law Individual Rights and Liberties",
+       "course": "coursera-Fvjz5_3aEeWosAqqqSjfcQ",
+       "title": "Chemerinsky on Constitutional Law – Individual Rights and Liberties",
        "provider": "University of California, Irvine",
        "free": false
       },
@@ -9720,7 +9550,7 @@
         "contract"
        ],
        "courses": [
-        "course-yale-university-edbde7",
+        "coursera-dgW3wBsGEei_MQpZDN51wg",
         "coursera-mzjFnIEoEfGcAA7FQPi-Cw"
        ]
       },
@@ -9732,8 +9562,7 @@
         "obligation"
        ],
        "courses": [
-        "edx-hamad-bin-khalifa-university-navigating-legal-commercial-aspects-of-sports",
-        "course-university-of-illinois-u-52198d"
+        "edx-hamad-bin-khalifa-university-navigating-legal-commercial-aspects-of-sports"
        ]
       },
       {
@@ -9745,14 +9574,13 @@
         "arbitration"
        ],
        "courses": [
-        "course-universiteit-leiden-3878a9",
         "coursera-B16bIEaoEee_nQq6JsYrTA"
        ]
       }
      ],
      "steps": [
       {
-       "course": "course-yale-university-edbde7",
+       "course": "coursera-dgW3wBsGEei_MQpZDN51wg",
        "title": "American Contract Law I",
        "provider": "Yale University",
        "free": false
@@ -9767,18 +9595,6 @@
        "course": "edx-hamad-bin-khalifa-university-navigating-legal-commercial-aspects-of-sports",
        "title": "Navigating Legal & Commercial Aspects of Sports",
        "provider": "Hamad Bin Khalifa University",
-       "free": false
-      },
-      {
-       "course": "course-university-of-illinois-u-52198d",
-       "title": "Corporate & Commercial Law II: Business Forms, Financing & Governmental Regulation",
-       "provider": "University of Illinois Urbana-Champaign",
-       "free": false
-      },
-      {
-       "course": "course-universiteit-leiden-3878a9",
-       "title": "International Law in Action: the Arbitration of International Disputes",
-       "provider": "Universiteit Leiden",
        "free": false
       },
       {
@@ -9801,19 +9617,19 @@
        "governance",
        "securities",
        "financial market",
-       "banking law"
+       "banking law",
+       "corporate"
       ]
      },
      "nodes": [
       {
        "name": "Corporate law",
        "match": [
-        "corporate law",
-        "company law",
-        "business law"
+        "corporate"
        ],
        "courses": [
-        "course-university-of-california-3c76bb"
+        "course-massachusetts-institute--73d668",
+        "coursera-NCF0ccI8EfGx4w7_66575Q"
        ]
       },
       {
@@ -9822,8 +9638,8 @@
         "governance"
        ],
        "courses": [
-        "course-coursera-d91ce5",
-        "course-universitat-autonoma-de--d19a20"
+        "coursera-gLVff8wtEfCdRxI8njT0XQ",
+        "edx-stellenbosch-university-governance-and-regulation-access-to-information-and-media-viability"
        ]
       },
       {
@@ -9841,21 +9657,27 @@
      ],
      "steps": [
       {
-       "course": "course-university-of-california-3c76bb",
-       "title": "Business Law: Contracts, Liability, and Regulation",
-       "provider": "University of California, Santa Barbara",
+       "course": "course-massachusetts-institute--73d668",
+       "title": "The Law of Corporate Finance and Financial Markets",
+       "provider": "Massachusetts Institute of Technology",
+       "free": true
+      },
+      {
+       "course": "coursera-NCF0ccI8EfGx4w7_66575Q",
+       "title": "Legal, Regulatory, and Corporate Compliance",
+       "provider": "The Skill Valley",
        "free": false
       },
       {
-       "course": "course-coursera-d91ce5",
-       "title": "Corporate Governance",
-       "provider": "Coursera",
+       "course": "coursera-gLVff8wtEfCdRxI8njT0XQ",
+       "title": "AI Governance: Regulation, Risk & Responsibility",
+       "provider": "Lund University",
        "free": false
       },
       {
-       "course": "course-universitat-autonoma-de--d19a20",
-       "title": "Corporate governance. Mitos y realidades",
-       "provider": "Universitat Autònoma de Barcelona",
+       "course": "edx-stellenbosch-university-governance-and-regulation-access-to-information-and-media-viability",
+       "title": "Governance and regulation, access to information and media viability",
+       "provider": "Stellenbosch University",
        "free": false
       },
       {
@@ -9911,7 +9733,7 @@
        ],
        "courses": [
         "coursera-pNtlKtvTEfGOYQr_01SdrQ",
-        "coursera-NCF0ccI8EfGx4w7_66575Q"
+        "coursera-26fi03MbEfG7_xL30Iiavw"
        ]
       },
       {
@@ -9922,8 +9744,8 @@
         "gdpr"
        ],
        "courses": [
-        "coursera-BB37E4BiEfGqlRKXsb3sCw",
-        "course-queen-mary-university-of-2dc912"
+        "coursera-fr8khn68EeycuxLemvy6lQ",
+        "coursera-BB37E4BiEfGqlRKXsb3sCw"
        ]
       }
      ],
@@ -9947,21 +9769,21 @@
        "free": false
       },
       {
-       "course": "coursera-NCF0ccI8EfGx4w7_66575Q",
-       "title": "Legal, Regulatory, and Corporate Compliance",
-       "provider": "The Skill Valley",
+       "course": "coursera-26fi03MbEfG7_xL30Iiavw",
+       "title": "Regulatory Compliance and Risk Management",
+       "provider": "University of Illinois Urbana-Champaign",
+       "free": false
+      },
+      {
+       "course": "coursera-fr8khn68EeycuxLemvy6lQ",
+       "title": "Cloud Computing Law: Data Protection and Cybersecurity",
+       "provider": "Queen Mary University of London",
        "free": false
       },
       {
        "course": "coursera-BB37E4BiEfGqlRKXsb3sCw",
        "title": "U.S. Data Privacy Law: Foundations for Professionals",
        "provider": "University of Illinois Urbana-Champaign",
-       "free": false
-      },
-      {
-       "course": "course-queen-mary-university-of-2dc912",
-       "title": "Cloud Computing Law: Data Protection and Cybersecurity",
-       "provider": "Queen Mary University of London",
        "free": false
       }
      ]
@@ -9999,16 +9821,6 @@
        ]
       },
       {
-       "name": "Human rights",
-       "match": [
-        "human rights",
-        "rights"
-       ],
-       "courses": [
-        "coursera-Fvjz5_3aEeWosAqqqSjfcQ"
-       ]
-      },
-      {
        "name": "International and trade law",
        "match": [
         "international",
@@ -10033,12 +9845,6 @@
        "course": "coursera-jdWf49xyEeiHNgpoL91vEg",
        "title": "Introduction to Intellectual Property",
        "provider": "University of Pennsylvania",
-       "free": false
-      },
-      {
-       "course": "coursera-Fvjz5_3aEeWosAqqqSjfcQ",
-       "title": "Chemerinsky on Constitutional Law – Individual Rights and Liberties",
-       "provider": "University of California, Irvine",
        "free": false
       },
       {
@@ -10199,7 +10005,7 @@
         "vlan"
        ],
        "courses": [
-        "course-logical-operations-61042b",
+        "coursera-xv_MRNB8EfCGLAr_8kKY0Q",
         "coursera-3OaKIcRxEfC_WA6vdvdWGw"
        ]
       },
@@ -10225,14 +10031,14 @@
         "juniper"
        ],
        "courses": [
-        "course-learnquest-8039d1",
+        "coursera-kVrMZeXIEe2dBg70uMCUbw",
         "coursera-rKTiVHauEfGyBRJQfjyb_Q"
        ]
       }
      ],
      "steps": [
       {
-       "course": "course-logical-operations-61042b",
+       "course": "coursera-xv_MRNB8EfCGLAr_8kKY0Q",
        "title": "CCNA: Networking Basics, Switching, Addressing, and Routing",
        "provider": "Logical Operations",
        "free": false
@@ -10256,7 +10062,7 @@
        "free": false
       },
       {
-       "course": "course-learnquest-8039d1",
+       "course": "coursera-kVrMZeXIEe2dBg70uMCUbw",
        "title": "Basics of Cisco Networking",
        "provider": "LearnQuest",
        "free": false
@@ -10310,7 +10116,6 @@
         "4g"
        ],
        "courses": [
-        "course-institut-mines-t-l-com-daec6c",
         "coursera-JrUy5VjKEey2lg5cTaMDSw"
        ]
       },
@@ -10338,12 +10143,6 @@
        "course": "coursera-SZIQeGHWEfCy5w726iKh0Q",
        "title": "CCNA 200-301: Wireless Fundamentals and Overview",
        "provider": "Pearson",
-       "free": false
-      },
-      {
-       "course": "course-institut-mines-t-l-com-daec6c",
-       "title": "4G Network Fundamentals",
-       "provider": "Institut Mines-Télécom",
        "free": false
       },
       {
@@ -12001,7 +11800,6 @@
         "dementia"
        ],
        "courses": [
-        "course-american-council-on-exer-2060ca",
         "edx-curtin-university-autism-and-mental-health"
        ]
       }
@@ -12017,12 +11815,6 @@
        "course": "coursera-x17McQVPEfG28A6LLakGFQ",
        "title": "Confidently caring for patients with chronic conditions",
        "provider": "Universidad Nacional de Colombia",
-       "free": false
-      },
-      {
-       "course": "course-american-council-on-exer-2060ca",
-       "title": "A Holistic Approach to Mental Health",
-       "provider": "American Council on Exercise",
        "free": false
       },
       {
@@ -12812,18 +12604,6 @@
        "courses": [
         "course-massachusetts-institute--8fb1d5"
        ]
-      },
-      {
-       "name": "Plant and crop science",
-       "match": [
-        "plant",
-        "crop",
-        "agronom",
-        "horticultur"
-       ],
-       "courses": [
-        "course-university-of-florida-ba68b7"
-       ]
       }
      ],
      "steps": [
@@ -12832,12 +12612,6 @@
        "title": "Soil Behavior",
        "provider": "Massachusetts Institute of Technology",
        "free": true
-      },
-      {
-       "course": "course-university-of-florida-ba68b7",
-       "title": "Agroforestry III: Principles of Plant and Soil Management",
-       "provider": "University of Florida",
-       "free": false
       }
      ]
     },
@@ -12910,17 +12684,6 @@
        "courses": [
         "course-eit-food-b0ef6e"
        ]
-      },
-      {
-       "name": "Food systems",
-       "match": [
-        "food",
-        "supply chain",
-        "value chain"
-       ],
-       "courses": [
-        "course-johns-hopkins-university-530ad7"
-       ]
       }
      ],
      "steps": [
@@ -12928,12 +12691,6 @@
        "course": "course-eit-food-b0ef6e",
        "title": "The Regenerative Agriculture Revolution",
        "provider": "EIT Food",
-       "free": false
-      },
-      {
-       "course": "course-johns-hopkins-university-530ad7",
-       "title": "Black Agricultural Solutions to Food Apartheid: A Teach-Out",
-       "provider": "Johns Hopkins University",
        "free": false
       }
      ]
@@ -12952,30 +12709,11 @@
        "price",
        "policy",
        "extension",
-       "rural",
-       "economics"
+       "rural"
       ]
      },
-     "nodes": [
-      {
-       "name": "Farm economics",
-       "match": [
-        "economic",
-        "economics"
-       ],
-       "courses": [
-        "course-university-of-western-au-753b63"
-       ]
-      }
-     ],
-     "steps": [
-      {
-       "course": "course-university-of-western-au-753b63",
-       "title": "Agriculture, Economics and Nature",
-       "provider": "University of Western Australia",
-       "free": false
-      }
-     ]
+     "nodes": [],
+     "steps": []
     }
    ],
    "chain": [
@@ -13774,18 +13512,6 @@
        "courses": [
         "course-massachusetts-institute--9a27e4"
        ]
-      },
-      {
-       "name": "Mathematics and physics",
-       "match": [
-        "engineering mathematics",
-        "statics",
-        "physics for engineer",
-        "calculus"
-       ],
-       "courses": [
-        "course-birla-institute-of-techn-c5b5f3"
-       ]
       }
      ],
      "steps": [
@@ -13794,12 +13520,6 @@
        "title": "Mechanics and Design of Concrete Structures",
        "provider": "Massachusetts Institute of Technology",
        "free": true
-      },
-      {
-       "course": "course-birla-institute-of-techn-c5b5f3",
-       "title": "Basic Engineering Mathematics",
-       "provider": "Birla Institute of Technology & Science, Pilani",
-       "free": false
       }
      ],
      "drawsOn": [
@@ -13867,64 +13587,8 @@
        "estimat"
       ]
      },
-     "nodes": [
-      {
-       "name": "Construction management",
-       "match": [
-        "construction management",
-        "project",
-        "planning"
-       ],
-       "courses": [
-        "course-university-of-maryland-c-915149"
-       ]
-      },
-      {
-       "name": "Methods and equipment",
-       "match": [
-        "construction method",
-        "equipment",
-        "site"
-       ],
-       "courses": [
-        "course-l-t-edutech-a6e58d"
-       ]
-      },
-      {
-       "name": "Cost and contracts",
-       "match": [
-        "cost",
-        "contract",
-        "estimat"
-       ],
-       "courses": [
-        "course-columbia-university-b114af"
-       ]
-      }
-     ],
-     "steps": [
-      {
-       "course": "course-university-of-maryland-c-915149",
-       "title": "Construction Management Field Operations and Admin Tools",
-       "provider": "University of Maryland, College Park",
-       "free": false
-      },
-      {
-       "course": "course-l-t-edutech-a6e58d",
-       "title": "Construction Equipment Maintenance & Safety",
-       "provider": "L&T EduTech",
-       "free": false
-      },
-      {
-       "course": "course-columbia-university-b114af",
-       "title": "Construction Cost Estimating and Cost Control",
-       "provider": "Columbia University",
-       "free": false
-      }
-     ],
-     "drawsOn": [
-      "engineering"
-     ]
+     "nodes": [],
+     "steps": []
     },
     {
      "n": 4,
@@ -14008,30 +13672,8 @@
        "climate"
       ]
      },
-     "nodes": [
-      {
-       "name": "Design project",
-       "match": [
-        "project",
-        "capstone",
-        "design project"
-       ],
-       "courses": [
-        "course-columbia-university-094c8c"
-       ]
-      }
-     ],
-     "steps": [
-      {
-       "course": "course-columbia-university-094c8c",
-       "title": "Construction Project Management",
-       "provider": "Columbia University",
-       "free": false
-      }
-     ],
-     "drawsOn": [
-      "engineering"
-     ]
+     "nodes": [],
+     "steps": []
     }
    ],
    "chain": [
