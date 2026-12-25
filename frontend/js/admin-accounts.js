@@ -514,9 +514,25 @@
             if (!ok) return;
             decorate();
             if (typeof window.renderAdminUsersTable === 'function') {
-                try { window.renderAdminUsersTable(); } catch (e) { /* the table is not built yet */ }
+                /* UNLESS A ROW MENU IS OPEN. Rebuilding the tbody closes the menu the person has open
+                   on a row - the smoke run's employer delete case caught exactly this as "the row menu
+                   closed under the press, so the table redrew between opening it and pressing the
+                   item", after the page had loaded and the team read answered a moment later. The
+                   redraw waits for the menu to close instead of taking it away; the promote control
+                   is drawn by the next render either way, and nothing is lost because the table it
+                   would draw is the table it will draw. Bounded: this only re-checks while a menu is
+                   actually open, and a menu closes on its own or on the next press. */
+                redrawWhenNoMenuIsOpen();
             }
         });
+    }
+
+    function redrawWhenNoMenuIsOpen() {
+        if (document.querySelector('body > .hyt-kebab-menu.open')) {
+            setTimeout(redrawWhenNoMenuIsOpen, 250);
+            return;
+        }
+        try { window.renderAdminUsersTable(); } catch (e) { /* the table is not built yet */ }
     }
 
     /* The table is redrawn by the page whenever the account list arrives, a filter moves, or a
