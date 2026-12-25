@@ -415,38 +415,61 @@ const { worldRegions, isWorldRegion, isCountryLabel } = require('./region-vocabu
  * fell 102 rows behind, because the only thing that could rebuild them was an export with a MySQL
  * connection. scripts/ci/rebuild-country-files.js reads the catalogue and calls this.
  */
-function countryCoursesFrom(rows, providerCountries = new Map()) {
-  // "USA" is folded into "United States", empty regions and "Global" are left out, and the key order
-  // is the order each region first appears in the catalogue
+/**
+ * Every row that names a place, in exactly one of the two files.
+ *
+ * country-courses.json holds the rows a country names; region-courses.json holds the rows that name a
+ * region of the world instead. The split is one decision per row, made here and nowhere else, because
+ * two builders deciding it separately is how the same row ends up in both files: on 25 December the
+ * provider join added Hong Kong (26 rows) and Türkiye (9) to the country file while
+ * region-courses.json still held the same 35 rows, and the invariant "the country file plus the region
+ * file is every row that names a place" read 18,094 against 18,059.
+ *
+ * The order is what makes it a split rather than two counts:
+ *   1. a row whose own region is a country belongs to that country;
+ *   2. a row whose provider states a country no row names belongs to that country - the join rescues a
+ *      key that would otherwise leave with the fetch (Uruguay on 25 December), and the row leaves the
+ *      region file with it, so nothing is counted twice;
+ *   3. everything else that names a region of the world belongs to the region file.
+ */
+function placeSplit(rows, providerCountries = new Map()) {
   const alias = { USA: 'United States', US: 'United States', 'United States of America': 'United States', 'U.S.': 'United States' };
-  const counts = new Map();
-  for (const row of rows) {
+  const countryOf = (row) => {
     const raw = row && row.region !== null && row.region !== undefined ? String(row.region) : '';
-    const country = alias[raw] || raw;
-    // a region of the world or the harvest's "could not name it" label is not a country, and a
-    // visitor cannot choose it: the course stays in the catalogue and simply has no country chip
-    if (!isCountryLabel(country)) continue;
-    counts.set(country, (counts.get(country) || 0) + 1);
+    return alias[raw] || raw;
+  };
+  const countries = new Map();
+  const claimed = [];
+  for (const row of rows) {
+    const country = countryOf(row);
+    if (!isCountryLabel(country)) { claimed.push(row); continue; }
+    countries.set(country, (countries.get(country) || 0) + 1);
   }
-  /* A COUNTRY A PROVIDER STATES SURVIVES A NIGHT WHEN NO ROW NAMES IT, because the provider join
-     knows it even when the catalogue row does not.
-     Uruguay is the case: one course, Universidad ORT Uruguay, whose row names "Latin America &
-     Caribbean" while the provider record states Uruguay. On the tree that ships the country reached
-     the row through a duplicate the fold merged - the harvest's own row named it - and on 25 December
-     the fetch produced no duplicate, so the key left with it and the export refused the write at 132
-     against a floor of 133.
-     A key is only added when it would list a course: a country with nothing behind it is a filter
-     option that yields an empty list, which is the fault this file exists to avoid. */
-  const added = new Map();
-  for (const row of rows) {
-    const raw = row && row.region !== null && row.region !== undefined ? String(row.region) : '';
-    if (isCountryLabel(alias[raw] || raw)) continue;
+  /* WHICH COUNTRIES THE JOIN RESCUES IS DECIDED BEFORE ANY ROW IS COUNTED. Asking "is this country
+     already a key" row by row adds exactly one row per rescued country - the first row puts the key
+     there and every later row of the same country falls through to the region file - which is a
+     country key with one course under it while its other courses sit in the region file. */
+  const rescued = new Set();
+  for (const row of claimed) {
     const stated = providerCountries.get(String((row && (row.provider || row.provider_name)) || '').trim());
-    if (!stated || !isCountryLabel(stated) || counts.has(stated)) continue;
-    added.set(stated, (added.get(stated) || 0) + 1);
+    if (stated && isCountryLabel(stated) && !countries.has(stated)) rescued.add(stated);
   }
-  for (const [country, count] of added) counts.set(country, count);
-  return biggestFirst(counts);
+  const regions = new Map();
+  for (const row of claimed) {
+    const stated = providerCountries.get(String((row && (row.provider || row.provider_name)) || '').trim());
+    if (stated && rescued.has(stated)) {
+      countries.set(stated, (countries.get(stated) || 0) + 1);
+      continue;
+    }
+    const raw = row && row.region !== null && row.region !== undefined ? String(row.region).trim() : '';
+    if (!isWorldRegion(raw)) continue;
+    regions.set(raw, (regions.get(raw) || 0) + 1);
+  }
+  return { countries, regions };
+}
+
+function countryCoursesFrom(rows, providerCountries = new Map()) {
+  return biggestFirst(placeSplit(rows, providerCountries).countries);
 }
 
 /** the counts biggest first, ties in the order they first appear */
@@ -461,15 +484,7 @@ function biggestFirst(counts) {
 
 async function buildCountryCourses() {
   const rows = await queryAll('SELECT region, provider_name FROM courses ORDER BY dataset_position, id');
-  /* the provider join, from the database rather than from the file the export is about to write */
-  const providers = await queryAll('SELECT name, country FROM providers');
-  const stated = new Map();
-  for (const row of providers) {
-    const name = String((row && row.name) || '').trim();
-    const country = String((row && row.country) || '').trim();
-    if (name && country) stated.set(name, country);
-  }
-  return countryCoursesFrom(rows, stated);
+  return countryCoursesFrom(rows, await providerCountriesFromDatabase());
 }
 
 /**
@@ -480,19 +495,25 @@ async function buildCountryCourses() {
  * 2026; they have no country, and a surface that wants them can say so.
  */
 /** The same count, from the same rows: see countryCoursesFrom for why this is a function of rows. */
-function regionCoursesFrom(rows) {
-  const counts = new Map();
+function regionCoursesFrom(rows, providerCountries = new Map()) {
+  return biggestFirst(placeSplit(rows, providerCountries).regions);
+}
+
+/** the provider join, from the database rather than from the file the export is about to write */
+async function providerCountriesFromDatabase() {
+  const rows = await queryAll('SELECT name, country FROM providers');
+  const stated = new Map();
   for (const row of rows) {
-    const raw = row && row.region !== null && row.region !== undefined ? String(row.region) : '';
-    if (!isWorldRegion(raw)) continue;
-    const key = String(raw).trim();
-    counts.set(key, (counts.get(key) || 0) + 1);
+    const name = String((row && row.name) || '').trim();
+    const country = String((row && row.country) || '').trim();
+    if (name && country) stated.set(name, country);
   }
-  return biggestFirst(counts);
+  return stated;
 }
 
 async function buildRegionCourses() {
-  return regionCoursesFrom(await queryAll('SELECT region FROM courses ORDER BY dataset_position, id'));
+  const rows = await queryAll('SELECT region, provider_name FROM courses ORDER BY dataset_position, id');
+  return regionCoursesFrom(rows, await providerCountriesFromDatabase());
 }
 
 module.exports = {
@@ -517,6 +538,7 @@ module.exports = {
   buildRegionCourses,
   countryCoursesFrom,
   regionCoursesFrom,
+  placeSplit,
   isCountryLabel,
   isWorldRegion,
   worldRegions,

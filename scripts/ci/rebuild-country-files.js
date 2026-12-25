@@ -38,9 +38,12 @@ function main() {
       if (name && country) stated.set(name, country);
     }
   } catch (err) { /* a tree without providers.json falls back to the rows' own country labels */ }
+  /* ONE SPLIT, TWO FILES: the same provider join reaches both, because a row the join rescues for the
+     country file must leave the region file with it - otherwise the same course is counted twice and
+     the two files stop summing to the rows that name a place. */
   const files = [
     { name: 'country-courses.json', build: (rows) => countryCoursesFrom(rows, stated) },
-    { name: 'region-courses.json', build: regionCoursesFrom },
+    { name: 'region-courses.json', build: (rows) => regionCoursesFrom(rows, stated) },
   ];
   let changed = 0;
   for (const file of files) {
