@@ -511,7 +511,11 @@
     #emp-applicants-table { table-layout: fixed; width: 100%; }
     #emp-applicants-table .hyt-col-track { width: 16%; }
     #emp-applicants-table .hyt-col-status { width: 12%; }
-    #emp-applicants-table .hyt-col-decision { width: 31%; }
+    /* Four actions, one line. At 31% the decision column gave its content 307px and the four
+       buttons need 320, so Message dropped to a second line in both themes and at every width -
+       a row of actions that reads as a column too narrow rather than as a decision. The width comes
+       from the candidate column, which holds a name and a track. */
+    #emp-applicants-table .hyt-col-decision { width: 34%; }
     #emp-applicants-table th, #emp-applicants-table td { white-space: normal; vertical-align: top; }
     #emp-applicants-table td.hyt-applicant-actions { white-space: nowrap; }
     /* The shared table rule right-aligns every column from the third on (style.css), which is right
