@@ -1,6 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import { signIn as signInShared } from './support/sign-in';
 import { shot } from './support/shots';
+import { chooseTrack, trackOptions } from './support/track-pick';
 
 /* The plan picker is a combobox, not a <select>: #hyt-roadmap-pick is an <input role="combobox">
  * and the plans live in #hyt-roadmap-pick-list as [role="option"] rows. A query for
@@ -26,6 +27,11 @@ const LITE = 'http://127.0.0.1:4322';
 const API = LITE + '/api/v1';
 const SITE = 'http://127.0.0.1:4321';
 const PW = 'HuntYourTrack2026!';
+/* The track these cases are about, named rather than taken off the menu. The menu is the
+   catalogue's, so tracks[1] is whatever the data offers that day - it was "agriculture" when this
+   was written and it is not this spec's subject. A named track also fails in one line, and in the
+   right words, if the catalogue ever stops offering it. */
+const TRACK = 'agriculture';
 const STAMP = Date.now();
 
 async function call(path: string, opts: { method?: string; token?: string; body?: any } = {}) {
@@ -75,22 +81,11 @@ async function signIn(page: Page, email: string) {
 /* The track menu the canvas already offers, and the option the naming box should be able to
    offer: the box is filled from that menu, so a track the menu has is a track the box has. */
 async function pickTrack(page: Page) {
-  const select = page.locator('#hyt-rm-track');
-  await expect(select).toBeVisible({ timeout: 20000 });
-  /* the menu is filled once the catalogue and the ladders have answered, which is a moment after
-     the surface is on screen: reading it too early reports a page with no tracks at all */
-  await page.waitForFunction(
-    () => {
-      const el = document.getElementById('hyt-rm-track') as HTMLSelectElement | null;
-      return !!el && Array.from(el.options).filter((o) => o.value).length > 0;
-    },
-    null,
-    { timeout: 25000 },
-  );
-  const values = await select.locator('option').evaluateAll((els) =>
-    els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
+  /* The menu is filled once the catalogue and the ladders have answered, which is a moment after
+     the surface is on screen: reading it too early reports a page with no tracks at all. */
+  const values = await trackOptions(page);
   expect(values.length, 'the track menu offers no track').toBeGreaterThan(0);
-  return values[1] || values[0];
+  return values;
 }
 
 async function startProject(page: Page, name: string) {
@@ -103,9 +98,8 @@ async function startProject(page: Page, name: string) {
     /* a project is made on the track the page is showing, and the track menu is the page's own:
        after a navigation it is the remembered one, and this waits for it rather than racing it */
     if (!(await page.locator('#hyt-rm-track').inputValue())) {
-      const values = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
-        els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
-      if (values.length) await page.locator('#hyt-rm-track').selectOption(values[0]);
+      /* by keystroke, because the page writes a track only for a change a person made */
+      await chooseTrack(page, TRACK);
       await page.waitForTimeout(700);
     }
   }
@@ -174,9 +168,11 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     /* choosing the track meets the track check and seeds that track's ladder, which meets the last
        one: the panel that listed what it needed goes away with it, and the project is on the
        account without a second press */
-    const tracks = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
-      els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
-    await page.locator('#hyt-rm-track').selectOption(tracks[1] || tracks[0]);
+    /* Chosen the way a person chooses it. selectOption sets the value and dispatches a synthetic
+       change event, and the page writes a track only for a change a person made (isTrusted), so
+       the choice was announced - "Track: Agriculture." - and never written: measured on main, no
+       request left the page and the account row kept track "". See tests/support/track-pick.ts. */
+    await chooseTrack(page, TRACK);
     await expect(missing).toBeHidden({ timeout: 20000 });
     /* the project is on the account, so it is on the Projects tab - the shelf that replaced the
        chips row on this page */
