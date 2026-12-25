@@ -81,6 +81,7 @@ const CATALOGUE_COPIES = [
 ];
 
 const { dedupeCatalogue, declarationOf } = require('./catalogue-identity');
+const { excerptOf } = require('./course-text');
 
 const idOf = (row) => String((row && row.id) || '').trim();
 
@@ -598,14 +599,24 @@ function copyDisagreements(rows, options = {}) {
     const missing = [...ids].filter((id) => !otherIds.has(id));
     /* the same text on both sides is the only agreement that counts: compare each copy's
        description with what the corrections document says, then with the other copy */
+    /* THE TWO COPIES HOLD DIFFERENT SHAPES OF THE SAME TEXT, so they are compared after the
+       projection that makes them comparable. database/registry/courses-catalog.json carries each
+       course's full text and frontend/data/courses-catalog.json carries the 300-character excerpt a
+       card prints (backend/lib/course-text.js excerptOf, the one implementation the seed, the harvest
+       and this comparison all call). Comparing the two raw made every row of the catalogue a
+       disagreement - 27,284 of them on 25 December - because an excerpt is not its full text, and
+       the guard read as a copy that had drifted when the two copies were doing exactly what they are
+       for. The guard is not relaxed by this: a shipped row whose excerpt is not the excerpt of the
+       text beside it still fails, and so does one the corrections document decides. */
     const otherText = new Map(otherRows.map((row) => [idOf(row), String((row && row.description) || '')]));
     const drifted = [];
     for (const row of Array.isArray(rows) ? rows : []) {
       const id = idOf(row);
       if (!id || !otherText.has(id)) continue;
-      const want = expected.has(id) ? String(expected.get(id) == null ? '' : expected.get(id)) : null;
+      const wanted = expected.has(id) ? String(expected.get(id) == null ? '' : expected.get(id)) : null;
+      const want = wanted === null ? null : excerptOf(wanted);
       const mine = String((row && row.description) || '');
-      const theirs = otherText.get(id);
+      const theirs = excerptOf(otherText.get(id));
       if (want !== null && (mine !== want || theirs !== want)) drifted.push(id);
       else if (want === null && mine !== theirs) drifted.push(id);
     }
