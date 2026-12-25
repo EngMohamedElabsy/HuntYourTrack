@@ -3636,7 +3636,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           STROKE_SWATCHES.map(function (c, i) {
             return '<button type="button" class="hyt-pen-colour" data-pen-colour="' + c + '" style="--sw:' + c + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-label="Colour ' + (i + 1) + '"></button>';
           }).join('') +
-          '<input type="color" class="hyt-pen-picker" aria-label="Another colour" value="#1f2937" />' +
+          '<input type="color" class="hyt-pen-picker" aria-label="Another colour" value="' + STROKE_SWATCHES[0] + '" />' +
         '</span>' +
       '</div>' +
       '<div class="hyt-pen-actions">' +
