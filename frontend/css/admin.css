@@ -2173,12 +2173,22 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
   height: auto !important;
   max-height: none !important;
   overflow: auto;
+  /* The rail is a control, and a control is never hidden - so the full-screen surface reserves its
+     width instead of covering it. Without this the table filled the window and its first column sat
+     under the dock: the rail runs from x=20 to x=84 at 1440, and a fixed surface starting at 0 puts
+     the first cell at about x=20. 96px leaves the rail plus its gap. On a phone the dock is a bottom
+     bar, not a left rail, so nothing is reserved there. */
+  left: 96px;
 }
 /* A backdrop-filter on an ancestor makes it the containing block for a fixed child, so a wrapper
    inside .panel-card (backdrop-filter: blur(22px) saturate(1.8)) filled the card and not the window -
    measured 1253x147 at 129,478 with the selector above and the filter still in place. The filter is
    what gives the card its glass; in full screen the card IS the full-screen surface, so it is turned
    off for exactly as long as the table is filling the window. */
+@media (max-width: 899px) {
+  .hyt-table-full .hyt-table-full-target { left: 0; }
+}
+
 .hyt-table-full .panel-card:has(> .hyt-table-full-target) {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
