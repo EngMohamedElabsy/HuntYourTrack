@@ -26,6 +26,7 @@ const OWN_API_BASE = {
   'achievements.js': 'the same rule as HYT_CORE.apiBase; converts with the pages that load it',
   'admin-accounts.js': 'the same rule as HYT_CORE.apiBase; converts with the admin pages',
   'admin-pipeline.js': 'returns an empty base on file:// rather than /api/v1, so the console reads the shipped report instead of asking a server that is not there',
+  'admin-ingestion-routes.js': 'returns an empty base when the page carries no API config, so isLive() is false and the two ingestion tables read the shipped report instead of asking a server that is not there - the same shape as admin-pipeline.js',
   'catalog-store.js': 're-derives the base from ?api= and the stored override without the sanitiser api-config.js applies; the load-bearing one, see docs/reference/api-base.md',
   'course-skills.js': 'returns an empty base when no server answers, so its caller fetches the same origin',
   'roadmap-graph.js': 'returns an empty base unless HYT_API_BASE is a string, so its caller fetches the same origin',
