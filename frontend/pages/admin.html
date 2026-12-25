@@ -765,6 +765,77 @@
              ran, what it produced and what its record says. Every value is read from the run's own
              files (backend/lib/data-pipeline.js); a stage that leaves no record says so, and the two
              checks that leave nothing behind are run on demand from here. -->
+        <!-- The routes data arrives by, and the one control that asks each of them.
+             Every row is read from the connector that reaches it (the provider registry, the board
+             table the ingest reads, the fetch script's own endpoint), and the last run is read from
+             the report that run writes. The check is a real request per row: what it answers, what
+             came back, or the reason it could not be read. A source with no endpoint to ask says
+             so rather than showing a green it did not earn, and the sources whose API nobody has
+             verified keep their rows instead of disappearing. -->
+        <section class="hyt-ws-section" data-ws-section="reverse-api" id="hyt-src-routes">
+            <style>
+                /* Scoped to the two ingestion tables by the hyt-src- prefix. The tones are the ones
+                   the console already uses for a verdict, and every state is a word as well as a
+                   colour, so it survives a monochrome screen. No red paragraph anywhere: the word
+                   carries the colour, the sentence under it says what came back. */
+                .hyt-src-table{min-width:900px}
+                .hyt-src-table td{vertical-align:top}
+                .hyt-src-name{font-weight:600}
+                .hyt-src-muted{font-size:.78rem;color:var(--color-muted-foreground);line-height:1.35}
+                .hyt-src-detail{font-size:.8rem;margin:.15rem 0;line-height:1.4;max-width:46ch}
+                .hyt-src-num{font-variant-numeric:tabular-nums}
+                .hyt-src-pill{display:inline-block;border:1px solid;border-radius:var(--radius-pill);padding:.05rem .45rem;font-size:.68rem;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+                .hyt-src-pill.is-ok{color:var(--success-600);border-color:var(--success-600)}
+                .hyt-src-pill.is-warn{color:var(--warn-700);border-color:var(--warn-700)}
+                .hyt-src-pill.is-bad{color:var(--danger-700);border-color:var(--danger-700)}
+                .hyt-src-pill.is-none{color:var(--color-muted-foreground);border-color:var(--color-border)}
+                .hyt-src-details summary{cursor:pointer;font-size:.78rem;color:var(--color-muted-foreground)}
+                .hyt-src-details code{display:block;font-size:.72rem;word-break:break-all;color:var(--color-muted-foreground)}
+                .hyt-src-summary{margin:.2rem 0 .8rem;font-size:.84rem;color:var(--color-muted-foreground)}
+                .hyt-src-head{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.7rem}
+                .hyt-src-head h3{margin:0;font-size:1.02rem}
+                .hyt-src-wrap{max-height:62vh;overflow:auto}
+                .hyt-page-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+            </style>
+            <div class="hyt-page-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="hyt-src-routes-check">Check every route</button>
+            </div>
+            <p class="hyt-src-summary" id="hyt-src-routes-summary" aria-live="polite">Reading the inventory&hellip;</p>
+            <div class="panel-card hyt-cat-panel">
+                <div class="hyt-src-head">
+                    <h3>Every machine-readable route we hold data through</h3>
+                    <span class="hyt-src-muted" id="hyt-src-routes-count"></span>
+                </div>
+                <div class="table-responsive hyt-src-wrap">
+                    <table class="hyt-table hyt-src-table" id="hyt-src-routes-table">
+                        <thead><tr><th>Company</th><th>Route</th><th>Connector</th><th>Last ran</th><th>What we hold</th><th>State</th><th>Last check</th></tr></thead>
+                        <tbody id="hyt-src-routes-rows"><tr><td colspan="7" class="hyt-cat-empty">Reading the inventory&hellip;</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- The sites we read as pages, the same shape: what we read from each, when it last ran,
+             and a check that the site answers. -->
+        <section class="hyt-ws-section" data-ws-section="scraping" id="hyt-src-pages">
+            <div class="hyt-page-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="hyt-src-pages-check">Check every site</button>
+            </div>
+            <p class="hyt-src-summary" id="hyt-src-pages-summary" aria-live="polite">Reading the inventory&hellip;</p>
+            <div class="panel-card hyt-cat-panel">
+                <div class="hyt-src-head">
+                    <h3>Every site we read as pages</h3>
+                    <span class="hyt-src-muted" id="hyt-src-pages-count"></span>
+                </div>
+                <div class="table-responsive hyt-src-wrap">
+                    <table class="hyt-table hyt-src-table" id="hyt-src-pages-table">
+                        <thead><tr><th>Source</th><th>What we read</th><th>Last ran</th><th>Last check</th></tr></thead>
+                        <tbody id="hyt-src-pages-rows"><tr><td colspan="4" class="hyt-cat-empty">Reading the inventory&hellip;</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
         <section class="hyt-ws-section" data-ws-section="test">
             <div class="hyt-ws-header">
                 <div>
@@ -6322,6 +6393,7 @@
   <script src="../js/admin-health.js"></script>
   <script src="../js/admin-services.js"></script>
   <script src="../js/admin-pipeline.js"></script>
+  <script src="../js/admin-ingestion-routes.js"></script>
     <script src="../js/mobile-nav.js"></script>
     <script>
     /* The hand-added rows ship in the data folder, so this panel reads the same file the cards do. */

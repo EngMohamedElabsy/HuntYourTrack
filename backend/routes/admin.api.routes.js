@@ -25,6 +25,7 @@ const runner = require('../lib/pipeline-runner');
 const github = require('../lib/pipeline-github');
 const guards = require('../lib/pipeline-guards');
 const connections = require('../lib/pipeline-connections');
+const ingestionRoutes = require('../lib/ingestion-routes');
 
 const router = express.Router();
 /* Which administrator, not only whether one.
@@ -1269,6 +1270,23 @@ router.get('/admin/pipeline/guards', ...adminScope('manage_catalogue'), asyncHan
 
 router.get('/admin/pipeline/connections', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   res.json(Object.assign({ success: true }, { connections: connections.connectionsState(PIPELINE_ROOT) }));
+}));
+
+/* The two tables of the ingestion routes, and the one control that asks each source.
+ *
+ * The rows are read from the registry the collector runs, the board table the ingest reads and the
+ * fetch script's own endpoint and page list; the last run comes from the report each run writes.
+ * The check is the only route here that leaves this machine: it asks each source the smallest
+ * question the connector asks it, and answers what came back. The ids are checked against the
+ * inventory, so a request cannot make this server fetch an address it chose.
+ */
+router.get('/admin/ingestion/routes', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  res.json(Object.assign({ success: true }, ingestionRoutes.routesState(PIPELINE_ROOT)));
+}));
+
+router.post('/admin/ingestion/check', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const ids = Array.isArray(req.body && req.body.ids) ? req.body.ids : [];
+  res.json(Object.assign({ success: true }, await ingestionRoutes.check(PIPELINE_ROOT, ids)));
 }));
 
 /* A GitHub read that failed answers with the status the failure has: 402 when GitHub's allowance for

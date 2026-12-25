@@ -32,7 +32,12 @@
        only reads the pipeline's output two places away from the pipeline. */
     { key: 'pipeline', label: 'Pipeline', pages: [
       { id: 'pipeline', label: 'Data Pipeline' },
-      { id: 'test', label: 'Testing' }
+      { id: 'test', label: 'Testing' },
+      /* The two tables of how data gets in: the machine-readable routes and the pages. They sit
+         beside the run they belong to rather than in a group of their own, because a reader asking
+         "did last night work" and "does this source answer now" is asking one question twice. */
+      { id: 'reverse-api', label: 'Reverse API Engineering' },
+      { id: 'scraping', label: 'Web Scraping' }
     ] },
     { key: 'people', label: 'People', pages: [
       { id: 'people', label: 'People' },
@@ -167,6 +172,11 @@
        checks the page drew, and it carries no export stamp: the day counts.json was written says
        nothing about when these checks ran, and the page prints the run's own time at the top. */
     test:      { source: 'the record the checks write (scripts/ci/write-check-status.js)', sel: '#hyt-ck-rows .hyt-ck-row', mode: 'nodes', unit: 'checks', noStamp: true },
+    /* The two ingestion tables count their own rows: the routes table one row per source, the
+       pages table one row per site. The stamp is left off - the day counts.json was written says
+       nothing about when a source last answered, and each row prints its own date. */
+    'reverse-api': { source: 'GET /admin/ingestion/routes, read from the connector registry, the board table and the fetch script', sel: '#hyt-src-routes-rows', mode: 'table', unit: 'routes', noStamp: true },
+    scraping:  { source: 'GET /admin/ingestion/routes, read from the curated page list and the postings file', sel: '#hyt-src-pages-rows', mode: 'table', unit: 'sources', noStamp: true },
     people:    { source: 'GET /admin/users', sel: '#admin-users-tbody', mode: 'table', unit: 'accounts' },
     approvals: { source: 'the postings queue', sel: '#admin-approvals-queue', mode: 'children', unit: 'waiting' },
     catalog:   { source: 'data/counts.json', sel: null },
