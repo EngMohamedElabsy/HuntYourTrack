@@ -64,7 +64,13 @@ test('the CV card says the file is saved with the record, because the save sends
 
 test('the "For you" drop reads the file in the browser and uploads nothing, which is what it says', () => {
     const forYou = read('frontend/js/for-you.js');
-    assert.ok(/the file is never uploaded, and only the skills found in it are kept/.test(forYou),
+    /* The sentence changed on 25 December, in the commit that narrowed it: it read "the file is never
+       uploaded, and only the skills found in it are kept" and it now reads "a CV is read here, in the
+       page, and only the words are kept", because the drop keeps the words rather than only the
+       skills found in them. The claim is the same one - the file is read in the browser and never
+       uploaded - so this assertion follows the sentence instead of being deleted, and the two
+       behavioural halves below still hold it to the handler. */
+    assert.ok(/a CV is read here, in the page, and only the words are kept/.test(forYou),
         'the drop no longer makes the claim, so this assertion is measuring nothing: remove it or point it at the new sentence');
 
     const at = forYou.indexOf('function handleCv(');
