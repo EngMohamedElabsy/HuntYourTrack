@@ -173,6 +173,31 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
   const row = page.locator('#admin-users-tbody tr', { hasText: employer.email });
   await row.waitFor({ state: 'visible', timeout: 20000 });
 
+  /* SETTLED BEFORE PRESSED. Visible is not settled: the table redraws when its data lands, and a
+     press that lands on a table about to redraw opens a menu the redraw then closes. Two reads of
+     the row count and of this row's own text, a quarter second apart, say whether the table has
+     stopped moving - the row can be visible on the first paint and be replaced by the second. The
+     bound is generous because a slow machine is the case this exists for, and a table that never
+     settles is a finding of its own rather than something to wait out forever. */
+  const rowSignature = () => page.evaluate((email) => {
+    const tbody = document.getElementById('admin-users-tbody');
+    const rows = tbody ? [...tbody.querySelectorAll('tr')] : [];
+    const mine = rows.find((r) => (r.innerText || '').includes(email));
+    return rows.length + '|' + (mine ? (mine.innerText || '').replace(/\s+/g, ' ').trim() : 'missing');
+  }, employer.email);
+  const settled = async (budgetMs = 8000) => {
+    const until = Date.now() + budgetMs;
+    let previous = await rowSignature();
+    while (Date.now() < until) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      const current = await rowSignature();
+      if (current === previous && !current.endsWith('|missing')) return current;
+      previous = current;
+    }
+    throw new Error(`the users table did not settle within ${budgetMs}ms: the last two reads were ${JSON.stringify(previous)}`);
+  };
+  await settled();
+
   /* THE PRESS IS OBSERVED, NOT ASSUMED. The users table redraws when its data arrives, and a redraw
      closes an open row menu - so a press that lands just before a refresh is undone a moment later
      and the menu never appears. That is what a cold container produced: the same test passes on a
@@ -194,7 +219,26 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
     }
     const deleteItem = menu.locator('button.danger', { hasText: 'Delete account' });
     await deleteItem.waitFor({ state: 'visible', timeout: 10000 });
-    await deleteItem.click();
+    /* The item's press is the one the old loop could not save, because it had already broken out:
+       a redraw between the wait above and this click either closes the menu (the node goes with it)
+       or replaces the node under the pointer. Neither is retried here - a retry would hide which of
+       them happened, and that difference is the whole diagnosis. The message names the cause. */
+    try {
+      await deleteItem.click({ timeout: 10000 });
+    } catch (err) {
+      const menuOpen = await page.evaluate(() => !!document.querySelector('body > .hyt-kebab-menu.open'));
+      const itemPresent = await page.evaluate(() => {
+        const menu = document.querySelector('body > .hyt-kebab-menu.open');
+        if (!menu) return false;
+        return [...menu.querySelectorAll('button.danger')].some((b) => /Delete account/.test(b.textContent || ''));
+      });
+      const cause = !menuOpen
+        ? 'the row menu closed under the press, so the table redrew between opening it and pressing the item'
+        : itemPresent
+          ? 'the Delete item was still in the menu but the node was replaced under the press'
+          : 'the menu is open and holds no Delete item, so the press never had a target';
+      throw new Error(`the Delete item could not be pressed: ${cause}. Original: ${err.message.split('\n')[0]}`);
+    }
   };
 
   const dialog = page.locator('[role="dialog"][aria-labelledby="hyt-account-dialog-title"]');
