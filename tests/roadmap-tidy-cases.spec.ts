@@ -235,11 +235,17 @@ test('case F: the arrows the page draws on a seeded plan, before and after two t
   const select = page.locator('#hyt-rm-track');
   const opts = await select.locator('option').evaluateAll((els: Element[]) =>
     els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
-  await select.selectOption(opts[0]);
+  /* A TRACK WITH A LADDER, NOT THE FIRST TRACK IN THE LIST. The offer this case seeds from is drawn
+     from the track's ladder, so a track with none has nothing to put on the plan and draws no
+     button. The first option is now "Other" - a track with no ladder - so opts[0] produced a board
+     with no bands and no offer, and the case could not begin. Same choice the canvas-controls spec
+     makes, and for the same reason. */
+  const withLadder = opts.indexOf('agriculture') >= 0 ? 'agriculture' : opts[1] || opts[0];
+  await select.selectOption(withLadder);
   await page.waitForTimeout(900);
 
   const seed = page.getByRole('button', { name: /Put all \d+ steps on my plan/i }).first();
-  await expect(seed).toBeVisible({ timeout: 15000 });
+  await expect(seed, `the ladder offer on track "${withLadder}": it is drawn only on an empty board, in the layers view, for a track that has a ladder`).toBeVisible({ timeout: 15000 });
   await seed.click();
   await page.waitForTimeout(1200);
 
