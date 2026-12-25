@@ -2288,7 +2288,14 @@ function listFor(kind, userId) {
 }
 
 function visibleFollowPerson(users, uuid, viewerId) {
-  return users.find((u) => String(u.uuid || u.id) === uuid && String(u.id) !== String(viewerId)
+  /* Either identifier, because a search row is what a follow starts from and the row's id is
+     whatever this layer handed out: the uuid the full stack answers with, or the internal number a
+     store written before uuids carries. Matching only `u.uuid || u.id` meant a store where the uuid
+     existed refused the number - the search handed back an id the follow route could not resolve, so
+     a student found somebody and pressing Follow answered 404 "No person to follow with that id".
+     GET /people/:id has always accepted both; this is the same rule, in the same order. */
+  return users.find((u) => (String(u.uuid || '') === uuid || String(u.id) === uuid)
+    && String(u.id) !== String(viewerId)
     && String(u.role || 'student') !== 'admin' && String(u.status || 'active') === 'active');
 }
 
@@ -2556,7 +2563,13 @@ router.get('/people', requireAuth, (req, res) => {
     })
     .slice(0, 10)
     .map((u) => ({
-      id: String(u.id),
+      /* The identifier the rest of the people routes key on: the uuid when the account has one, and
+         the internal number only for a store written before uuids. This used to answer the internal
+         number always, while GET /people/:id and POST /follows resolved `u.uuid || u.id` - so on a
+         store with uuids the row handed back an id the follow route refused, and the one action a
+         directory exists for answered 404. The full stack's /people answers the uuid; this is the
+         same field, spelled the same way. */
+      id: String(u.uuid || u.id),
       name: u.full_name,
       /* The name as the person writes it in Arabic, empty when nobody has filled it. Additive, the
          same field the full stack returns. */
