@@ -1,6 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 
 /* Joining two boxes is a control, not a gesture, and a line says only what the data backs.
  *
@@ -107,15 +108,31 @@ test('a line says what the catalogue backs, and the row says the sentence before
      below is unchanged - only the fixture moved, because the premise is now rare rather than
      automatic. */
   const SHARED_SKILL_TRACK = 'fintech';
-  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(SHARED_SKILL_TRACK));
+  /* SIGNED IN, AND ON THE APP'S OWN ORIGIN. The rest of this file seeds a plan into localStorage and
+     needs no account, so it can run on the static host the config's baseURL points at. This case is
+     the one that expects a link alone to fill the board, and the ladder is an offer rather than a
+     seed unless the page can write it to an account: signed out on the static host there is nothing
+     to seed into, the board stays empty, and the case read 0 boxes for 45s. Measured: signed in on
+     the lite server, ?track=fintech seeds 15 boxes and draws 15 step nodes. */
+  const email = 'links.' + Date.now() + '@example.com';
+  const reg = await fetch(LITE_ORIGIN + '/api/v1/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name: 'Links Student', role: 'student', password: DEMO_PASSWORD }),
+  });
+  expect(reg.ok, 'the account is registered against the lite API').toBe(true);
+  await signIn(page, email, { origin: LITE_ORIGIN });
+  await page.goto(LITE_ORIGIN + '/pages/roadmap.html?track=' + encodeURIComponent(SHARED_SKILL_TRACK));
   /* A chosen track offers its ladder on the band instead of filling the board, so the case takes the
-     offer the way a person does. */
-  /* The plan opens with its ladder already on it - his decision: the questions end with the plan
-     created, so the offer is not there to press on that path. Press it when a build does offer it,
-     because that is what a person would do; do not require it. */
+     offer the way a person does. It waits for one or the other rather than looking once: the offer is
+     drawn after the ladder arrives, and a single look is the check-then-act that has failed here
+     before. The plan opens with its ladder already on it on the link path - his decision - so the
+     offer is pressed only when this build offers it. */
   const ladderOffer = page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ });
+  const steps = page.locator('#hyt-graph .hyt-node.step');
+  await expect.poll(async () => (await steps.count()) || (await ladderOffer.count()),
+    { timeout: 45000 }).toBeGreaterThan(0);
   if (await ladderOffer.count()) await ladderOffer.click();
-  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBeGreaterThan(0);
+  await expect.poll(async () => steps.count(), { timeout: 45000 }).toBeGreaterThan(0);
   const boxIds = await page.evaluate(() => Array.from(document.querySelectorAll('#hyt-graph [data-id]'))
     .map((n) => n.getAttribute('data-id') || '')
     .filter((id) => id.indexOf('step:') === 0));
