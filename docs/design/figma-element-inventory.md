@@ -1,10 +1,10 @@
 # The Figma rebuild: an element inventory, screen by screen
 
-The canvas that held the real design does not open from here. Its link is in the repository, with its
-key, but the file is private: opened from an account that is not the owner's it answers that it could not
-be found, which is what Figma says both for a file that is gone and for one that has not been shared, so
-this file does not claim to know which. What it is, then, is the transcription sheet: for each screen, the
-elements that make it, where each one sits, what it contains, which states it has, and where a click goes. Whoever gets the file back, or draws a new one, can transcribe this instead of designing it.
+The canvas that held the real design does not open from a browser that keeps no Figma sign-in: it answers
+that the file could not be found, which is what Figma says both for a file that is gone and for one that has
+not been shared with the viewer. In the session that keeps the sign-in the file does open, and that is where
+the new screens are being drawn. What this file is, then, is the transcription sheet: for each screen, the
+elements that make it, where each one sits, what it contains, which states it has, and where a click goes. Whoever draws the next version of these screens can transcribe this instead of designing it.
 
 Everything below is read off two things that do exist: the six committed frames
 ([versions/v00-2026-11-02-figma-designs](versions/v00-2026-11-02-figma-designs/)), and the shipped pages in

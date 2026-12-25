@@ -18,23 +18,20 @@ which.
 ## The canvas, and what is left of it
 
 The design work was drawn on two Figma files. Both are recorded here by link and by key, and both were
-opened on 23 December 2026 to see what answers today.
+opened to see what answers: the design file on 23 and again on 25 December 2026, the board on 23 December.
 
-| File | Link | Key | State on 23 December 2026 |
+| File | Link | Key | State today, last checked 25 December 2026 |
 | --- | --- | --- | --- |
-| HuntYourTrack - UI UX Wireframes & Mockups | https://www.figma.com/design/1IRQUalpMLnDsrWdByB0uW | 1IRQUalpMLnDsrWdByB0uW | private: does not open to a viewer who is not its owner |
+| HuntYourTrack - UI UX Wireframes & Mockups | https://www.figma.com/design/1IRQUalpMLnDsrWdByB0uW | 1IRQUalpMLnDsrWdByB0uW | account bound: the link alone does not open it |
 | HuntYourTrack - System State & Lifecycle Diagram | https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq | LZD5TcXR4hOkupzCyXfzoq | opens, view only |
 
-The design file does not open to anyone but its owner, and this record should not overstate why. On 23
-December 2026 the link answered "we couldn't find that one: this file may have been deleted, moved, or made
-unavailable", and the embed viewer, which is the other way in, answered the same. That is the answer Figma
-gives both to a file that is gone and to a private file that has not been shared with the viewer, and the
-session that asked was not the owner's, so the answer does not settle which of the two it is. What it does
-settle is the practical point: those frames cannot be read from here, and the note that recorded a sign-up
-wall on 16 December 2026 is out of date either way.
-
-Only the owner can say which it is. If the file is private and still there, its fourteen unexported frames
-can be exported from his own copy while it exists, which is the one route that depends on nobody else.
+Access is bound to the account, not to the link, and this record says only what was seen. On 23 December
+2026 the link answered "we couldn't find that one: this file may have been deleted, moved, or made
+unavailable", and the embed viewer, which is the other way in, answered the same. On 25 December a browser
+that keeps no Figma sign-in answered it again, while the file loads in the session that keeps the sign-in,
+which is where the screens are being drawn. So the link alone is not enough to open it, and the answer Figma
+gives a viewer without access does not distinguish a file that is gone from one that has not been shared
+with that viewer. Only the owner can say which it is, and how far beyond his own account the file is shared.
 
 The FigJam board still opens. It is one page, view only, a state and lifecycle flow: a landing state
 opening into a register and login state, then two lanes, student (dashboard, track, opportunities,
@@ -259,8 +256,9 @@ Every row was checked against the shipped page on 23 December 2026, not remember
 
 - It does not claim the drawings are still the target. Two of them were withdrawn on purpose, and this
   file says which.
-- It does not claim the design file was deleted. The answer Figma gives does not distinguish a deleted
-  file from a private one, and only the owner can.
+- It does not claim the design file was deleted, and it does not claim it is private. The answer Figma
+  gives a viewer without access does not distinguish a file that is gone from one not shared with that
+  viewer, and only the owner can.
 - It does not describe the fourteen frames that were never exported. Their names and pairings are in
   [figma-frames.md](figma-frames.md), with the firmness of each one.
 - It does not claim the V8 and V10 captures are today's build. They are 10 to 14 December 2026.
