@@ -6996,7 +6996,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
-  function changeTrack(next) {
+  function changeTrack(next, opts) {
     if (!next || next === state.track) return;
     /* A project belongs to the track it was made on. Switching the track with a project open used
        to open that track's own plan and leave the project behind, so the account grew a row for a
@@ -7090,6 +7090,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        projects, every /api/v1 request recorded: GET /roadmaps, GET /roadmap, GET /roadmaps, and the
        account read back empty. A plan already on the account is the branch below, which writes the
        track it was just given rather than a second row. */
+    /* Only a person's choice writes. A change the page made to its own menu - the catalogue filling
+       it, a sync after a read - opens the track and stops there. */
+    var person = !opts || opts.person !== false;
+    if (!person) { render(); return; }
     if (!state.projectId) {
       try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
       if (typeof saveProject === 'function') { try { saveProject(); } catch (e2) { /* the status line says why */ } }
@@ -7228,7 +7232,23 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var sel = document.getElementById('hyt-rm-track');
     if (!sel || sel.getAttribute('data-hyt-wired')) return;
     sel.setAttribute('data-hyt-wired', '1');
-    sel.addEventListener('change', function () { changeTrack(sel.value); });
+    sel.addEventListener('change', function (e) {
+      /* A CHANGE THE PAGE MADE IS NOT A PERSON CHOOSING A TRACK. The catalogue fills this menu when
+         it arrives and dispatches a change of its own; since choosing a track is what writes a
+         project, that synthetic change created a second, empty "My first roadmap" on the track and
+         the list then opened it over the plan the read had just adopted - measured on the orphan
+         case: GET /roadmap?track=... returned the person's box, POST /roadmap/projects created p2,
+         GET /roadmap/projects/p2 adopted it, and the box whose course left the catalogue was never
+         on the board to be reported. A trusted event is a person's; the page's own is a sync. */
+      /* A change the page made is not a person choosing a track. The catalogue fills this menu when
+         it arrives and dispatches a change of its own; the menu still has to open that track (the
+         dashboard mounts on it), but it must not be taken for a choice, because choosing a track is
+         what writes a project. Measured on the orphan case before this: GET /roadmap?track=...
+         returned the person's box, POST /roadmap/projects created a second, empty "My first
+         roadmap", and the list opened that over the plan - so a box whose course left the catalogue
+         was never on the board to be reported. */
+      changeTrack(sel.value, { person: !e || e.isTrusted !== false });
+    });
   }
 
   function wireSearch() {
