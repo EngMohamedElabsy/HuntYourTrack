@@ -1,6 +1,6 @@
 {
   "sourceCatalog": "../../registry/courses-catalog.json",
   "frontendCatalog": "../../../frontend/data/courses-catalog.json",
-  "totalCourses": 34589,
-  "updatedAt": "2026-12-24"
+  "totalCourses": 32645,
+  "updatedAt": "2026-12-25"
 }
