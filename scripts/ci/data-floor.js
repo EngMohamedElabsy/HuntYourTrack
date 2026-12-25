@@ -216,10 +216,17 @@ function checkDeclaration({ root, file, currentIds }) {
   const dropped = new Set(readDroppedRecord({ root: REGISTRY_ROOT }).rows.map((row) => String((row && row.id) || '')).filter(Boolean));
   let previous;
   try {
-    const text = execFileSync('git', ['show', 'HEAD:database/registry/courses-catalog.json'], { cwd: root, maxBuffer: 256 * 1024 * 1024, encoding: 'utf8' });
+    /* WHAT WAS THERE BEFORE, from the file a caller names or from the commit. A test owns its own
+       "before" file: inside a run the tree holds tonight's build and HEAD holds the last commit, so a
+       test that read HEAD there would be asking what left between a commit and a build that has not
+       been committed yet - a question with an answer that is true and irrelevant, which is how five
+       tests failed on 25 December the first time the suite ever ran on a run's tree. */
+    const text = process.env.DATA_HEAD_FILE
+      ? fs.readFileSync(process.env.DATA_HEAD_FILE, 'utf8')
+      : execFileSync('git', ['show', 'HEAD:database/registry/courses-catalog.json'], { cwd: root, maxBuffer: 256 * 1024 * 1024, encoding: 'utf8' });
     previous = new Set(JSON.parse(text).map((row) => String((row && row.id) || '')).filter(Boolean));
   } catch (err) {
-    return { problems: [`the catalogue at HEAD could not be read, so what disappeared this run cannot be known (${err.message})`], folded: folded.size, dropped: dropped.size, vanished: 0 };
+    return { problems: [`the catalogue that was there before could not be read, so what disappeared this run cannot be known (${err.message})`], folded: folded.size, dropped: dropped.size, vanished: 0 };
   }
   const vanished = new Set([...previous].filter((id) => !currentIds.has(id)));
   const undeclared = [...vanished].filter((id) => !folded.has(id) && !dropped.has(id));

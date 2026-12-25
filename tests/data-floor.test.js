@@ -33,14 +33,20 @@ function tree() {
     }
     const floor = path.join(dir, 'data-floor.json');
     fs.copyFileSync(REAL_FLOOR, floor);
-    return { dir, data, floor };
+    /* WHAT WAS THERE BEFORE, which this test owns. Reading git HEAD here asked the guard what left
+       between a commit and a build that has not been committed, and inside a run those are different
+       trees: the first time the suite ran on a run's tree (25 December) this file's fold tests failed
+       on four rows a link check had legitimately dropped that night. */
+    const head = path.join(dir, 'before-catalogue.json');
+    fs.copyFileSync(path.join(REAL_DATA, 'courses-catalog.json'), head);
+    return { dir, data, floor, head };
 }
 
 function run(args, dataDir, floorFile) {
     return spawnSync(process.execPath, [SCRIPT, ...args], {
         cwd: ROOT,
         encoding: 'utf-8',
-        env: { ...process.env, DATA_DIR: dataDir, DATA_FLOOR_FILE: floorFile },
+        env: { ...process.env, DATA_DIR: dataDir, DATA_FLOOR_FILE: floorFile, DATA_HEAD_FILE: path.join(path.dirname(dataDir), 'before-catalogue.json') },
     });
 }
 

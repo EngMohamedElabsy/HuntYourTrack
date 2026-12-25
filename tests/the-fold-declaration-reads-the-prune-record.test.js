@@ -55,14 +55,20 @@ function tree() {
   fs.copyFileSync(REAL_FLOOR, floor);
   const registry = path.join(dir, 'registry-root');
   fs.mkdirSync(path.join(registry, 'database', 'registry'), { recursive: true });
-  return { dir, data, floor, registry };
+  /* WHAT WAS THERE BEFORE, which this test owns rather than git HEAD: inside a run the tree holds the
+     night's build and HEAD holds the last commit, so HEAD would name rows that left in the ordinary
+     course of a night - the four Pearson 404s among them - and the guard would be right to call them
+     undeclared. A test asks about the drop it made, so it says what the catalogue was before it. */
+  const head = path.join(dir, 'before-catalogue.json');
+  fs.copyFileSync(path.join(REAL_DATA, 'courses-catalog.json'), head);
+  return { dir, data, floor, registry, head };
 }
 
 function run(args, t) {
   return spawnSync(process.execPath, [SCRIPT, ...args], {
     cwd: ROOT,
     encoding: 'utf-8',
-    env: { ...process.env, DATA_DIR: t.data, DATA_FLOOR_FILE: t.floor, DATA_REGISTRY_ROOT: t.registry },
+    env: { ...process.env, DATA_DIR: t.data, DATA_FLOOR_FILE: t.floor, DATA_REGISTRY_ROOT: t.registry, DATA_HEAD_FILE: t.head },
   });
 }
 
