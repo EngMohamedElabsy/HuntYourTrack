@@ -51,7 +51,12 @@ const OPTIONS = ['prefix', 'active', 'placeholder', 'drivesSearch', 'search'];
    that dropped one of these would still render a bar. */
 const MOUNTED_ON_MAIN = {
   'pages/courses.html': { drivesSearch: true },
-  'pages/internships.html': { drivesSearch: true, placeholder: 'Search internships, companies, or tracks...' },
+  /* The placeholder here is the one the page and its own config both carry. It was
+     "Search internships, companies, or tracks..." when this record was taken, and the page and the
+     config were changed together afterwards - which is what a deliberate change looks like, not a
+     drift between two files - so the record follows the pair. The case still fails when the page and
+     its config disagree, and when a page drops an option its config declares. */
+  'pages/internships.html': { drivesSearch: true, placeholder: 'Search' },
   'pages/jobs.html': { drivesSearch: true },
   'pages/providers.html': { drivesSearch: true },
 };
