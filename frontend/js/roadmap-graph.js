@@ -76,12 +76,26 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var planSource = 'browser';
   /* true from the first line of the page until it has finished opening: see apiPush */
   var opening = true;
+  /* the track a ?track= link asked for, held until the plan read answers */
+  var linkSeedTrack = '';
   /* A change made while the gate is closed is held, not dropped: the person's box is written the
      moment the page has finished opening, without waiting for a next change that may never come. */
   var heldPush = false;
   /* A change that arrived while the gate was closed, so the seed marker must not adopt it and the
      write is owed the moment the gate opens. */
   var changedWhileOpening = false;
+  /* A write owed while the plan read is still out. The gate stays closed until the answer, so a
+     page that has not yet been told what the account holds cannot write over it. */
+  var deferredGate = false;
+  var lastReadDoc = null;
+  function settleGate(remoteDoc) {
+    if (!deferredGate) return;
+    deferredGate = false;
+    var holds = !!(remoteDoc && ((Array.isArray(remoteDoc.ids) && remoteDoc.ids.length)
+      || (Array.isArray(remoteDoc.cards) && remoteDoc.cards.length)));
+    if (holds) { opening = false; heldPush = false; return; }
+    openGate();
+  }
   function openGate() {
     opening = false;
     /* The gate is a queue, not a flag. One flush was enough while the only thing held was a change
@@ -8185,22 +8199,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            roadmap at all. A track picked in the menu is a different thing - it offers, because the
            person may want a clean canvas - and keeps the arrange-only path. */
         if (askedIsATrack) {
-          seedTrack(track);
-          state.seeded = null;
-          state.mine = true;
-          /* A plan needs a name, and the questions page that handed this track over wrote the same
-             one: the track's label, never its slug. Asking here would put a form in front of a
-             student who has just answered ten questions. */
-          if (!String(state.folderName || '').trim()) state.folderName = labelForTrack(track);
-          renderRail();
-          render();
-          /* seedTrack already wrote the plan to this browser as the page's own derived work, and
-             save() skips a plan whose snapshot it has just stamped. The plan is the person's now -
-             the link they followed named it - so the stamp is cleared and the write goes out. */
-          lastSavedSnap = null;
-          /* the board now holds what the link promised, so this is the write that goes out */
-          opening = false;
-          save();
+          /* the ladder goes on when the account has been asked: see the plan read below */
+          linkSeedTrack = track;
           freshView();
         } else {
           stackChain({ localOnly: true });
@@ -8242,7 +8242,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!hadRecord && !changedWhileOpening) markSeed();
       /* the page has finished opening. The one path that had something to write opened the gate
          just before its own save; anything a person changed while it was closed is written now. */
-      openGate();
+      /* THE FLUSH WAITS FOR THE PLAN READ WHEN THE BOARD HOLDS NOTHING. Measured on the orphan
+         test: with the ladder deferred, the board was empty at this point and this flush wrote the
+         empty plan over the reader's row - ids 0 at t=1965, before the read had answered, and the
+         reader's box was gone. A page that has not been told what the account holds cannot write
+         over it. settleGate opens the gate when the answer says the account holds nothing. */
+      deferredGate = !!(hasToken() && !state.ids.length && !Object.keys(state.custom || {}).length
+        && !(state.cards && state.cards.length) && !Object.keys(state.notes || {}).length);
+      if (!deferredGate) openGate();
       /* A link may name the project it wants: the Projects tab opens a plan with
          roadmap.html?project=<id>. Read here, after the canvas has drawn what this browser had,
          so the project replaces that instead of being overwritten by it. A project the account
@@ -8299,6 +8306,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          account which track holds its newest plan and opens it. */
       var planRead = state.track ? apiGet() : Promise.resolve({ ok: true, doc: null, skipped: true });
       planRead.then(function (read) {
+        lastReadDoc = read && read.doc;
         /* A document the person opened while this read was in flight is the one they are in: the
            read is older news than their press, so it does not adopt over it. */
         if (personPickedProject) { planSource = 'account'; setSaveState('server'); return; }
@@ -8309,6 +8317,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                empty state for it, and a plan built before signing in can be adopted into it */
             planSource = 'empty';
             if (hasToken() && adoptGuestRoadmap(state.track)) { planSource = 'account'; return; }
+            if (linkSeedTrack) {
+              var wanted = linkSeedTrack;
+              linkSeedTrack = '';
+              seedTrack(wanted);
+              state.seeded = null;
+              state.mine = true;
+              if (!String(state.folderName || '').trim()) state.folderName = labelForTrack(wanted);
+              renderRail();
+              render();
+              lastSavedSnap = null;
+              opening = false;
+              save();
+              freshView();
+              planSource = 'account';
+              return;
+            }
           } else {
             /* the read did not answer. The page still draws, but it does not pretend the ladder is
                the account's plan, and it writes nothing: the strip says the plan could not be read
@@ -8368,6 +8392,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         state = incoming;
         lastSavedSnap = planSnapshot();
         planSource = 'account';
+        /* THE GATE OPENS HERE, WHERE THE ACCOUNT'S PLAN IS ACTUALLY ON THE BOARD.
+         * The boot flush was held because the board was empty and the read had not answered yet -
+         * measured on the orphan test: with the flush let through, the empty board was written over
+         * the reader's row (ids 0 at t=1965) and their box was gone. The answer has now been
+         * adopted, so there is nothing left to wait for and nothing owed to write: the seed the
+         * ?track= link asked for is not this plan and is dropped with the held push. Every later
+         * save - including "Remove it" on the undrawn notice - goes out from here. */
+        opening = false;
+        heldPush = false;
+        deferredGate = false;
         render();
         /* a plan adopted from the account carries a view recorded on some other screen: the same
            width check the local path uses applies here, or a 375-recorded scale lands at 1440 */
@@ -8431,7 +8465,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           save({ localOnly: true });
           planSource = 'account';
           setSaveState('server');
-        });
+      }).then(function () { settleGate(lastReadDoc); });
       });
     }).catch(function () {
       /* Reading the account's projects failed. That is not the same as the catalogue failing, and
