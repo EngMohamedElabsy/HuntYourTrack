@@ -6863,9 +6863,22 @@ function langAttrFor(item) {
                     var list = self.getAll();
                     var known = new Set(list.map(function (n) { return n.serverId; }).filter(Boolean));
                     var added = 0;
+                    var changed = 0;
                     d.notifications.forEach(function (row) {
                         var sid = 'srv-' + row.id;
-                        if (known.has(sid)) return;
+                        /* A row this browser already holds still carries the account's answer. Read
+                           on another device is read here: without this, the badge counted a
+                           notification the account had already read, and the number meant "unread
+                           in this browser" while it looked like "unread for the account". Only the
+                           read flag is taken from the server; the local copy keeps the rest. */
+                        if (known.has(sid)) {
+                            var held = list.find(function (n) { return n.serverId === sid; });
+                            if (held && !!held.read !== !!row.readAt) {
+                                held.read = !!row.readAt;
+                                changed += 1;
+                            }
+                            return;
+                        }
                         known.add(sid);
                         list.push({
                             id: sid,
@@ -6883,9 +6896,9 @@ function langAttrFor(item) {
                         });
                         added += 1;
                     });
-                    if (added) safeWriteJson(getUserScopedKey(NOTIFS_KEY), list.slice(0, 120));
+                    if (added || changed) safeWriteJson(getUserScopedKey(NOTIFS_KEY), list.slice(0, 120));
                     self.refreshBadges();
-                    return added;
+                    return added + changed;
                 })
                 .catch(function () { return 0; });
         },
