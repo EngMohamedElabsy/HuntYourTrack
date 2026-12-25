@@ -63,9 +63,30 @@ function emptyState() {
 }
 
 let state = null;
+/* The stamp of the file this process last read or wrote. A lite server is long-lived and its store
+ * is the file, so another writer - a test support module clearing the state before a run, a second
+ * server on another port, a person editing it - can replace the document while this process is
+ * running. It used to cache the first read for the life of the process, so a server that had been up
+ * since before a rewrite answered from a copy the file no longer held: measured by the control-audit
+ * lane on 25 December, where the same .data/lite-state.json was accepted by a fresh server on port
+ * 4400 and refused by the long-lived one on 4332, same file, same code. */
+let loadedStamp = null;
+
+function stampOf() {
+  try {
+    const st = fs.statSync(STATE_FILE);
+    return st.size + ':' + st.mtimeMs;
+  } catch (err) {
+    return 'missing';
+  }
+}
 
 function loadState() {
-  if (state) return state;
+  /* Reloaded rather than refused: the store IS the file, so the file wins, and a route that answers
+     from a copy the file no longer holds is the fault. saveState records the stamp of its own write,
+     so this process does not re-read what it just wrote. */
+  const current = stampOf();
+  if (state && loadedStamp === current) return state;
   state = emptyState();
   try {
     if (fs.existsSync(STATE_FILE)) {
@@ -80,6 +101,7 @@ function loadState() {
      written before seats existed has no author, and the account that owns it is the only answer the
      row carries. Without it the team screen would print "1 posting" in the strip and "0" beside the
      owner, which reads as a page that cannot count. */
+  loadedStamp = current;
   for (const posting of state.postings || []) {
     if (!posting.created_by_user_id && posting.employer_user_id) {
       posting.created_by_user_id = posting.employer_user_id;
@@ -101,6 +123,7 @@ function saveState() {
   try {
     fs.mkdirSync(STATE_DIR, { recursive: true });
     fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+    loadedStamp = stampOf();
   } catch (err) {
     console.warn(`[lite] could not write ${STATE_FILE}: ${err.message}`);
   }
