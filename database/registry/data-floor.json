@@ -29,9 +29,9 @@
       "why": "a localisation follows its parent course, so it should move with the catalogue rather than on its own"
     },
     "descriptionEntries": {
-      "floor": 28730,
+      "floor": 27711,
       "tolerance": 0,
-      "why": "Lowered 28,731 -> 28,730 on 23 December. The dead catalogue row coursera-UgBsAtcvEfGhSxL_8XJwfw was removed from the catalogue earlier that night - it is the row the course-instructors fix named - and its description entry in descriptions/c5.json goes with it in this commit. The documented regeneration counts 28,730 because the row that entry described no longer exists: the entry was an orphan the rebuild drops silently, which is why the data path reported one below the floor with no merge report to explain it. The count moves because a row left, not because a description was lost."
+      "why": "Lowered 28,731 -> 28,730 on 23 December. The dead catalogue row coursera-UgBsAtcvEfGhSxL_8XJwfw was removed from the catalogue earlier that night - it is the row the course-instructors fix named - and its description entry in descriptions/c5.json goes with it in this commit. The documented regeneration counts 28,730 because the row that entry described no longer exists: the entry was an orphan the rebuild drops silently, which is why the data path reported one below the floor with no merge report to explain it. The count moves because a row left, not because a description was lost. Lowered 28,730 -> 27,711 on 25 December, by the same fold that moved the courses count: 1,944 catalogue rows were one course listed twice, and 1,019 of the shipped description entries belonged to the ids that folded. 28,730 entries minus those 1,019 is 27,711, which is the number the export counted on the folded database. The count falls because a duplicate stopped being a second row, not because a description was lost: every folded id is named in database/registry/catalogue-duplicates-folded.json, and an entry that disappears without being named there still fails."
     },
     "jobDescriptions": {
       "floor": 2480,
