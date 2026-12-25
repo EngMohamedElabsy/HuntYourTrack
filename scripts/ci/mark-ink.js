@@ -408,9 +408,19 @@ function inkProblems(measured, stated) {
   const skipped = unmeasured.filter((f) => measured.byFile[f].optional);
   const known = unmeasured.filter((f) => was[f] && was[f].kind === 'unmeasured');
   const fresh = unmeasured.filter((f) => !known.includes(f) && !skipped.includes(f));
+  /* A file this run could not re-check is stated in the words the guard accepts, with its count, and
+     it is also bounded: sharp is a devDependency (package.json), so a run without it is a checkout
+     missing its dependencies rather than a tree that cannot be measured, and the hole must fail
+     instead of passing quietly. Raising the bound is a deliberate edit with a reason beside it. */
+  const UNMEASURED_BOUND = 0;
   if (skipped.length) {
-    notes.push(skipped.length + ' drawn mark(s) were not re-checked because sharp is not installed '
-      + '(npm i --no-save sharp): ' + skipped.slice(0, 4).join(', ') + (skipped.length > 4 ? ', and more' : ''));
+    notes.push('note: ' + skipped.length + ' drawn mark(s) are recorded as unmeasured because sharp is not installed '
+      + '(npm i -D sharp): ' + skipped.slice(0, 4).join(', ') + (skipped.length > 4 ? ', and more' : ''));
+    if (skipped.length > UNMEASURED_BOUND) {
+      fatal.push('UNMEASURED-TOOL: ' + skipped.length + ' drawn mark(s) could not be measured because sharp is not '
+        + 'installed, and this tree allows ' + UNMEASURED_BOUND + '. Install the dependencies (npm i -D sharp) so the '
+        + 'marks are measured, or raise UNMEASURED_BOUND with the reason this checkout cannot.');
+    }
   }
   if (fresh.length) {
     fatal.push('UNMEASURED: ' + fresh.length + ' drawn mark(s) arrived without an ink measurement, so nothing can');
