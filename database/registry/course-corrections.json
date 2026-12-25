@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21",
+  "generated": "2026-12-25",
   "note": "Corrections that came out of a page check, applied by the seed before anything is stored. Each entry names the page it was read from and the date. Only rows measured against their own page appear here; nothing is corrected from inference. The one exception is a merge: a row that is the same course as another row, read twice by two collectors, is removed here with mergedInto naming the survivor, so a re-harvest that writes it again is filtered instead of shipping a second card. edX course pages cannot be fetched in bulk: https://www.edx.org/robots.txt disallows /learn/, so the remaining edX descriptions stay unknown (null) rather than guessed.",
   "corrections": [
     {
@@ -223,669 +223,802 @@
       "evidence": "the course's own page at https://www.futurelearn.com/courses/decoding-the-chinese-language is written in English - the page title reads \"Decoding the Chinese Language: Characters and Calligraphy\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
     },
     {
-      "id": "course-arizona-state-university-23337c",
+      "id": "coursera-MamMZlplEeWylgpjfV1KVQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/chino-etiqueta-negocios states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/chino-etiqueta-negocios states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-arizona-state-university-23337c"
     },
     {
-      "id": "course-banco-interamericano-de--013691",
+      "id": "coursera-QRFBmxRrEe6mORIlqzX85w",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analisis-cualitativo-y-cuantitativo-del-riesgo-de-desastres states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analisis-cualitativo-y-cuantitativo-del-riesgo-de-desastres states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-banco-interamericano-de--013691"
     },
     {
-      "id": "course-banco-interamericano-de--0bcf91",
+      "id": "coursera-uTHdOf4PEey67Q5PadiO8Q",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/diseno-de-proyectos-de-gobierno-digital states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/diseno-de-proyectos-de-gobierno-digital states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-banco-interamericano-de--0bcf91"
     },
     {
-      "id": "course-banco-interamericano-de--48c174",
+      "id": "coursera-LMMf7RdYEe6zbwpCknIlAw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendizaje-primera-infancia-y-desarrollo-de-habilidades states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendizaje-primera-infancia-y-desarrollo-de-habilidades states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-banco-interamericano-de--48c174"
     },
     {
-      "id": "course-banco-interamericano-de--cb5dc1",
+      "id": "coursera-Es744cTXEe2RmxI1rLBuxQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/dimensiones-de-la-infraestructura-sostenible-en-un-proyecto states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/dimensiones-de-la-infraestructura-sostenible-en-un-proyecto states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-banco-interamericano-de--cb5dc1"
     },
     {
-      "id": "course-berklee-9b1175",
+      "id": "coursera-Hm73dlDLEeWeiwqPB940Pw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/composicion-canciones states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/composicion-canciones states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-berklee-9b1175"
     },
     {
-      "id": "course-campus-bbva-4f5658",
+      "id": "coursera-8uOGNtazEeyrwhIbJtIqCQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/abc-sostenibilidad states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/abc-sostenibilidad states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-campus-bbva-4f5658"
     },
     {
-      "id": "course-cole-polytechnique-f-d-r-0b0b61",
+      "id": "coursera-jp8K3mO7EeWtqwrXXCH3dQ",
       "language": "French",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analyse-numerique states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analyse-numerique states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-cole-polytechnique-f-d-r-0b0b61"
     },
     {
-      "id": "course-deep-teaching-solutions-ca8d8a",
+      "id": "coursera-M7W0H9_dEeS2ayIAC7NlsA",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprender states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprender states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-deep-teaching-solutions-ca8d8a"
     },
     {
-      "id": "course-deeplearning-ai-23d454",
+      "id": "coursera-gnBCKiLXEeuCghIYeOsGoQ",
       "language": "French",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ai-for-everyone-fr states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ai-for-everyone-fr states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-deeplearning-ai-23d454"
     },
     {
-      "id": "course-deeplearning-ai-e9b733",
+      "id": "coursera--dStqHwLEemRuwqxTtPkKg",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ai-for-everyone-es states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ai-for-everyone-es states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-deeplearning-ai-e9b733"
     },
     {
-      "id": "course-deeplearning-ai-f10d57",
+      "id": "coursera-Zvb6ER_cEeuHsgrcqIyowQ",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ai-for-everyone-pt states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ai-for-everyone-pt states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-deeplearning-ai-f10d57"
     },
     {
-      "id": "course-ecole-normale-superieure-04f4d5",
+      "id": "coursera-9WrKmU8WEeahWA4Td3Kvcw",
       "language": "French",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cartographie states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cartographie states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ecole-normale-superieure-04f4d5"
     },
     {
-      "id": "course-fundacao-instituto-de-ad-67dbac",
+      "id": "coursera-GKoQ80PbEeysywoie4wOWw",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/as-competencias-do-especialista-no-sucesso-do-cliente states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/as-competencias-do-especialista-no-sucesso-do-cliente states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-fundacao-instituto-de-ad-67dbac"
     },
     {
-      "id": "course-fundacao-instituto-de-ad-985ad5",
+      "id": "coursera-pMtS0VKxEeyVGA66xJWpIw",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/as-competencias-do-lider-exponencial states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/as-competencias-do-lider-exponencial states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-fundacao-instituto-de-ad-985ad5"
     },
     {
-      "id": "course-fundacao-instituto-de-ad-b662cc",
+      "id": "coursera-n_fkGQm7Eey5zQ4LqE3elQ",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/construcao-da-identidade-de-lider states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/construcao-da-identidade-de-lider states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-fundacao-instituto-de-ad-b662cc"
     },
     {
-      "id": "course-fundacao-instituto-de-ad-ee9655",
+      "id": "coursera-6Q-HJVj6EeydIxKChA98fQ",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/diversidade-e-inovacao-na-pratica-casos-de-sucesso states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/diversidade-e-inovacao-na-pratica-casos-de-sucesso states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-fundacao-instituto-de-ad-ee9655"
     },
     {
-      "id": "course-goldman-sachs-18a2eb",
+      "id": "coursera-IqHvce5rEemvoBLePax8eg",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-esp-1 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-esp-1 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-18a2eb"
     },
     {
-      "id": "course-goldman-sachs-20a84f",
+      "id": "coursera-JpUQg-5tEemjIRKsAX_xWg",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-1 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-1 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-20a84f"
     },
     {
-      "id": "course-goldman-sachs-25a46e",
+      "id": "coursera-pYOTDO5tEem5hAoTk7uzWg",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-8 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-8 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-25a46e"
     },
     {
-      "id": "course-goldman-sachs-3e417a",
+      "id": "coursera--CIx6-5sEemlsAqTi94BEA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-esp-10 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-esp-10 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-3e417a"
     },
     {
-      "id": "course-goldman-sachs-4d405a",
+      "id": "coursera-h0usau5tEemPyQprX-xbXA",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-4 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-4 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-4d405a"
     },
     {
-      "id": "course-goldman-sachs-815fc6",
+      "id": "coursera--crZiO5sEemPyQprX-xbXA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-esp-8 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-esp-8 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-815fc6"
     },
     {
-      "id": "course-goldman-sachs-8a9f5f",
+      "id": "coursera-ddT1Qe5sEemPyQprX-xbXA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-esp-6 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-esp-6 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-8a9f5f"
     },
     {
-      "id": "course-goldman-sachs-8c2350",
+      "id": "coursera-VXF3Z8ZlEe6ZNA73mnHk1w",
       "language": "French",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-fra-6 states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-fra-6 states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-8c2350"
     },
     {
-      "id": "course-goldman-sachs-a701e0",
+      "id": "coursera-uDvmb-5tEemjIRKsAX_xWg",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-9 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-9 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-a701e0"
     },
     {
-      "id": "course-goldman-sachs-d3f277",
+      "id": "coursera-nRM7k-5tEemjIRKsAX_xWg",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-6 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-6 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-d3f277"
     },
     {
-      "id": "course-goldman-sachs-e0bf9d",
+      "id": "coursera-j_LJ5-5tEemnLQ54Ah2MlA",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-5 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/10k-women-brpt-5 states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-goldman-sachs-e0bf9d"
     },
     {
-      "id": "course-google-cloud-17d580",
+      "id": "coursera-t76yGTfzEeqCIBJ3liq2jw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/batch-data-pipelines-gcp-es states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/batch-data-pipelines-gcp-es states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-google-cloud-17d580"
     },
     {
-      "id": "course-google-cloud-27e005",
+      "id": "coursera-THEtU6WMEeiECQr9tzDo4g",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cloud-infrastructure-design-process-es states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cloud-infrastructure-design-process-es states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-google-cloud-27e005"
     },
     {
-      "id": "course-google-cloud-3d7434",
+      "id": "coursera-5vyJyqZOEeis9hK3qadDqA",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/building-resilient-streaming-systems-gcp-br states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/building-resilient-streaming-systems-gcp-br states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-google-cloud-3d7434"
     },
     {
-      "id": "course-google-cloud-52d537",
+      "id": "coursera-XqW1vHJbEeqeLQog3Lt-kw",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/batch-data-pipelines-gcp-br states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/batch-data-pipelines-gcp-br states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-google-cloud-52d537"
     },
     {
-      "id": "course-google-cloud-5474c8",
+      "id": "coursera-wVufXnXdEemr8A6er1Yf1A",
       "language": "Indonesian",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cloud-infrastructure-design-process-id states \"Taught in Indonesian\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cloud-infrastructure-design-process-id states \"Taught in Indonesian\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-google-cloud-5474c8"
     },
     {
-      "id": "course-google-cloud-6f1632",
+      "id": "coursera-NFxSUaWMEeidiRKo7opZig",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cloud-infrastructure-design-process-br states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cloud-infrastructure-design-process-br states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-google-cloud-6f1632"
     },
     {
-      "id": "course-ie-business-school-2950af",
+      "id": "coursera-SX_mr-T1EemPAA7ysDw2wg",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendiendo-a-aprender-ie states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendiendo-a-aprender-ie states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ie-business-school-2950af"
     },
     {
-      "id": "course-ie-business-school-6257b5",
+      "id": "coursera-1qaie6TsEeWLMQ7U9Z8-1Q",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/canal-distribucion states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/canal-distribucion states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ie-business-school-6257b5"
     },
     {
-      "id": "course-ie-business-school-82f56a",
+      "id": "coursera-Av8sdKTtEeWzOhI8vzQnoQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicaciones-integradas-marketing states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicaciones-integradas-marketing states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ie-business-school-82f56a"
     },
     {
-      "id": "course-ie-business-school-e4b673",
+      "id": "coursera-VaOECU2EEeaENRLP_uO26w",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/capstone-estrategia states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/capstone-estrategia states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ie-business-school-e4b673"
     },
     {
-      "id": "course-iese-business-school-1257a5",
+      "id": "coursera-0Juv7N2yEeaJ4g5huBPuvg",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analisis-situaciones-negocio states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analisis-situaciones-negocio states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-iese-business-school-1257a5"
     },
     {
-      "id": "course-iese-business-school-5c1009",
+      "id": "coursera-uvMN915KEeW5iQpSR8Sfhw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/alta-direccion states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/alta-direccion states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-iese-business-school-5c1009"
     },
     {
-      "id": "course-iese-business-school-a6dd22",
+      "id": "coursera-Pf8IEt2YEeaJ4g5huBPuvg",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/contabilidad-financiera states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/contabilidad-financiera states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-iese-business-school-a6dd22"
     },
     {
-      "id": "course-johns-hopkins-university-05ceea",
+      "id": "coursera-K_FtIpDcEeyw3RKLNRxAsw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/covid-vaccine-ambassador-spanish states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/covid-vaccine-ambassador-spanish states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-johns-hopkins-university-05ceea"
     },
     {
-      "id": "course-macquarie-university-e91172",
+      "id": "coursera--vvk-eNnEeqW4Qp6Fpj-cw",
       "language": "French",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/communicate-with-impact-fr states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/communicate-with-impact-fr states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-macquarie-university-e91172"
     },
     {
-      "id": "course-parsons-school-of-design-7ed560",
+      "id": "coursera-eT11qJBEEe2D4QoulE83uw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprovechar-el-diseno-para-detectar-oportunidades-de-negocio- states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprovechar-el-diseno-para-detectar-oportunidades-de-negocio- states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-parsons-school-of-design-7ed560"
     },
     {
-      "id": "course-peking-university-41a8cd",
+      "id": "coursera-RGW6khWCEemgsw5zVyW7mg",
       "language": "Chinese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/chinese-for-hsk-6 states \"Taught in Chinese\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/chinese-for-hsk-6 states \"Taught in Chinese\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-peking-university-41a8cd"
     },
     {
-      "id": "course-peking-university-4db842",
+      "id": "coursera-j6fI_jx4EeidpAoqqW0PPA",
       "language": "Chinese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/chinese-for-hsk5 states \"Taught in Chinese\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/chinese-for-hsk5 states \"Taught in Chinese\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-peking-university-4db842"
     },
     {
-      "id": "course-pontificia-universidad-c-2cc022",
+      "id": "coursera--zxZQAalEe21Qg76AlMoeQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/bienvenidos-al-espanol-a1-1 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/bienvenidos-al-espanol-a1-1 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-pontificia-universidad-c-2cc022"
     },
     {
-      "id": "course-pontificia-universidad-c-33b0ff",
+      "id": "coursera-CP9hGGxYEe6vIRJJdXRzxQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comportamiento-del-consumidor-digital states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comportamiento-del-consumidor-digital states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-pontificia-universidad-c-33b0ff"
     },
     {
-      "id": "course-pontificia-universidad-c-3eb400",
+      "id": "coursera-hD-VAOe-EeWDtQ4tuIgsiw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/camino-excelencia-gestion-proyectos states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/camino-excelencia-gestion-proyectos states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-pontificia-universidad-c-3eb400"
     },
     {
-      "id": "course-pontificia-universidad-c-93eedf",
+      "id": "coursera-Qve7FWZGEe-99A4YM4NoOw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/behavioral-design-pucp states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/behavioral-design-pucp states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-pontificia-universidad-c-93eedf"
     },
     {
-      "id": "course-pontificia-universidad-c-a58911",
+      "id": "coursera-jLVkLxFIEe-F5Ar_6pGsqw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/bienvenidos-al-espanol-a1-2 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/bienvenidos-al-espanol-a1-2 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-pontificia-universidad-c-a58911"
     },
     {
-      "id": "course-pontificia-universidad-c-aface8",
+      "id": "coursera-R_diPSN1EeeCDQ44DPGlIA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendiendo-programar-python states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendiendo-programar-python states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-pontificia-universidad-c-aface8"
     },
     {
-      "id": "course-pontificia-universidad-c-d53aef",
+      "id": "coursera-xbgYoEluEe2zJA5jm2gmKQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analtica-y-ciencia-de-datos-para-negocio states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analtica-y-ciencia-de-datos-para-negocio states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-pontificia-universidad-c-d53aef"
     },
     {
-      "id": "course-tecnologico-de-monterrey-18e0c7",
+      "id": "coursera-Mo9rcF5REeWVEg5QpF1H_w",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/administracion-de-proyectos-capstone states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/administracion-de-proyectos-capstone states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-18e0c7"
     },
     {
-      "id": "course-tecnologico-de-monterrey-402fb3",
+      "id": "coursera-P6N4x3W8Eem1AhJfMmjg9g",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/disenando-estrategia-negocio-america-latina states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/disenando-estrategia-negocio-america-latina states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-402fb3"
     },
     {
-      "id": "course-tecnologico-de-monterrey-45d32c",
+      "id": "coursera---7d3PrxEeuRCQ5nvRqgMw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/asp-conceptuales-operativos-telesalud states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/asp-conceptuales-operativos-telesalud states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-45d32c"
     },
     {
-      "id": "course-tecnologico-de-monterrey-6bb993",
+      "id": "coursera-0LKh42ZwEeukqwqbfuJnYQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/competencias-en-telesalud-para-el-profesional-de-la-salud states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/competencias-en-telesalud-para-el-profesional-de-la-salud states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-6bb993"
     },
     {
-      "id": "course-tecnologico-de-monterrey-854fd6",
+      "id": "coursera-AT_1psTQEee5MA6epWiEig",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendizaje-activo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendizaje-activo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-854fd6"
     },
     {
-      "id": "course-tecnologico-de-monterrey-912e49",
+      "id": "coursera-N9N9_UDZEeusyQ4n_00ahw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacin-efectiva-para-el-lder-actual states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacin-efectiva-para-el-lder-actual states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-912e49"
     },
     {
-      "id": "course-tecnologico-de-monterrey-940002",
+      "id": "coursera-VAZnntZpEe6PnQom9vUvGw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/chat-gpt states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/chat-gpt states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-940002"
     },
     {
-      "id": "course-tecnologico-de-monterrey-96d7f6",
+      "id": "coursera-4K10u7Y0Eeq7zA60zAySXw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analticas-y-mtricas-de-marketing states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analticas-y-mtricas-de-marketing states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-96d7f6"
     },
     {
-      "id": "course-tecnologico-de-monterrey-9cbd12",
+      "id": "coursera-o9DeTkPdEeuofRLHWX896w",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analticas-de-datos-con-pandas states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analticas-de-datos-con-pandas states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-9cbd12"
     },
     {
-      "id": "course-tecnologico-de-monterrey-9f84a0",
+      "id": "coursera-x_3Y1SVWEeyErhKbHHnlUQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/calidad-en-la-atn-clnica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/calidad-en-la-atn-clnica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-9f84a0"
     },
     {
-      "id": "course-tecnologico-de-monterrey-b4ea22",
+      "id": "coursera-m0Jzx0fHEeylbAqjSwTWlQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/como-funcionan-las-marcas states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/como-funcionan-las-marcas states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-b4ea22"
     },
     {
-      "id": "course-tecnologico-de-monterrey-c87c94",
+      "id": "coursera-kA8o40GjEeyeYA42DXbPkQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analizar-e-incrementar-p1 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analizar-e-incrementar-p1 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-c87c94"
     },
     {
-      "id": "course-tecnologico-de-monterrey-d1c69e",
+      "id": "coursera-_mOFSBtlEeWP9g4JMjGIiQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/calculo-diferencial states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/calculo-diferencial states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-tecnologico-de-monterrey-d1c69e"
     },
     {
-      "id": "course-ubits-283462",
+      "id": "coursera--6FYeAAwEe-V-Ar_6U5oYw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacion-visual-enriquece-tus-mensajes states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacion-visual-enriquece-tus-mensajes states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ubits-283462"
     },
     {
-      "id": "course-ubits-2837fa",
+      "id": "coursera--8P4dneoEe--2Qr_zlVBGQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/administracion-efectiva-del-tiempo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/administracion-efectiva-del-tiempo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ubits-2837fa"
     },
     {
-      "id": "course-ubits-42afb9",
+      "id": "coursera-kefOPv9tEe6s6A6gNZn4pQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacion-para-equipos-multigeneracionales states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacion-para-equipos-multigeneracionales states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ubits-42afb9"
     },
     {
-      "id": "course-ubits-864ca1",
+      "id": "coursera-fn9jgv2bEe6RyAr_5D2CWQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/agilidad-y-adaptabilidad-para-equipos-de-trabajo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/agilidad-y-adaptabilidad-para-equipos-de-trabajo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ubits-864ca1"
     },
     {
-      "id": "course-ubits-899621",
+      "id": "coursera-wUegRT7JEe-xLxIpRr2Opw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacion-efectiva-para-liderar-equipos-de-trabajo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacion-efectiva-para-liderar-equipos-de-trabajo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ubits-899621"
     },
     {
-      "id": "course-ubits-ba8082",
+      "id": "coursera-j8TpXgGbEe-smBICwTeOEQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/agile-planning-enfoca-y-refina-la-entrega-de-valor states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/agile-planning-enfoca-y-refina-la-entrega-de-valor states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-ubits-ba8082"
     },
     {
-      "id": "course-universidad-austral-8bcdb7",
+      "id": "coursera-5veWow4QEeayXBIQdVd_6w",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/compra-programatica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/compra-programatica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-austral-8bcdb7"
     },
     {
-      "id": "course-universidad-austral-9b17b2",
+      "id": "coursera-iU_-zKnCEeeF1RLK9c5stA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/blockchain-espanol states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/blockchain-espanol states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-austral-9b17b2"
     },
     {
-      "id": "course-universidad-austral-cccaae",
+      "id": "coursera-Cn74w09QEea4vhJIkIeSTQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/coberturas-de-riesgo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/coberturas-de-riesgo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-austral-cccaae"
     },
     {
-      "id": "course-universidad-austral-cd7b1a",
+      "id": "coursera-6NGrBafJEeiS7RI0Mi1tOA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/disenando-paginas-bootstrap4 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/disenando-paginas-bootstrap4 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-austral-cd7b1a"
     },
     {
-      "id": "course-universidad-aut-noma-met-d46457",
+      "id": "coursera-nzGGUs0sEeuzqg6ISJ3cWw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/conciencia-lingstica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/conciencia-lingstica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-aut-noma-met-d46457"
     },
     {
-      "id": "course-universidad-de-chile-0bf658",
+      "id": "coursera-Ddn-hlfcEeWTbwotamPtlQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/america-latina states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/america-latina states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-chile-0bf658"
     },
     {
-      "id": "course-universidad-de-chile-0fea90",
+      "id": "coursera-3BntQFUGEea6Uwq1IhBOhw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comonoscambialatecnologia states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comonoscambialatecnologia states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-chile-0fea90"
     },
     {
-      "id": "course-universidad-de-chile-5c1daa",
+      "id": "coursera-N5rhm5bbEeaifQ4a5unFVA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/competencias-lab states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/competencias-lab states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-chile-5c1daa"
     },
     {
-      "id": "course-universidad-de-chile-a21f1c",
+      "id": "coursera-B2Y113V9Eee9zQ4Zcgxj4g",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/calidadeducacionsuperior states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/calidadeducacionsuperior states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-chile-a21f1c"
     },
     {
-      "id": "course-universidad-de-los-andes-580264",
+      "id": "coursera-9A3MOUFVEeejjw678ALX-g",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/constructores-de-paz states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/constructores-de-paz states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-los-andes-580264"
     },
     {
-      "id": "course-universidad-de-los-andes-5fac7c",
+      "id": "coursera-b0ggTexOEeWTQApGcKeRIQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacion-experimentacion-aprendizaje states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comunicacion-experimentacion-aprendizaje states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-los-andes-5fac7c"
     },
     {
-      "id": "course-universidad-de-los-andes-9a24c3",
+      "id": "coursera-SOBJBJlKEeuvAhKafbQOPQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/algoritmos-de-negociacion-basados-en-machine-learning states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/algoritmos-de-negociacion-basados-en-machine-learning states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-los-andes-9a24c3"
     },
     {
-      "id": "course-universidad-de-los-andes-b593f3",
+      "id": "coursera-vDj0HARPEe2xiRKaoDccyw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analisis-sistemas-electricos-y-transicion-energetica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analisis-sistemas-electricos-y-transicion-energetica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-los-andes-b593f3"
     },
     {
-      "id": "course-universidad-de-los-andes-c91b13",
+      "id": "coursera-S-PcviUAEeW5pgpJEN0S6w",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/diseno-videojuegos-intro states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/diseno-videojuegos-intro states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-los-andes-c91b13"
     },
     {
-      "id": "course-universidad-de-los-andes-d2da57",
+      "id": "coursera-J4zMOafDEeingQpo62mOIg",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendizaje-matematicas-primaria states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendizaje-matematicas-primaria states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-los-andes-d2da57"
     },
     {
-      "id": "course-universidad-de-los-andes-e362f0",
+      "id": "coursera-im6QUe15EeyelxLaDpYnxw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/docencia-con-pedagogia-activa-mediada-con-tecnologia-digital states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/docencia-con-pedagogia-activa-mediada-con-tecnologia-digital states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-los-andes-e362f0"
     },
     {
-      "id": "course-universidad-de-los-andes-f3c47c",
+      "id": "coursera-pkWk4JlEEeuG-w7Ew7bzMQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analitica-procesos-optimizacion-desde-datos states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/analitica-procesos-optimizacion-desde-datos states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-los-andes-f3c47c"
     },
     {
-      "id": "course-universidad-de-palermo-8cf945",
+      "id": "coursera-Za07NoaWEeuGxgoh2tcx3w",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cognicion-pensamiento-y-lenguaje states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cognicion-pensamiento-y-lenguaje states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-palermo-8cf945"
     },
     {
-      "id": "course-universidad-de-palermo-aa9187",
+      "id": "coursera-hgZJfbODEe202RIAQ61vjQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/disrupcion-digital states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/disrupcion-digital states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-palermo-aa9187"
     },
     {
-      "id": "course-universidad-de-palermo-ab7fcf",
+      "id": "coursera-TWi7mVTnEeuV3xJQIImqCQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/contabilidad-como-herramienta-gerencial states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/contabilidad-como-herramienta-gerencial states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-palermo-ab7fcf"
     },
     {
-      "id": "course-universidad-de-palermo-bdacff",
+      "id": "coursera--p4l8LdtEe2FRg6WZGCxYQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/bienestar-integral-estrategias-para-mejorar-calidad-de-vida states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/bienestar-integral-estrategias-para-mejorar-calidad-de-vida states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-de-palermo-bdacff"
     },
     {
-      "id": "course-universidad-nacional-aut-0bfff6",
+      "id": "coursera-8vncPacwEeiKugo0JMNA0g",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cuidado-heridas states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cuidado-heridas states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-0bfff6"
     },
     {
-      "id": "course-universidad-nacional-aut-0c5128",
+      "id": "coursera-XMNRdBccEeyEwRJs9M8qEQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/biobucal states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/biobucal states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-0c5128"
     },
     {
-      "id": "course-universidad-nacional-aut-17121d",
+      "id": "coursera-4G2HtIWlEeSlzyIACiGe0w",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/creatividad states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/creatividad states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-17121d"
     },
     {
-      "id": "course-universidad-nacional-aut-4b1903",
+      "id": "coursera-merVOqfqEeiTpRKLqRoJAA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/composicion-algoritmica-supercollider states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/composicion-algoritmica-supercollider states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-4b1903"
     },
     {
-      "id": "course-universidad-nacional-aut-5c920b",
+      "id": "coursera-Ff8L7HZAEeeobg7O-NRcDA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/como-hacer-una-tesis states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/como-hacer-una-tesis states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-5c920b"
     },
     {
-      "id": "course-universidad-nacional-aut-668a1f",
+      "id": "coursera-pZCU3M3mEeuv8RLqjtEE6Q",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/colabora states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/colabora states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-668a1f"
     },
     {
-      "id": "course-universidad-nacional-aut-6f84a3",
+      "id": "coursera-3IXrnafqEeigjAqBsI_7rA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/audio-digital-pure-data states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/audio-digital-pure-data states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-6f84a3"
     },
     {
-      "id": "course-universidad-nacional-aut-77c9d1",
+      "id": "coursera-BvO8MKfrEeigjAqBsI_7rA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aplicaciones-musicales-arduino states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aplicaciones-musicales-arduino states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-77c9d1"
     },
     {
-      "id": "course-universidad-nacional-aut-7b9576",
+      "id": "coursera-yGzRJSWJEeWs4gorU6Q1Yw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprendo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-7b9576"
     },
     {
-      "id": "course-universidad-nacional-aut-86df54",
+      "id": "coursera-jeW1TAzJEeaRgQ4evS8KlQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/autoridad states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/autoridad states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-86df54"
     },
     {
-      "id": "course-universidad-nacional-aut-917868",
+      "id": "coursera-Dpr-46foEeilbxKRbz37rg",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/creatividad-computacional states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/creatividad-computacional states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-917868"
     },
     {
-      "id": "course-universidad-nacional-aut-9ce824",
+      "id": "coursera-ERjY4rTHEeSK3SIACw8Xnw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ciencia states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ciencia states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-9ce824"
     },
     {
-      "id": "course-universidad-nacional-aut-b4bf95",
+      "id": "coursera-92ijl7WhEeW-xg611XxSbw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aplicaciones-android states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aplicaciones-android states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-b4bf95"
     },
     {
-      "id": "course-universidad-nacional-aut-c35c0c",
+      "id": "coursera-hu3A2HsnEem9CQrHXMQoIA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/anticorrupcion-introduccion states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/anticorrupcion-introduccion states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-c35c0c"
     },
     {
-      "id": "course-universidad-nacional-aut-c82ead",
+      "id": "coursera-ObD5QafsEei1AAo9TgayGg",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/actualizacion-manejo-diabetes-tipo-2 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/actualizacion-manejo-diabetes-tipo-2 states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-c82ead"
     },
     {
-      "id": "course-universidad-nacional-aut-d0eaef",
+      "id": "coursera-knXCfKfPEeiS7RI0Mi1tOA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/credito states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/credito states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-d0eaef"
     },
     {
-      "id": "course-universidad-nacional-aut-f84b84",
+      "id": "coursera-d4joY_bSEe6b_Ar_9IRNEQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cambioclimatico states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cambioclimatico states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-f84b84"
     },
     {
-      "id": "course-universidad-nacional-aut-fb8fb0",
+      "id": "coursera-YVth_6foEeir1g7RxpzNAA",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comportamiento-adapta states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/comportamiento-adapta states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-fb8fb0"
     },
     {
-      "id": "course-universidad-nacional-aut-fe9d61",
+      "id": "coursera-j-6T4IdmEeaIrA7v8VIl-Q",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/control-automatico states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/control-automatico states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-aut-fe9d61"
     },
     {
-      "id": "course-universidad-nacional-de--e87df5",
+      "id": "coursera-1QQyfkoWEeuN9A5_DsIBjQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/antibioticos-uso-prudente states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/antibioticos-uso-prudente states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidad-nacional-de--e87df5"
     },
     {
-      "id": "course-universidade-de-sao-paul-07e7d8",
+      "id": "coursera-c7SmIq3JEeeN3goWo4mKhg",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/consolidando-empresas states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/consolidando-empresas states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidade-de-sao-paul-07e7d8"
     },
     {
-      "id": "course-universidade-de-sao-paul-0fc73c",
+      "id": "coursera-31zZu_xWEealqA7jlkBudg",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/criacao-startups states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/criacao-startups states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidade-de-sao-paul-0fc73c"
     },
     {
-      "id": "course-universidade-de-sao-paul-64951f",
+      "id": "coursera-Qz_dHf7YEeiV-hJlwqI3VA",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/biologiadosono states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/biologiadosono states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidade-de-sao-paul-64951f"
     },
     {
-      "id": "course-universidade-de-sao-paul-a70821",
+      "id": "coursera-WLzexovsEe-YYAr_3uO3jQ",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/boas-praticas-cientificas states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/boas-praticas-cientificas states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidade-de-sao-paul-a70821"
     },
     {
-      "id": "course-universidade-estadual-de-14cde7",
+      "id": "coursera-lvTW3W7bEeadFw5JaEi_1Q",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/alfabetizacao-midiatica states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/alfabetizacao-midiatica states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidade-estadual-de-14cde7"
     },
     {
-      "id": "course-universidade-estadual-de-17b371",
+      "id": "coursera-MrjRkaCfEeyeogoTd-_0qQ",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cosmeticos states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cosmeticos states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidade-estadual-de-17b371"
     },
     {
-      "id": "course-universidade-estadual-de-7f4399",
+      "id": "coursera-pNuP1yokEeWJTQ5-ju9xSw",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/brasileiro-portugues states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/brasileiro-portugues states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidade-estadual-de-7f4399"
     },
     {
-      "id": "course-universidade-estadual-de-c7b552",
+      "id": "coursera-RkzQYgdMEeuWEg7rMMSt3w",
       "language": "Portuguese",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cosmetologia states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/cosmetologia states \"Taught in Portuguese (Brazil)\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidade-estadual-de-c7b552"
     },
     {
-      "id": "course-universidades-anahuac-240a15",
+      "id": "coursera-MzPPsmPDEe64Ug5N_Fbraw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ai-para-docentes-enseanza-con-chatgpt states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ai-para-docentes-enseanza-con-chatgpt states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidades-anahuac-240a15"
     },
     {
-      "id": "course-universidades-anahuac-8d4e5a",
+      "id": "coursera-O5qOyr6EEe-LvhIuPUA7nw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/conociendo-costos states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/conociendo-costos states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universidades-anahuac-8d4e5a"
     },
     {
-      "id": "course-universitat-autonoma-de--1ce309",
+      "id": "coursera-z-LpiGD2Ee6FMBI3HZizyw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/bioquimica-clinica-veterinaria states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/bioquimica-clinica-veterinaria states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universitat-autonoma-de--1ce309"
     },
     {
-      "id": "course-universitat-autonoma-de--4bc391",
+      "id": "coursera-MWII7A2TEeWoRw4pD4cXmw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/correccion-estilo-variaciones states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/correccion-estilo-variaciones states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universitat-autonoma-de--4bc391"
     },
     {
-      "id": "course-universitat-autonoma-de--746b3c",
+      "id": "coursera-zAY7p_qzEeeisRLElbyZ5g",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ciudades-politicas-urbanas states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/ciudades-politicas-urbanas states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universitat-autonoma-de--746b3c"
     },
     {
-      "id": "course-universitat-autonoma-de--7f24a0",
+      "id": "coursera-S8kpEDJaEeivJApGctsR7g",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/actua-dolor-cronico states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/actua-dolor-cronico states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universitat-autonoma-de--7f24a0"
     },
     {
-      "id": "course-universitat-autonoma-de--d57ff8",
+      "id": "coursera-A4Nh3WfqEeixFQ5lHP1hIg",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/anticonconcepcion-hormonal states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/anticonconcepcion-hormonal states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universitat-autonoma-de--d57ff8"
     },
     {
-      "id": "course-universitat-de-barcelona-649ffd",
+      "id": "coursera-XMBb_CfbEeaiMhLaNG_3QQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/alimentacion-vuelta-al-mundo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/alimentacion-vuelta-al-mundo states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universitat-de-barcelona-649ffd"
     },
     {
-      "id": "course-universitat-de-barcelona-d4c58f",
+      "id": "coursera-MhKGniQ6EeuI_hJSWBqWOQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/covid-19-esp states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/covid-19-esp states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universitat-de-barcelona-d4c58f"
     },
     {
-      "id": "course-universitat-politecnica--654070",
+      "id": "coursera-cvTBwIUxEfCzbgr_1h6UfQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprende-a-potenciar-tu-productividad-con-ia-y-chatgpt states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aprende-a-potenciar-tu-productividad-con-ia-y-chatgpt states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-universitat-politecnica--654070"
     },
     {
-      "id": "course-university-of-california-162535",
+      "id": "coursera-Af_9xkEkEeWpogr5ZO8qxQ",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/arte-de-negociacion states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/arte-de-negociacion states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-university-of-california-162535"
     },
     {
-      "id": "course-university-of-geneva-1107a2",
+      "id": "coursera-SSmmAtHaEeWxGA7pQdBNkw",
       "language": "French",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/calvin states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/calvin states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-university-of-geneva-1107a2"
     },
     {
       "id": "course-university-of-geneva-428fa2",
@@ -893,24 +1026,28 @@
       "evidence": "Coursera's own course page at https://www.coursera.org/learn/droits-de-lhomme states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
     },
     {
-      "id": "course-university-of-geneva-8a1263",
+      "id": "coursera-rGbPRSF_EeWcQw5YiljpGw",
       "language": "French",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/archeology states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/archeology states \"Taught in French\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-university-of-geneva-8a1263"
     },
     {
-      "id": "course-university-of-new-mexico-f77ce7",
+      "id": "coursera-AJNydoJHEeWXmQ4F86nmrw",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/administracion-estrategica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/administracion-estrategica states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-university-of-new-mexico-f77ce7"
     },
     {
-      "id": "course-university-of-new-mexico-f8796a",
+      "id": "coursera-u93dzIMGEeWMKBKa9I4u8Q",
       "language": "Spanish",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aplicaciones-web states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/aplicaciones-web states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-university-of-new-mexico-f8796a"
     },
     {
-      "id": "course-university-of-zurich-28312e",
+      "id": "coursera-LikItAWBEeaz0xKdW20ZTw",
       "language": "German",
-      "evidence": "Coursera's own course page at https://www.coursera.org/learn/digital-humanities states \"Taught in German\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+      "evidence": "Coursera's own course page at https://www.coursera.org/learn/digital-humanities states \"Taught in German\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title",
+      "foldedFrom": "course-university-of-zurich-28312e"
     },
     {
       "id": "course-world-bank-group-4f74f4",
@@ -1097,7 +1234,11 @@
       "enrollmentUrl": "https://www.coursera.org/learn/hao-public",
       "title": "hao-public",
       "description": "",
-      "evidence": "the API's own description for this row is the word \"test\" (4 characters), read from https://api.coursera.org/api/courses.v1/a2asKeq9EemeQRI4Rr1Jpg on 2026-12-23; the row is a test fixture in Coursera's catalogue, not a course description, and a placeholder blanked by name is a decision a person can read later"
+      "evidence": "the API's own description for this row is the word \"test\" (4 characters), read from https://api.coursera.org/api/courses.v1/a2asKeq9EemeQRI4Rr1Jpg on 2026-12-23; the row is a test fixture in Coursera's catalogue, not a course description, and a placeholder blanked by name is a decision a person can read later",
+      "left": {
+        "dropped": "2026-12-24",
+        "why": "the row left the catalogue on 24 December as a test fixture rather than a course; database/registry/removed-rows-dropped.json records the drop and the page that showed it was not a course"
+      }
     },
     {
       "id": "coursera-wkxy0z0sEe-9Ig7qA4dB5w",
