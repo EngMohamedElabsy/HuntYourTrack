@@ -395,6 +395,21 @@ jobs:
       - name: Settle every file derived from the data
         run: node scripts/build/data-settle.js --allow-dirty
 
+      # The internships copies have their own writer, and the harvest runs the course one and not
+      # this: the first run to reach the repository's own tests (25 December) found two copies that
+      # were not what their writer would write, and the suite failed on it. The step belongs here
+      # because the two files are written by this script, not by the harvest.
+      - name: Repair the internships copies the writer would write
+        run: node scripts/ci/repair-internships.js
+
+      # The ceiling on rows the repository cannot re-read may only fall, and the run that measures a
+      # lower number lowers the record in the commit that ships the data. On 25 December it measured
+      # 1,708 against a recorded 1,711 - three rows fewer, which the guard accepts - and nothing
+      # lowered the number, so the suite failed on a record that had gone stale rather than on data.
+      # The move is written to /tmp/ceiling-move.txt and the commit message carries it.
+      - name: Lower the unbacked ceiling to what this run measured
+        run: node scripts/ci/lower-unbacked-ceiling.js
+
       # The card's photograph is asked for at the size a card draws it. The rebuild above runs this
       # first, so the shards inherit it; this step is the gate, and it fails the night rather than
       # committing a catalogue that asks Coursera's proxy for a 1.9 MB file to fill a 340x190 box.
@@ -493,7 +508,12 @@ jobs:
             git config user.name "EngMohamedElabsy"
             git config user.email "251619937+EngMohamedElabsy@users.noreply.github.com"
             git add $REGENERATED "$SKIP"
-            git commit -m "chore(catalog): automated daily courses & internships sync"
+            # The commit that ships the data is the commit that says why a record moved with it.
+            MESSAGE="chore(catalog): automated daily courses & internships sync"
+            if [ -s /tmp/ceiling-move.txt ]; then
+              MESSAGE="$MESSAGE"$'\n\n'"$(cat /tmp/ceiling-move.txt)"
+            fi
+            git commit -m "$MESSAGE"
 
             git fetch origin main
             if ! GIT_EDITOR=true git rebase --autostash origin/main; then

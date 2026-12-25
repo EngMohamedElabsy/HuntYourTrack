@@ -129,8 +129,16 @@ test('the shape is a share of the courses that record a skill, not of the whole 
   assert.strictEqual(shape.axes[0], 'python', 'Python is the skill the track leans on most');
   const want = counted.skills.python / counted.skilled * 100;
   assert.ok(Math.abs(shape.values[0] - want) < 1e-9, 'the axis is ' + want.toFixed(1) + '% of the skilled courses');
-  assert.ok(Math.abs(shape.values[0] - counted.skills.python / counted.total * 100) > 10,
-    'and it is not the smaller share a denominator of every row in the track would draw');
+  /* The card must not be dividing by the whole track. The old form of this asked for a gap of more
+     than ten points between the two denominators, which was a reading of the catalogue on one day: on
+     25 December software-engineering held 2,426 skilled rows of 3,945 and the two shares came to
+     25.80% and 15.87%, a gap of 9.93, so a correct card failed by seven hundredths of a point. What
+     is true whenever the denominators differ is that the two numbers differ; when every row records
+     a skill they are the same number and there is nothing to tell apart. */
+  if (counted.skilled < counted.total) {
+    assert.ok(Math.abs(shape.values[0] - counted.skills.python / counted.total * 100) > 1e-9,
+      'and it is not the share a denominator of every row in the track would draw');
+  }
   assert.deepStrictEqual(Array.from(shape.marks), [0], 'the skill the reader named is the one marked');
 
   /* Every axis the chart plots is a count the catalogue agrees with, in the order it plots them. */
