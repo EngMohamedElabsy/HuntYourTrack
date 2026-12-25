@@ -167,18 +167,28 @@ test('the browser job runs the browser list', () => {
     'the browser job has to run each line of the list, not just mention the file');
 });
 
-/* CI runs the browser suite with `npx playwright test <shard files> --workers=2` and no --project,
- * so every spec runs twice, desktop and mobile. The only browser script in package.json before this
+/* CI runs the browser suite as `npx playwright test <shard files> --workers=N` with no --project, so
+ * every spec runs twice, desktop and mobile. The only browser script in package.json before this
  * one was test:full, which is the full-stack lane on --project=desktop: a green from it says nothing
  * about 375x812, and a fault that only exists at that viewport could not be reproduced by anyone who
- * was not pushing to CI. This holds the two commands together. */
+ * was not pushing to CI. This holds the two commands together.
+ *
+ * It compares the two counts instead of pinning a number here, because a pinned number is a second
+ * copy of a decision: the count is made in ci.yml's shard step, and this guard's job is that the
+ * script a person runs locally makes the same one. On 25 December the two had already drifted - the
+ * workflow ran one worker per shard while the script still said two, so a local green was a claim
+ * about a different run than the gate - and this guard, pinning two, could not see it. */
 test('the local browser script runs what CI runs', () => {
   const scripts = require('../package.json').scripts;
   const browser = String(scripts['test:browser'] || '');
   assert.match(browser, /playwright test/, 'the script exists and runs the browser suite');
   assert.doesNotMatch(browser, /--project/, 'no project filter: CI runs both viewports and so must this');
-  assert.match(browser, /--workers=2/, 'two workers, the count the measurement in docs/architecture/playwright-worker-count.md supports');
+  const localCount = (browser.match(/--workers=(\d+)/) || [])[1];
+  assert.ok(localCount, 'the script states its worker count: Playwright\'s default is a number nobody chose, and CI states one');
   const ci = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf-8');
-  assert.match(ci, /npx playwright test \$files --workers=2/, 'CI still runs the suite at two workers');
+  const ciCount = (ci.match(/npx playwright test \$files --workers=(\d+)/) || [])[1];
+  assert.ok(ciCount, 'CI states the worker count it runs each shard with');
+  assert.strictEqual(localCount, ciCount,
+    'the script and CI run the same number of workers: test:browser exists so a person can reproduce what the gate does, and a count that differs makes every local green a claim about a different run (the arrangement and its measurement are in docs/architecture/playwright-worker-count.md)');
   assert.doesNotMatch(ci, /npx playwright test \$files --project=/, 'and still runs both projects');
 });

@@ -570,8 +570,12 @@ jobs:
       # The five *.spec.ts files (guards, navigation, responsive, motion, security)
       # were never executed: `npm test` runs node:test only. This step is the browser
       # job the stage is named after, and --shard is the only thing that changed about it.
-      # --workers=2, WHICH IS THE PLAYWRIGHT DEFAULT ON THIS RUNNER AND THE ONLY SETTING THIS SUITE
-      # HAS A RECORD AT. Four and three were both measured and both fail, a DIFFERENT spec each run
+      # ONE WORKER PER SHARD. It ran two until 25 December, when the reason for one was measured and
+      # written at the step itself (below): a shard runs ONE lite server for every browser in it, and
+      # the roadmap specs failed inside a combined run against that server while passing alone. Every
+      # count this job has tried, and the numbers behind each, are in
+      # docs/architecture/playwright-worker-count.md. Three and four were both measured and both
+      # fail, a DIFFERENT spec each run
       # and never the same one: search-facets.spec.ts ran out of its thirty seconds,
       # provider-card.spec.ts read a bounding box of null from a card that had just been redrawn,
       # dock-matches-topbar.spec.ts got `page.goto: net::ERR_ABORTED` from the sign-in bounce in
@@ -581,11 +585,13 @@ jobs:
       # starts dropping and timing out requests. None of those four is a finding about the site, so
       # a green built on them is luck. The extra minute is the price of a gate that means something.
       #
-      # The measurement behind this number is in docs/architecture/playwright-worker-count.md: the
+      # The measurement behind those counts is in docs/architecture/playwright-worker-count.md: the
       # same suite costs 1,680 seconds of work at two workers and 2,433 at four, with a median 1.6x
       # per file, because four Chromium instances on a four-vCPU runner contend for the cores. More
-      # workers is slower in total and turns the gate into a coin toss. Read that page before
-      # raising it.
+      # workers is slower in total and turns the gate into a coin toss. That page also says why the
+      # count is one rather than two; read it before changing this number, and change it in
+      # package.json's test:browser at the same time - tests/test-suite-wiring.test.js fails if the
+      # script a person runs locally and this step disagree.
       # Every test still runs exactly once: workers decide how many run at a time, never which.
       #
       # The JSON reporter is not for people. It carries each test's measured duration, which is the
