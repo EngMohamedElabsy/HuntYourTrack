@@ -708,9 +708,11 @@
   /* Same route the dashboard writes, with the same fields: PUT /auth/cv keeps the text, the
    * score, the scale and the skills, and every surface that shows a CV number reads it back
    * from there. A run that is not stored is a number in one tab. */
-  /* The file itself goes with the record when this page has it: the server reads the text out of
-     the same bytes it keeps, so the account holds the document the student gave it rather than a
-     name and a number. A page with only text in hand (a pasted CV) still writes the record. */
+  /* The record this page writes is the text, the score, the scale and the skills. The file is
+     not sent from here: this page reads it (in this tab, or on the server for the analysis) and
+     then writes the record alone, which is why the panel says "the name is kept; this check was
+     run without the file itself" when the account holds no bytes for it. The dashboard's own card
+     is the surface that keeps the document. */
   function storeOnAccount(text, result, fileName, file) {
     var token = '';
     try { token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return; }
@@ -748,9 +750,19 @@
       };
     }
     fetch(HYT_CORE.apiBase() + '/auth/cv', request).then(function (res) {
-      if (!res.ok) return;
+      if (!res.ok) { sayNotStored('the account answered ' + res.status); return; }
       document.dispatchEvent(new CustomEvent('hyt:cv-stored'));
-    }).catch(function () { /* stays in this tab, and the page says nothing it did not do */ });
+    }).catch(function () { sayNotStored('the account could not be reached'); });
+  }
+
+  /* A run the account did not keep is said, in the dashboard's own words: "Not saved: ...". This
+     used to return on a failed write and say nothing, so a signed-in reader was told the result
+     was kept on their account and found it gone on the next load. */
+  function sayNotStored(why) {
+    var line = document.getElementById('cvm-stored');
+    if (!line) return;
+    line.textContent = 'Not saved: ' + why + '. The check is in this tab only, so it is not here when you come back.';
+    line.hidden = false;
   }
 
   /* ---- the page's own states ------------------------------------------- */

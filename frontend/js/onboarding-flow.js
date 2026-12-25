@@ -2323,6 +2323,7 @@
          all four would be a claim the account cannot back on the next page, so the line names what
          went where. */
       if (how === 'account') saved.textContent = 'Your path, your track and your skills are saved to your account. The plan and the CV stay in this browser.';
+      else if (how === 'browser-signed-in') saved.textContent = 'Kept in this browser: the account did not take your path, track and skills just now, so they are on this page and not on it.';
       else if (how === 'browser') saved.textContent = 'Kept in this browser. Sign in to keep your path, track and skills with your account.';
       else saved.textContent = 'Could not save this. Nothing was written.';
     });
@@ -2466,7 +2467,16 @@
     }
     if (!signedInNow()) return Promise.resolve('browser');
     forgetRoadmapTrack();
-    return Promise.resolve('account');
+    /* The line under the plan says the account holds these answers, so it is printed after the
+       account has answered rather than when the send is queued: pushOnboarding is best-effort and
+       resolves null when the write did not land, and "saved to your account" over a send that
+       failed is the claim this page must not make. */
+    var push = (window.HYT_CATALOG && typeof window.HYT_CATALOG.pushOnboarding === 'function')
+      ? window.HYT_CATALOG.pushOnboarding(payload)
+      : null;
+    return Promise.resolve(push)
+      .then(function (stored) { return stored ? 'account' : 'browser-signed-in'; })
+      .catch(function () { return 'browser-signed-in'; });
   }
 
   /* How much of the screen the bar above the flow takes, as a number the stylesheet can subtract.

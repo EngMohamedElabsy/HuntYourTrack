@@ -1639,7 +1639,7 @@
             '<span class="hyt-fy-label">Optional: a CV</span>' +
             '<div class="hyt-fy-drop" id="hyt-fy-drop" tabindex="0" role="button" aria-controls="hyt-fy-cv">' +
               '<strong>Drop a .pdf, .docx or .txt here</strong>' +
-              '<span>or press to choose a file. It is read in this browser: the file is never uploaded, and only the skills found in it are kept.</span>' +
+              '<span>or press to choose a file. It is read in this browser: the file is never uploaded, and only what it finds in it is kept in this browser.</span>' +
             '</div>' +
             '<input id="hyt-fy-cv" type="file" accept=".pdf,.docx,.txt,.md" hidden>' +
             '<p class="hyt-fy-hint" id="hyt-fy-cv-status"></p>' +
