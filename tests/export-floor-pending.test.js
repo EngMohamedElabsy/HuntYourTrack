@@ -143,13 +143,40 @@ test('the floor file is not what moves: the recorded floor still counts the rows
     .reduce((total, file) => total + Object.keys(read(path.join('descriptions', file))).length, 0));
 });
 
-/* A field the table cannot hold is not drift, and a field the table should hold still is.
+/* A field the table cannot hold is carried forward, and a field the table should hold still is drift.
  *
- * jobs-live.json carries skills_source and imageUrl, neither of which has a column; the export
- * cannot reproduce them, so comparing them made the pair agree on the committed tree and disagree
- * on whichever night the ingest moved a value (397 rows on skills_source, 82 on imageUrl in run 63).
- * The exclusion is two names with a reason each, not "ignore what the table lacks": a forgotten
- * column must still be drift. */
+ * jobs-live.json carries skills_source and imageUrl, neither of which has a column. The export used
+ * to drop them - 397 rows lost skills_source and 82 lost imageUrl on a round trip - and two CI passes
+ * read them from that file, with recompute-posting-skills skipping every row not marked 'text'. So the
+ * export now reads the copy it is about to replace and carries each named field forward, and the
+ * cases below hold both halves: the carry, and the failure when it does not happen.
+ *
+ * The explainer still names the difference rather than counting it as drift, which is about what a
+ * report says, not about what gets written: with the carry in place the export no longer produces it. */
+test('the file-only fields are carried forward from the copy the export replaces', () => {
+  const { carryFileOnlyFields, fileOnlyFieldLosses } = require(path.join(ROOT, 'scripts', 'export', 'frontend-data.js'));
+  const onDisk = JSON.stringify({ jobs: [
+    { apply_url: 'u1', title: 't', skills_source: 'text', imageUrl: 'https://x/1.png' },
+    { apply_url: 'u2', title: 't2', skills_source: 'text' },
+  ] });
+  const rebuilt = JSON.stringify({ jobs: [{ apply_url: 'u1', title: 't' }, { apply_url: 'u2', title: 't2' }] });
+  const carried = JSON.parse(carryFileOnlyFields(rebuilt, onDisk, 'jobs-live.json'));
+  assert.strictEqual(carried.jobs[0].skills_source, 'text', 'skills_source survives the round trip');
+  assert.strictEqual(carried.jobs[0].imageUrl, 'https://x/1.png', 'imageUrl survives the round trip');
+  assert.strictEqual(carried.jobs[1].skills_source, 'text', 'and on a row with no image');
+  assert.deepStrictEqual(fileOnlyFieldLosses('jobs-live.json', JSON.stringify(carried), onDisk), [], 'nothing is lost once carried');
+  const lost = fileOnlyFieldLosses('jobs-live.json', rebuilt, onDisk);
+  assert.strictEqual(lost.length, 1, 'a write that drops them is a failure');
+  assert.match(lost[0], /3 row\(s\) would lose a field the table cannot hold/, lost[0]);
+});
+
+test('a value the database states is never overwritten by a stale one from the copy', () => {
+  const { carryFileOnlyFields } = require(path.join(ROOT, 'scripts', 'export', 'frontend-data.js'));
+  const onDisk = JSON.stringify({ jobs: [{ apply_url: 'u1', skills_source: 'text' }] });
+  const rebuilt = JSON.stringify({ jobs: [{ apply_url: 'u1', skills_source: 'page' }] });
+  assert.strictEqual(JSON.parse(carryFileOnlyFields(rebuilt, onDisk, 'jobs-live.json')).jobs[0].skills_source, 'page');
+});
+
 test('a difference only in fields the table does not hold is reported and is not drift', () => {
   const { explain } = require(path.join(ROOT, 'scripts', 'export', 'frontend-data.js'));
   const rebuilt = JSON.stringify({ jobs: [{ id: 'a', title: 't', skills_source: 'text', imageUrl: 'https://x/1.png' }] });
