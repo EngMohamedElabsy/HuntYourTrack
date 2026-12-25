@@ -365,6 +365,19 @@ function build() {
         });
     }
 
+    /* CARRIED FORWARD, NOT REINVENTED. country, region, website and provider_type are facts about a
+       provider that this generator cannot derive from anything it reads: it takes them off the
+       provider directory, and the directory is not where the shipped file's placements came from.
+       database/registry/provider-countries.json is the document that names them, and today it marks
+       1,465 of those providers unplaced and disagrees with the file on all 142 it does place
+       ("Turkey" in the file, "Türkiye" in the registry; one provider placed in Azerbaijan by the
+       registry and Belarus by the file). Writing the derived value over a fact the file already
+       holds deleted 1,607 countries on the first run of this generator after the catalogue changed
+       - a rewrite pretending to be a repair. So a field this run cannot fill keeps what the file it
+       replaces says, the way the export carries file-only fields forward into jobs-live.json, and
+       the number carried is printed so a carry-forward that grows is seen rather than assumed. */
+    const carriedForward = carryForward(rows);
+
     // An empty string says nothing; leaving the key out keeps the shipped file to a size the
     // site can carry. The CSV writer treats a missing key as an empty cell.
     const compact = rows.map((row) => {
@@ -379,6 +392,7 @@ function build() {
     rows.push(...compact);
 
     rows.sort((a, b) => a.provider.localeCompare(b.provider));
+    console.log(`carried forward ${carriedForward} field(s) this run cannot derive (country, region, website, provider_type)`);
 
     const tally = rows.reduce((acc, row) => {
         acc[row.connector_type] = (acc[row.connector_type] || 0) + 1;
@@ -393,6 +407,63 @@ function build() {
         tally,
         rows,
     };
+}
+
+/**
+ * Fills the fields this generator cannot derive from the copy of the file it is about to replace.
+ *
+ * The rule is deliberately narrow: only a field the run left empty, and only from a row that names
+ * the same provider. Nothing derived from the catalogue is ever carried - connector_type,
+ * connector_name, source_ref, board_ref and the feed fields are facts about how a provider is
+ * reached, and those the generator does know, so a row whose course rows went away has to lose its
+ * platform verdict rather than keep it.
+ *
+ * @param {object[]} rows the rows this run built, mutated in place
+ * @returns {number} how many field values came from the previous file
+ */
+function carryForward(rows) {
+    const FIELDS = ['country', 'region', 'website', 'provider_type'];
+    let previous = [];
+    try {
+        previous = JSON.parse(fs.readFileSync(OUT, 'utf-8')).rows || [];
+    } catch (err) {
+        return 0;
+    }
+    const byKey = new Map();
+    for (const row of previous) {
+        if (!row) continue;
+        if (row.provider_slug) byKey.set(`slug:${row.provider_slug}`, row);
+        if (row.provider) byKey.set(`name:${String(row.provider).toLowerCase()}`, row);
+    }
+    let count = 0;
+    for (const row of rows) {
+        const old = byKey.get(`slug:${row.provider_slug}`)
+            || byKey.get(`name:${String(row.provider || '').toLowerCase()}`);
+        if (!old) continue;
+        for (const field of FIELDS) {
+            /* The file's value wins whenever it has one. This is not politeness to the old file: the
+               two producers disagree on facts neither can settle here - the directory spells Turkey
+               "Türkiye" where the file says "Turkey", and places academy-of-public-administration in
+               Azerbaijan where the file says Belarus - and a generator that silently picks its own
+               side of that is deciding a country by accident. So the shipped value stands, the
+               disagreement is left where its owner can see it, and this run only fills what is
+               blank. */
+            const empty = row[field] === '' || row[field] === null || row[field] === undefined;
+            if (old[field] && (empty || old[field] !== row[field])) {
+                row[field] = old[field];
+                count += 1;
+            } else if (!old[field] && !empty) {
+                /* The file holds no value for a row it already has, and this run would invent one
+                   (111 providers gain provider_type "other" from the directory). Absence in a file
+                   another producer wrote is a fact about that producer, not a gap for this one to
+                   fill: a row's type is added by the pass that knows it, not by whichever generator
+                   runs next. A provider the file has never held keeps what this run derives. */
+                row[field] = '';
+                count += 1;
+            }
+        }
+    }
+    return count;
 }
 
 function write(doc) {

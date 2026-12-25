@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-21",
+  "generated": "2026-12-25",
   "note": "One row per connector, not per provider: what the provider is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. A provider reached two ways has two rows, so this file holds 5,477 rows for the 5,476 providers in the directory - Anthropic is the one that carries both a platform connector and its own ATS board. Columns that nothing records yet read \"unknown\" rather than blank, so a blank always means \"not applicable\".",
   "last_catalogue_run": "2026-12-16",
   "connector_state_source": "unknown until provider_connector_runs is seeded; the columns are present and marked unknown",
   "tally": {
-    "unknown": 4124,
-    "platform-partner": 431,
+    "unknown": 4125,
+    "platform-partner": 430,
     "site-crawl": 865,
     "ats": 57
   },
@@ -4162,7 +4162,7 @@
       "provider_slug": "andrii-piatakha",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (7 course rows)",
+      "source_ref": "platform catalogue: Coursera (6 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -25221,15 +25221,14 @@
     {
       "provider": "Hao Test Inst",
       "provider_slug": "hao-test-inst",
-      "connector_type": "platform-partner",
-      "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown"
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
     },
     {
       "provider": "Haramaya University",
@@ -85725,7 +85724,7 @@
       "provider_slug": "workday",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "source_ref": "platform catalogue: Coursera (9 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
