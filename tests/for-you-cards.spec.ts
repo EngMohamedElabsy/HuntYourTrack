@@ -112,3 +112,62 @@ test('the internship basis line explains the split only when a posting from an e
   await expect(tab.locator('.hyt-fy-tab-total')).toHaveCount(0);
 });
 
+
+/* The two pieces of the decided copy that nothing asserted: the search field names the tab it
+ * searches, and the Jobs tab says why it is empty without carrying the catalogue's total.
+ *
+ * 996e994's commit object will not unpack on the remote, so the copy that landed on main arrived
+ * without its proof. These two cases are that proof, written against main rather than re-cut from
+ * the broken object: the field's placeholder is the tab's own short word (the longer wording is the
+ * accessible name), and a Jobs tab with nothing under it prints one sentence and no figure. */
+
+test('the search field names the tab it searches, and its accessible name is the fuller wording', async ({ page }) => {
+  await signUp(page);
+  await openForYou(page, { targetRole: 'Data Analyst', skills: ['SQL', 'Python'] });
+
+  const cases = [
+    { tab: 'courses', placeholder: 'Search courses', hint: 'Search these courses by title, provider, skill or track' },
+    { tab: 'internships', placeholder: 'Search internships', hint: 'Search these internships by role, organization or skill' },
+    { tab: 'jobs', placeholder: 'Search jobs', hint: 'Search these jobs by role, company, skill or city' },
+  ];
+  let checked = 0;
+  for (const c of cases) {
+    const tabBtn = page.locator('#hyt-fy-tab-' + c.tab);
+    await tabBtn.click();
+    const field = page.locator('#hyt-fy-q-' + c.tab);
+    /* a tab whose list is empty hides its whole toolbar, so the field is only there when there is
+       something to search - which is the point of the other half of this spec */
+    if (!(await field.count())) { console.log('no field on ' + c.tab); continue; }
+    await expect(field).toHaveAttribute('placeholder', c.placeholder);
+    await expect(field).toHaveAttribute('aria-label', c.hint);
+    console.log('field ' + c.tab + ' reads "' + (await field.getAttribute('placeholder')) + '"');
+    checked += 1;
+  }
+  /* a case that asserted nothing is not a pass */
+  expect(checked, 'at least one tab carried a search field to read').toBeGreaterThan(0);
+});
+
+test('the Jobs tab with nothing under it says why, and carries no catalogue total', async ({ page }) => {
+  await signUp(page);
+  await openForYou(page, { targetRole: 'Data Analyst', skills: ['SQL', 'Python'] });
+  const tab = page.locator('#hyt-fy-tab-jobs');
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+
+  /* the tab's own total is the figure main removed: it was the catalogue's count, not this list's */
+  await expect(tab.locator('.hyt-fy-tab-total')).toHaveCount(0);
+
+  const grid = page.locator('#hyt-fy-grid-jobs');
+  const field = page.locator('#hyt-fy-q-jobs');
+  if (await field.count()) {
+    /* something fits the track, so the emptiness is made by a search that cannot match */
+    await field.fill('zzzq nothing matches this');
+    await expect(field).toHaveValue('zzzq nothing matches this');
+  }
+  const empty = grid.locator('.hyt-fy-empty');
+  await expect(empty).toBeVisible({ timeout: 20000 });
+  await expect(empty).toContainText(/Nothing here fits/);
+  /* one sentence and the action that follows it: no figure anywhere in the line */
+  const said = ((await empty.innerText()) || '').replace(/\s+/g, ' ').trim();
+  expect(said, `the empty Jobs line carries no count: ${said}`).not.toMatch(/\d/);
+});
