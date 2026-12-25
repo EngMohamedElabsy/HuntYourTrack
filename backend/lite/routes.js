@@ -54,6 +54,7 @@ const pipelineRunner = require('../lib/pipeline-runner');
 const pipelineGithub = require('../lib/pipeline-github');
 const pipelineGuards = require('../lib/pipeline-guards');
 const pipelineConnections = require('../lib/pipeline-connections');
+const ingestionRoutes = require('../lib/ingestion-routes');
 
 /* Compared against when no account matches the address, so a login for an unknown address costs
    the same as a wrong password and response time cannot reveal which addresses exist. Built once
@@ -4110,6 +4111,18 @@ router.get('/admin/pipeline/guards', adminOnly, adminScope('manage_catalogue'), 
 router.get('/admin/pipeline/connections', adminOnly, adminScope('manage_catalogue'), (req, res) => {
   res.json(Object.assign({ success: true, mode: 'lite' }, { connections: pipelineConnections.connectionsState(path.join(__dirname, '..', '..')) }));
 });
+
+/* The two ingestion tables, from the same module the full stack uses: neither of them needs a
+   database, so lite mode answers them exactly as full mode does, and the console section is the
+   same section in both. A lite build that answered 404 here would hide the page he opens first. */
+router.get('/admin/ingestion/routes', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  res.json(Object.assign({ success: true, mode: 'lite' }, ingestionRoutes.routesState(path.join(__dirname, '..', '..'))));
+});
+
+router.post('/admin/ingestion/check', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const ids = Array.isArray(req.body && req.body.ids) ? req.body.ids : [];
+  res.json(Object.assign({ success: true }, await ingestionRoutes.check(path.join(__dirname, '..', '..'), ids)));
+}));
 
 router.get('/admin/pipeline/github', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const root = path.join(__dirname, '..', '..');
