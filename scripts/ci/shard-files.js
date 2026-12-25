@@ -312,6 +312,14 @@ function check() {
     const problems = [];
     const onDisk = new Set(specFilesOnDisk());
     const seen = new Map();
+    /* A spec file in the tree and in no shard is a fault of the map, not a warning for the run.
+       The runner still executes it (the last shard carries it) so coverage is never silently lost,
+       but the map is then incomplete and this check says so - a warning in a log nobody reads is how
+       two specs landed outside every shard on 25 December while the browser suite stayed green. */
+    const namedByHand = new Set(readManual().map((entry) => entry && entry.file).filter(Boolean));
+    const mappedAlready = new Set((map.shards || []).flat());
+    const leftOut = specFilesOnDisk().filter((file) => !mappedAlready.has(file) && !namedByHand.has(file));
+    leftOut.forEach((file) => problems.push(`${file} is in the tree and in no shard: rebuild the map with --build --from <reports>, or name it in the manual list`));
     map.shards.forEach((files, i) => {
         if (!Array.isArray(files) || files.length === 0) problems.push(`shard ${i + 1} is empty`);
         for (const file of files || []) {
