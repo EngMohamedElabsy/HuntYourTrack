@@ -87,6 +87,14 @@ function loadState() {
      so this process does not re-read what it just wrote. */
   const current = stampOf();
   if (state && loadedStamp === current) return state;
+  /* A missing file is not an empty store. ensureDemoAccounts seeds the demo seats in memory at boot
+     and the file may not exist yet, and a test that removes the file between cases would otherwise
+     lose rows that were never written; so the memory is kept when the file is gone and only a file
+     that exists and differs from what this process last read or wrote replaces it. */
+  if (state && current === 'missing') {
+    loadedStamp = current;
+    return state;
+  }
   state = emptyState();
   try {
     if (fs.existsSync(STATE_FILE)) {
