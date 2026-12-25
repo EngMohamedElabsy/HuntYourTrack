@@ -131,8 +131,14 @@ test('a line says what the catalogue backs, and the row says the sentence before
   const steps = page.locator('#hyt-graph .hyt-node.step');
   await expect.poll(async () => (await steps.count()) || (await ladderOffer.count()),
     { timeout: 45000 }).toBeGreaterThan(0);
-  if (await ladderOffer.count()) await ladderOffer.click();
-  await expect.poll(async () => steps.count(), { timeout: 45000 }).toBeGreaterThan(0);
+  /* THE OFFER IS PRESSED ONLY WHILE IT IS STILL THERE, AND THE CASE THEN WAITS FOR THE OUTCOME.
+     On the link path the page seeds the ladder itself, so the offer can be drawn and then replaced
+     by the boxes it was offering: `count()` caught it and `click()` waited sixty seconds for a
+     control the page had already taken away - measured at phone width, four repeats, a 60s test
+     timeout on this line. Pressing is the path; the boxes are the assertion, and they are waited for
+     below either way. */
+  if (await ladderOffer.count()) await ladderOffer.click({ timeout: 5000 }).catch(() => { /* already replaced by the boxes it offered */ });
+  await expect.poll(async () => steps.count(), { timeout: 45000, message: 'the ladder the link names never reached the board' }).toBeGreaterThan(0);
   const boxIds = await page.evaluate(() => Array.from(document.querySelectorAll('#hyt-graph [data-id]'))
     .map((n) => n.getAttribute('data-id') || '')
     .filter((id) => id.indexOf('step:') === 0));
