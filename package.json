@@ -20,6 +20,7 @@
     "admin:manual": "node scripts/admin/manual-admin.js",
     "seed:test-accounts": "node scripts/local/test-accounts.js",
     "serve:frontend": "node scripts/local/serve-frontend.js",
+    "scrape:local": "node scripts/local/scrape.js",
     "metrics": "node scripts/generate-team-metrics.js",
     "metrics:check": "node scripts/generate-team-metrics.js --check",
     "jobs:titles": "node scripts/build/build-job-titles.js",
