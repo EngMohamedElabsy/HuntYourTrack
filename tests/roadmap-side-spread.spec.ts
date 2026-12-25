@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
+import { addCoursesBySearch } from './support/course-pick';
 
 /* The side arrangement must read as a flow, not as a layer pushed to one side. Boxes he added
  * himself have no layer, so they all used to land in the one "no layer" column and stack down it.
@@ -58,17 +59,21 @@ test('self-added boxes spread across the side arrangement', async ({ page }) => 
      at 1280, which is the spread this case has always asserted. */
   const ladderTrack = opts.find((o) => o !== 'Other') || opts[0];
   await select.selectOption(ladderTrack);
+  /* The search box is the surface, and the records are named: the helper clicks hits and returns
+     the ids it clicked, walking more terms than boxes are needed so the case is not a claim about
+     four particular words answering. The four terms it used to type made the arrangement a fact
+     about the catalogue's contents - a term it stops answering left fewer boxes and the case read a
+     lost spread on a page that had done nothing wrong. */
   let added = 0;
-  for (const term of ['python', 'design', 'marketing', 'data']) {
-    await page.locator('#hyt-rm-q').fill(term);
-    const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
-    if (await hit.count()) {
-      await hit.click();
+  const picked = await addCoursesBySearch(page, 4, {
+    afterEach: async () => {
       added += 1;
       /* each press lands one box; wait for it rather than for a number of milliseconds */
       await waitForBoxes(page, added);
-    }
-  }
+    },
+  });
+  added = picked.length;
+  expect(added, `the search box found ${added} of the 4 courses this case needs - the catalogue could not supply them`).toBeGreaterThan(1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('.hyt-layout-btn[data-layout="chain"]').click();
   /* one column for the family, one per ladder layer, one per box without a layer */
