@@ -3,6 +3,28 @@
 Two layers live here. The provider layer is the one that grows the catalogue; the Coursera pipeline
 is the older one and still runs nightly for Coursera and the verified open-course list.
 
+## Which source uses which route
+
+A reader looking for "how do we collect" should find the answer here rather than by searching the
+workflow. Each source reaches us by one of three routes, and each route is a different file:
+
+| Source | Route | Script | Where it runs |
+| :--- | :--- | :--- | :--- |
+| Coursera | public REST catalogue API (`api.coursera.org/api/courses.v1`) | `reverse-api-ingestion.js` | nightly, `daily-catalog-sync.yml` step "Run Multi-Provider Ingestion Pipeline" |
+| MIT OpenCourseWare | REST, keyless (`api.learn.mit.edu/api/v1/courses/`) | `providers/mit-learn.js` | nightly, step "Fetch provider catalogues" (`run-providers.js`) |
+| OpenLearn | linked-data SPARQL (`data.open.ac.uk/sparql`) | `providers/openlearn.js`, `providers/openlearn-dataset.js` | nightly, step "Fetch provider catalogues" |
+| Coursera Arabic rows | the same API, filtered by language | `reverse-api-ingestion.js` | nightly, same step as Coursera |
+| Almentor, Rwaq, Edraak, Hsoub Academy, MaharaTech | page reads (sitemap plus course pages) | `read-pages.js` and the curated list | nightly, inside the same pipeline step |
+| Job boards (Greenhouse, Lever, Ashby, Workable and the rest) | each board's own JSON feed | `ats-jobs-ingestion.js` | nightly, step "Refresh live jobs board" |
+
+The inventory of what each company offers as structured data - endpoint, fields, what access it
+takes, and whether that was verified - is `docs/project/reverse-api-engineering/`, one file per
+company, with an index that says which of them already run here.
+
+The workflow itself is `.github/workflows/daily-catalog-sync.yml`; the steps that collect are the
+four named in the table, in that order, and every one of them writes through the same catalogue
+writer.
+
 ## Provider connectors (`providers/`)
 
 One module per provider, each answering the same contract, so a new provider is a file plus a line in
