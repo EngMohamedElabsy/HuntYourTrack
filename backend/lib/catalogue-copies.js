@@ -614,7 +614,14 @@ function copyDisagreements(rows, options = {}) {
       const id = idOf(row);
       if (!id || !otherText.has(id)) continue;
       const wanted = expected.has(id) ? String(expected.get(id) == null ? '' : expected.get(id)) : null;
-      const want = wanted === null ? null : excerptOf(wanted);
+      /* AN ABSENCE IS NOT A DISAGREEMENT. A correction can carry a description the writer is not
+         allowed to publish - a provider's form rather than prose ("Lorem ipsum...", "TBD") - and the
+         writer blanks it, so the copy records the empty description and the corrections document
+         still holds the placeholder. Comparing the placeholder with the blank called that row a
+         disagreement on 25 December (course-madura-state-polytechnic-5cec0a), which is the same
+         absence compared to itself. Both sides go through the one placeholder rule the writer uses
+         (backend/lib/placeholder-descriptions.js), and two texts that genuinely differ still fail. */
+      const want = wanted === null ? null : excerptOf(placeholderReason(wanted) ? '' : wanted);
       const mine = String((row && row.description) || '');
       const theirs = excerptOf(otherText.get(id));
       if (want !== null && (mine !== want || theirs !== want)) drifted.push(id);
