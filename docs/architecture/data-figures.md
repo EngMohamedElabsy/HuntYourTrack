@@ -18,18 +18,24 @@ moves, so this table names the key, what it counts and the file it is counted fr
 
 `frontend/data/counts.json` is the one statement of the directory's size. The export writes it from
 the database (`npm run data:export`), and the arithmetic lives in `backend/lib/counts-from-files.js`
-so the writer and the checker cannot be two opinions.
+so the writer and the checker cannot be two opinions. A hand-added row is drawn beside the collected
+ones, so the figures the pages draw include `manual-postings.json` and the collected-only part of each
+is named separately, one row each.
 
 | Figure | What it counts, and the file it is counted from | Recompute |
 | --- | --- | --- |
-| `courses` | `frontend/data/courses-catalog.json`, row count | `node scripts/ci/verify-data-counts.js` |
+| `courses` | what the pages draw: `frontend/data/courses-catalog.json`'s rows plus the course rows in `frontend/data/manual-postings.json`. The two parts are named below rather than left inside this one | `node scripts/ci/verify-data-counts.js` |
+| `catalogueCourses` | `frontend/data/courses-catalog.json`, row count - the collected catalogue on its own | same |
+| `handAddedCourses` | `frontend/data/manual-postings.json`, its course rows - the ones added by hand, which the pages draw beside the collected ones | same |
 | `guidedProjects` | `frontend/data/courses-catalog.json`, rows whose `type` is `guided project` | same |
 | `localisations` | `frontend/data/courses-arabic.json`, row count - the Arabic-language catalogue, not translations of English rows | same |
 | `coursesAcrossCatalogues` | **gone.** The two lists are the facts (`courses`, `localisations`); the only consumer that needed their total, the map’s check that it drew every row, works it out from the two where it draws. A stored total can only disagree with its parts. |
 | `providers` | `frontend/data/providers.json`, row count | same |
 | `providersWithCourses` | `frontend/data/provider-courses.json`, keys | same |
+| `providersNamedByCourses` | the distinct provider names the drawn course rows carry, across `frontend/data/courses-catalog.json` and `frontend/data/manual-postings.json`. Not summed into `providers`: two lists that overlap cannot be added, so each is its own figure | same |
 | `trackFamilies` | `frontend/data/courses-catalog.json`, distinct `track` values | same |
-| `internships` | `frontend/data/opportunities.json`, row count | same |
+| `internships` | what the page draws: `frontend/data/opportunities.json`'s rows plus the internship rows in `frontend/data/manual-postings.json` | same |
+| `handAddedInternships` | `frontend/data/manual-postings.json`, its internship rows | same |
 | `logos` | `frontend/data/provider-logos.json`, `byName` keys | same |
 | `countries` | `frontend/data/providers.json`, distinct `country`, minus "other" and "not recorded" | same |
 | `providersWithCountry` | `frontend/data/providers.json`, rows carrying a country | same |
@@ -37,6 +43,7 @@ so the writer and the checker cannot be two opinions.
 | `jobsPageChecked` | `frontend/data/jobs-live.json`, postings whose `verification` says the page loaded | same |
 | `jobsAtsFeed` | `frontend/data/jobs-live.json`, postings whose `verification` says a feed returned them | same |
 | `jobsByCountry` | `frontend/data/jobs-live.json`, the same distinct postings by country; no country is "Remote / global" | same |
+| `sources` | not a figure: the map from each figure above to the files it summed. `backend/lib/counts-from-files.js` writes it in the same return as the numbers, so a figure can be traced to its files without reading the producer | same |
 
 `generated` is the catalogue's own date: the day the run that wrote the course, provider and
 internship rows finished. `backend/lib/dataset-files.js` reads it from
