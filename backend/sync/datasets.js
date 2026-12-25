@@ -145,6 +145,15 @@ function buildJobRows(providerMap) {
       j.source || null,
       j.landed_url || null,
       j.verification || null,
+      /* The two columns JOB_COLUMNS names and this builder did not write: the row came out fifteen
+         wide against a seventeen-column list, so every sync run built a statement with two more
+         placeholders per row than it had values for, mysql2 left those two `?` in the SQL, and MySQL
+         answered "You have an error in your SQL syntax" - the jobs upsert never ran, and the run
+         reported that error on the admin sync panel. Same normalisation as the seed
+         (backend/seed/seed.js, the jobs insert): the picture as the harvest stamped it, the
+         thumbnail as text. */
+      j.thumbnail ? String(j.thumbnail) : null,
+      j.image ? JSON.stringify(j.image) : null,
     ]);
   }
   return rows;
