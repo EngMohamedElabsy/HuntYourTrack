@@ -143,6 +143,7 @@ tests/failure-envelope-sites.test.js
 tests/failure-shapes.test.js
 tests/fallback.test.js
 tests/field-map-placement.test.js
+tests/floor-names-the-lost-key.test.js
 tests/follow-from-search-lite.test.js
 tests/follows-identity.test.js
 tests/follows-vocabulary.test.js

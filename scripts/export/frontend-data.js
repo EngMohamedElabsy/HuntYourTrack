@@ -114,7 +114,7 @@ const FILES = [
   { name: 'counts.json', build: files.buildCounts, write: prettyOne },
   // the 80-skill list was imported once (015_skill_index.sql) and is now written from
   // the database like the rest
-  { name: 'country-courses.json', build: files.buildCountryCourses, write: pretty },
+  { name: 'country-courses.json', build: files.buildCountryCourses, write: pretty, keys: true },
   { name: 'region-courses.json', build: files.buildRegionCourses, write: pretty },
   { name: 'tracks-hierarchy.json', build: files.buildTracksHierarchy, write: compactJs },
   { name: 'provider-logos.json', build: files.buildProviderLogos, write: prettyOneNoNewline },
@@ -175,6 +175,7 @@ const NOT_EXPORTED = {
  * export would have blessed a list 20 rows shorter than the one already published.
  */
 const dataFloor = require('../../database/registry/data-floor.json');
+const { missingKeysNote } = require('../lib/floor-message');
 const FLOORS = [
   { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.courses.floor), pending: true },
   { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.providers.floor) },
@@ -473,7 +474,15 @@ function floorFailures(built, names, merge = MERGE, floors = treeFloors(), fold 
         const why = declared > 0
           ? `below the floor of ${floorWords} less the ${removedWords} (${used}), and ${folded > 0 ? 'neither the merge report nor the fold declaration explains' : 'the merge report does not explain'} the difference`
           : `below the floor of ${floorWords}, and the merge report does not explain the difference (${merge.said})`;
-        out.push(`${entry.name}: the database holds ${rows} row(s), ${why}`);
+        /* A KEYED FILE THAT LOST A KEY SAYS WHICH ONE. The count alone ("132 row(s), below the floor
+           of 133") is arithmetic about a file; the key and the row behind it are what a person acts
+           on. On 25 December that was Uruguay and one ORT Uruguay course whose region came back from
+           the provider as "Latin America & Caribbean". */
+        out.push(`${entry.name}: the database holds ${rows} row(s), ${why}${entry.keys ? missingKeysNote({
+          built: value,
+          current: (() => { try { return JSON.parse(fs.readFileSync(path.join(OUT_DIR, entry.name), 'utf8')); } catch (err) { return null; } })(),
+          rows: (() => { try { return JSON.parse(fs.readFileSync(path.join(OUT_DIR, 'courses-catalog.json'), 'utf8')); } catch (err) { return []; } })(),
+        }) : ''}`);
       }
     } else if (pendingRows > 0 && rows < entry.floor) {
       // a green that used a reduced floor is worth a line, as the merge reduction already is
