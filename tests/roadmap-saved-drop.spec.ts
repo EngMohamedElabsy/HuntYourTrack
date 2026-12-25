@@ -65,11 +65,21 @@ test(`[${LANE}] two saved courses dragged to the same point both land, and the a
   await page.screenshot({ path: shot('saved-rail.png'), fullPage: false });
 
   const graph = page.locator('#hyt-graph');
-  const box = (await graph.boundingBox())!;
-  const target = { x: box.width / 2, y: 140 };
+  const vp = page.viewportSize()!;
+  const gb = (await graph.boundingBox())!;
+  /* Where the drop is aimed. At a desktop width the board is on screen and takes the drop itself;
+     at a phone width the board sits under the panels (its top was measured at y=1150 in an 812
+     window), so the drop goes to the page and the page maps it into the board's coordinates - the
+     same road the page takes for a real finger, which never reaches a board behind the drawer. */
+  const boardOnScreen = gb.y < vp.height - 120 && gb.y + 120 > 0;
+  const dropTarget = boardOnScreen ? graph : page.locator('body');
+  const dropAt = boardOnScreen ? { x: Math.round(gb.width / 2), y: 140 } : { x: Math.round(vp.width / 2), y: Math.round(vp.height / 2) };
+  console.log('aim ' + JSON.stringify({ boardOnScreen, dropAt, graphTop: Math.round(gb.y) }));
   for (const id of ids) {
-    await page.locator(`[data-saved-course="${id}"]`).dragTo(graph, { targetPosition: target });
+    await page.locator(`[data-saved-course="${id}"]`).dragTo(dropTarget, { targetPosition: dropAt });
     await expect.poll(async () => (await boxes(page)).ids.length, { timeout: 15000 }).toBeGreaterThan(0);
+    /* the drawer closes itself once a drop lands on a phone, so it is reopened for the next course */
+    if (await page.locator('#hyt-rail').isHidden()) await page.locator('#hyt-rail-toggle').click();
   }
 
   const state = await boxes(page);

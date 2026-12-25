@@ -60,6 +60,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* the two canvas tools that stay armed until they are told to stop */
   var eraseArmed = false, cutArmed = false, textArmed = false, shapeArmed = '';
   var connectFrom = null;
+  /* the saved course being dragged right now, if any: what lets the page take a drop the board
+     cannot see */
+  var dragCourseId = '';
   var suppressClick = false;
   var pan = null;
   var drag = null;
@@ -5096,7 +5099,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* ── pointer interaction: pan, pinch, node drag, arrow drawing ───────────── */
 
   function worldPoint(clientX, clientY) {
-    var rect = el.cv.getBoundingClientRect();
+    /* A plan with nothing on it is drawn as its empty state, which carries no canvas element - so a
+       point is read against the board itself. Without this the first saved course dropped on a new
+       plan threw here instead of landing. */
+    var surface = el.cv || document.getElementById('hyt-graph');
+    if (!surface) return { x: 0, y: 0 };
+    var rect = surface.getBoundingClientRect();
     return {
       x: (clientX - rect.left - state.view.x) / state.view.k,
       y: (clientY - rect.top - state.view.y) / state.view.k
@@ -7028,36 +7036,53 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       b.setAttribute('data-hyt-wired', '1');
       b.addEventListener('click', function () { add(b.getAttribute('data-saved-course')); });
       b.addEventListener('dragstart', function (e) {
+        dragCourseId = b.getAttribute('data-saved-course') || '';
         try { e.dataTransfer.setData('text/hyt-course', b.getAttribute('data-saved-course')); } catch (err) { /* drag still starts */ }
         e.dataTransfer.effectAllowed = 'copy';
       });
+      b.addEventListener('dragend', function () { dragCourseId = ''; });
     });
   }
 
-  /* Where a dropped box lands. The canvas honours the point it was dropped on; the ordered views
-     lay the board out themselves. Either way the arrangement organises what arrived: a box dropped
-     on top of another is moved clear instead of hiding it, which is what a drop used to do when two
-     saved courses were dragged to the same spot. */
-  function settleDrop(id) {
-    if (state.layout !== 'canvas') { tidyLayout(); return; }
-    var p = state.pos[id];
-    if (!p) return;
-    var w = measure(id).w, h = measure(id).h;
-    var clash = items().some(function (c) {
-      if (c.id === id) return false;
-      var q = state.pos[c.id];
-      if (!q) return false;
-      return Math.abs(q.x - p.x) < w && Math.abs(q.y - p.y) < h;
-    });
-    if (!clash) return;
-    state.pos[id] = freeSpot();
-    save(); render();
-    announce('Dropped it clear of the box that was there.');
+  /* The rail is a drawer on a phone: it is fixed over the page and the board sits under it, so a
+     drag that could only be dropped on the board could not be finished there at all - the pointer
+     never reaches the board. While a saved course is in flight the page itself accepts the drop,
+     the point is mapped into the board's own coordinates, and the drawer closes so the person sees
+     what landed. */
+  function closeRailIfOverlay() {
+    var panel = document.getElementById('hyt-rail');
+    if (!panel || panel.hidden) return;
+    var overlay = window.matchMedia ? window.matchMedia('(max-width: 860px)').matches : window.innerWidth <= 860;
+    if (!overlay) return;
+    var close = document.getElementById('hyt-rail-close');
+    if (close) close.click(); else panel.hidden = true;
   }
 
   function wireDrop() {
     var host = document.getElementById('hyt-graph');
     if (!host) return;
+    /* A saved course in flight is accepted by the page, not only by the board: on a phone the board
+       is behind the drawer, and a drop only the board could take was a drag nobody could finish.
+       The board's own handler still owns a drop that lands on the board. */
+    document.addEventListener('dragover', function (e) {
+      if (!dragCourseId) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    });
+    document.addEventListener('drop', function (e) {
+      if (!dragCourseId) return;
+      if (e.target && e.target.closest && e.target.closest('#hyt-graph')) return;
+      e.preventDefault();
+      var id = dragCourseId;
+      dragCourseId = '';
+      /* No point is invented here. The person let go over the page, not over a place on the board,
+         so the box goes where the arrangement puts it - a free spot below what is already there -
+         rather than at a coordinate the clamp made up from a board that was behind the drawer. */
+      add(id, null);
+      settleDrop(id);
+      closeRailIfOverlay();
+      if (keepNodeInView(id)) save();
+    });
     host.addEventListener('dragover', function (e) {
       e.preventDefault();
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
