@@ -4419,8 +4419,8 @@
              delivery to a person on a server; in this browser it is a row waiting for the admin
              seat that signs in here. */
           const postedSentence = whereRead() === 'the server'
-            ? 'Sent to admin for approval. It appears on the jobs board once approved.'
-            : 'Saved in this browser for approval. It appears on the jobs board here once the admin seat approves it.';
+            ? 'Sent to admin for approval. It appears in Internships & programs once approved.'
+            : 'Saved in this browser for approval. It appears in Internships & programs here once the admin seat approves it.';
           status.textContent = returnedToReview
             ? reviewSentence
             : (editId ? 'Posting updated.' : postedSentence);
