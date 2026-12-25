@@ -162,6 +162,13 @@ test('at 375 the own-box form opens on the layer the reader was last in', async 
   if (await put.count()) await put.first().click();
   await expect(firstBox).toBeVisible({ timeout: 20000 });
 
+  /* THE BOARD IS COUNTED FROM WHERE IT IS, NOT FROM A NUMBER THE LADDER DECIDES. This asserted a
+     flat 7, which was this ladder's step count plus the own box: when the catalogue dropped the
+     rows behind two of agriculture's layers the board drew 4 steps and the count read 5 against a
+     hard 7, on a page that had done exactly what was asked. The case is about the own box landing
+     on the board, so the number it measures is the one the board had a moment before. */
+  const onBoard = await page.locator('.hyt-node').count();
+  expect(onBoard, 'the ladder put no box on the board').toBeGreaterThan(0);
   /* first box: the reader picks layer 3 in the form */
   await page.locator('#hyt-add-type-own').click();
   const layer = page.locator('#hyt-own-layer');
@@ -172,14 +179,14 @@ test('at 375 the own-box form opens on the layer the reader was last in', async 
   await layer.selectOption(three);
   await page.fill('#hyt-own-label', 'First own box');
   await page.locator('#hyt-own-add').click();
-  await expect(page.locator('.hyt-node')).toHaveCount(7, { timeout: 20000 });
+  await expect(page.locator('.hyt-node')).toHaveCount(onBoard + 1, { timeout: 20000 });
 
   /* second box: the form opens on the layer the reader was last in, with nothing touched */
   await page.locator('#hyt-add-type-own').click();
   await expect.poll(async () => layer.inputValue(), { timeout: 15000 }).toBe(three);
   await page.fill('#hyt-own-label', 'Second own box');
   await page.locator('#hyt-own-add').click();
-  await expect(page.locator('.hyt-node')).toHaveCount(8, { timeout: 20000 });
+  await expect(page.locator('.hyt-node')).toHaveCount(onBoard + 2, { timeout: 20000 });
   const layers = await page.evaluate(() => {
     const R = (window as any).HYT_ROADMAP;
     return R.state.ids.map((id: string) => {
