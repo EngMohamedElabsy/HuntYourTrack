@@ -118,16 +118,29 @@ test('one deleted from the middle of the order leaves the rest in order', async 
      at 1280, which is the spread this case has always asserted. */
   const ladderTrack = opts.find((o) => o !== 'Other') || opts[0];
   await select.selectOption(ladderTrack);
+  /* THREE BOXES THE CASE MAKES ITSELF, not three courses the catalogue happens to answer with.
+     This searched python, design and marketing and took the first hit for each, then asserted a flat
+     two boxes after deleting the middle - so a term that came back empty left two boxes, the delete
+     took one, and the case failed "two boxes left" on a page that had done what it was told. What
+     this case is about is the order the boxes keep, not which courses they are. */
   let added2 = 0;
-  for (const term of ['python', 'design', 'marketing']) {
-    await page.locator('#hyt-rm-q').fill(term);
-    const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
-    if (await hit.count()) {
-      await hit.click();
-      added2 += 1;
-      await waitForBoxes(page, added2);
+  const own = async (label: string) => {
+    await page.locator('#hyt-add-type-own').click();
+    await expect(page.locator('#hyt-own-label')).toBeVisible({ timeout: 20000 });
+    const layer = page.locator('#hyt-own-layer');
+    if (await layer.isVisible().catch(() => false) && await layer.locator('option').count() > 0) {
+      const values = await layer.locator('option').evaluateAll((els: Element[]) =>
+        (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+      if (values.length) await layer.selectOption(values[0]);
     }
-  }
+    await page.fill('#hyt-own-label', label);
+    await page.locator('#hyt-own-add').click();
+    added2 += 1;
+    await waitForBoxes(page, added2);
+  };
+  await own('First own box');
+  await own('Second own box');
+  await own('Third own box');
   await page.locator('.hyt-layout-btn[data-layout="chain"]').click();
   await waitForColumns(page, added2 + 1);
   const three = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#hyt-graph .hyt-cnode'),
@@ -143,8 +156,8 @@ test('one deleted from the middle of the order leaves the rest in order', async 
   const after = await page.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#hyt-graph .hyt-cnode'),
     (n: Element) => ({ id: n.getAttribute('data-id'), x: Math.round(n.getBoundingClientRect().left) })));
   console.log('AFTER-DELETE ' + JSON.stringify(after));
-  expect(after.length, 'two boxes left').toBe(2);
-  expect(new Set(after.map((n: any) => n.x)).size, 'each still has its own column').toBe(2);
+  expect(after.length, 'one fewer box than before the delete').toBe(three.length - 1);
+  expect(new Set(after.map((n: any) => n.x)).size, 'each still has its own column').toBe(three.length - 1);
   expect(after.map((n: any) => n.id).join(','), 'the rest keep their order').toBe(
     three.filter((n: any) => n.id !== middle.id).map((n: any) => n.id).join(','));
   await page.screenshot({ path: shot('side-spread-after-delete.png') });
