@@ -85,6 +85,15 @@ test.describe('a card cover', () => {
     await page.goto('/pages/courses.html?q=' + encodeURIComponent(target!.term));
     const card = page.locator(`article.hyt-unified-card[data-id="${target!.id}"]`).first();
     await expect(card).toBeVisible({ timeout: 30000 });
+    /* BRING THE CARD INTO VIEW BEFORE WAITING FOR ANYTHING. A card's picture is `loading="lazy"`
+       (catalog-store.js: the thumb carries it), so the browser decides whether to ask for it at all
+       from how far down the card sits. At 1440 the fixture's card is inside the first screen; at 375
+       the grid is one column and the same card is measured at top 2234 against a viewport of 812,
+       two and a half screens down - and a phone-only red is exactly what that difference produces:
+       no request, so nothing to refuse, so no fallback to paint, and the case times out on a page
+       that would have behaved had the card been on screen. Scrolling it in makes the request happen
+       at any width, so the case keeps measuring the product on both. */
+    await card.scrollIntoViewIfNeeded();
     /* WAIT FOR THE FALLBACK, DO NOT TIME IT. Two seconds was a bet on how fast the aborted request
        comes back and the handler paints, and the bet loses when three files share the run: measured
        in the plan-name + side-spread + scored-cover combination at phone width, twice, the card had
