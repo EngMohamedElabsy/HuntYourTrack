@@ -216,8 +216,19 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
     await page.evaluate(() => {
       const w = window;
       w.__menuClosers = [];
+      /* Where the page was and what had the focus when each event fired. A window scroll with no
+         element target is the page moving under the menu; the focused element says whether the page
+         moved the page - toggleKebabMenu focuses the first item in the menu it just lifted onto the
+         body, and a focus can scroll the document - or whether the harness did it. */
       const note = (kind) => (e) => {
-        w.__menuClosers.push({ kind, t: Math.round(performance.now()), target: (e.target && e.target.tagName) || '' });
+        const a = document.activeElement;
+        w.__menuClosers.push({
+          kind,
+          t: Math.round(performance.now()),
+          target: (e.target && e.target.tagName) || '',
+          y: Math.round(window.scrollY || 0),
+          active: a ? ((a.tagName || '') + (a.className ? '.' + String(a.className).split(' ')[0] : '')) : '',
+        });
       };
       window.addEventListener('scroll', note('scroll'), true);
       window.addEventListener('resize', note('resize'));
@@ -255,7 +266,9 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
       });
       const closers = await page.evaluate(() => window.__menuClosers || []);
       const opened = closers.findIndex((c) => c.kind === 'scroll' || c.kind === 'resize' || c.kind === 'escape');
-      const seen = closers.slice(-6).map((c) => `${c.kind}@${c.t}${c.target ? '(' + c.target + ')' : ''}`).join(', ') || 'nothing recorded';
+      const seen = closers.slice(-6)
+        .map((c) => `${c.kind}@${c.t}${c.target ? '(' + c.target + ')' : ''} y=${c.y}${c.active ? ' focus=' + c.active : ''}`)
+        .join(', ') || 'nothing recorded';
       const cause = !menuOpen
         ? `the row menu closed under the press, so the table redrew between opening it and pressing the item; events recorded since the case started listening: ${seen}`
           + (opened >= 0 ? ' - one of these is a closer the page installs, so the page closed it' : '')
