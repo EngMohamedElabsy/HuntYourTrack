@@ -147,9 +147,16 @@ test('the strip carries the open roadmap, and the picker is a select in it', asy
     expect(inStrip, 'the picker is inside the strip').toBe(true);
   }
 
-  /* both files are offered, newest first, and picking one opens it */
+  /* BOTH FILES ARE OFFERED, OLDEST FIRST, AND PICKING ONE OPENS IT.
+     The page's rule, from frontend/js/roadmap-list.js (byCreation): "Oldest first: the row reads
+     left to right as the account was built, so the project just made lands at the right-hand end,
+     beside the control that made it. The rule before this sorted newest-first by the id's digits,
+     which put the newest project at the left and the control that made it at the other end of the
+     row." The stamp is the account's creation time, so opening a plan does not move it, and the id
+     is the tie-break for two plans made inside one second. This assertion used to say newest-first;
+     it described the rule the page had deliberately replaced, not the page. */
   const values = await pickerValues(page);
-  expect(values).toEqual([beta, alpha]);
+  expect(values).toEqual([alpha, beta]);
   await choosePlan(page, alpha);
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(alpha);
 
