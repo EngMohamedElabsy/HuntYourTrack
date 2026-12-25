@@ -387,7 +387,46 @@ function floorFailures(built, names, merge = MERGE, floors = treeFloors(), fold 
     ['provider-courses.json', 'providersWithCourses'],
   ]);
   const foldAllows = (name) => MERGE_REDUCIBLE.has(FOLDABLE_FILES.get(name) || name);
-  const foldedFor = (name) => (foldAllows(name) ? Math.max(0, Number((fold && fold.folded) || 0)) : 0);
+  /* A FOLD EXPLAINS A FALL ONLY FOR THE ROWS THE SHIPPED COPY STILL CARRIES, which is the same
+     bound the removal list is held to one paragraph up. On the night the seed folds, the shipped
+     catalogue is still the unfolded one: every declared id is in it, so the fall is explained. Once
+     the floor follows the fold into the same commit - as it did on 25 December, 34,589 to 32,645 -
+     the ids are gone from the shipped copy, the declaration explains nothing, and the floor is the
+     guard again. Without this bound the declaration would excuse a real loss of 1,944 rows every
+     night, and a floor that hides the loss it was written to catch is the defect, not the guard. */
+  const stillShipped = (ids, has) => {
+    let count = 0;
+    for (const id of ids) if (has(id)) count += 1;
+    return count;
+  };
+  const shippedCatalogueIds = (() => {
+    try {
+      const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'courses-catalog.json'), 'utf8'));
+      return new Set((Array.isArray(doc) ? doc : []).map((row) => String((row && row.id) || '')).filter(Boolean));
+    } catch (err) {
+      return new Set();
+    }
+  })();
+  const shippedDescriptionIds = (() => {
+    const dir = path.join(ROOT, 'frontend', 'data', 'descriptions');
+    const out = new Set();
+    try {
+      for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+        const doc = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+        for (const key of Object.keys(doc || {})) out.add(key);
+      }
+    } catch (err) {
+      return new Set();
+    }
+    return out;
+  })();
+  const foldIds = Array.isArray(fold && fold.ids) ? fold.ids : [];
+  const foldedFor = (name) => {
+    if (!foldAllows(name)) return 0;
+    const declared = Math.max(0, Number((fold && fold.folded) || 0));
+    if (!foldIds.length) return declared;
+    return Math.min(declared, stillShipped(foldIds, (id) => shippedCatalogueIds.has(id)));
+  };
   const covered = new Set(floors.entries.map((entry) => entry.name));
   const out = [];
   const reduced = [];
@@ -463,7 +502,10 @@ function floorFailures(built, names, merge = MERGE, floors = treeFloors(), fold 
       const descriptionFloor = pending.descriptions > 0
         ? `${floors.descriptions.entries} less the ${pending.descriptions} entry(ies) the removal list names that the shipped shards still hold (${recordedEntries})`
         : `${floors.descriptions.entries}`;
-      const folded = foldedFor('descriptions');
+      /* the same bound, against the shards the shipped tree still holds */
+      const folded = Math.min(foldedFor('descriptions'), foldIds.length
+        ? stillShipped(foldIds, (id) => shippedDescriptionIds.has(id))
+        : Number((fold && fold.folded) || 0));
       const declaredEntries = merge.merged + folded;
       const used = recordedEntries - declaredEntries;
       const removedWords = folded > 0
