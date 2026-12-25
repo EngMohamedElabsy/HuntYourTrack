@@ -191,6 +191,16 @@ test('a profile with nothing yet draws no chart, and no sentence about the chart
     .toBeGreaterThan(0);
 });
 
+/* The caption the dashboard actually draws for the saved figure.
+ *
+ * It used to be #kpi-saved-caption, and that id left the document when the old KPI band was retired
+ * (frontend/pages/student.html, the note above drawnRows): renderKpiCaptions kept writing into it and
+ * nothing was there to receive the text. The caption a reader sees is the one frontend/js/student-frame.js
+ * builds in the figure row it shows - .hyt-kpi-card[href="#saved"] with a .hyt-kpi-caption inside it.
+ * Polling the retired id waited twenty seconds for an element that never appears, on both viewports,
+ * while the page was printing "3 courses" the whole time. The text asserted is unchanged. */
+const SAVED_FIGURE_CAPTION = '.sf-figure-link[href="#saved"] .hyt-kpi-caption';
+
 test('the radar counts the same saved courses the dashboard counts', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1400 });
   await signUp(page);
@@ -259,7 +269,7 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
   await page.goto(`${LITE}/pages/student.html#overview`);
   await page.waitForFunction(() => (window as any).HYT_CATALOG && (window as any).HYT_CATALOG.getAllCourses().length > 0,
     null, { timeout: 60000 });
-  await expect.poll(async () => ((await page.locator('#kpi-saved-caption').textContent()) || '').replace(/\s+/g, ' ').trim(),
+  await expect.poll(async () => ((await page.locator(SAVED_FIGURE_CAPTION).textContent()) || '').replace(/\s+/g, ' ').trim(),
     { timeout: 20000 }).toMatch(/3\s+courses?/i);
   await page.goto(`${LITE}/pages/student.html#for-you`);
   await page.waitForFunction(() => (window as any).HYT_CATALOG && (window as any).HYT_CATALOG.getAllCourses().length > 0,
@@ -277,7 +287,7 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
    * is why this poll received "" for twenty seconds at 375 in shard 10 while passing at 1440.
    * textContent is the caption's own content, empty until the dashboard's render writes it and the
    * figure after, so the poll is waiting for that render and nothing else. */
-  await expect.poll(async () => ((await page.locator('#kpi-saved-caption').textContent()) || '').replace(/\s+/g, ' ').trim(),
+  await expect.poll(async () => ((await page.locator(SAVED_FIGURE_CAPTION).textContent()) || '').replace(/\s+/g, ' ').trim(),
     { timeout: 20000 }).toMatch(/3\s+courses?/i);
 
   /* Every axis the reader has evidence for is marked, and no other: the evidence is the profile's

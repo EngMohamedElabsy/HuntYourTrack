@@ -1691,7 +1691,7 @@
           /* the recommendations read the tracks of the courses this account saved, so they are
              drawn again once those rows exist */
           renderRecommended();
-          try { renderKpiShapes(); renderKpiCaptions(); } catch (e) {}
+          try { renderKpiShapes(); } catch (e) {}
           /* And so are the charts. They read the same two lists, and they were drawn once, at
              first paint, from whatever had landed by then - so the board held a different number
              of cards depending on how fast the server answered, and the page's height moved with
@@ -2226,7 +2226,6 @@
         })();
 
         renderKpiShapes();
-        renderKpiCaptions();
       }
 
       /* Each of the four figures gets a shape that suits the number behind it, because four
@@ -2243,37 +2242,14 @@
         return H[((i % H.length) + H.length) % H.length];
       }
 
-      /* The caption under each figure: one short line about this student's own rows, never a
-         sentence about what the card is for. Every caption is built from the same rows the figure
-         above it counts, so the two cannot disagree, and a card with nothing to say keeps no
-         caption at all rather than a line of filler. */
-      function renderKpiCaptions() {
-        const put = (id, text) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.textContent = text || '';
-          el.hidden = !text;
-        };
-        const n = (count, one, many) => count + ' ' + (count === 1 ? one : many);
-        try {
-          const saves = Array.isArray(serverLists.saves) ? serverLists.saves : null;
-          if (!saves || !saves.length) put('kpi-saved-caption', '');
-          else {
-            const kinds = [['course', 'course', 'courses'], ['internship', 'internship', 'internships'], ['job', 'job', 'jobs'], ['provider', 'provider', 'providers']];
-            put('kpi-saved-caption', kinds.map(([k, one, many]) => {
-              const c = saves.filter((r) => (r.item_type || r.itemType) === k).length;
-              return c ? n(c, one, many) : null;
-            }).filter(Boolean).join(' \u00b7 '));
-          }
-        } catch (e) {}
-        /* The other three cards get no caption. He called the text under the numbers rambling
-           filler, and the one thing a figure cannot say for itself here is how it is split: the
-           saved card's strip shows a division and this names it. Everything else - the caveat on
-           a zero, the reason a figure is a dash - is already the card's tooltip. */
-        put('kpi-applied-caption', '');
-        put('kpi-verified-caption', '');
-        put('kpi-ats-caption', '');
-      }
+      /* The caption under the saved figure is drawn by frontend/js/student-frame.js, in the figure
+         row that page actually shows (#sf-figures, .hyt-kpi-card[href="#saved"] .hyt-kpi-caption).
+         This block used to write the same sentence into #kpi-saved-caption, an id that left the
+         document when the old KPI band was retired (see the note further down this file) - so it was
+         a writer for an element that does not exist, and the only caption a reader saw was the frame's.
+         Two writers for one caption is how the band and the panel came to disagree before; the dead
+         one is gone rather than retargeted, and profile-radar.spec.ts asserts the caption where it is
+         drawn. */
 
       function renderKpiShapes() {
         const C = window.HYT_CHARTS;
