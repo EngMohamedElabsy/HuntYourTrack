@@ -15,6 +15,11 @@
  * THE MAP IS GENERATED, NEVER HAND-EDITED. `--build` reads a directory of those reports and writes
  * the file; the committed copy names the run it was built from so the next person can check it.
  *
+ * THE SHARD NUMBER IN A JOB NAME IS NOT THIS MAP'S INDEX. On 2026-12-25 the job called
+ * "3. Playwright shard 6 of 6" was running what this map files under shard 5, and "shard 4 of 6"
+ * ran shard 3's files. A failing spec is therefore found by grepping a shard job's log for its file
+ * name, never by trusting the number in the job's title.
+ *
  * AND IT CANNOT SILENTLY LOSE A FILE. A spec file that is in the tree and in no shard would simply
  * never run, which is the one failure a sharding change can hide - the run stays green and the
  * coverage is gone. `--check` (run by the browser job and by tests/playwright-shard-map.test.js)

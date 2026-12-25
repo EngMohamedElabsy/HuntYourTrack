@@ -228,6 +228,21 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
     };
   });
   expect(saved.count, 'three courses of the profile\'s own track carry skills').toBe(3);
+  /* The account, not the browser mirror. toggleFavorite writes the account when the session is
+     live and the browser's own list when it is not, and the two look the same from here - which is
+     why this spec used to fail with the dashboard counting nothing while the chart drew three. The
+     guard is the account's own rows, because that is the thing the caption is built from; waiting
+     for the caption to be non-empty would let a wrong count through, and a wrong count is the
+     fault this test exists to catch. */
+  await expect.poll(async () => page.evaluate(async () => {
+    const w = window as any;
+    try {
+      const rows = await w.HYT_SERVER.saves.list('course');
+      return Array.isArray(rows) ? rows.length : -1;
+    } catch (err) {
+      return -1;
+    }
+  }), { timeout: 30000 }).toBe(3);
   const savedSkills = saved.skills;
   /* the same three waits as withProfile: the saves and the profile landed, the catalogue arrived,
      and the panel was asked to draw from them - then the chart is a normal assertion, not a timeout
