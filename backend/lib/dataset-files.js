@@ -1,4 +1,5 @@
 'use strict';
+const { placeholderReason } = require('./placeholder-descriptions');
 /**
  * The shipped data files, built from the database.
  *
@@ -136,12 +137,19 @@ function shardNameOf(id) {
 
 async function buildCourseDescriptionShards() {
   const rows = await queryAll(
-    "SELECT external_id, dataset_id, description, description_full FROM courses WHERE visibility = 'visible' ORDER BY dataset_position, id"
+    "SELECT external_id, dataset_id, description, description_full, description_source FROM courses WHERE visibility = 'visible' ORDER BY dataset_position, id"
   );
   const shards = new Map();
   for (const row of rows) {
     const excerpt = row.description === null || row.description === undefined ? '' : String(row.description);
     if (!excerpt.endsWith('\u2026')) continue;
+    /* A ROW WHOSE DESCRIPTION IS A PROVIDER'S FORM SHIPS NO FULL TEXT EITHER. The excerpt the card
+       prints is blanked by shippedDescription, but this shard carries description_full, which is what
+       the details page prints, and it read the column directly: on 25 December course-madura-state-
+       polytechnic-5cec0a kept its 2,287 characters of "Lorem Ipsum is simply dummy text..." here while
+       the catalogue row for it went empty, so the placeholder moved from the card to the page instead
+       of leaving. One rule, asked here too. */
+    if (placeholderReason(row.description)) continue;
     // the shard is keyed by the id the catalogue publishes, which is the id the
     // detail page asks for (duplicates overwrite, exactly as the harvest wrote them)
     const publishedId = row.dataset_id || row.external_id;

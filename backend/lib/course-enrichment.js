@@ -15,6 +15,8 @@
  *     guessed from a title. Absence stays absence.
  */
 
+const { placeholderReason } = require('./placeholder-descriptions');
+
 const FIELDS = ['description', 'skills', 'level', 'duration', 'certificate'];
 
 function isEmpty(value) {
@@ -39,6 +41,16 @@ function applyEnrichment(row, entry) {
     for (const field of FIELDS) {
         const fact = entry.fields[field];
         if (!fact || isEmpty(fact.value)) continue;
+        /* A DESCRIPTION THE RULE NAMES AS A PROVIDER'S FORM IS NOT A FACT ABOUT THE COURSE, and this
+           is where it was getting back in. course-madura-state-polytechnic-5cec0a's page states the
+           Lorem Ipsum specimen, so scripts/enrichment/build-course-enrichment.js recorded it as a
+           description fact, honestly, with the page and the quote; the writer blanked the registry
+           copy and named the row in database/registry/blanked-descriptions.json; and then the seed
+           applied this document to the row it had just blanked - the field was empty, the fact filled
+           it, descriptionSourceFor labelled it 'page' - so the column the export reads held all 2,287
+           characters again. A blanking the next step undoes is not a blanking. The rule lives in
+           backend/lib/placeholder-descriptions.js, which the writer already asks. */
+        if (field === 'description' && placeholderReason(fact.value)) continue;
         if (!isEmpty(row[field])) continue;
         out[field] = Array.isArray(fact.value) ? fact.value.slice() : String(fact.value);
         applied.push(field);
