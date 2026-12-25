@@ -77,8 +77,19 @@ test('the Means list is filled from the two boxes chosen, and the arrow carries 
   const kind = page.locator('#hyt-join-kind');
   const froms = await from.locator('option').evaluateAll((els: Element[]) => (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
   const tos = await to.locator('option').evaluateAll((els: Element[]) => (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+  /* TWO BOXES THE LADDER HAS NOT ALREADY JOINED. The ladder arrives on the board as a chain, and
+     tos[1] is the step beside froms[0] - so the pair the spec used to take was already joined, the
+     press had nothing to add, and the assertion measured the ladder's own edge (rel "") instead of
+     the relation the reader chose. Measured on main: state.edges 3 before the press and 3 after,
+     with the last edge the chain's own. The precondition this case needs is "two boxes with no
+     arrow between them yet", so it says that and takes the first pair that meets it. */
+  const joined = await page.evaluate(() => ((window as any).HYT_ROADMAP.state.edges || [])
+    .map((e: any) => String(e.from) + '>' + String(e.to)));
+  const free = (tos as string[]).filter((v) => v !== froms[0]
+    && joined.indexOf(froms[0] + '>' + v) < 0 && joined.indexOf(v + '>' + froms[0]) < 0);
+  expect(free.length, 'the board offers no second box to join to').toBeGreaterThan(0);
   await from.selectOption(froms[0]);
-  await to.selectOption(tos[1] || tos[0]);
+  await to.selectOption(free[0]);
   await expect.poll(async () => kind.locator('option').count(), { timeout: 15000 }).toBeGreaterThan(1);
   const labels = await kind.locator('option').evaluateAll((els: Element[]) => (els as HTMLOptionElement[]).map((o) => o.textContent || ''));
   expect(labels.join('|')).toContain('Just a line');
