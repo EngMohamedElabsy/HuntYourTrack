@@ -1,10 +1,10 @@
 {
-  "writtenAt": "2026-12-24T06:27:35.098Z",
-  "generated": "2026-12-24",
-  "rows": 34589,
+  "writtenAt": "2026-12-25T10:26:49.349Z",
+  "generated": "2026-12-25",
+  "rows": 32645,
   "copies": [
-    "database/registry/courses-catalog.json",
-    "frontend/data/courses-catalog.json"
+    "frontend/data/courses-catalog.json",
+    "database/registry/courses-catalog.json"
   ],
   "note": "when a catalogue writer last wrote the copies it owns; the export dates a removal against this day, not against counts.json, which only moves when a run commits"
 }
