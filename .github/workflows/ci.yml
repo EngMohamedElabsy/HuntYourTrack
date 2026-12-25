@@ -607,8 +607,37 @@ jobs:
           set -o pipefail
           files="$(node scripts/ci/shard-files.js --shard ${{ matrix.shard }})"
           echo "$files"
+          # ONE WORKER PER SHARD, AND SIX SHARDS IN PARALLEL. The suite runs against ONE lite server
+          # process on port 4322, started once by playwright.config.ts and shared by every worker,
+          # and one JSON state document per run (tests/support/lite-state.js clears it before boot,
+          # so a run starts clean and every test inside that run shares it). At two workers the
+          # roadmap specs failed on a machine where they pass alone and pass in pairs: that is
+          # concurrency against one server - two pages each pulling the 34,000-row catalogue through
+          # it - against specs whose waits are fixed 300-700ms sleeps. Measured on 25 December:
+          # roadmap-tidy-cases case B and case C each failed inside a combined run and passed alone
+          # (2 passed, 22.5s and 28.0s), and case A plus case B together passed 4 of 4.
+          #
+          # WHAT THIS DOES NOT FIX, and the next person should know before adding a worker back:
+          # the state document's public tables - postings, profiles, applications, members,
+          # providerStatus, courseVisibility and the global `seq` - are not namespaced per test, so a
+          # spec that asserts a global list or a global count can see another spec's rows. Nobody has
+          # produced that pair yet; it is unproven, not absent. The job that closes it is to dump the
+          # state document after a shard and compare its rows against the specs that assert global
+          # views.
+          #
+          # THE DURABLE FIX is one lite instance per worker, which would remove both the shared
+          # document and the shared load. It is not done here because the port is baked into 33 spec
+          # files (each carries ?api=http://127.0.0.1:4322 in a URL) plus LITE_ORIGIN in
+          # tests/support/sign-in.ts, so per-worker ports mean a worker-scoped fixture that starts a
+          # server per worker AND editing those 33 files to read the origin from it. Serialise now,
+          # isolate later, and this note is the reason the cost is known.
+          #
+          # The wall time it costs: the map's own measured seconds per shard are 575.1, 815.7, 815.2,
+          # 815.2, 815.4 and 814.2, and at two workers the job's wall was its slowest shard, 575s.
+          # At one worker each shard's wall is its own sum, so the browser job goes from about 9.6
+          # minutes to about 13.6. Six shards still run in parallel.
           # shellcheck disable=SC2086 # the map prints one path per line, and the list is meant to split
-          npx playwright test $files --workers=2 \
+          npx playwright test $files --workers=1 \
             --reporter=line,html,json 2>&1 | tee playwright-output.txt
 
       # Two suites drive a real browser and nothing ran them: tests/frontend-smoke-test.js was
