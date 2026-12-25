@@ -284,3 +284,53 @@ test('a followed person appears beside a provider and only their shared Courses 
   await expect(list.getByText(provider.name, { exact: true })).toBeVisible();
   await expect(person).toHaveCount(0);
 });
+
+test('a row that could not read its courses offers a way back without a reload', async ({ page }) => {
+  /* THE AFFORDANCE IS ASSERTED, NOT TRUSTED. The failed body already carried a "Try again" button and
+     the list already wired it to the same read, and nothing held that in place: a refactor could drop
+     either and every other case in this file would stay green, because they never make a read fail.
+     This one does - the person's public read answers 500 once - then presses the button and expects
+     the row to end ready with the course on it. */
+  const origin = 'http://127.0.0.1:4322';
+  const api = origin + '/api/v1';
+  const password = 'LocalFixtureFollow2026!';
+  const name = 'Retry Fixture ' + randomUUID().slice(0, 8);
+  async function register(displayName: string) {
+    const email = `retry-${randomUUID()}@example.com`;
+    const r = await page.request.post(api + '/auth/register', { data: { email, password, name: displayName } });
+    expect(r.status()).toBe(201);
+    const { token, user } = await r.json();
+    return { email, headers: { Authorization: `Bearer ${token}` }, id: user.id };
+  }
+  const publisher = await register(name);
+  const reader = await register('Retry Reader');
+  const payload = Buffer.from(JSON.stringify({ v: 1, name,
+    courses: [{ title: 'A course worth retrying for', from: 'Course publisher', url: 'https://example.com/retry' }] })).toString('base64url');
+  expect((await page.request.post(api + '/profile/publish', { headers: publisher.headers, data: { payload } })).status()).toBe(201);
+  expect((await page.request.post(api + '/follows', { headers: reader.headers, data: { targetId: publisher.id, targetType: 'person' } })).status()).toBe(201);
+
+  /* the first read of this person fails, every later one answers */
+  let failed = 0;
+  await page.route('**/api/v1/people/*/public', async (route) => {
+    if (failed === 0) { failed += 1; return route.fulfill({ status: 500, body: 'nope' }); }
+    return route.continue();
+  });
+
+  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
+  await page.locator('#login-email').fill(reader.email);
+  await page.locator('#login-password').fill(password);
+  await page.locator('#login-submit-btn').click();
+  await page.waitForURL('**/student.html*');
+  await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
+
+  const row = page.locator('#student-followed-updates-list .hyt-follow-row')
+    .filter({ has: page.getByRole('link', { name, exact: true }) });
+  await row.getByText('Courses shared on profile').click();
+  const body = row.locator('.hyt-follow-courses');
+  await expect(body).toHaveAttribute('data-state', 'failed', { timeout: 20000 });
+  expect(await body.getAttribute('data-reason'), 'the row says what failed').toBe('http-500');
+
+  await body.getByRole('button', { name: 'Try again' }).click();
+  await expect(body).toHaveAttribute('data-state', 'ready', { timeout: 20000 });
+  await expect(body.getByRole('link', { name: 'A course worth retrying for' })).toHaveAttribute('href', 'https://example.com/retry');
+});
