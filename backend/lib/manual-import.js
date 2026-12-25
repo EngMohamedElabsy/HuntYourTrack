@@ -462,7 +462,7 @@ async function importCsv(root, options = {}) {
         // merged document is built in memory and guarded, and a collision with a collected row is
         // reported here, before anything is written.
         const preview = mergeInto(manual.readDoc(root), built, actor, now);
-        const guarded = manual.guardDoc(preview, root);
+        const guarded = manual.guardDoc(preview, root, { pendingCounts: true });
         return {
             ok: guarded.failures.length === 0,
             dryRun: true,
@@ -494,12 +494,15 @@ async function importCsv(root, options = {}) {
     }
 
     const next = { generated: doc.generated, note: doc.note, rows: [...byId.values()] };
-    const guarded = manual.guardDoc(next, root);
+    /* Guarded for every row rule, and not for the published figures: the rows are not on disk yet,
+       and counts.json is written from the files by the export, so it cannot describe them until
+       after this write. The count comparison runs on the written file (npm run data:export). */
+    const guarded = manual.guardDoc(next, root, { pendingCounts: true });
     if (guarded.failures.length) {
         return { ok: false, errors: guarded.failures, results, written: 0, filename };
     }
     manual.writeDoc(root, next);
-    return { ok: true, results, added, updated, written: added + updated, collapsed, filename, file: manual.manualPath(root) };
+    return { ok: true, results, added, updated, written: added + updated, collapsed, filename, file: manual.manualPath(root), countsStale: true };
 }
 
 module.exports = { ALIASES, parseCsv, columnMap, mapLimit, importCsv };

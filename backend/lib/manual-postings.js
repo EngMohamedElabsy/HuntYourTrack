@@ -519,8 +519,9 @@ function list(root) {
 }
 
 /** The build guard's view of the manual file, over the data a checkout already holds. */
-function guardDoc(doc, root) {
+function guardDoc(doc, root, options) {
     const base = root || ROOT;
+    const opts = options || {};
     // These are the files the checks are run against. A null here used to pass every row because
     // there was nothing to compare it with, so a missing one fails the guard instead.
     const read = (rel) => {
@@ -537,7 +538,12 @@ function guardDoc(doc, root) {
         opportunities: read('frontend/data/opportunities.json'),
         jobs: read('frontend/data/jobs-live.json'),
         providers: read('frontend/data/providers.json'),
-        counts: read('frontend/data/counts.json'),
+        /* A document the import has built but not written yet is one the published figures cannot
+           describe: counts.json is written by the export from the files on disk, so a pending row is
+           by definition not in it. Passing the figures for a pending document made every import
+           refuse itself ("counts.json says 35046 ... holds 35048"), so the count comparison is left
+           out there and made on the file the export reads. */
+        counts: opts.pendingCounts ? null : read('frontend/data/counts.json'),
     });
 }
 
