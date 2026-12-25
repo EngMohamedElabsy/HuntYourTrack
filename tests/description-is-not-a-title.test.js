@@ -61,6 +61,10 @@ test('the placeholders are blanked by name, in the document a person can read', 
     assert.strictEqual(entry.description, '', id + ' ships no description');
     assert.ok(String(entry.evidence || '').length > 40, id + ' records why, with the read that established it');
   }
-  assert.match(read('backend/seed/seed.js'), /if \(fix\.description !== undefined\) c\.description = fix\.description;/,
+  /* the rule moved to backend/lib/course-corrections.js when both writers started calling it, so the
+     test reads it where it lives rather than where it used to be written out */
+  assert.match(read('backend/lib/course-corrections.js'), /if \(fix\.description !== undefined\) row\.description = fix\.description;/,
     'a correction that says the description is empty is applied, not skipped as a missing field');
+  assert.match(read('backend/seed/seed.js'), /applyCorrections\(courses, corrections\.map\)/,
+    'the seed asks the shared rule rather than keeping its own copy of it');
 });

@@ -416,7 +416,17 @@ async function seedCourses(providers) {
       published(c.freeCheckedAt),
       full === null ? null : excerptOf(full),
       full,
+      /* THE ROW'S OWN SOURCE COMES FIRST, AFTER THE CORRECTION. The harvest records where a text came
+         from - "coursera-api", "page" - in the copy it writes, and this chain used to rebuild the
+         column from three other places and drop that one. So a description the provider published
+         arrived in the database with no source at all, the stub rule then read a short text with no
+         provenance as a stub and blanked it, and the copy beside it kept the text and its source:
+         the export refused on coursera-p5RuOY7bEfCX0Qr_xQICLQ on 25 December with the database
+         holding "" and the copy holding "重要なアセットとコンプライアンス要件を特定する。". A correction
+         still wins, because it is a decision; the row's own record beats a label inferred from the
+         shape of the text. */
       full === null ? null : (corrections.map.get(publishedId)?.descriptionSource
+        || String(c.descriptionSource || '').trim()
         || descriptionSourceFor(enrichmentById.get(publishedId), excerptOf(full))
         || descriptionSource(excerptOf(full))),
       dbStamp(c.verifiedAt),
