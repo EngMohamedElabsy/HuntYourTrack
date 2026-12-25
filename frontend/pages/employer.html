@@ -2809,7 +2809,19 @@
       /* A compose row is a draft and a decision in flight is a row the employer is mid-way through.
          A poll that repainted over either would destroy work, so it waits for the next tick. */
       function applicantInteractionInFlight() {
-        return applicantState.busy || !!document.querySelector('.emp-msg-compose-row');
+        /* A row menu is the third: popover-menu.js moves its panel to the body and leaves
+           aria-expanded="true" on the row's own trigger, so an open menu is visible here even though
+           the panel is not in the table. Rebuilding the tbody under an open menu closes it - a person
+           opens a row's menu, a poll lands, and the menu is gone with the row rebuilt under their
+           pointer, which is what the smoke run's employer delete case caught as "the row menu closed
+           under the press". The rebuild waits for the next tick instead: the rows it would draw are
+           the rows the next tick will draw. THE TRADE: while a menu is open the table stops taking
+           new rows, so a new application can be up to one tick (ten seconds) late appearing. That is
+           the right way round - a menu being used beats a row arriving sooner - and it is stated here
+           so the next reader does not discover it by timing the page. */
+        return applicantState.busy
+          || !!document.querySelector('.emp-msg-compose-row')
+          || !!document.querySelector('#emp-applicants-tbody [aria-expanded="true"]');
       }
 
       async function refreshApplicantsQuietly() {
