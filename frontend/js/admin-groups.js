@@ -272,8 +272,32 @@
       tools.appendChild(b);
       if (target.parentNode) target.parentNode.insertBefore(tools, target);
     }
+    /* The wrapper is chosen when the control is PRESSED, not when the page is built. Catalog &
+       Providers draws its tables about five seconds after load, into `.hyt-cat-view-scroll`, so the
+       wrapper that existed at init is not the one a reader is looking at: the class stayed on an
+       empty element and Full screen flipped its label and expanded nothing - measured at 1440 and
+       375, one target in the section, 0x0, holding no visible table, before and after the press.
+       When two tables are visible in one section the first one takes the window, because a page is
+       meant to carry one table at a time and the first is the one at the top. */
+    function fullScreenTarget() {
+      var tables = [].slice.call(sec.querySelectorAll('table'));
+      var live = tables.filter(function (t) { return t.getBoundingClientRect().height > 5; })[0];
+      if (!live) return null;
+      return live.closest('.table-responsive, .hyt-users-table-wrap, .hyt-cat-view-scroll, .hyt-cat-table-wrap') || live.parentElement;
+    }
     b.addEventListener('click', function () {
       var on = !sec.classList.contains('hyt-table-full');
+      if (on) {
+        var wrap = fullScreenTarget();
+        if (wrap) {
+          /* one target at a time: a stale wrapper keeps the class and would take the window with an
+             empty table inside it */
+          [].forEach.call(sec.querySelectorAll('.hyt-table-full-target'), function (el) {
+            if (el !== wrap) el.classList.remove('hyt-table-full-target');
+          });
+          wrap.classList.add('hyt-table-full-target');
+        }
+      }
       sec.classList.toggle('hyt-table-full', on);
       document.documentElement.classList.toggle('hyt-table-full-lock', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
