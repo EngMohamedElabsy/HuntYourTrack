@@ -33,6 +33,14 @@ const read = (name) => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8')
  * file, tests/export-floor-pending.test.js. */
 const MERGE_ONLY_FLOORS = { entries: FLOORS, descriptions: DESCRIPTIONS_FLOOR };
 
+/* AND A FOLD OF ITS OWN, for the same reason. The real declaration in
+ * database/registry/catalogue-duplicates-folded.json names 1,944 folded ids, and the export subtracts
+ * a fold only for the ids the shipped copy still carries - so the day the fold landed in the
+ * catalogue and the floor followed it, the real declaration began explaining 0 rows and every
+ * fixture fall of 155 here was read against a bound that moved with the tree. A test of the merge
+ * bound passes the fold it is about: none. */
+const NO_FOLD = { folded: 0, ids: [], said: 'no fold declaration was given' };
+
 /** the database's answer, as the export sees it: one JSON text per file, and the shard map */
 function built({ dropCourses = 0, dropDescriptions = 0 } = {}) {
   const out = new Map();
@@ -66,9 +74,9 @@ test('an untouched database passes, so the check is not failing on its own arith
 });
 
 test('a fall no merge explains is refused, and says so in those words', () => {
-  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 0, said: 'no merge report was given' }, MERGE_ONLY_FLOORS);
+  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 0, said: 'no merge report was given' }, MERGE_ONLY_FLOORS, NO_FOLD);
   assert.ok(failures.length >= 1, 'the fall has to fail the floor');
-  assert.match(failures[0], /below the floor of \d+, and the merge report does not explain the difference/);
+  assert.match(failures[0], /below the floor of \d+, and neither the merge report .* nor the fold declaration .* explains the difference/);
 });
 
 test('a fall a merge accounts for is accepted, and the line says what was subtracted', () => {
@@ -77,19 +85,19 @@ test('a fall a merge accounts for is accepted, and the line says what was subtra
   console.log = (line) => lines.push(String(line));
   let failures;
   try {
-    failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 155, said: 'report' });
+    failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 155, said: 'report' }, undefined, NO_FOLD);
   } finally {
     console.log = log;
   }
   assert.deepStrictEqual(failures, [], 'the merge explains the fall');
-  assert.ok(lines.some((l) => /FLOOR-MERGE courses-catalog\.json/.test(l) && /less the 155 row\(s\) the merge pass removed/.test(l)),
+  assert.ok(lines.some((l) => /FLOOR-MERGE courses-catalog\.json/.test(l) && /less the 155 row\(s\) declared removed \(155 merged, 0 folded\)/.test(l)),
     `the accepted reduction has to be printed with both numbers; got ${JSON.stringify(lines)}`);
 });
 
 test('a report smaller than the fall is refused, and names the reduced floor it actually used', () => {
-  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 5, said: 'report' }, MERGE_ONLY_FLOORS);
+  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 5, said: 'report' }, MERGE_ONLY_FLOORS, NO_FOLD);
   assert.ok(failures.length >= 1);
-  assert.match(failures[0], /less the 5 row\(s\) the merge pass removed \(\d+\), and the merge report does not explain the difference/);
+  assert.match(failures[0], /less the 5 row\(s\) declared removed \(\d+\), and neither the merge report nor the fold declaration explains the difference/);
 });
 
 /* The floor this test holds the rule to is its own, counted from the tree it just built.
@@ -109,11 +117,11 @@ test('the description floor takes the same bound', () => {
   const floors = { entries: FLOORS, descriptions: { shards: 1, entries: builtEntryCount(built().get('descriptions')) } };
   // a fall the fixture floor can see, small enough that a merge of 155 covers it and 5 does not
   const drop = 100;
-  const unexplained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 0, said: 'no merge report was given' }, floors);
-  assert.ok(unexplained.some((f) => /^descriptions: .*does not explain the difference/.test(f)), 'an unexplained description fall fails');
-  const explained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 155, said: 'report' }, floors);
+  const unexplained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 0, said: 'no merge report was given' }, floors, NO_FOLD);
+  assert.ok(unexplained.some((f) => /^descriptions: .*nor the fold declaration .* explains the difference/.test(f)), 'an unexplained description fall fails');
+  const explained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 155, said: 'report' }, floors, NO_FOLD);
   assert.deepStrictEqual(explained.filter((f) => f.startsWith('descriptions:')), [], 'a merge explains it');
   // and a merge smaller than the fall is still refused, on the same fixture floor
-  const short = floorFailures(built({ dropDescriptions: drop }), null, { merged: 5, said: 'report' }, floors);
-  assert.ok(short.some((f) => /^descriptions: .*less the 5 row\(s\) the merge pass removed/.test(f)), 'a report smaller than the fall is refused');
+  const short = floorFailures(built({ dropDescriptions: drop }), null, { merged: 5, said: 'report' }, floors, NO_FOLD);
+  assert.ok(short.some((f) => /^descriptions: .*less the 5 row\(s\) declared removed/.test(f)), 'a report smaller than the fall is refused');
 });
