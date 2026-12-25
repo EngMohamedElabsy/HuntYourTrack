@@ -77,12 +77,25 @@ function projectIdOf(value) {
   return id;
 }
 
-function trackOf(value) {
+/* The empty track, in one place. It is a legal STORED state and not a legal REQUEST: a plan a
+   student started before choosing a track is a plan, and it is written and kept under the empty
+   track - but nothing asks for it by naming the empty string as a parameter. A page that wants that
+   plan opens it by project id, and a GET that says ?track= is a client bug, so it is a 400 rather
+   than a lookup. Two comments in this file used to read the contract in opposite directions, which
+   is how the next person picks the wrong one: the state and the request are separated here. */
+function storedTrackOf(value) {
   const track = String(value === undefined || value === null ? '' : value).trim();
-  /* No track yet is a state, not an error: a plan a student started before choosing a track is a
-     plan, and it is stored under the empty track until they choose one. */
   if (!track) return '';
   if (track.length > MAX_TRACK) throw new ApiError(400, `track must be ${MAX_TRACK} characters or fewer.`);
+  return track;
+}
+
+/* A request that names a track has to name one: ?track= is refused rather than answered. */
+function trackOf(value) {
+  const track = storedTrackOf(value);
+  if (!track) {
+    throw new ApiError(400, 'track must name a track. Leave the parameter out to read the newest plan, or open a project by its id.');
+  }
   return track;
 }
 
@@ -137,7 +150,8 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   /* No ?track= means "whichever track I was last on". A browser that has never opened this account
      has no track to ask about, and the catalogue's first track is not the person's: without this the
      page opened an empty canvas on a track they had never chosen while their plan sat under another.
-     Only an absent parameter means latest - ?track= is still the empty track, and still a 400. */
+     Only an absent parameter means latest: an explicitly empty one is refused by trackOf below,
+     which is also where the empty track's one comment lives. */
   if (req.query.track === undefined) {
     const latest = await one(
       'SELECT id, track, name, payload, updated_at FROM user_roadmaps WHERE user_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
@@ -263,7 +277,7 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   } catch (err) {
     throw new ApiError(err.status || 400, err.message);
   }
-  const track = trackOf(body.track);
+  const track = storedTrackOf(body.track);
   const roadmap = body.roadmap;
   const projectId = projectIdOf(body.projectId);
   if (!roadmap || typeof roadmap !== 'object') throw new ApiError(400, 'roadmap must be a JSON object.');
@@ -367,7 +381,7 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
     throw new ApiError(err.status || 400, err.message);
   }
   const name = projectName(body.name);
-  const track = trackOf(body.track);
+  const track = storedTrackOf(body.track);
   /* A folder is a label on the row: a roadmap that names one is in it, and a folder exists because
      a roadmap is in it. Nothing is created here but the roadmap. */
   const folder = folderOf(body.folder);
