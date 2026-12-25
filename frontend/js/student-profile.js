@@ -1465,6 +1465,20 @@
         summary.id = 'pf-share-summary';
         controls.appendChild(summary);
 
+        /* Whether the photo travels is a fact about the packed link, not about this page, so it is
+           asked of the packer rather than guessed from the row counts: the photo is what the packer
+           drops first when a profile is over the link's budget. Said here, before the student sends
+           anything, so a link that shows initials is never a surprise discovered by the person who
+           received it - the status line under the buttons says the same thing only after a click. */
+        if (state.model && state.model.photo) {
+            payloadForShare().then(function (built) {
+                if (!built || !built.dropped || built.dropped.indexOf('photo') < 0) return;
+                var line = document.getElementById('pf-share-summary');
+                if (!line) return;
+                line.textContent = line.textContent + ' Your photo does not fit in a link, so a link shows your initials.';
+            }).catch(function () { /* the packer answers the click as well; nothing to add here */ });
+        }
+
         var status = h('p', 'pf-status', '');
         status.id = 'pf-share-status';
         status.setAttribute('role', 'status');
