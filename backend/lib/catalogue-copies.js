@@ -364,7 +364,14 @@ function writeCatalogueCopies(rows, options = {}) {
   const today = String(options.today || new Date().toISOString()).slice(0, 10);
   const written = [];
   copies.forEach((copy, index) => {
-    const text = copy.compact ? JSON.stringify(deduped) : `${JSON.stringify(deduped, null, 2)}\n`;
+    /* A COPY MAY BE A PROJECTION OF THE ROWS RATHER THAN THE ROWS. The two catalogue copies are not
+       the same document: the registry copy carries each course's full text, and the shipped copy
+       carries the 300-character excerpt a card prints. The rule is backend/lib/course-text.js
+       excerptOf and it is not restated here - the caller passes the projection, so the writer keeps
+       one way to write a copy and the rule keeps one implementation. A copy with no projection is
+       written as it always was. */
+    const rows = typeof copy.project === 'function' ? copy.project(deduped) : deduped;
+    const text = copy.compact ? JSON.stringify(rows) : `${JSON.stringify(rows, null, 2)}\n`;
     try {
       fs.mkdirSync(path.dirname(copy.path), { recursive: true });
       fs.writeFileSync(copy.path, text, 'utf8');

@@ -34,6 +34,7 @@ const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-n
 const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
 const { writeCatalogueCopies } = require('../../backend/lib/catalogue-copies');
+const { excerptOf } = require('../../backend/lib/course-text');
 const { mergeArabicCatalogue } = require('../../backend/lib/arabic-catalogue');
 const { providerNameIndex, providerHeldNames, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
@@ -1890,11 +1891,23 @@ async function runIngestionPipeline(options = {}) {
             const affected = sharedOpenings.reduce((total, group) => total + group.rows, 0);
             console.log(`[Catalog] ${sharedOpenings.length} collection opening(s) taken off the card text of ${affected} row(s).`);
         }
+        /* THE SHIPPED COPY CARRIES THE CARD EXCERPT, THE REGISTRY COPY THE FULL TEXT. The 300
+           character rule lives in backend/lib/course-text.js excerptOf, which the seed calls when it
+           writes description and description_full; the harvest used to write the full text to both
+           copies, so the shipped copy held text the seed would have cut until the export rewrote it,
+           and a reader between the two steps saw a longer description than the card ever prints.
+           One implementation, three callers - seed, this writer, and the export that reads the
+           column - and no second copy of the rule. */
+        const shippedExcerpt = (rows) => rows.map((row) => {
+            if (!row || typeof row.description !== 'string' || !row.description) return row;
+            const excerpt = excerptOf(row.description);
+            return excerpt === row.description ? row : Object.assign({}, row, { description: excerpt });
+        });
         const written = writeCatalogueCopies(strippedCourses.map(orderForExport), {
             copies: [
                 /* Two copies, not three: database/nosql/courses-catalog.json was deleted on purpose
                    (60c3d498, #3181) and writing it here would bring it back. */
-                { path: FRONTEND_CATALOG_FILE },
+                { path: FRONTEND_CATALOG_FILE, project: shippedExcerpt },
                 { path: REGISTRY_CATALOG_FILE, compact: true },
             ],
         });
