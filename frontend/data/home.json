@@ -8,7 +8,6 @@
       "track": "ai-deeplearning",
       "faculty": "computers-ai",
       "isFree": true,
-      "source_url": "https://cs50.harvard.edu/ai/",
       "freeCheckedAt": "2026-12-08",
       "enrollmentUrl": "https://cs50.harvard.edu/ai/",
       "description": "Explore the concepts and algorithms at the foundation of modern artificial intelligence.",
@@ -18,7 +17,8 @@
       "skills": [
         "Python",
         "Algorithms"
-      ]
+      ],
+      "source_url": "https://cs50.harvard.edu/ai/"
     },
     {
       "id": "course-web-01",
@@ -28,7 +28,6 @@
       "track": "fullstack-web",
       "faculty": "computers-ai",
       "isFree": true,
-      "source_url": "https://cs50.harvard.edu/web/",
       "freeCheckedAt": "2026-12-08",
       "enrollmentUrl": "https://cs50.harvard.edu/web/",
       "description": "Design and implement web apps with Python, JavaScript, and SQL using Django and React.",
@@ -40,7 +39,8 @@
         "JavaScript",
         "React",
         "SQL"
-      ]
+      ],
+      "source_url": "https://cs50.harvard.edu/web/"
     },
     {
       "id": "course-web-02",
@@ -70,7 +70,6 @@
       "track": "ai-deeplearning",
       "faculty": "computers-ai",
       "isFree": true,
-      "source_url": "https://cs50.harvard.edu/python/",
       "freeCheckedAt": "2026-12-08",
       "enrollmentUrl": "https://cs50.harvard.edu/python/",
       "description": "An introduction to programming using Python, designed for students with or without prior coding experience.",
@@ -79,7 +78,8 @@
       "thumbnail": "https://prod-discovery.edx-cdn.org/media/course/image/2cc794d0-316d-42f7-bbfd-25c34e4cd5df-033e46d516c0.small.png",
       "skills": [
         "Python"
-      ]
+      ],
+      "source_url": "https://cs50.harvard.edu/python/"
     },
     {
       "id": "course-sec-02",
@@ -89,7 +89,6 @@
       "track": "cybersecurity",
       "faculty": "computers-ai",
       "isFree": true,
-      "source_url": "https://www.netacad.com/courses/introduction-to-cybersecurity",
       "freeCheckedAt": "2026-12-08",
       "enrollmentUrl": "https://www.netacad.com/courses/introduction-to-cybersecurity",
       "description": "Learn the fundamentals of protecting networks, devices, and personal data from cyber threats.",
@@ -98,7 +97,8 @@
       "thumbnail": "https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/7dc6e66c-935b-4905-b315-61b12ecb801a/image.png",
       "skills": [
         "Cybersecurity"
-      ]
+      ],
+      "source_url": "https://www.netacad.com/courses/introduction-to-cybersecurity"
     },
     {
       "id": "course-mslearn-ai-01",
@@ -114,11 +114,11 @@
       "language": "English",
       "thumbnail": "https://learn.microsoft.com/training/achievements/generic-badge-social.png",
       "level": "Beginner",
-      "source_url": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/",
       "skills": [
         "Python",
         "Azure"
       ],
+      "source_url": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/",
       "descriptionSource": "page"
     },
     {
@@ -129,14 +129,17 @@
       "track": "digital-marketing",
       "faculty": "commerce",
       "isFree": false,
-      "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/",
       "freeCheckedAt": "2026-12-08",
       "enrollmentUrl": "https://grow.google/certificates/digital-marketing-ecommerce/",
       "description": "Build foundational digital marketing, analytics, and e-commerce skills directly from Google.",
       "region": "North America",
       "language": "English",
       "thumbnail": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw",
-      "level": "Beginner"
+      "level": "Beginner",
+      "skills": [
+        "Digital Marketing"
+      ],
+      "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/"
     },
     {
       "id": "course-eg-edraak-01",
@@ -146,13 +149,13 @@
       "track": "entrepreneurship",
       "faculty": "commerce",
       "isFree": true,
-      "source_url": "https://www.edraak.org/en/",
       "freeCheckedAt": "2026-12-08",
       "enrollmentUrl": "https://www.edraak.org/en/",
       "description": "Open access regional courses from Edraak covering entrepreneurship, workplace readiness, and professional communication.",
       "region": "Middle East & North Africa",
       "language": "",
-      "thumbnail": "https://www.edraak.org/static/images/logo-light-big.87d620b0e24a.png"
+      "thumbnail": "https://www.edraak.org/static/images/logo-light-big.87d620b0e24a.png",
+      "source_url": "https://www.edraak.org/en/"
     },
     {
       "id": "course-eng-civil-01",
@@ -168,7 +171,6 @@
       "language": "",
       "thumbnail": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/ba36b42898988e4581d42067ac439546_1-050f07.jpg",
       "level": "Undergraduate",
-      "source_url": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/",
       "topics": [
         "Aerospace Engineering",
         "Civil Engineering",
@@ -183,6 +185,7 @@
       "license": "CC BY-NC-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "feedUrl": "https://api.learn.mit.edu/api/v1/courses/4205/",
+      "source_url": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/",
       "descriptionSource": "page"
     },
     {
@@ -286,7 +289,8 @@
       "enrollmentUrl": "https://www.coursera.org/learn/wiley-how-to-measure-anything-in-cybersecurity-risk",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/65/7b74e9416641e6881e2e060f7639c4/9781807308278_square.jpg?auto=format%2Ccompress&w=900",
       "skills": [
-        "Cybersecurity"
+        "Cybersecurity",
+        "Risk Management"
       ],
       "description": "This course provides a data-driven approach to measuring and managing cybersecurity risk. Learn to apply Bayesian methods and risk audits to improve decision-making and security metrics in enterprises. This resource provides a practical, data-driven approach to cybersecurity risk management,…",
       "level": "Intermediate",
@@ -459,7 +463,9 @@
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/vital-signs",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/55/8d2e309e6811e3bf47177a6a987fca/Vital-Signs-1.png?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Healthcare"
+      ],
       "description": "The vital signs – heart rate, blood pressure, body temperature, respiration rate, and pain – communicate important information about the physiological status of the human body. In this six-part course we explore the anatomy and physiology underlying the vital signs so that you will develop a…",
       "rating": 4.8,
       "reviewsCount": 6931,
@@ -594,7 +600,9 @@
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/create-amazing-macros-in-affinity-photo",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/80/d38b306a6145878aec73bb36925e38/coursera_640264_logoimage.png?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Teaching"
+      ],
       "description": "Ready to save time and supercharge your photo editing workflow? In this course, taught by Ally, the creator of Affinity Revolution, you’ll learn how to create powerful, high-quality macros in Affinity Photo—perfect for applying complex edits with a single click. By the end of this course, you’ll be…",
       "level": "Beginner",
       "source_url": "https://www.coursera.org/learn/create-amazing-macros-in-affinity-photo",
@@ -656,7 +664,10 @@
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/inventory-management-analyze-optimize-control",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a8/a5c8d56a5d407ead65c364a429145c/334.1.jpg?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Supply Chain",
+        "Procurement"
+      ],
       "description": "Effective inventory management is essential for controlling costs, maintaining optimal stock levels, and supporting efficient business operations. In Master Inventory Management: Analyze, Optimize, Control, you will build a practical understanding of inventory management by exploring the…",
       "rating": 5,
       "reviewsCount": 15,
@@ -677,7 +688,9 @@
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/modern-art-ideas",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/65/78ce0081ad11e681d7bb31b0a632ef/starry-night.jpg?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Literacy"
+      ],
       "description": "Unlock the world of modern art from a global authority on the subject. Modern Art & Ideas from The Museum of Modern Art is designed for lifelong learners, students, professionals, and anyone seeking to build high-level critical thinking and visual literacy skills. This is not your typical art…",
       "rating": 4.8,
       "reviewsCount": 6982,
@@ -699,7 +712,12 @@
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/xbox-brand-identity-and-vector-graphics",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/52/be88654e7a417991cd5e980f8de623/Image_1200x1200.jpg?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Illustrator",
+        "Visual Design",
+        "Brand Identity",
+        "Literacy"
+      ],
       "description": "This course develops graphic designs skills using Adobe IIllustrator and design sensibilities through effective feedback integration and iterative design processes. Learn to leverage constructive criticism to refine your work, experiment with diverse approaches, and ultimately achieve design…",
       "rating": 4.6,
       "reviewsCount": 17,
@@ -785,7 +803,8 @@
       "enrollmentUrl": "https://www.coursera.org/learn/advanced-corporate-finance-strategies",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d2/1fa53283564f99bb575163059b0e6e/629.1.png?auto=format%2Ccompress&w=900",
       "skills": [
-        "Finance"
+        "Finance",
+        "Budgeting"
       ],
       "description": "Master advanced corporate finance concepts used by finance professionals, analysts, and decision-makers worldwide. Learn how to evaluate investments, optimize capital structure, analyze dividend policies, and assess mergers and acquisitions with confidence. This course provides a comprehensive…",
       "descriptionSource": "excerpt"
@@ -976,7 +995,11 @@
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/chemical-process-safety",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d6/ac8ef3e83d4b38a07655f026081fd8/chemical-safet.png?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Assessment",
+        "Risk Management",
+        "Compliance"
+      ],
       "description": "Chemical Process Safety is a comprehensive course designed to provide learners with a strong foundation in identifying, assessing, and managing hazards within process industries. The course focuses on the principles of Process Safety Management (PSM), risk-based safety approaches, safety…",
       "level": "Intermediate",
       "source_url": "https://www.coursera.org/learn/chemical-process-safety",
@@ -1062,7 +1085,9 @@
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/pearson-the-zero-trust-framework-video-course-o5esi",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/2a/3a3b0205ad458e94a46e4566b47e5d/CSRA_CVR_06.jpg?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Assessment"
+      ],
       "description": "This course is designed to demystify Zero Trust security and guide learners through practical implementation. Based on the principle of “never trust, always verify,” this course explains what Zero Trust is, why it matters, and how organizations can begin their Zero Trust journey. Key topics include…",
       "level": "Intermediate",
       "source_url": "https://www.coursera.org/learn/pearson-the-zero-trust-framework-video-course-o5esi",
@@ -1082,7 +1107,10 @@
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/negotiation-remember-levers--record-notes",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/5c/cebfd6ca4948a0b94800f072ee3a47/Course-card-26-.png?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Negotiation",
+        "Procurement"
+      ],
       "description": "Negotiation: Remember Levers and Record Notes is a foundational course for any professional entering the world of procurement and commercial agreements. Successful negotiation begins long before you enter the room and continues through every word spoken. This course demystifies the process by…",
       "level": "Beginner",
       "source_url": "https://www.coursera.org/learn/negotiation-remember-levers--record-notes",
@@ -1103,7 +1131,8 @@
       "enrollmentUrl": "https://www.coursera.org/learn/bond-equity-valuation-strategies",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/fa/f5382664d14aa6816ce42460597f4c/307.1.png?auto=format%2Ccompress&w=900",
       "skills": [
-        "Finance"
+        "Finance",
+        "Risk Management"
       ],
       "description": "Learn how to analyze bond investments, apply equity valuation techniques, and evaluate financial instruments using practical investment models and risk analysis frameworks. This course provides structured skills in fixed income valuation, equity analysis, duration measurement, and investment…",
       "descriptionSource": "excerpt"
@@ -1145,7 +1174,8 @@
       "skills": [
         "Python",
         "JavaScript",
-        "TypeScript"
+        "TypeScript",
+        "Compliance"
       ],
       "description": "Launch into application modernization, one of enterprise software's most in-demand specialties, with a portfolio-ready capstone that proves you can run a legacy transformation end to end. This course is built for developers and students new to modernization: no prior experience with legacy systems…",
       "level": "Intermediate",
@@ -1166,7 +1196,9 @@
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/master-after-effects-analyze-create-dynamic-motion",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f1/13a93b0069426b81a908a46ea236e6/40_1.jpg?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Photoshop"
+      ],
       "description": "Learners will apply advanced rotoscoping tools, organize layered assets, analyze 3D space, and create professional animations and motion graphics using the latest features in Adobe After Effects. This course builds practical, industry-ready skills by guiding learners through real projects,…",
       "rating": 5,
       "reviewsCount": 16,
@@ -1269,7 +1301,10 @@
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/digital-marketing-campaign-budgeting-and-bidding",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/4c/5f8332ec364697ad23dc779f5770ec/Digital-Marketing-Campaign-Budgeting-and-Bidding_Coursera-Marketing-Image.jpg?auto=format%2Ccompress&w=900",
-      "skills": [],
+      "skills": [
+        "Digital Marketing",
+        "Budgeting"
+      ],
       "description": "Chegg Skills' Digital Marketing Campaign Budgeting and Bidding course introduces learners to the principles of planning campaign budgets and selecting bidding approaches to support digital marketing objectives. Learners explore how budgeting and bidding decisions influence campaign planning,…",
       "level": "Beginner",
       "source_url": "https://www.coursera.org/learn/digital-marketing-campaign-budgeting-and-bidding",
@@ -1277,36 +1312,36 @@
     }
   ],
   "trackCounts": {
-    "ai-deeplearning": 1669,
+    "ai-deeplearning": 1469,
     "fullstack-web": 2,
-    "cybersecurity": 1343,
-    "digital-marketing": 1403,
-    "entrepreneurship": 372,
+    "cybersecurity": 1312,
+    "digital-marketing": 1384,
+    "entrepreneurship": 380,
     "civil-engineering": 1,
-    "cloud-devops": 3041,
-    "data-science": 2521,
-    "software-engineering": 4060,
-    "general": 2990,
+    "cloud-devops": 2928,
+    "data-science": 2429,
+    "software-engineering": 3932,
+    "general": 2440,
     "ui-ux-design": 929,
     "medicine-healthcare": 239,
-    "fintech": 1377,
-    "mechanical-engineering": 308,
-    "web-development": 889,
+    "fintech": 1355,
+    "mechanical-engineering": 313,
+    "web-development": 830,
     "humanities": 1128,
-    "education": 565,
-    "business": 5151,
-    "science": 1323,
+    "education": 561,
+    "business": 4968,
+    "science": 1284,
     "electrical-engineering": 282,
-    "english-communication": 183,
-    "health": 958,
-    "networking": 380,
-    "public-health": 266,
-    "global-languages": 318,
-    "corporate-law": 250,
+    "english-communication": 203,
+    "health": 815,
+    "networking": 365,
+    "public-health": 270,
+    "global-languages": 286,
+    "corporate-law": 224,
     "sustainable-agriculture": 28,
-    "mobile-development": 20,
-    "engineering": 344,
-    "design": 306,
-    "agriculture": 18
+    "mobile-development": 13,
+    "engineering": 272,
+    "design": 201,
+    "agriculture": 13
   }
 }
