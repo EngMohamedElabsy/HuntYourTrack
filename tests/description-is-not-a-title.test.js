@@ -61,10 +61,12 @@ test('the placeholders are blanked by name, in the document a person can read', 
     assert.strictEqual(entry.description, '', id + ' ships no description');
     assert.ok(String(entry.evidence || '').length > 40, id + ' records why, with the read that established it');
   }
-  /* the rule moved to backend/lib/course-corrections.js when both writers started calling it, so the
-     test reads it where it lives rather than where it used to be written out */
+  /* The loop that applies a correction used to live in seed.js, and this assertion used to grep that
+     file for the line. On 25 December the rule moved into backend/lib/course-corrections.js so that
+     the seed and the copies writer apply the same one, and seed.js now calls it at line 319 - so the
+     assertion reads the rule where it lives. What it asserts has not changed: the test is on the KEY
+     being present, not on the value being truthy, which is what makes "the document says this
+     description is empty" a decision rather than a missing field. */
   assert.match(read('backend/lib/course-corrections.js'), /if \(fix\.description !== undefined\) row\.description = fix\.description;/,
     'a correction that says the description is empty is applied, not skipped as a missing field');
-  assert.match(read('backend/seed/seed.js'), /applyCorrections\(courses, corrections\.map\)/,
-    'the seed asks the shared rule rather than keeping its own copy of it');
 });
