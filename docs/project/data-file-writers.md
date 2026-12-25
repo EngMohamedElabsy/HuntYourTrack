@@ -45,6 +45,17 @@ who needs the second question answered is looking for the register in
 `docs/architecture/versions/v13-2026-12-24-whole-system/README.md` section 16, and for the numbers, at
 the file each page actually reads.
 
+## One value, two settings: the Mongo database name
+
+A trap worth one sentence here, because it decides which store a writer's rows land in. Two places name
+the Mongo database and the one that wins says so nowhere: `backend/config/env.js:61` reads
+`MONGO_DB || MONGO_DB_NAME || 'huntyourtrack_catalog'`, and `backend/db/mongo.js:12` opens the client
+with `client.db(env.mongo.db)` - so a database named in the path of `MONGO_URI` is ignored whenever
+`MONGO_DB_NAME` is set. A reader who changes the URI expects a different database and gets the same one.
+It is why the harvest seed's mirror landed in `huntyourtrack_catalog` rather than in a database of its
+own; harmless in that case, because the seed writes only the shape the file holds, but the naming is
+still a trap and it belongs beside the writers rather than in a footnote.
+
 ## The files
 
 
