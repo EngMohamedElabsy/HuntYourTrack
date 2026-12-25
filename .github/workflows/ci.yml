@@ -1079,6 +1079,14 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      # The database suite is not all node: one of its cases drives the employer delete dialog in a
+      # real browser, and Playwright launches a browser binary that npm does not install. Without it
+      # the case fails in its own hook - "browserType.launch: Executable doesn't exist at
+      # ~/.cache/ms-playwright/chromium_headless_shell-..." - which reads as a product failure in the
+      # one job whose purpose is the database path. Same command the Playwright shard jobs use.
+      - name: Install the browser the database suite launches
+        run: npx playwright install chromium --with-deps
+
       - name: Build the schema
         run: npm run migrate
 
