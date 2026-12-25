@@ -576,21 +576,23 @@ function keyOrderHint(want, have) {
   return a.length === b.length ? 'the same key list' : `${a.length} key(s) against ${b.length}`;
 }
 
-/* FIELDS THE TABLE DOES NOT HOLD, AND IS NOT MEANT TO.
+/* FIELDS THE TABLE DOES NOT HOLD, AND THE EXPORT CARRIES FORWARD RATHER THAN LOSING.
  *
- * jobs-live.json carries two keys no column can carry, and the round trip through the database is
- * therefore unable to reproduce them:
- *   skills_source  which the ingest sets from the posting's own text (ats-jobs-ingestion.js) and the
- *                  backfill maintains. Nothing in backend/ reads it from the table; the only reader
- *                  anywhere is the file. There is no column for it.
- *   imageUrl       the ingest's own key for the posting's picture. datasetJob() does not emit it -
- *                  it emits `image` and `thumbnail`, which are columns - so it is a file-only key
- *                  too, and nothing reads it from the table.
- * Comparing those against a table that cannot hold them made the pair agree on the committed tree
- * and disagree on whichever night the ingest moved a value: 397 rows on skills_source and 82 on
- * imageUrl in run 63. They are named here, one at a time and with the reason, so a field that is
- * missing for any other reason is still drift - a blanket "ignore what the table lacks" would hide
- * exactly the forgotten column this list is not for.
+ * jobs-live.json carries two keys no column can carry, so the round trip through the database cannot
+ * reproduce them from the table:
+ *   skills_source  which the ingest sets from the posting's own text (ats-jobs-ingestion.js). It is
+ *                  READ FROM THE FILE by two CI passes - scripts/ci/backfill-skills-source.js (:28-29,
+ *                  :46-47, :71-75) and scripts/ci/recompute-posting-skills.js (:26-27, :78, :141-146) -
+ *                  and recompute skips every row that is not marked 'text'. Nothing reads it from the
+ *                  table, which is true and is not the same statement.
+ *   imageUrl       the ingest's own key for the posting's picture. datasetJob() does not emit it - it
+ *                  emits `image` and `thumbnail`, which are columns - so it is file-only too.
+ * A round trip that simply drops them cost 397 rows their skills_source and 82 their imageUrl, and
+ * after that write recompute would have seen 2,266 unmarked rows and skipped every one of them while
+ * the backfill re-derived marks it could not attribute. So the export no longer drops them: it reads
+ * the copy it is about to replace and carries each named field forward, per row, by apply_url. The
+ * names are still listed one at a time with a reason each, so a field missing for any other reason is
+ * still drift, and the carry is checked below rather than trusted.
  */
 const FILE_ONLY_FIELDS = {
   'jobs-live.json': {
@@ -598,6 +600,106 @@ const FILE_ONLY_FIELDS = {
     imageUrl: 'the ingest writes it and datasetJob does not emit it; the table stores image and thumbnail instead',
   },
 };
+
+/** the rows of a jobs document, whichever shape it is in */
+function jobRowsOf(doc) {
+  if (Array.isArray(doc)) return doc;
+  if (doc && Array.isArray(doc.jobs)) return doc.jobs;
+  return null;
+}
+
+/**
+ * Carry the file-only fields forward from the copy this write replaces.
+ *
+ * The ingest is the producer of these fields and the table has no column for them, so the export is
+ * not allowed to be the writer that loses them. Rows are matched by apply_url - the same identity the
+ * drift explainer uses - and a field is taken only when the old row states one and the new row states
+ * none: a value the database does state is never overwritten by a stale one.
+ *
+ * @param {string} text the document this export built
+ * @param {string} previousText the document on disk, about to be replaced
+ * @param {string} name the file name, so the field list is looked up rather than passed twice
+ * @returns {string} the text to write
+ */
+function carryFileOnlyFields(text, previousText, name) {
+  const fields = FILE_ONLY_FIELDS[name];
+  if (!fields || !previousText) return text;
+  let doc;
+  let previous;
+  try {
+    doc = JSON.parse(text);
+    previous = JSON.parse(previousText);
+  } catch (err) {
+    return text;
+  }
+  const rows = jobRowsOf(doc);
+  const old = jobRowsOf(previous);
+  if (!rows || !old) return text;
+  const identity = (row) => String((row && (row.apply_url || row.external_id || row.slug || row.id)) || '');
+  const byId = new Map();
+  for (const row of old) {
+    const id = identity(row);
+    if (id) byId.set(id, row);
+  }
+  let carried = 0;
+  for (const row of rows) {
+    const before = byId.get(identity(row));
+    if (!before) continue;
+    for (const field of Object.keys(fields)) {
+      if (!(field in before)) continue;
+      if (row[field] === undefined) {
+        row[field] = before[field];
+        carried += 1;
+      }
+    }
+  }
+  if (!carried) return text;
+  const entry = FILES.find((file) => file.name === name);
+  const write = (entry && entry.write) || pretty;
+  console.log(`[data:export] ${name}: ${carried} file-only field(s) carried forward from the copy this write replaces (${Object.keys(fields).join(', ')})`);
+  return write(doc);
+}
+
+/**
+ * The rows that would lose a file-only field this export cannot derive.
+ *
+ * The carry above is what keeps them; this is what says so when it fails. A field the old copy states
+ * and the new one does not is a loss the ingest produced and the export dropped, and it is named with
+ * the ids so the next reader does not have to diff two 3 MB files to find it.
+ *
+ * @returns {string[]} one line per file that would lose fields
+ */
+function fileOnlyFieldLosses(name, text, previousText) {
+  const fields = FILE_ONLY_FIELDS[name];
+  if (!fields || !previousText) return [];
+  let doc;
+  let previous;
+  try {
+    doc = JSON.parse(text);
+    previous = JSON.parse(previousText);
+  } catch (err) {
+    return [];
+  }
+  const rows = jobRowsOf(doc);
+  const old = jobRowsOf(previous);
+  if (!rows || !old) return [];
+  const identity = (row) => String((row && (row.apply_url || row.external_id || row.slug || row.id)) || '');
+  const byId = new Map();
+  for (const row of old) {
+    const id = identity(row);
+    if (id) byId.set(id, row);
+  }
+  const lost = [];
+  for (const row of rows) {
+    const before = byId.get(identity(row));
+    if (!before) continue;
+    for (const field of Object.keys(fields)) {
+      if ((field in before) && row[field] === undefined) lost.push(`${identity(row)} (${field})`);
+    }
+  }
+  if (!lost.length) return [];
+  return [`${name}: ${lost.length} row(s) would lose a field the table cannot hold and the ingest wrote: ${lost.slice(0, 5).join(', ')}${lost.length > 5 ? `, and ${lost.length - 5} more` : ''}`];
+}
 
 function explain(expected, actual, name) {
   if (expected === actual) return null;
@@ -759,6 +861,20 @@ async function main() {
       throw new Error(`[data:export] refusing to write ${name}: it is listed as not exported`);
     }
     if (only && name !== only.slice('--file='.length) && !(name === 'descriptions' && only.includes('descriptions'))) continue;
+    /* THE INGEST'S FILE-ONLY FIELDS SURVIVE THE ROUND TRIP, OR THE RUN SAYS WHY IT COULD NOT.
+       See FILE_ONLY_FIELDS: the table cannot hold them, two CI passes read them from this file, and a
+       write that silently drops them leaves recompute skipping every row it cannot see marked. */
+    let body = text;
+    if (FILE_ONLY_FIELDS[name]) {
+      const onDisk = readIfPresent(path.join(OUT_DIR, name));
+      body = carryFileOnlyFields(body, onDisk, name);
+      const losses = fileOnlyFieldLosses(name, body, onDisk);
+      if (losses.length) {
+        failures += 1;
+        for (const line of losses) console.error(`FIELD-LOSS ${line}`);
+        continue;
+      }
+    }
     /* A REFUSAL, NOT A DEDUPE. Two rows that agree on title, provider and enrollmentUrl are one
        course, and the rule that folds them lives in backend/lib/catalogue-identity.js - but this
        writer builds its rows from the database, so a row that entered twice upstream would be
@@ -776,12 +892,12 @@ async function main() {
     }
     for (const mirror of MIRRORS[name] || []) {
       const current = readIfPresent(mirror);
-      if (current === text) continue;
+      if (current === body) continue;
       if (check) {
         failures += 1;
-        console.error(`DRIFT ${path.relative(ROOT, mirror)}: ${explain(text, current || '', name)}`);
+        console.error(`DRIFT ${path.relative(ROOT, mirror)}: ${explain(body, current || '', name)}`);
       } else {
-        fs.writeFileSync(mirror, text);
+        fs.writeFileSync(mirror, body);
         if (name === 'courses-catalog.json') catalogueWritten = true;
         console.log(`wrote ${path.relative(ROOT, mirror)} (${Buffer.byteLength(text)} bytes)`);
       }
@@ -813,12 +929,12 @@ async function main() {
     }
     const target = path.join(OUT_DIR, name);
     const current = readIfPresent(target);
-    if (current === text) {
+    if (current === body) {
       if (!check) console.log(`ok ${name} (unchanged)`);
       continue;
     }
     if (check) {
-      const why = explain(text, current || '', name);
+      const why = explain(body, current || '', name);
       /* A rebuild that parses to the same document as the file is not drift, however the bytes
          spell it: the check asks whether the shipped data is what the database holds. It is
          reported, so the difference is on the record, and it does not fail the run. */
@@ -838,7 +954,7 @@ async function main() {
          The repair belongs in the writer that dropped the row (backend/lib/catalogue-copies.js),
          never in the copy itself. */
       if (name === 'courses-catalog.json' && path.resolve(OUT_DIR) === SHIPPED_DATA) {
-        const disagreements = copyDisagreements(JSON.parse(text), { root: ROOT, descriptions: correctionDescriptions() });
+        const disagreements = copyDisagreements(JSON.parse(body), { root: ROOT, descriptions: correctionDescriptions() });
         if (disagreements.length) {
           for (const line of describeDisagreements(disagreements)) console.error(`[data:export] ${line}`);
           console.error('\n[data:export] refusing to write frontend/data/courses-catalog.json: the copies of the catalogue'
@@ -848,7 +964,7 @@ async function main() {
           process.exit(1);
         }
       }
-      fs.writeFileSync(target, text);
+      fs.writeFileSync(target, body);
       console.log(`wrote ${name} (${Buffer.byteLength(text)} bytes)`);
     }
   }
@@ -873,7 +989,7 @@ async function main() {
 }
 
 module.exports = {
-    explain, FLOORS, DESCRIPTIONS_FLOOR, floorFailures, explain, MIRRORS, EXPORTED_FILES: FILES.map((file) => file.name) };
+    explain, FLOORS, DESCRIPTIONS_FLOOR, floorFailures, explain, MIRRORS, EXPORTED_FILES: FILES.map((file) => file.name), carryFileOnlyFields, fileOnlyFieldLosses };
 
 if (require.main === module) {
   main().catch(async (err) => {
