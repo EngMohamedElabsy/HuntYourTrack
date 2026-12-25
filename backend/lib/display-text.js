@@ -106,19 +106,56 @@ function hasEntity(value) {
 /*
  * The tags the feeds send. Only something that opens like a tag is dropped, so a description that
  * says "a < b" keeps its angle bracket instead of losing the rest of the sentence.
+ *
+ * AND ONLY SOMETHING THAT IS A TAG. The first version of this pattern took any "<letter ... >", which
+ * called <stdint.h> markup in a C course's description, <https://www.coursera.org/learn/...> markup
+ * when a feed wrapped a url in brackets, and <Can I include an external link here for downloading
+ * materials> markup when a learner's question had been stored as a description. Those are text: a
+ * strip that treats them as markup deletes a header name out of a sentence, and a guard that treats
+ * them as markup stops a night's work for nothing. A sequence counts when it is a comment or a
+ * doctype, when its element name is one the language defines, or when it carries a name="value"
+ * attribute - which is what makes <A HREF="..."> markup and leaves <stdint.h> alone. A bare url in
+ * angle brackets has no whitespace after its "name", so it never reaches the test at all.
  */
-const MARKUP = /<!--[\s\S]*?-->|<![^>]*>|<\/?[a-zA-Z][^>]*>/g;
+const MARKUP_SOURCE = '<!--[\\s\\S]*?-->|<![^>]*>|<\\/?([a-zA-Z][a-zA-Z0-9:-]*)((?:\\s[^>]*)?)\\/?>';
+
+/* The elements a feed can send. Not exhaustive by accident: the names a course page, a job board or a
+   blog feed actually uses, plus the obsolete ones older pages still carry. */
+const HTML_ELEMENTS = new Set((
+  'a abbr acronym address area article aside audio b base bdi bdo big blockquote body br button canvas ' +
+  'caption center cite code col colgroup data dd del details dfn dialog div dl dt em embed fieldset ' +
+  'figcaption figure font footer form h1 h2 h3 h4 h5 h6 head header hr html i iframe img input ins kbd ' +
+  'label legend li link main map mark meta meter nav noscript object ol optgroup option output p param ' +
+  'picture pre progress q rp rt ruby s samp script section select small source span strike strong style ' +
+  'sub summary sup svg table tbody td template textarea tfoot th thead time title tr track tt u ul var ' +
+  'video wbr'
+).split(/\s+/).filter(Boolean));
+
+function markupMatch(text, whole, name, rest) {
+  if (whole.startsWith('<!--') || whole.startsWith('<!')) return true;
+  if (HTML_ELEMENTS.has(String(name || '').toLowerCase())) return true;
+  /* An element the list does not know, carrying an attribute: <my-widget data-x="1"> is markup, while
+     <Can I include an external link here> carries no "=" and is a sentence in brackets. */
+  return /[a-zA-Z-]+\s*=\s*("|'|[^\s>]+)/.test(String(rest || ''));
+}
 
 function stripMarkup(value) {
-  return String(value == null ? '' : value).replace(MARKUP, ' ');
+  const text = String(value == null ? '' : value);
+  return text.replace(new RegExp(MARKUP_SOURCE, 'g'), (whole, name, rest) => (markupMatch(text, whole, name, rest) ? ' ' : whole));
 }
 
 // The tag-shaped sequences in the value, in the order they appear. A bare "<" is not one of them:
 // "revenue < 5m" is text, and a check that fails on it would be a check people switch off.
 function findMarkup(value) {
   const text = String(value == null ? '' : value);
-  const found = text.match(MARKUP);
-  return found || [];
+  const found = [];
+  const re = new RegExp(MARKUP_SOURCE, 'g');
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    if (markupMatch(text, match[0], match[1], match[2])) found.push(match[0]);
+    if (match.index === re.lastIndex) re.lastIndex += 1;
+  }
+  return found;
 }
 
 function hasMarkup(value) {

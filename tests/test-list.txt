@@ -6,6 +6,7 @@ tests/a-merge-line-names-its-caller.test.js
 tests/a-posting-is-one-card.test.js
 tests/a-prune-names-the-rows-it-takes.test.js
 tests/a-recorded-prune-is-not-a-loss.test.js
+tests/a-tag-is-a-tag-and-a-header-name-is-not.test.js
 tests/account-delete.test.js
 tests/account-deletion.test.js
 tests/account-menu-one-word.test.js

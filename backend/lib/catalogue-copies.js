@@ -48,7 +48,7 @@ const { stripPlatformAnnouncements } = require('../../scripts/ingestion/platform
  * refused it at the last gate, because the page escapes what it prints and a student would have read
  * the entity. backend/lib/display-text.js holds the decoder and the guard's own pattern, so the two
  * cannot disagree about what an encoded sequence is. */
-const { decodeEntitiesOnce } = require('./display-text');
+const { decodeEntitiesOnce, stripMarkup } = require('./display-text');
 
 const ROOT = path.join(__dirname, '..', '..');
 const CORRECTIONS = path.join('database', 'registry', 'course-corrections.json');
@@ -200,6 +200,40 @@ function withoutEncodedEntities(rows) {
 }
 
 /**
+ * The rows whose display text carries feed markup, with the tags taken out.
+ *
+ * A description that arrives as "<A HREF=\"https://youtu.be/...\">Watch this</A>" is stored as text,
+ * and the page escapes what it prints, so the visitor reads the tag instead of the sentence. The
+ * guard that found this (scripts/ci/verify-data-counts.js, TAG-ENCODED) names this module and says to
+ * strip where the value is produced: here, in the one writer every copy goes through, so a row is
+ * clean before it reaches the catalogue, its shard or its description shard.
+ *
+ * backend/lib/display-text.js decides what a tag is, and only a tag is taken out: <stdint.h> in a C
+ * course's description and a url a feed wrapped in brackets are text, and stripping them would
+ * delete a header name from a sentence.
+ *
+ * @param {object[]} rows
+ * @returns {{rows: object[], marked: string[]}}
+ */
+function withoutMarkup(rows) {
+  const out = [];
+  const marked = [];
+  for (const row of rows || []) {
+    if (!row || typeof row !== 'object') { out.push(row); continue; }
+    let changed = null;
+    for (const field of ['description', 'description_full', 'title', 'desc', 'summary']) {
+      if (typeof row[field] !== 'string' || !row[field]) continue;
+      const clean = stripMarkup(row[field]).replace(/[ \t]{2,}/g, ' ');
+      if (clean === row[field]) continue;
+      changed = changed || Object.assign({}, row);
+      changed[field] = clean;
+    }
+    if (changed) { out.push(changed); marked.push(String(row.id || '')); } else out.push(row);
+  }
+  return { rows: out, marked };
+}
+
+/**
  * Write every copy of the catalogue named, from one list of rows, with the removed rows taken out
  * once so no copy can keep a row another one lost.
  *
@@ -245,6 +279,12 @@ function writeCatalogueCopies(rows, options = {}) {
   if (decoded.length) {
     console.log(`[catalogue] ${decoded.length} row(s) carried an entity-encoded sequence and were written decoded: ${decoded.join(', ')}`);
   }
+  /* Then the tags, on the same pass over the same rows. A feed that sends its description as markup
+     leaves the tag in the text, and a page that escapes what it prints shows the visitor the tag. */
+  const { rows: plainRows, marked } = withoutMarkup(decodedRows);
+  if (marked.length) {
+    console.log(`[catalogue] ${marked.length} row(s) carried feed markup in a display field and were written without it: ${marked.slice(0, 5).join(', ')}${marked.length > 5 ? ', ...' : ''}`);
+  }
   /* A description too short to be a sentence, with nothing recording where it came from, is a stub: the
    * card prints no description line at all when the row carries none, and printing "hao" instead says
    * something the source never meant. The drop happens here, in the one writer both producers use, so
@@ -258,7 +298,7 @@ function writeCatalogueCopies(rows, options = {}) {
    * on exactly those rows and the projection check failed on a row whose card had nothing to print
    * either way. The rule belongs where the text is written, and the list stays one list. */
   const placeholders = [];
-  const withoutPlaceholders = decodedRows.map((row) => {
+  const withoutPlaceholders = plainRows.map((row) => {
     if (!row || typeof row.description !== 'string' || !row.description) return row;
     const reason = placeholderReason(row.description);
     if (!reason) return row;
@@ -418,7 +458,7 @@ function writeCatalogueCopies(rows, options = {}) {
   });
   if (!shipped.length) {
     console.log('[catalogue] the copies this write made are outside the repository, so the generation stamp, the dropped-row record and the fold declaration were left alone: none of them describes a copy that ships');
-    return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, written, recorded: { added: 0, file: null } };
+    return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, marked, written, recorded: { added: 0, file: null } };
   }
   const recorded = recordDropped(dropped, { root, today });
   writeGeneration({ root, today, rows: deduped.length, copies: shipped });
@@ -431,7 +471,7 @@ function writeCatalogueCopies(rows, options = {}) {
     fs.writeFileSync(file, `${JSON.stringify(declarationOf({ groups: duplicateGroups, dropped: duplicateRows }, today), null, 2)}\n`, 'utf8');
   }
 
-  return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, written, recorded };
+  return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, marked, written, recorded };
 }
 
 /**
@@ -694,6 +734,7 @@ module.exports = {
   withoutRemoved,
   withoutAnnouncements,
   withoutEncodedEntities,
+  withoutMarkup,
   writeCatalogueCopies,
   readDroppedRecord,
   recordDropped,
