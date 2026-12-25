@@ -44,7 +44,20 @@ function labelGuidedProjects(rows, projects) {
       return value !== undefined && value !== null && String(value).trim() !== '';
     });
     if (carried.length) courseOnly.push({ id: String(row.id || ''), fields: carried });
-    return Object.assign({}, row, { type: PROJECT });
+    /* `type` goes where the exporter writes it, not at the end of the row. datasetCourse keeps
+       descriptionSource last (backend/lib/dataset-shapes.js:160, and tests/catalogue-key-order
+       asserts that order on every row of every copy), so appending type here put 1,421 rows in an
+       order the exporter would never write - and the data path reads field order as the difference
+       between a file the exporter wrote and a file someone shaped by hand. */
+    if (!Object.prototype.hasOwnProperty.call(row, 'descriptionSource')) {
+      return Object.assign({}, row, { type: PROJECT });
+    }
+    const ordered = {};
+    for (const key of Object.keys(row)) {
+      if (key === 'descriptionSource') ordered.type = PROJECT;
+      ordered[key] = row[key];
+    }
+    return ordered;
   });
   return { rows: out, changed, courseOnly };
 }
