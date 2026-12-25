@@ -35,7 +35,7 @@ const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
 const { writeCatalogueCopies } = require('../../backend/lib/catalogue-copies');
 const { excerptOf } = require('../../backend/lib/course-text');
-const { mergeArabicCatalogue } = require('../../backend/lib/arabic-catalogue');
+const { mergeArabicCatalogue, withoutMovedToArabic } = require('../../backend/lib/arabic-catalogue');
 const { providerNameIndex, providerHeldNames, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
 const { getMongoDb } = require('../../backend/config/db');
@@ -1946,6 +1946,23 @@ async function runIngestionPipeline(options = {}) {
             fs.writeFileSync(ARABIC_CATALOG_FILE, JSON.stringify(arabicMerged.rows), 'utf-8');
         }
         console.log(`[Arabic] ${courseraArabic.length} Arabic Coursera row(s) this run, ${arabicMerged.added} added, ${arabicMerged.alreadyPresent} already in the file, ${arabicMerged.rows.length} in the Arabic catalogue.`);
+        /* ONE LIST PER COURSE. The rule is that a course goes to the Arabic catalogue INSTEAD of the
+           English one, and the merge above implements only the "into the Arabic list" half of it, so on
+           25 December two Coursera rows sat in both. The row has not vanished, it has moved: the
+           Arabic count rises by exactly the rows the catalogue falls by, and both files are written
+           here so the seed reads one answer. */
+        const arabicIds = new Set(arabicMerged.rows.map((row) => String((row && row.id) || '')).filter(Boolean));
+        for (const file of [FRONTEND_CATALOG_FILE, REGISTRY_CATALOG_FILE]) {
+            try {
+                const current = readJsonArray(file);
+                const { rows: kept, moved } = withoutMovedToArabic(current, arabicIds);
+                if (moved.length === 0) continue;
+                fs.writeFileSync(file, JSON.stringify(kept), 'utf-8');
+                console.log(`[Arabic] ${moved.length} row(s) left ${path.relative(ROOT_DIR, file)} because the Arabic catalogue holds them now: ${moved.slice(0, 5).join(', ')}${moved.length > 5 ? ', ...' : ''}`);
+            } catch (err) {
+                console.warn(`[Arabic] ${path.relative(ROOT_DIR, file)} could not be read, so no row was moved out of it (${err.message})`);
+            }
+        }
     }
 
     const fetchedLogos = await fetchMissingOfficialLogos([...merged, ...VERIFIED_INTERNSHIP_SOURCES], partnerLogoMap);

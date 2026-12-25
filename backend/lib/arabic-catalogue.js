@@ -43,4 +43,30 @@ function mergeArabicCatalogue(curated, harvested) {
   return { rows, added, alreadyPresent };
 }
 
-module.exports = { mergeArabicCatalogue };
+/**
+ * The English catalogue with the rows the Arabic list now holds taken out.
+ *
+ * The rule is one list per course: a course that goes to the Arabic catalogue leaves the English one.
+ * On 25 December two Coursera rows sat in both - coursera-q6Sa3YbsEe-DEBK9SfSQ3Q and
+ * coursera-4or7mvyNEeyt8Q7irRwuzw - because the merge above adds without looking at the other list,
+ * so the rule was written and not implemented. The row has not vanished, it has moved: the Arabic
+ * count rises by the same rows the catalogue falls by, and a guard that only watches one number
+ * cannot tell a move from a loss, which is why this returns the ids it took out.
+ *
+ * @param {object[]} rows the English catalogue as it stands
+ * @param {Set<string>|string[]} arabicIds the ids the Arabic catalogue holds
+ * @returns {{rows: object[], moved: string[]}}
+ */
+function withoutMovedToArabic(rows, arabicIds) {
+  const held = arabicIds instanceof Set ? arabicIds : new Set((arabicIds || []).map((id) => String(id)));
+  const kept = [];
+  const moved = [];
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const id = row && row.id ? String(row.id) : '';
+    if (id && held.has(id)) { moved.push(id); continue; }
+    kept.push(row);
+  }
+  return { rows: kept, moved };
+}
+
+module.exports = { mergeArabicCatalogue, withoutMovedToArabic };
