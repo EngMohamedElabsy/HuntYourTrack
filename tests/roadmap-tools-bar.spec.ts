@@ -138,12 +138,13 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      canvas only (tidy, notes, zoom) is on it too, because this test draws the free canvas. */
   const buttons = page.locator('.hyt-tools-bar .hyt-tool-btn');
   const visible = page.locator('.hyt-tools-bar .hyt-tool-btn:not([hidden])');
-  /* Twenty-one: the drawing tools, the text tool, the five plain shapes, the one numbers toggle (the
-     separate "#" that renumbered is gone - pressing the toggle is what numbers the boxes), the
-     three board shapes and full screen. Help is gone (its words live in each control's tooltip) and
-     zoom lives in the graph's own corner, which is not this bar. */
-  await expect(buttons).toHaveCount(21);
-  await expect(visible).toHaveCount(21);
+  /* Twenty-three: the drawing tools, the text tool, the five plain shapes, the pen (its sheet chooses
+     shape, size and colour before the shape goes down), the one numbers toggle (the separate "#"
+     that renumbered is gone - pressing the toggle is what numbers the boxes), the three board
+     shapes and full screen. Help is gone (its words live in each control's tooltip) and zoom lives
+     in the graph's own corner, which is not this bar. */
+  await expect(buttons).toHaveCount(23);
+  await expect(visible).toHaveCount(23);
   const boxes = await visible.evaluateAll((els) => els.map((e) => {
     const r = e.getBoundingClientRect();
     return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) };
