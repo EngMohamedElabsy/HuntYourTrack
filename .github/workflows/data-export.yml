@@ -19,9 +19,13 @@ name: Data export (registry change -> frontend/data)
 #
 # WHAT IT WILL AND WILL NOT TOUCH
 #
-# The patch must be a unified diff and it must stay inside database/registry/ - the authored
-# documents the seed reads. A diff that reaches into backend/, frontend/ or scripts/ is refused
-# before anything is applied, so this cannot be used to push code past review.
+# The patch must be a unified diff and it must stay inside database/registry/ and frontend/data/ -
+# the authored documents the seed reads, and the projections the export writes. frontend/data is
+# allowed because a correction sometimes has to remove a field from both copies: the export refuses
+# to run when the registry and a directional mirror disagree, and a removal is a disagreement by
+# construction (measured on the eastern-piedmont mark: three logo fields removed from the registry
+# alone stopped the run before it wrote anything). A diff that reaches into backend/, the frontend's
+# js or css, or scripts/ is refused before anything is applied, so this cannot push code past review.
 #
 # DRY RUN DEFAULTS TO TRUE
 #
@@ -140,9 +144,9 @@ jobs:
           # The paths a diff may name, read from the diff itself rather than trusted from its
           # header prose: every target must start with database/registry/.
           outside="$(grep -E '^\+\+\+ |^--- ' /tmp/registry.patch | sed -E 's#^(\+\+\+|---) [ab]/##' \
-            | grep -v '^/dev/null$' | sort -u | grep -vE '^database/registry/' || true)"
+            | grep -v '^/dev/null$' | sort -u | grep -vE '^(database/registry/|frontend/data/)' || true)"
           if [ -n "$outside" ]; then
-            echo "::error::This workflow only applies changes under database/registry/. The patch also names:"
+            echo "::error::This workflow only applies changes under database/registry/ and frontend/data/. The patch also names:"
             printf '%s\n' "$outside"
             exit 1
           fi
