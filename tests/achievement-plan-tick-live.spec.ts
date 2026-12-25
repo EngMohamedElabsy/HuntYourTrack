@@ -85,8 +85,14 @@ test('a proven completion ticks the plan box for its course, the proof survives 
   expect(after.entry.at, 'and carries a date').toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
   const box = page.locator('[data-id="' + before.pick.id + '"]').first();
-  if (await box.count()) { await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); await box.screenshot({ path: '/downloads/ach-tick/box-ticked.png' }); }
-  else { await page.screenshot({ path: '/downloads/ach-tick/board-ticked.png' }); }
+  /* THE SCREENSHOT GOES WHERE PLAYWRIGHT MAKES ROOM FOR IT. These three paths were
+     /downloads/ach-tick/*.png, which exists in a developer's clone and not on a fresh runner: the
+     first shard run on a clean machine died with ENOENT before any assertion, so the spec read as a
+     product red when it was the harness writing to a directory nothing had created. outputPath is
+     the per-test directory Playwright creates before the test body runs. */
+  const shot = (name: string) => test.info().outputPath(name);
+  if (await box.count()) { await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(600); await box.screenshot({ path: shot('box-ticked.png') }); }
+  else { await page.screenshot({ path: shot('board-ticked.png') }); }
 
   await page.reload();
   await page.waitForFunction(() => !!(window as any).HYT_ROADMAP, null, { timeout: 60000 });
@@ -118,5 +124,5 @@ test('a proven completion ticks the plan box for its course, the proof survives 
   expect(restored.done, 'and the plan is exactly what it was before the tick').toEqual(before.done);
   expect(restored.ids, 'with the same boxes, in the same order').toEqual(before.ids);
   expect(storedSame, 'the stored plan is the same before and after').toBe(true);
-  await page.screenshot({ path: '/downloads/ach-tick/board-restored.png' });
+  await page.screenshot({ path: shot('board-restored.png') });
 });
