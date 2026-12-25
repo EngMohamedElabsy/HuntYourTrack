@@ -379,12 +379,29 @@ function connectionsState(root) {
      made, and a refusal nobody can see is a refusal nobody can check */
   for (const [host, entry] of terms.byHost) {
     if (sources.some((source) => hostOf(source.host || source.licenceUrl || source.source || source.name || '') === host)) continue;
+    /* A HOST ROW CARRIES THE SAME THREE ANSWERS AS A CONNECTOR ROW, and until 25 December it carried
+       none of them: no transport, an empty licence object and a rows block with no `from`. It is the
+       row for a host the terms record names and no connector covers, so the answers are the honest
+       ones rather than filled in - nothing reads this host, therefore its transport is 'none', it
+       contributes no rows of its own, and no licence is stated for it. What the terms record does say
+       about it (whether it may be read, what a reader would take) stays on the row where it was
+       already: `refused`, `refusedReason`, `termsSource`, `termsChecked`, `takes`. */
     sources.push({
+      /* an id, because a row nothing can name is a row nothing can be checked against: every other
+         row here is addressed as `<kind>:<name>`, and the checks select on it */
+      id: `host:${host}`,
       name: host,
       connected: false,
       why: entry.readable === false ? 'not read: the terms record says this host may not be read' : 'readable, but no connector reads it today',
       host,
-      licence: {},
+      transport: 'none',
+      licence: {
+        licence: '',
+        licenceUrl: entry.source || '',
+        source: entry.source || '',
+        checkedAt: entry.checked || '',
+        note: 'No licence is stated for this host in database/registry/enrichment-terms.json, which records only whether the host may be read and what a reader would take from it; no connector reads it today, so the row states no licence rather than guessing one.',
+      },
       licenceUrl: entry.source || '',
       readable: entry.readable,
       refused: entry.readable === false,
@@ -392,7 +409,11 @@ function connectionsState(root) {
       termsSource: entry.source || '',
       termsChecked: entry.checked || '',
       takes: entry.takes || '',
-      rows: { shipped: 0, fetched: 0 },
+      rows: {
+        shipped: 0,
+        fetched: 0,
+        from: 'no connector reads this host, so it contributes no rows of its own; the terms record it comes from is database/registry/enrichment-terms.json',
+      },
     });
   }
   sources.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
