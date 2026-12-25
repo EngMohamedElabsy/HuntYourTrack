@@ -1998,7 +1998,6 @@
 .hyt-cat-bar-title h2 { margin: 0; font-size: 1.02rem; letter-spacing: -0.01em; }
 .hyt-cat-bar-sub { font-size: 0.78rem; color: var(--color-muted-foreground); }
 .hyt-cat-bar .hyt-cat-switch { margin: 0; flex: 1 1 auto; }
-.hyt-cat-bar .hyt-cat-full-btn { margin-left: auto; }
 
 /* --------------------------------------------------------------- the figures card, first thing
    Full width, one shape: the rows the catalogue holds, split by kind, the split drawn as a bar
@@ -2048,32 +2047,6 @@
 @media (max-width: 900px) {
   .hyt-cat-figures { grid-template-columns: minmax(0, 1fr); }
   .hyt-cat-fig-side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-/* ------------------------------------------------------------------- the table, full screen
-   One table at a time takes the window; the page behind it stops scrolling. */
-html.hyt-cat-full-lock, html.hyt-cat-full-lock body { overflow: hidden; }
-.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > #hyt-cat-views,
-.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > #admin-manual-panel:not([hidden]),
-.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > #admin-connectors-panel:not([hidden]),
-.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > .hyt-cat-panel:not([hidden]) {
-  position: fixed;
-  inset: 0;
-  z-index: 9500;
-  margin: 0;
-  border-radius: 0;
-  border: 0;
-  padding: 1rem 1.4rem 1.2rem;
-  background: var(--color-background);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > #hyt-cat-views { overflow: auto; }
-.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > .hyt-cat-panel:not([hidden]) .hyt-cat-table-wrap {
-  max-height: none !important;
-  flex: 1 1 auto;
-  min-height: 0;
 }
 
 /* --------------------------------------------------- one figures card, not eight grey boxes
@@ -2298,7 +2271,6 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
    of its own. */
 #admin-cat-bar { flex-wrap: nowrap; align-items: center; }
 #admin-cat-bar .hyt-cat-pages { flex: 1 1 0; min-width: 0; overflow-x: auto; }
-#admin-cat-bar .hyt-cat-full-btn { flex: 0 0 auto; margin-left: auto; }
 
 /* ------------------------------------------------------------------- the bar at phone width (D9)
    At 375 the page bar was two columns in a row that could not wrap: the read facts were squeezed

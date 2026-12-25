@@ -1997,29 +1997,6 @@
            card above them is repainted from that read rather than from a second one */
         document.addEventListener('hyt:catrows', function () { try { renderCatalogFigures(); } catch (e) {} });
 
-        /* Full screen: the table on screen takes the viewport and the page behind it stops
-           scrolling. Escape, the same button, or choosing another table gives the page back. */
-        function toggleCatalogFullScreen(on) {
-            var sec = document.querySelector('[data-ws-section="catalog"]');
-            var btn = document.getElementById('admin-cat-full-btn');
-            if (!sec) return;
-            var next = typeof on === 'boolean' ? on : !sec.classList.contains('hyt-cat-full');
-            sec.classList.toggle('hyt-cat-full', next);
-            document.documentElement.classList.toggle('hyt-cat-full-lock', next);
-            if (btn) {
-                btn.setAttribute('aria-pressed', next ? 'true' : 'false');
-                btn.textContent = next ? 'Exit full screen' : 'Full screen';
-            }
-            if (next) {
-                var panel = document.getElementById('admin-catalog-subpanel-' + _catTable);
-                var box = panel && panel.querySelector('.hyt-cat-table-wrap');
-                if (box) box.scrollTop = 0;
-            }
-        }
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') toggleCatalogFullScreen(false);
-        });
-
         function setCatalogTable(which, opts) {
             const next = CAT_TABLES.indexOf(which) >= 0 ? which : 'items';
             _catTable = next;
@@ -2036,8 +2013,6 @@
             });
             const now = document.getElementById('hyt-cat-switch-now');
             if (now) now.textContent = CAT_TABLE_LABEL[next] || 'Catalog items';
-            /* a page carries one table: leaving full screen when the table changes keeps that true */
-            if (document.querySelector('[data-ws-section="catalog"].hyt-cat-full')) toggleCatalogFullScreen(false);
             try { localStorage.setItem(CAT_TABLE_KEY, next); } catch (e) { /* private mode */ }
             if (!opts || opts.updateUrl !== false) {
                 try {
