@@ -156,7 +156,7 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      row of them. An icon where its neighbour is a word was the fault this bar was rebuilt for, so
      the sizes are asserted rather than only the line. */
   for (const b of boxes) expect(Math.abs(b.top - boxes[0].top)).toBeLessThanOrEqual(1);
-  expect(new Set(boxes.map((b) => b.left)).size).toBe(22);
+  expect(new Set(boxes.map((b) => b.left)).size).toBe(23);
   expect(new Set(boxes.map((b) => `${b.w}x${b.h}`)).size).toBe(1);
   /* every control has a real name, not a glyph a screen reader reads as nothing */
   for (const name of await visible.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''))) {
