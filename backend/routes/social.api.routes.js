@@ -272,6 +272,21 @@ router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
     'SELECT id, payload, published_at FROM profile_publications WHERE account_id = (SELECT id FROM app_users WHERE uuid = ?) AND revoked_at IS NULL LIMIT 1',
     [id]
   );
+  /* How many accounts follow this person.
+   *
+   * A person follow is a row in `follows` written by POST /follows in this file: entity_type
+   * 'person', and track_slug carries the followed account's uuid (the column the other types use for
+   * their slug, reused here for the one id a person has). Nothing counted these rows before: the
+   * number the student overview prints is the follows the account MAKES (GET /follows), which is a
+   * different fact, so a person's page had no follower count to draw.
+   *
+   * COUNT(DISTINCT user_id), not COUNT(*): one account following the same person twice is one
+   * follower, and the unique key on (user_id, target_key) is the only thing that stops the second
+   * row - a store that lost that key must not inflate the number. */
+  const followerRow = await one(
+    "SELECT COUNT(DISTINCT user_id) AS followers FROM follows WHERE entity_type = 'person' AND track_slug = ?",
+    [row.uuid]
+  );
   res.json({
     success: true,
     person: {
@@ -287,6 +302,10 @@ router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
          draws nothing from. */
       bio: published ? (row.bio || '') : '',
       country: published ? (row.country || '') : '',
+      /* Always a number, never null: zero followers is an answer, and the page decides whether to
+         print it (frontend/js/person.js keeps silence at zero, the way the employer page's follower
+         line does). */
+      followers: Number(followerRow && followerRow.followers) || 0,
     },
     /* The link id and the payload the person published, or nothing. The payload is the string
        their own profile page wrote; the page that opens it is frontend/js/profile-share.js. */

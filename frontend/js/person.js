@@ -161,6 +161,19 @@
     row.appendChild(text);
 
     var actions = node('div', 'person-actions');
+    /* How many accounts follow this person.
+     *
+     * The number comes from the account's own rows (GET /people/:id, both layers), because this page
+     * cannot count follows it cannot see: the overview's count is the follows the reader MAKES, which
+     * is a different fact and was the only number on the site before this line. Drawn only when it is
+     * above zero - the employer page's follower line keeps the same silence rather than printing "0
+     * followers" over a person nobody has followed yet, and a zero here would read as a verdict on
+     * the person rather than as a fact about the page. */
+    var followerCount = Number(person.followers);
+    if (isFinite(followerCount) && followerCount > 0) {
+      actions.appendChild(node('span', 'person-note person-followers',
+        followerCount === 1 ? '1 follower' : followerCount + ' followers'));
+    }
     if (visitor) {
       /* No account, so no conversation yet: the door to one, which comes back here afterwards. */
       var signIn = node('a', 'btn btn-primary person-message', 'Sign in to message');

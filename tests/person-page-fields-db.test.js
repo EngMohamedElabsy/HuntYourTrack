@@ -108,4 +108,22 @@ test('a published account answers its bio and country, an unpublished one answer
   assert.equal(quietSeen.body.person.country, '', 'and so does the country');
   assert.strictEqual(quietSeen.body.published, null);
   assert.strictEqual(quietSeen.body.person.email, undefined);
+
+  /* The follower count a person's page answers.
+   *
+   * It is counted from the follows table (entity_type 'person', track_slug carrying the followed
+   * account's uuid), not from the follows the reader makes - GET /follows answers that other number
+   * and it is the only one the site had. Followed twice by the same account, the answer is still 1:
+   * the count is DISTINCT user_id, so a store that lost the unique key cannot inflate it. */
+  const follow = (account) => api('/follows', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...auth(account) },
+    body: JSON.stringify({ entityType: 'person', targetId: quiet.uuid }),
+  });
+  const followed = await follow(viewer);
+  assert.ok(followed.status === 201 || followed.status === 200, `follow failed: ${JSON.stringify(followed.body)}`);
+  await follow(viewer);
+  const withFollower = await api(`/people/${quiet.uuid}`, { headers: auth(viewer) });
+  assert.equal(withFollower.status, 200);
+  assert.equal(withFollower.body.person.followers, 1, 'one account following twice is one follower');
 });
