@@ -56,7 +56,18 @@ test('Create sends its request and the account holds the row', async ({ page }) 
   await page.route('**/courses-catalog.json', (route) => route.fulfill({ status: 404, body: 'not found' }));
   await page.route('**/api/v1/tracks', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(TRACKS) }));
   const posts: string[] = [];
-  page.on('response', (r) => { if (r.url().includes('/api/v1/roadmap')) posts.push(r.request().method() + ' ' + r.url().replace(SITE, '') + ' ' + r.status()); });
+  /* The write is recorded when it is SENT, not when its response comes back. This listened on
+     `response`, and on 25 December it read zero writes while the account already held the row: the
+     account poll is the test's own fetch, so it can see the row before the page's own response
+     events have been delivered. Measured with both listeners on the same run - at the assertion,
+     requests held "POST /api/v1/roadmap/projects" and responses did not, and 1.5 s later responses
+     held "POST /api/v1/roadmap/projects 201" and "PUT /api/v1/roadmap 200". A test that reads the
+     wire must read the wire's own moment, and the row in the account is asserted separately below. */
+  page.on('request', (r) => {
+    const url = r.url();
+    if (!url.includes('/api/v1/roadmap')) return;
+    posts.push(r.method() + ' ' + url.replace(SITE, '').split('?')[0]);
+  });
   await page.goto(SITE + '/pages/roadmap.html');
   const sel = page.locator('#hyt-rm-track');
   await expect(sel).toBeEnabled({ timeout: 30000 });
@@ -73,7 +84,10 @@ test('Create sends its request and the account holds the row', async ({ page }) 
   /* the row reaches the account through the write this page uses for a plan: a create on a fresh
      track is a POST, a rename of the plan the track already wrote is a PUT. What matters is that a
      write happened and the account holds the name. */
-  expect(posts.filter((p) => !p.startsWith('GET ')).length, 'a write went out: ' + posts.join(' ')).toBeGreaterThan(0);
+  /* The two writes the create makes, named: the project row it creates, and the plan the track's
+     seed wrote, renamed. Polled because the request event lands a tick after the row is readable. */
+  await expect.poll(async () => posts.filter((p) => !p.startsWith('GET ')), { timeout: 20000 })
+    .toEqual(expect.arrayContaining(['POST /api/v1/roadmap/projects', 'PUT /api/v1/roadmap']));
 });
 
 test('Create with no track is on the account, and says the track is what is missing', async ({ page }) => {
