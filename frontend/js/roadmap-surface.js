@@ -114,6 +114,12 @@
             <button type="button" id="hyt-tool-arrow" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Arrow: a line with a head on it" data-tip="Arrow — press, then click the board where the arrow should point (A)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="19" x2="19" y2="6"/><polyline points="11 5.5 19.5 5.5 19.5 14"/></svg>
             </button>
+            <button type="button" id="hyt-tool-pen" class="hyt-tool-btn hyt-tool-icon hyt-pen-btn" data-canvas-only aria-pressed="false" aria-expanded="false" aria-controls="hyt-pen-sheet" aria-label="Pen: choose a shape, its size and its colour, then draw it" data-tip="Pen — shape, size and colour in one sheet, then draw it or drag it">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+                <span class="hyt-pen-caret" id="hyt-pen-caret" aria-hidden="true">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+            </button>
             <button type="button" id="hyt-draw-note" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-pressed="false" aria-label="Draw note" data-tip="Draw note — drag on empty canvas to write a note there">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>
             </button>

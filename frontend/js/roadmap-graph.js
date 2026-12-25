@@ -59,6 +59,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var redoStack = [];
   /* the two canvas tools that stay armed until they are told to stop */
   var eraseArmed = false, cutArmed = false, textArmed = false, shapeArmed = '';
+  /* The pen: the sheet's own choice of shape, size and colour, used for the next shape it places and
+     for nothing else. The toolbar's shape buttons keep placing their plain default - the pen adds a
+     way to say what the shape is before it goes down, it does not change what those buttons do. */
+  var penPaint = null, penDragArmed = false;
   var connectFrom = null;
   var suppressClick = false;
   var pan = null;
@@ -1981,6 +1985,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         b.addEventListener('click', function () { setShapeTool(kind); });
       }
     });
+    bindPen();
     var textTool = document.getElementById('hyt-tool-text');
     if (textTool && !textTool.getAttribute('data-hyt-wired')) {
       textTool.setAttribute('data-hyt-wired', '1');
@@ -2015,7 +2020,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (e.target.closest('.hyt-cnode') || e.target.closest('.hyt-note') || e.target.closest('.hyt-text') || e.target.closest('.hyt-shape')) return;
         e.preventDefault();
         e.stopPropagation();
-        addShapeAt(shapeArmed, worldPoint(e.clientX, e.clientY));
+        var penAt = worldPoint(e.clientX, e.clientY);
+        if (penDragArmed && penPaint) { beginPenDrag(penAt); return; }
+        addShapeAt(shapeArmed, penAt, penPaint);
+        penPaint = null;
         setShapeTool('');
         return;
       }
@@ -3463,17 +3471,31 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
-  function addShapeAt(kind, p) {
+  function addShapeAt(kind, p, paint) {
     var id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
     var w = kind === 'ellipse' ? 150 : 180;
     var h = kind === 'ellipse' ? 150 : 110;
     if (isOpenShape(kind)) { w = 200; h = OPEN_SHAPE_H; }
+    /* A pen shape comes down at the size the sheet was set to, in the colour it was set to, and a
+       dragged one at the size of the drag: the drag is the shape's box, and never smaller than the
+       handles need. Everything the pen does not name stays the plain default. */
+    if (paint) {
+      var preset = PEN_SIZES[paint.size] || PEN_SIZES.m;
+      if (isOpenShape(kind)) { w = preset.run; h = OPEN_SHAPE_H; }
+      else if (kind === 'ellipse') { w = preset.box; h = preset.box; }
+      else { w = preset.box; h = Math.round(preset.box * 0.61); }
+    }
     var shape = {
       id: id, kind: kind, x: Math.max(0, Math.round(p.x)), y: Math.max(0, Math.round(p.y)),
-      w: w, h: h, stroke: 'var(--color-foreground)', bg: 'transparent', width: 2, style: 'solid',
+      w: w, h: h, stroke: (paint && paint.stroke) || 'var(--color-foreground)', bg: 'transparent',
+      width: paint ? (PEN_SIZES[paint.size] || PEN_SIZES.m).width : 2, style: 'solid',
       edges: 'round', opacity: 100,
       head: kind === 'arrow' ? 'end' : 'none'
     };
+    if (paint && paint.box) {
+      shape.w = Math.max(SHAPE_MIN, Math.round(paint.box.w));
+      shape.h = Math.max(isOpenShape(kind) ? SHAPE_MIN : SHAPE_MIN, Math.round(paint.box.h));
+    }
     /* drawn over a step: the shape keeps its offset from that step, and follows it */
     var over = boxUnder(shape);
     if (over) {
@@ -3555,8 +3577,238 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var b = document.getElementById('hyt-tool-' + k);
       if (b) { b.setAttribute('aria-pressed', shapeArmed === k ? 'true' : 'false'); b.classList.toggle('is-on', shapeArmed === k); }
     });
+    /* the pen wears the same pressed state while its shape is armed, so clearing the tool clears it */
+    var penButton = document.getElementById('hyt-tool-pen');
+    if (penButton && !shapeArmed) { penButton.setAttribute('aria-pressed', 'false'); penButton.classList.remove('is-on'); }
     if (el.cv) el.cv.classList.toggle('shaping', !!shapeArmed);
     announce(shapeArmed ? 'Click the board where the shape should go.' : '');
+  }
+
+  /* ── the pen sheet ─────────────────────────────────────────────────────────
+     The toolbar's shape buttons place one plain shape and let you change it afterwards. The pen is
+     the other order: choose the shape, its size and its colour first, in a sheet that opens from the
+     pen's own arrow, then draw it with a click or drag it out. Both roads end in the same saved
+     `shapes` list, so a pen shape is not a second kind of object - it is the same shape with its
+     paint decided before it landed. */
+  var PEN_SIZES = {
+    s: { width: 1.5, box: 130, run: 160, label: 'Small' },
+    m: { width: 2.5, box: 180, run: 200, label: 'Medium' },
+    l: { width: 4, box: 240, run: 260, label: 'Large' }
+  };
+  var PEN_SHAPE_LABELS = { rect: 'Rectangle', diamond: 'Diamond', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
+  var penChoice = { kind: 'rect', size: 'm', stroke: 'var(--color-foreground)' };
+  var penSheetEl = null;
+
+  function penShapeIcon(kind) {
+    if (kind === 'diamond') return '<polygon points="12 3 21 12 12 21 3 12" fill="none" stroke="currentColor" stroke-width="1.9"/>';
+    if (kind === 'ellipse') return '<ellipse cx="12" cy="12" rx="9" ry="7" fill="none" stroke="currentColor" stroke-width="1.9"/>';
+    if (kind === 'line') return '<line x1="4" y1="19" x2="20" y2="5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>';
+    if (kind === 'arrow') return '<line x1="4" y1="19" x2="19" y2="6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><polyline points="11 5.5 19.5 5.5 19.5 14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>';
+    return '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/>';
+  }
+
+  function penSheet() {
+    if (penSheetEl) return penSheetEl;
+    var d = document.createElement('div');
+    d.id = 'hyt-pen-sheet';
+    d.className = 'hyt-pen-sheet';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-label', 'Pen — shape, size and colour');
+    d.hidden = true;
+    d.innerHTML =
+      '<p class="hyt-pen-title">Pen</p>' +
+      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-shape-label">Shape</span>' +
+        '<span class="hyt-pen-shapes" role="group" aria-labelledby="hyt-pen-shape-label">' +
+          SHAPE_KINDS.map(function (k) {
+            return '<button type="button" class="hyt-pen-shape" data-pen-shape="' + k + '" aria-pressed="' + (k === 'rect' ? 'true' : 'false') + '" aria-label="' + PEN_SHAPE_LABELS[k] + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + penShapeIcon(k) + '</svg></button>';
+          }).join('') +
+        '</span>' +
+      '</div>' +
+      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-size-label">Size</span>' +
+        '<span class="hyt-pen-sizes" role="group" aria-labelledby="hyt-pen-size-label">' +
+          ['s', 'm', 'l'].map(function (k) {
+            return '<button type="button" class="hyt-pen-size" data-pen-size="' + k + '" aria-pressed="' + (k === 'm' ? 'true' : 'false') + '" aria-label="' + PEN_SIZES[k].label + '">' + k.toUpperCase() + '</button>';
+          }).join('') +
+        '</span>' +
+      '</div>' +
+      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-colour-label">Colour</span>' +
+        '<span class="hyt-pen-colours" role="group" aria-labelledby="hyt-pen-colour-label">' +
+          STROKE_SWATCHES.map(function (c, i) {
+            return '<button type="button" class="hyt-pen-colour" data-pen-colour="' + c + '" style="--sw:' + c + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-label="Colour ' + (i + 1) + '"></button>';
+          }).join('') +
+          '<input type="color" class="hyt-pen-picker" aria-label="Another colour" value="#1f2937" />' +
+        '</span>' +
+      '</div>' +
+      '<div class="hyt-pen-actions">' +
+        '<button type="button" class="btn btn-primary hyt-pen-draw" data-pen-action="draw">Draw it</button>' +
+        '<button type="button" class="btn btn-outline hyt-pen-drag" data-pen-action="drag">Drag it</button>' +
+        '<button type="button" class="hyt-pen-close" data-pen-action="close" aria-label="Close the pen">&times;</button>' +
+      '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      var shapeBtn = t.closest('[data-pen-shape]');
+      if (shapeBtn) { penChoice.kind = shapeBtn.getAttribute('data-pen-shape'); paintPenSheet(); return; }
+      var sizeBtn = t.closest('[data-pen-size]');
+      if (sizeBtn) { penChoice.size = sizeBtn.getAttribute('data-pen-size'); paintPenSheet(); return; }
+      var colourBtn = t.closest('[data-pen-colour]');
+      if (colourBtn) { penChoice.stroke = colourBtn.getAttribute('data-pen-colour'); paintPenSheet(); return; }
+      var act = t.closest('[data-pen-action]');
+      if (!act) return;
+      var what = act.getAttribute('data-pen-action');
+      if (what === 'close') { closePen(); return; }
+      armPen(what);
+    });
+    d.addEventListener('input', function (e) {
+      if (e.target && e.target.classList && e.target.classList.contains('hyt-pen-picker')) {
+        penChoice.stroke = e.target.value;
+        paintPenSheet();
+      }
+    });
+    penSheetEl = d;
+    return d;
+  }
+
+  /* the sheet draws itself from the choice, so the pressed state and the sample line are the same
+     answer the shape will be drawn with - there is no second copy of the choice to drift */
+  function paintPenSheet() {
+    var d = penSheet();
+    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-shape]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-pen-shape') === penChoice.kind ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-size]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-pen-size') === penChoice.size ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-colour]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-pen-colour') === penChoice.stroke ? 'true' : 'false');
+    });
+  }
+
+  function openPen() {
+    var d = penSheet();
+    paintPenSheet();
+    d.hidden = false;
+    placePenSheet();
+    var penBtn = document.getElementById('hyt-tool-pen');
+    if (penBtn) { penBtn.setAttribute('aria-expanded', 'true'); penBtn.classList.add('is-open'); }
+  }
+  function closePen() {
+    var d = penSheet();
+    d.hidden = true;
+    var penBtn = document.getElementById('hyt-tool-pen');
+    if (penBtn) { penBtn.setAttribute('aria-expanded', 'false'); penBtn.classList.remove('is-open'); }
+  }
+  /* Under the pen on a wide screen, and a sheet across the bottom on a phone: a panel anchored to a
+     button that has scrolled off the strip would land in the wrong place, so it is clamped into the
+     window either way. */
+  function placePenSheet() {
+    var d = penSheet();
+    var btn = document.getElementById('hyt-tool-pen');
+    if (!btn || d.hidden) return;
+    var r = btn.getBoundingClientRect();
+    var narrow = window.innerWidth <= 640;
+    if (narrow) {
+      d.style.left = '8px';
+      d.style.right = '8px';
+      d.style.width = 'auto';
+      d.style.bottom = '12px';
+      d.style.top = 'auto';
+      return;
+    }
+    d.style.right = 'auto';
+    d.style.bottom = 'auto';
+    d.style.width = '320px';
+    var left = Math.min(Math.max(8, r.left), window.innerWidth - 328);
+    var top = r.bottom + 8;
+    var height = d.offsetHeight || 240;
+    if (top + height > window.innerHeight - 8) top = Math.max(8, r.top - height - 8);
+    d.style.left = left + 'px';
+    d.style.top = top + 'px';
+  }
+
+  /* Draw it and Drag it both arm the pen's shape; they differ only in what the next gesture on the
+     board does - a click places the preset size, a drag sizes it. The paint is spent on that one
+     shape and cleared, so the next press of a toolbar shape button is the plain default again. */
+  function armPen(how) {
+    penPaint = { kind: penChoice.kind, size: penChoice.size, stroke: penChoice.stroke };
+    penDragArmed = how === 'drag';
+    closePen();
+    if (shapeArmed !== penChoice.kind) setShapeTool(penChoice.kind);
+    else { setShapeTool(''); setShapeTool(penChoice.kind); }
+    var penBtn = document.getElementById('hyt-tool-pen');
+    if (penBtn) { penBtn.setAttribute('aria-pressed', 'true'); penBtn.classList.add('is-on'); }
+    announce(penDragArmed
+      ? 'Drag on the board to draw the ' + PEN_SHAPE_LABELS[penChoice.kind].toLowerCase() + '.'
+      : 'Click the board where the ' + PEN_SHAPE_LABELS[penChoice.kind].toLowerCase() + ' should go.');
+  }
+
+  /* A drag draws the shape's box: from where the finger went down to where it came up, in the pen's
+     colour and line. The dashed box under the finger is the same rect the shape will take, in the
+     board's own coordinates, so what is under the hand is what lands. */
+  function beginPenDrag(at) {
+    var paint = penPaint;
+    var start = { x: at.x, y: at.y };
+    var box = { x: at.x, y: at.y, w: 0, h: 0 };
+    var preview = document.createElement('div');
+    preview.className = 'hyt-shape-preview';
+    if (el.nodes) el.nodes.appendChild(preview);
+    function draw(ev) {
+      var p = worldPoint(ev.clientX, ev.clientY);
+      box.x = Math.min(start.x, p.x); box.y = Math.min(start.y, p.y);
+      box.w = Math.abs(p.x - start.x); box.h = Math.abs(p.y - start.y);
+      preview.style.left = box.x + 'px'; preview.style.top = box.y + 'px';
+      preview.style.width = box.w + 'px'; preview.style.height = box.h + 'px';
+    }
+    function up(ev) {
+      document.removeEventListener('pointermove', draw, true);
+      document.removeEventListener('pointerup', up, true);
+      document.removeEventListener('pointercancel', up, true);
+      if (preview.parentNode) preview.parentNode.removeChild(preview);
+      penDragArmed = false;
+      penPaint = null;
+      var w = Math.max(SHAPE_MIN, Math.round(box.w));
+      var h = Math.max(SHAPE_MIN, Math.round(box.h));
+      if (box.w < 6 && box.h < 6) {
+        /* a tap where a drag was asked for still puts the shape down, at the sheet's size */
+        addShapeAt(paint.kind, { x: start.x, y: start.y }, { kind: paint.kind, size: paint.size, stroke: paint.stroke });
+        setShapeTool('');
+        return;
+      }
+      addShapeAt(paint.kind, { x: box.x, y: box.y }, { kind: paint.kind, size: paint.size, stroke: paint.stroke, box: { w: w, h: h } });
+      setShapeTool('');
+    }
+    document.addEventListener('pointermove', draw, true);
+    document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointercancel', up, true);
+  }
+
+  function bindPen() {
+    var penBtn = document.getElementById('hyt-tool-pen');
+    if (penBtn && !penBtn.getAttribute('data-hyt-wired')) {
+      penBtn.setAttribute('data-hyt-wired', '1');
+      penBtn.addEventListener('click', function (e) {
+        /* the arrow is the sheet's own door; the body of the pen button opens it too, because a
+           person who presses the pen wants to say what they are drawing before they draw it */
+        if (penBtn.classList.contains('is-on')) { setShapeTool(''); penBtn.classList.remove('is-on'); penBtn.setAttribute('aria-pressed', 'false'); penPaint = null; penDragArmed = false; }
+        if (penSheetEl && !penSheetEl.hidden) closePen(); else openPen();
+      });
+      var caret = document.getElementById('hyt-pen-caret');
+      if (caret) caret.addEventListener('click', function (e) { e.stopPropagation(); openPen(); });
+    }
+    var sheet = penSheet();
+    if (sheet && !sheet.getAttribute('data-hyt-sheet-wired')) {
+      sheet.setAttribute('data-hyt-sheet-wired', '1');
+      /* a press outside the sheet puts it away, the way every other panel on the board does */
+      document.addEventListener('pointerdown', function (e) {
+        if (!penSheetEl || penSheetEl.hidden) return;
+        if (penSheetEl.contains(e.target)) return;
+        if (e.target && e.target.closest && e.target.closest('#hyt-tool-pen')) return;
+        closePen();
+      }, true);
+      window.addEventListener('resize', placePenSheet);
+      window.addEventListener('scroll', placePenSheet, true);
+    }
   }
 
   /* The properties panel: it appears when something on the board is selected and goes when nothing
@@ -5096,7 +5348,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* ── pointer interaction: pan, pinch, node drag, arrow drawing ───────────── */
 
   function worldPoint(clientX, clientY) {
-    var rect = el.cv.getBoundingClientRect();
+    /* On a plan with nothing on it the board is drawn as its empty state, which carries no canvas
+       element - so the point is read against the board itself. Without this the first shape drawn
+       on a new plan threw instead of landing. */
+    var surface = el.cv || document.getElementById('hyt-graph');
+    if (!surface) return { x: 0, y: 0 };
+    var rect = surface.getBoundingClientRect();
     return {
       x: (clientX - rect.left - state.view.x) / state.view.k,
       y: (clientY - rect.top - state.view.y) / state.view.k
@@ -6334,7 +6591,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        panel with an "Add your first box" button across them, which read as a page that had lost
        the plan it was showing. It is cleared here for the same reason the bands are. */
     if (list.length || state.cards.length) clearEmptyCta();
-    if (!list.length && !state.cards.length && !drawNoteArmed) {
+    /* A plan carrying a drawing is not an empty plan: a shape on a board with no boxes used to be
+       wiped by this branch on the next render, so the pen's first shape on a new plan vanished the
+       moment it was drawn. */
+    if (!list.length && !state.cards.length && !(state.shapes || []).length && !drawNoteArmed) {
       host.innerHTML = emptyHtml();
       el.cv = null;
       /* Every empty state that tells a person to add a box lets them add one. Free canvas was the

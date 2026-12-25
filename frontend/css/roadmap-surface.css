@@ -1887,3 +1887,61 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
 @media (max-width: 860px) {
     .hyt-rail { left: 8px; right: 8px; width: auto; top: 0; bottom: 0; }
 }
+
+/* ── the pen sheet ────────────────────────────────────────────────────────────
+   The pen's own door: shape, size and colour in one sheet before the shape goes
+   down, rather than placing a plain one and changing it afterwards. It is fixed
+   and placed by script, because a panel anchored inside the toolbar would be
+   clipped by the strip's own overflow. */
+.hyt-pen-btn { position: relative; }
+.hyt-pen-caret {
+  position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--color-card); color: var(--color-muted-foreground);
+  border: 1px solid var(--color-border); cursor: pointer;
+}
+.hyt-pen-btn.is-open .hyt-pen-caret, .hyt-pen-btn[aria-expanded="true"] .hyt-pen-caret {
+  color: var(--color-foreground);
+}
+.hyt-pen-sheet {
+  position: fixed; z-index: 90; display: grid; gap: 10px;
+  padding: 12px 12px 10px; width: 320px;
+  background: var(--color-card); color: var(--color-foreground);
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18);
+}
+.hyt-pen-sheet[hidden] { display: none; }
+.hyt-pen-title {
+  margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--color-muted-foreground);
+}
+.hyt-pen-row { display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 8px; }
+.hyt-pen-label { font-size: 12px; color: var(--color-muted-foreground); }
+.hyt-pen-shapes, .hyt-pen-sizes, .hyt-pen-colours { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hyt-pen-shape, .hyt-pen-size {
+  width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  background: transparent; color: var(--color-foreground);
+}
+.hyt-pen-size { font-size: 11px; font-weight: 600; }
+.hyt-pen-shape[aria-pressed="true"], .hyt-pen-size[aria-pressed="true"] {
+  border-color: var(--brand-500); color: var(--brand-500);
+  background: color-mix(in srgb, var(--brand-500) 12%, transparent);
+}
+.hyt-pen-colour {
+  width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--color-border); background: var(--sw);
+}
+.hyt-pen-colour[aria-pressed="true"] { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.hyt-pen-picker { width: 26px; height: 26px; padding: 0; border: none; background: none; cursor: pointer; }
+.hyt-pen-actions { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.hyt-pen-close {
+  margin-left: auto; width: 28px; height: 28px; font-size: 16px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer; background: transparent;
+  border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-foreground);
+}
+/* the box a drag is drawing, in the board's own coordinates */
+.hyt-shape-preview {
+  position: absolute; pointer-events: none; opacity: 0.9;
+  border: 1.5px dashed var(--brand-500); border-radius: var(--radius-md);
+}
