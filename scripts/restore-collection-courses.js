@@ -267,9 +267,9 @@ function repairDescriptionShards() {
     if (entryId) answeredEntries.add(entryId);
     const row = rowFor(item);
     if (!row.provider || !row.title || !row.thumbnail) { gone.push({ id: row.id, slug: item.slug, why: 'no partner, title or image on the record' }); continue; }
-    if (shippedIds.has(row.id)) { duplicate.push({ id: row.id, of: row.id, slug: item.slug }); continue; }
+    if (shippedIds.has(row.id)) { duplicate.push({ id: row.id, of: row.id, slug: item.slug, entry: entryId }); continue; }
     const existing = shippedUrls.get(urlKey(row.enrollmentUrl));
-    if (existing) { duplicate.push({ id: row.id, of: existing, slug: item.slug }); continue; }
+    if (existing) { duplicate.push({ id: row.id, of: existing, slug: item.slug, entry: entryId }); continue; }
     if (guided.has(urlKey(row.enrollmentUrl))) row.type = 'Guided Project';
     restored.push(row);
     if (entryId) restoredOf.set(entryId, row.id);
@@ -311,10 +311,19 @@ function repairDescriptionShards() {
     const ids = new Set(rows.map((row) => row.id));
     const urls = new Set(rows.map((row) => urlKey(row.enrollmentUrl)));
     const add = restored.filter((row) => !ids.has(row.id) && !urls.has(urlKey(row.enrollmentUrl)));
+    /* A COPY WITH NOTHING TO ADD IS NOT REWRITTEN. The three copies do not share a byte format - the
+       registry file and the shipped file are written by different serialisers - so writing a copy that
+       gained no row reformats every one of its 32,645 rows to say exactly what it already said. On a
+       retirement run, where the list is what changes and the catalogue does not, that is 61 MB of churn
+       with no content in it, and it hides the one line that did change. */
+    if (!add.length) {
+      counts.push({ file: path.relative(ROOT, copy.file), before: rows.length, after: rows.length, added: 0, openings: 0, written: false });
+      continue;
+    }
     const next = rows.concat(add.map(copy.shape));
     const { rows: stripped, stripped: openings } = stripSharedOpenings(next);
     writeJson(copy.file, stripped);
-    counts.push({ file: path.relative(ROOT, copy.file), before: rows.length, after: stripped.length, added: add.length, openings: openings.length });
+    counts.push({ file: path.relative(ROOT, copy.file), before: rows.length, after: stripped.length, added: add.length, openings: openings.length, written: true });
   }
   console.log(JSON.stringify(counts, null, 1));
   console.log(`description shards: ${repairDescriptionShards()} entries written`);
@@ -322,7 +331,9 @@ function repairDescriptionShards() {
   /* The list keeps what is still true. A restored row is no longer removed; a row the provider no
      longer publishes says that; a row whose course already ships under another id says which. */
   const restoredIds = new Set(restored.map((row) => row.id));
-  const duplicateOf = new Map(duplicate.map((entry) => [entry.id, entry.of]));
+  /* keyed by the removal entry the answer belongs to, not by the row id: the entry carries the id
+     this tree minted and the answer carries the provider's, and comparing the two retired nothing. */
+  const duplicateOf = new Map(duplicate.filter((entry) => entry.entry).map((entry) => [String(entry.entry), entry.of]));
   const nextRemoved = [];
   let taken = 0;
   for (const entry of removed) {

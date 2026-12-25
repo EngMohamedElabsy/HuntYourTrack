@@ -1968,49 +1968,49 @@
     {
       "id": "course-voxy-6995d1",
       "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-about-you",
-      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "reason": "the same course as coursera-eEEgt9ToEe-9gA68RiOXQw: both rows enrol to https://www.coursera.org/learn/beginner-english-about-you, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-voxy-0e2835",
       "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-important-interactions",
-      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "reason": "the same course as coursera-z3Ze9tpOEe-KPwr_7pCFDQ: both rows enrol to https://www.coursera.org/learn/beginner-english-important-interactions, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-voxy-d9846b",
       "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-personal-information",
-      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "reason": "the same course as coursera-H3UK6dTDEe-S9gr_1meqLw: both rows enrol to https://www.coursera.org/learn/beginner-english-personal-information, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-university-of-pennsylvan-3b2fad",
       "enrollmentUrl": "https://www.coursera.org/learn/applications-calculus",
-      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "reason": "the same course as coursera-FXS00V1oEeWK1woL5P9cGQ: both rows enrol to https://www.coursera.org/learn/applications-calculus, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-university-of-pennsylvan-b758c3",
       "enrollmentUrl": "https://www.coursera.org/learn/differentiation-calculus",
-      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "reason": "the same course as coursera-2C2e6l1gEeWFhAqDMJTKuQ: both rows enrol to https://www.coursera.org/learn/differentiation-calculus, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-university-of-pennsylvan-28ef4d",
       "enrollmentUrl": "https://www.coursera.org/learn/discrete-calculus",
-      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "reason": "the same course as coursera-3NogQ11pEeWJEg4Ftlh5hw: both rows enrol to https://www.coursera.org/learn/discrete-calculus, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-microsoft-28d37f",
       "enrollmentUrl": "https://www.coursera.org/learn/azure-backup-security-and-compliance-administration",
-      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "reason": "the same course as coursera-GnSuec4_Ee65Mwqc6CotZw: both rows enrol to https://www.coursera.org/learn/azure-backup-security-and-compliance-administration, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-commonwealth-education-t-db047f",
       "enrollmentUrl": "https://www.coursera.org/learn/being-a-teacher",
-      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "reason": "the same course as coursera-WQMNShxYEeWP9g4JMjGIiQ: both rows enrol to https://www.coursera.org/learn/being-a-teacher, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
@@ -2070,7 +2070,7 @@
     {
       "id": "course-deeplearning-ai-184533",
       "enrollmentUrl": "https://www.coursera.org/learn/convolutional-neural-networks-tensorflow",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-5mAuak8zEemKoQ4qeYq26g: both rows enrol to https://www.coursera.org/learn/convolutional-neural-networks-tensorflow, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
@@ -2082,37 +2082,37 @@
     {
       "id": "course-codio-abf2a6",
       "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-advanced-drf",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-32Zq6ia1EeyxgAr51Gjbpw: both rows enrol to https://www.coursera.org/learn/codio-advanced-django-advanced-drf, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-codio-8605bc",
       "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-intro-drf",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-EZ8JZyXgEeyYSQpZ2Lq_Yw: both rows enrol to https://www.coursera.org/learn/codio-advanced-django-intro-drf, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-codio-fbd10f",
       "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-building-blog",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-b0J0wiHrEey1uRLrSkRGzw: both rows enrol to https://www.coursera.org/learn/codio-advanced-django-building-blog, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-kennesaw-state-universit-07ee77",
       "enrollmentUrl": "https://www.coursera.org/learn/dfssforthesixsigmablackbelt",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-F263hLDmEeqU_BKxEWcVww: both rows enrol to https://www.coursera.org/learn/dfssforthesixsigmablackbelt, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-deeplearning-ai-0d6bf3",
       "enrollmentUrl": "https://www.coursera.org/learn/advanced-deployment-scenarios-tensorflow",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-ylBpfAJTEeqAFw6MwpRLiw: both rows enrol to https://www.coursera.org/learn/advanced-deployment-scenarios-tensorflow, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-deeplearning-ai-6c60cc",
       "enrollmentUrl": "https://www.coursera.org/learn/device-based-models-tensorflow",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-5h_UG_EaEemQmRLkaCDi9A: both rows enrol to https://www.coursera.org/learn/device-based-models-tensorflow, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
@@ -2124,13 +2124,13 @@
     {
       "id": "course-deeplearning-ai-eafce6",
       "enrollmentUrl": "https://www.coursera.org/learn/ai-for-medical-prognosis",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-W55xJCN0Eeq0Ew6EYi_i8w: both rows enrol to https://www.coursera.org/learn/ai-for-medical-prognosis, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-deeplearning-ai-09ad0c",
       "enrollmentUrl": "https://www.coursera.org/learn/ai-for-medical-treatment",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-a9GgNyN0EeqHgQquzNaRiQ: both rows enrol to https://www.coursera.org/learn/ai-for-medical-treatment, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
@@ -2142,7 +2142,7 @@
     {
       "id": "course-codio-d9ea6a",
       "enrollmentUrl": "https://www.coursera.org/learn/codio-intro-to-operating-systems-1-virtualization",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-NoA3D1IBEey1wAq1DMRz-Q: both rows enrol to https://www.coursera.org/learn/codio-intro-to-operating-systems-1-virtualization, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
@@ -2166,13 +2166,13 @@
     {
       "id": "course-universita-di-napoli-fed-0f8346",
       "enrollmentUrl": "https://www.coursera.org/learn/comparative-political-systems",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-qOoauBVkEeybERIFKl6bvQ: both rows enrol to https://www.coursera.org/learn/comparative-political-systems, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
       "id": "course-universita-di-napoli-fed-5309ed",
       "enrollmentUrl": "https://www.coursera.org/learn/contemporary-issues-in-world-politics",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-Q5O9fiyrEe-MmBK4EgZ1qQ: both rows enrol to https://www.coursera.org/learn/contemporary-issues-in-world-politics, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
@@ -2184,7 +2184,7 @@
     {
       "id": "course-kennesaw-state-universit-8ece8b",
       "enrollmentUrl": "https://www.coursera.org/learn/csafe-protecting-your-information-at-home",
-      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "reason": "the same course as coursera-IdfrPu4QEe6ttAr_4F1oww: both rows enrol to https://www.coursera.org/learn/csafe-protecting-your-information-at-home, so the catalogue keeps one card. The collection blurb that also made it removable is stripped at the writer now (backend/lib/card-openings.js), so this entry records a duplicate and not a bad card.",
       "removed": "2026-12-21"
     },
     {
