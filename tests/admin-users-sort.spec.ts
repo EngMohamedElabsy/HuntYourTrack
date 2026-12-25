@@ -58,7 +58,22 @@ test('the headers are the one ordering control, and the order survives a redraw'
   await page.locator(TABLE + ' [data-users-sort="user"]').click();
   await expect.poll(async () => sortOf(page, 'user')).toBe('descending');
   const descending = await rowText(page);
-  expect(descending, 'the second press did not change the order: ' + JSON.stringify(descending)).toEqual([...ascending].reverse());
+  /* The order is checked as an order, not as the reverse of a list. The table shows one page of
+     eight, so the descending page is the LAST eight names turned round, not the first eight
+     reversed: on a stack holding more than eight accounts the reversal assertion went red while
+     the table was doing exactly what its arrow said. Measured on this build with eleven accounts -
+     ascending page one ended at "Paged Proof 4" and the descending page began at "Youssef Kamal" -
+     and the same assertion passes on the five-account state the suite seeds, which is why it was
+     chronic in one shard and green everywhere else.
+     What is asserted instead: each page is in the order the arrow claims, and the turn is real -
+     the first row of the descending page is not the first row of the ascending one. */
+  const byNameAsc = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' });
+  expect(ascending, 'the ascending page is not in name order: ' + JSON.stringify(ascending))
+    .toEqual([...ascending].sort(byNameAsc));
+  expect(descending, 'the descending page is not in reverse name order: ' + JSON.stringify(descending))
+    .toEqual([...descending].sort((a, b) => byNameAsc(b, a)));
+  expect(descending[0], 'the second press did not turn the order: ' + JSON.stringify(descending))
+    .not.toBe(ascending[0]);
 
   /* the console redraws when the account list lands: the order and the arrow have to survive it */
   await page.evaluate(() => (window as any).renderAdminUsersTable());
