@@ -60,7 +60,19 @@ for (const [label, terms] of [['empty', []], ['one box', ['python']], ['many box
     await page.evaluate(() => window.scrollTo(0, 0));
 
     await page.locator('#hyt-full').click();
-    await page.waitForTimeout(900);
+    /* WAIT FOR THE BOARD TO BE THE SCREEN, NOT FOR A CLOCK. This was a fixed 900 ms sleep and then
+       one measurement. On a slow runner the measurement landed before the resize and read the canvas
+       at 714 on an 812 viewport - the pre-full-screen height - so a correct page failed as if the
+       board never reached the bottom. The poll asks for exactly what the assertions below ask for,
+       and the assertions are unchanged. */
+    await expect.poll(async () => {
+      const seen = await board(page);
+      const panelIsTheScreen = !!seen.panel && seen.panel[2] >= seen.vh - 2;
+      const boardIsTheRest = terms.length
+        ? (!!seen.cv && seen.cv[1] >= seen.vh - 14)
+        : seen.cv === null;
+      return panelIsTheScreen && boardIsTheRest;
+    }, { timeout: 15000, intervals: [100, 200, 400] }).toBe(true);
     const m = await board(page);
     console.log('FULL ' + label + ' ' + JSON.stringify(m));
 
