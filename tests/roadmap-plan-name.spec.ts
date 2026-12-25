@@ -105,13 +105,11 @@ test('a named draft keeps its name when the track is chosen', async ({ page }) =
 test('the own-box form has its layers and puts the box on the plan and the account', async ({ page }) => {
   const { account } = await student(page);
   await page.goto(SITE + '/pages/roadmap.html');
-  const sel = page.locator('#hyt-rm-track');
-  await expect(sel).toBeEnabled({ timeout: 30000 });
-  const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
-    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
-  /* a track with an authored ladder: the layer menu is the ladder's own layers */
-  const withLadder = tracks.indexOf('agriculture') >= 0 ? 'agriculture' : tracks[1] || tracks[0];
-  await sel.selectOption(withLadder);
+  /* a track with an authored ladder: the layer menu is the ladder's own layers. Picked by keystroke
+     and by name, like the case above it: selectOption is a synthetic change, which the page draws
+     and never writes, and reading the menu before it has filled threw "options[0]: expected object,
+     got undefined" under load. */
+  await chooseTrack(page, TRACK);
   /* naming the plan is the one thing the track write needs */
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
   await page.fill('#hyt-project-name', 'My own path');
