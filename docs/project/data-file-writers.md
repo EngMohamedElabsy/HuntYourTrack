@@ -214,7 +214,13 @@ Three of those are worth acting on separately, and this document does not act on
 by nothing. A shipped file in that state is either a fixture waiting for a reader or a file that should
 go, and only the owner can say which.
 
-The nine files under NOTHING WRITES IT are the other half of the same problem: they are read, so they
-matter, and no script can refresh them. A hand-maintained list that a check trusts is a list that goes
-stale without a failure, which is the shape the catalogue's removal list had before the corrections file
-was given a writer.
+The twelve files under NOTHING WRITES IT are **inputs, not outputs**, and that distinction is the
+whole of what a reader needs from this list. They are read by scripts and by checks, so they matter, and
+no script can refresh them. A green check that reads one of them says *the checked-in copy is
+consistent* - with the catalogue, with the seed, with whatever it is compared against - and it does not
+say the data is current. A hand-maintained list that a check trusts is a list that goes stale without a
+failure, which is the shape the catalogue's removal list had before the corrections file was given a
+writer.
+
+If one of them is later given a writer, the row moves from this table to the one above, and the check
+that reads it starts meaning something stronger.
