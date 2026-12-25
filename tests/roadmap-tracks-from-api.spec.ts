@@ -108,8 +108,13 @@ test('Create with no track is on the account, and says the track is what is miss
      then asks the page to name what is still missing, instead of matching a sentence about saving. */
   await expect.poll(async () => (await account()).map((r: any) => r.name).join('|'), { timeout: 30000 })
     .toContain('No track yet');
-  const said = await page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]')).map((n) => (n.textContent || '')).join(' '));
-  expect(said, 'the page says which part is still missing').toContain('No track yet - pick one');
+  /* The create's sentence is announced after the save answers, so the account can hold the row a
+     tick before the status line names the missing track. Polled for the same reason the account is:
+     a bare read here caught the earlier "Saved" from the step before whenever the suite ran under
+     load (measured 25 December, the desktop case of this spec alone in the file, 1 of 12 red; six
+     of six green in isolation). The assertion is unchanged. */
+  await expect.poll(async () => page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]')).map((n) => (n.textContent || '')).join(' ')), { timeout: 20000 })
+    .toContain('No track yet - pick one');
 });
 
 test('the menu fills from /tracks while the catalogue is still arriving', async ({ page }) => {
