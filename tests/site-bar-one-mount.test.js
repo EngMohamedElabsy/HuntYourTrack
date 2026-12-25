@@ -43,7 +43,7 @@ const BAR = require(path.join(FRONTEND, 'js', 'site-bar.js'));
 /* The options site-bar.js reads. A page that passes anything else is passing something that does
    nothing. Kept here rather than imported, because the point is to notice when the module grows an
    option and a page starts using it: the list is then wrong in one place a person reads. */
-const OPTIONS = ['prefix', 'active', 'placeholder', 'drivesSearch', 'search'];
+const OPTIONS = ['prefix', 'active', 'placeholder', 'placeholderNarrow', 'placeholderNarrowAt', 'drivesSearch', 'search'];
 
 /* The options each folded page used to pass on its second mount, as that mount read on main before
    this change. They are what the page's field behaviour is: drivesSearch keeps the page's own
@@ -56,7 +56,7 @@ const MOUNTED_ON_MAIN = {
      config were changed together afterwards - which is what a deliberate change looks like, not a
      drift between two files - so the record follows the pair. The case still fails when the page and
      its config disagree, and when a page drops an option its config declares. */
-  'pages/internships.html': { drivesSearch: true, placeholder: 'Search' },
+  'pages/internships.html': { drivesSearch: true, placeholder: 'Search internships', placeholderNarrow: 'Search', placeholderNarrowAt: 1100 },
   'pages/jobs.html': { drivesSearch: true },
   'pages/providers.html': { drivesSearch: true },
 };
