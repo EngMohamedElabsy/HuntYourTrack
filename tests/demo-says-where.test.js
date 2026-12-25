@@ -73,9 +73,15 @@ test('a postings read is called the server only when a server answered it', () =
 
 test('the post-publish confirmation says where the post went', () => {
   says(EMPLOYER, /const postedSentence = whereRead\(\) === 'the server'/, 'the sentence is chosen, not fixed');
-  says(EMPLOYER, /Saved in this browser for approval\. It appears on the jobs board here once the admin seat approves it\./,
+  /* The board is the internships list, not the jobs board. An approved posting is merged into
+     GET /internships (backend/routes/opportunities.api.routes.js) and js/jobs.js reads the
+     harvested jobs file, so a posting approved here never reaches Jobs. Both halves of the
+     sentence name the list it really lands in; the assertion that neither says "jobs board" is
+     the half that would have caught the sentence pointing at the wrong board in the first place. */
+  says(EMPLOYER, /Saved in this browser for approval\. It appears in Internships & programs here once the admin seat approves it\./,
     'the demo build names this browser and the seat that can approve it');
-  says(EMPLOYER, /Sent to admin for approval\. It appears on the jobs board once approved\./, 'the served build keeps its own words');
+  says(EMPLOYER, /Sent to admin for approval\. It appears in Internships & programs once approved\./, 'the served build keeps its own words');
+  doesNotSay(EMPLOYER, /It appears on the jobs board/, 'and neither half sends the employer to a board a posting never reaches');
 });
 
 test('the admin approvals line asks whether a server is there', () => {
