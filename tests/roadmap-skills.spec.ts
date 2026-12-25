@@ -223,7 +223,7 @@ test('a course the step does not list earns nothing, and a listed one does', asy
   expect(BOTH, 'no step in the ladder has two courses that both publish a skill').toBeTruthy();
   const step = BOTH as Step;
   const student = await freshStudent('membership');
-  const FOREIGN = 'course-university-of-florida-ba68b7';
+  const FOREIGN = 'coursera-2E2BMkv2Ee6pFg5BQAqraQ';
   const plan = (courseId: string) => ({
     ids: [step.stepId],
     done: { [step.stepId]: { at: '2026-12-17' } },
