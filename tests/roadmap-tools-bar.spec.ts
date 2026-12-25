@@ -138,12 +138,15 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      canvas only (tidy, notes, zoom) is on it too, because this test draws the free canvas. */
   const buttons = page.locator('.hyt-tools-bar .hyt-tool-btn');
   const visible = page.locator('.hyt-tools-bar .hyt-tool-btn:not([hidden])');
-  /* Twenty-one: the drawing tools, the text tool, the five plain shapes, the one numbers toggle (the
-     separate "#" that renumbered is gone - pressing the toggle is what numbers the boxes), the
-     three board shapes and full screen. Help is gone (its words live in each control's tooltip) and
-     zoom lives in the graph's own corner, which is not this bar. */
-  await expect(buttons).toHaveCount(21);
-  await expect(visible).toHaveCount(21);
+  /* Twenty-two: the blocks rail toggle (the control that opens the rail a course is dragged from -
+     added with the rail on 24 December, and missing from this list until 25 December, which is why
+     the count was one short), the drawing tools, the text tool, the five plain shapes, the one
+     numbers toggle (the separate "#" that renumbered is gone - pressing the toggle is what numbers
+     the boxes), the three board shapes and full screen. Help is gone (its words live in each
+     control's tooltip) and zoom lives in the graph's own corner, which is not this bar. The count is
+     exact on purpose: "at least" would stop noticing a control that disappeared. */
+  await expect(buttons).toHaveCount(22);
+  await expect(visible).toHaveCount(22);
   const boxes = await visible.evaluateAll((els) => els.map((e) => {
     const r = e.getBoundingClientRect();
     return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) };
@@ -152,7 +155,7 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      row of them. An icon where its neighbour is a word was the fault this bar was rebuilt for, so
      the sizes are asserted rather than only the line. */
   for (const b of boxes) expect(Math.abs(b.top - boxes[0].top)).toBeLessThanOrEqual(1);
-  expect(new Set(boxes.map((b) => b.left)).size).toBe(21);
+  expect(new Set(boxes.map((b) => b.left)).size).toBe(22);
   expect(new Set(boxes.map((b) => `${b.w}x${b.h}`)).size).toBe(1);
   /* every control has a real name, not a glyph a screen reader reads as nothing */
   for (const name of await visible.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''))) {
