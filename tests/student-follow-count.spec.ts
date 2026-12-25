@@ -251,7 +251,12 @@ test('a followed person appears beside a provider and only their shared Courses 
   const settled = async (row: import('@playwright/test').Locator) => {
     const body = row.locator('.hyt-follow-courses');
     await expect(body).toHaveAttribute('data-state', /ready|failed/, { timeout: 20000 });
-    await expect(body).toHaveAttribute('data-state', 'ready');
+    /* THE FAILURE SAYS WHY. data-state says the row failed; the page also records the reason now -
+       the HTTP status, or 'unreadable' when the published profile did not decode - so a red in this
+       file names the fault instead of only the word. */
+    const state = await body.getAttribute('data-state');
+    const reason = await body.getAttribute('data-reason');
+    expect(state, `the row says ${state}${reason ? ' (' + reason + ')' : ''}`).toBe('ready');
   };
   await providerRow.getByText('Published courses').click();
   await settled(providerRow);

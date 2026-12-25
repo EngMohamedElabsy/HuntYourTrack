@@ -1364,6 +1364,13 @@
           body.innerHTML = '<p class="hyt-follow-courses-note">Could not check courses</p>'
             + (href ? `<a href="${escFollow(href)}">All provider courses</a> ` : '')
             + '<button type="button" class="btn btn-outline btn-sm" data-retry-courses="1">Try again</button>';
+          /* WHAT WENT WRONG, IN THE ROW, SO THE NEXT RED SAYS WHICH FAILURE IT WAS. data-state says the
+             row failed; it cannot say whether the account answered 500, the read never arrived, or the
+             published profile did not decode, and those are three different faults. The status is the
+             fact the case could not see when it reported "expected ready, received failed". */
+          const status = error && error.status ? Number(error.status) : 0;
+          body.setAttribute('data-reason', status ? 'http-' + status
+            : (/unreadable/i.test(String((error && error.message) || '')) ? 'unreadable' : 'unknown'));
           setCoursesState(body, 'failed');
         }
       }
