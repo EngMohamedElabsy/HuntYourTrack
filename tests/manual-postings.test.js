@@ -215,7 +215,12 @@ test('the guard refuses a manual row pasted into a collected file, and one that 
         enrollmentUrl: 'https://maharatech.gov.eg/course/view.php?id=2233',
         source: 'manual',
         manual: { addedBy: 'a@b.c', addedAt: '2026-12-08T00:00:00.000Z', factsReadFrom: 'https://maharatech.gov.eg/' },
-        verification: { status: 200 },
+        /* A verdict, not just a status: manual-checks.js's MANUAL-URL-VERDICT rule asks a course row
+           what its link was, because "HTTP 200" is not a check - the rows in manual-postings.json all
+           carry one ("dead", with checkedAt and finalUrl). This fixture predates that rule and was
+           the one row in the file without it, so it failed a check about verdicts while testing a
+           collision. The row's subject here is the collision, and its shape is the real one. */
+        verification: { status: 200, finalUrl: 'https://maharatech.gov.eg/course/view.php?id=2233', verdict: 'course' },
     };
     const smuggled = rules.checkManualDoc({
         doc: { rows: [] },
@@ -233,12 +238,18 @@ test('the guard refuses a manual row pasted into a collected file, and one that 
     });
     assert.ok(shadow.failures.some((f) => /MANUAL-COLLISION/.test(f)), shadow.failures.join(' | '));
 
+    /* The figures are the split ones now (backend/lib/counts-from-files.js): `courses` is the
+       catalogue plus the hand-added rows, and `catalogueCourses`/`handAddedCourses` name the parts.
+       This case is about a count that disagrees, so the numbers here disagree under the split that
+       exists - one catalogue row plus one manual row is 2, and the file claims 9. It used to claim 2
+       against a `courses` that meant the collected file alone, which under the split is the true
+       figure and therefore proved nothing. */
     const counted = rules.checkManualDoc({
         doc: { rows: [manualRow] },
         courses: [{ id: 'course-9', title: 'Other', enrollmentUrl: 'https://example.com/c/9' }],
         opportunities: [],
         jobs: [],
-        counts: { courses: 2, internships: 0, jobs: 0 },
+        counts: { catalogueCourses: 1, courses: 9, handAddedCourses: 1, internships: 0, jobs: 0 },
     });
     assert.ok(counted.failures.some((f) => /MANUAL-COUNT courses/.test(f)), counted.failures.join(' | '));
 });
