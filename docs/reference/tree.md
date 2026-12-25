@@ -48,6 +48,25 @@ wrong, not the script.
 | `maintenance/` | housekeeping against the data that no run depends on, such as purging orphan publications. |
 | `verify/` | proofs that a seeded database matches the record: the records check, the connector seed proof, the verified pages. |
 
+## Where data lives, and the three places it looks like it does not
+
+`frontend/data/` is the one folder for data a page reads, and its four subdirectories
+(`course-shards/`, `descriptions/`, `job-descriptions/`, `provider-shards/`) are written and read by
+computed paths. Measured on 25 December 2026: 48 files sit at its top level and every one of them is
+named by a reader; the computed directory constants point at `frontend/data/`, `frontend/assets/logos/`
+for images, `database/checks/` for the link-check records and `database/registry/ingestion-state/` for
+run state, and nowhere else.
+
+Three things look stray and are not:
+
+- `frontend/assets/logos/crop-map.json` and `manifest.json` are the logo assets' own metadata. They sit
+  beside the images they describe rather than in `frontend/data/`, because a reader of the logo
+  pipeline opens that folder and expects the record of what it holds to be in it.
+- `frontend/assets/card-images/` is a retired path. `scripts/covers/store-card-images.js` clears it if
+  it is ever present; it is absent today.
+- `database/checks/` holds the dated link-check files. They are evidence a run reads, not data a page
+  serves, which is why they are beside the registry rather than in `frontend/data/`.
+
 ## What is deliberately not grouped
 
 - **`tests/` is flat on purpose.** 385 test files sit at its root rather than in folders by area.
