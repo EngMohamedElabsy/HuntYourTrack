@@ -1,0 +1,225 @@
+name: Data export (registry change -> frontend/data)
+
+# WHY THIS EXISTS
+#
+# Some corrections can only be made where both databases are up: the site's data files are
+# projections of MySQL and MongoDB, and `npm run data:export` refuses to write them without both.
+# A laptop that has neither cannot produce them, and hand-editing a projection is the fault this
+# repository keeps paying for - a file that says one thing while the database says another.
+#
+# This workflow is that route and nothing else. It brings up the same two services the data path
+# in ci.yml uses, applies a registry patch, rebuilds the projections with their own producer, runs
+# the gates that decide whether the result is allowed to exist, and only then commits. If any step
+# fails, nothing is committed and the run is red: a half-written catalogue that reached main would
+# be worse than no export at all.
+#
+# DISPATCH ONLY, ON PURPOSE. It is not on push and not on a schedule. stack-smoke.yml and ci.yml
+# gate other people's merges; this file cannot delay anyone's, because it only runs when someone
+# asks it to.
+#
+# WHAT IT WILL AND WILL NOT TOUCH
+#
+# The patch must be a unified diff and it must stay inside database/registry/ - the authored
+# documents the seed reads. A diff that reaches into backend/, frontend/ or scripts/ is refused
+# before anything is applied, so this cannot be used to push code past review.
+#
+# DRY RUN DEFAULTS TO TRUE
+#
+# The first dispatch of a new automation should not be the one that writes to main. With dry_run
+# true (the default) the workflow does everything except the commit and prints the diff it would
+# have committed. Dispatch again with dry_run false to land it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch:
+        description: 'Unified diff to apply, limited to database/registry/. Empty applies nothing.'
+        required: false
+        default: ''
+        type: string
+      commit_message:
+        description: 'Commit message for the rebuilt data (one line, no [skip ci] needed)'
+        required: false
+        default: 'Rebuild the data files from the registry, in the one place both databases run'
+        type: string
+      dry_run:
+        description: 'Run everything, commit nothing'
+        required: false
+        default: true
+        type: boolean
+
+# Two dispatches must not race for the same branch, and a queued second run is fine.
+concurrency:
+  group: data-export-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    name: 🗄️ Apply the registry change, rebuild, gate, commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          # The suite's own database name, not the demo's: the database suite refuses the demo's
+          # names outright (tests/support/disposable-database.js).
+          MYSQL_DATABASE: huntyourtrack_test
+          MYSQL_USER: hyt_app
+          MYSQL_PASSWORD: ci-app-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uci-root -pci-root-password"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd="mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      # The same names and values as the Data Path job in ci.yml, so a file this workflow writes is
+      # a file that job would also have written.
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: 3306
+      MYSQL_USER: hyt_app
+      MYSQL_PASSWORD: ci-app-password
+      MYSQL_DB: huntyourtrack_test
+      DATABASE_MODE: full
+      MONGO_URI: mongodb://127.0.0.1:27017
+      MONGO_DB: huntyourtrack_test_catalog
+      NODE_ENV: test
+      # Both the author and the committer: scripts/ci/commit-author-guard.js and
+      # tests/commit-identity.test.js read the pair, and a commit that names a different author
+      # than the account that pushed it is the thing those guards exist to refuse.
+      GIT_AUTHOR_NAME: EngMohamedElabsy
+      GIT_AUTHOR_EMAIL: 251619937+EngMohamedElabsy@users.noreply.github.com
+      GIT_COMMITTER_NAME: EngMohamedElabsy
+      GIT_COMMITTER_EMAIL: 251619937+EngMohamedElabsy@users.noreply.github.com
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # The commit and push steps need the token to carry write access, and the branch is main
+          # by construction: this workflow only ever runs from a dispatch on main.
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # The patch is applied before anything else so a diff that does not apply fails in seconds,
+      # with no database booted and nothing written.
+      - name: Apply the registry patch, or stop before anything runs
+        env:
+          PATCH_BODY: ${{ inputs.patch }}
+        run: |
+          set -eo pipefail
+          if [ -z "${PATCH_BODY//[[:space:]]/}" ]; then
+            echo "No patch given: rebuilding from the registry as it stands."
+            exit 0
+          fi
+          printf '%s\n' "$PATCH_BODY" > /tmp/registry.patch
+          # The paths a diff may name, read from the diff itself rather than trusted from its
+          # header prose: every target must start with database/registry/.
+          outside="$(grep -E '^\+\+\+ |^--- ' /tmp/registry.patch | sed -E 's#^(\+\+\+|---) [ab]/##' \
+            | grep -v '^/dev/null$' | sort -u | grep -vE '^database/registry/' || true)"
+          if [ -n "$outside" ]; then
+            echo "::error::This workflow only applies changes under database/registry/. The patch also names:"
+            printf '%s\n' "$outside"
+            exit 1
+          fi
+          if ! git apply --check /tmp/registry.patch; then
+            echo "::error::The patch does not apply to main as it stands. Nothing was changed. The conflicting hunk is above."
+            exit 1
+          fi
+          git apply /tmp/registry.patch
+          echo "Applied. Files the patch changed:"
+          git diff --name-only | sed 's/^/  /'
+
+      - name: Build the schema
+        run: npm run migrate
+
+      - name: Seed the database from the registry documents
+        run: npm run seed
+
+      # The producer, not a hand edit: this is the only thing that writes frontend/data.
+      - name: Rebuild the projections with their producer
+        run: npm run data:export
+
+      # THE GATES DECIDE, NOT THE EXPORT'S EXIT CODE.
+      #
+      # `data:export` returning 0 says it wrote files. It says nothing about whether those files
+      # agree with the database they came from, whether the floor still holds, or whether a
+      # declaration the other gates honour was left behind - so the commit below is gated on the
+      # checks, in the same order the pipeline runs them.
+      - name: The shipped data must be what the database produces
+        run: npm run data:check
+
+      - name: The floor still holds
+        run: npm run test:data-floor
+
+      - name: The data inputs are still the inputs
+        run: npm run test:data-inputs
+
+      - name: The generated artefacts are current
+        run: |
+          set -eo pipefail
+          node scripts/build/pages.js --check
+          node scripts/ci/style-guard.js
+
+      # A commit that carries a file nobody asked for is how a data run becomes a code change.
+      - name: Only the projections and the registry may differ
+        id: scope
+        run: |
+          set -eo pipefail
+          changed="$(git status --porcelain | awk '{print $2}' | sort -u)"
+          echo "$changed"
+          outside="$(printf '%s\n' "$changed" | grep -vE '^(frontend/data/|database/registry/)' || true)"
+          if [ -n "$outside" ]; then
+            echo "::error::The export changed files outside frontend/data and database/registry. Refusing to commit them:"
+            printf '%s\n' "$outside"
+            exit 1
+          fi
+          if [ -z "$changed" ]; then
+            echo "nothing=1" >> "$GITHUB_OUTPUT"
+            echo "The registry change rebuilds the files already on main: nothing to commit."
+          else
+            echo "nothing=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Show the diff this run would commit
+        run: git --no-pager diff --stat && git --no-pager diff | head -400
+
+      - name: Commit and push, or say why not
+        if: steps.scope.outputs.nothing == '0'
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          COMMIT_MESSAGE: ${{ inputs.commit_message }}
+        run: |
+          set -eo pipefail
+          git add -A frontend/data database/registry
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: everything above passed, and nothing was committed. Dispatch again with dry_run false to land it."
+            exit 0
+          fi
+          git commit -m "$COMMIT_MESSAGE" -m "Written by .github/workflows/data-export.yml, the one place both databases run: the registry change was applied, npm run data:export rebuilt frontend/data from it, and data:check, test:data-floor and test:data-inputs passed before this commit existed."
+          git push origin HEAD:main
+          echo "Pushed $(git rev-parse --short HEAD) to main."
