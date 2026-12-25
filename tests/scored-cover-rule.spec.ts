@@ -73,15 +73,23 @@ test.describe('a card cover', () => {
           // the fixture is a card that painted a picture: without a src there is nothing to refuse,
           // and the case must fail here rather than proceed on a null
           if (!src) return null;
-          return { id: card.getAttribute('data-id') || '', host: new URL(src).host, term };
+          return { id: card.getAttribute('data-id') || '', host: new URL(src).host, src, term };
         }, term);
         if (found) return found;
       }
       return null;
     })();
     expect(target, 'no card on the courses page painted a record picture - the catalogue offered none').not.toBeNull();
+    /* The record's own address is counted, not the host's traffic: other cards on the page load
+       pictures from the same host, so a host-wide count says "something was refused" while the card
+       this case is about may not have asked for anything yet. */
     let aborted = 0;
-    await page.route(`**://${target!.host}/**`, (route) => { aborted += 1; return route.abort(); });
+    let refusedThisCard = 0;
+    await page.route(`**://${target!.host}/**`, (route) => {
+      aborted += 1;
+      if (route.request().url() === target!.src) refusedThisCard += 1;
+      return route.abort();
+    });
     await page.goto('/pages/courses.html?q=' + encodeURIComponent(target!.term));
     const card = page.locator(`article.hyt-unified-card[data-id="${target!.id}"]`).first();
     await expect(card).toBeVisible({ timeout: 30000 });
@@ -93,7 +101,17 @@ test.describe('a card cover', () => {
        no request, so nothing to refuse, so no fallback to paint, and the case times out on a page
        that would have behaved had the card been on screen. Scrolling it in makes the request happen
        at any width, so the case keeps measuring the product on both. */
+    /* THE REQUEST FIRST, THE FALLBACK SECOND. The assertion below is about a picture that was
+       refused, so the case has to see the refusal happen before it can read what the card did about
+       it - and a card far down a phone's single column does not ask for a lazy picture until it is
+       near the viewport. Scrolling once was not enough: measured at phone width with eight repeats,
+       one run timed out on the fallback with the picture never requested at all, which is the
+       fixture failing, not the product. Each cycle scrolls again while nothing has been refused. */
     await card.scrollIntoViewIfNeeded();
+    await expect.poll(async () => {
+      if (refusedThisCard === 0) await card.scrollIntoViewIfNeeded().catch(() => { /* gone */ });
+      return refusedThisCard;
+    }, { timeout: 20000, message: "the card's own picture was never requested, so there was nothing to refuse" }).toBeGreaterThan(0);
     /* WAIT FOR THE FALLBACK, DO NOT TIME IT. Two seconds was a bet on how fast the aborted request
        comes back and the handler paints, and the bet loses when three files share the run: measured
        in the plan-name + side-spread + scored-cover combination at phone width, twice, the card had
