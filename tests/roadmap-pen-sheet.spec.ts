@@ -119,7 +119,13 @@ test(`[${LANE}] Draw it puts the chosen shape down at the chosen size and colour
   await sheet.getByRole('button', { name: 'Draw it' }).click();
   await expect(sheet).toBeHidden();
 
-  await page.locator('#hyt-graph').click({ position: { x: at.x, y: at.y } });
+  /* the canvas itself starts below the panels above it, so the shape is placed against the canvas
+     box and the page is scrolled to it - a frame that proves the shape landed has to have it in it */
+  /* an empty plan has no canvas element yet - the first shape is what turns the empty state back
+     into a board - so the press is aimed at the board's own box, at a point inside the window */
+  const board = (await page.locator('#hyt-graph').boundingBox())!;
+  const vp = page.viewportSize()!;
+  await page.mouse.click(board.x + 300, Math.min(board.y + 140, vp.height - 140));
   await expect(page.locator('#hyt-graph .hyt-shape')).toHaveCount(1, { timeout: 10000 });
 
   const drawn = await readShapes(page);
@@ -131,6 +137,12 @@ test(`[${LANE}] Draw it puts the chosen shape down at the chosen size and colour
   expect(drawn.last.w).toBe(240);
   expect(drawn.ink?.tag).toBe('polygon');
   expect(drawn.ink?.strokeWidth).toBe('4');
+  /* the frame that proves it: scrolled so the canvas and the shape that landed are both in shot */
+  await page.evaluate(() => {
+    const cv = document.querySelector('#hyt-graph .hyt-cv') as HTMLElement | null;
+    if (cv) window.scrollTo(0, cv.getBoundingClientRect().top + window.scrollY - 120);
+  });
+  await page.waitForTimeout(400);
   await page.screenshot({ path: shot('pen-drawn-1280.png'), fullPage: false });
 
   /* the plan's own answer after a load: the shape came back, in the colour it was drawn */
