@@ -108,6 +108,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* A change made while the gate is closed is held, not dropped: the person's box is written the
      moment the page has finished opening, without waiting for a next change that may never come. */
   var heldPush = false;
+  /* the timer that opens the gate if the read it waits on never answers: see apiPush */
+  var holdTimer = 0;
   /* A change that arrived while the gate was closed, so the seed marker must not adopt it and the
      write is owed the moment the gate opens. */
   var changedWhileOpening = false;
@@ -135,6 +137,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
   function openGate() {
     opening = false;
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
     /* The gate is a queue, not a flag. One flush was enough while the only thing held was a change
        already in the state, but a change can also arrive between the flush and the end of the
        opening, and a flag consumed once leaves that change held for ever: measured, a box added
@@ -822,7 +825,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        account was empty and the board was not. A student who reloaded in that window, or whose
        connection dropped, kept the empty one. The opening finishes with one write, and it carries
        what the page put on the canvas. */
-    if (opening) { heldPush = true; changedWhileOpening = true; return; }
+    if (opening) {
+      heldPush = true;
+      changedWhileOpening = true;
+      /* A HELD WRITE IS NOT HELD FOR EVER. The gate waits on the plan read, and a read that never
+         answers leaves it closed with the person's change inside it: measured under load, a track
+         chosen while the page was still opening was held, the boot's read never settled, nothing
+         opened the gate, and the project kept track "" while the page showed the track it had been
+         given. The wait is a wait, not a lock - after a few seconds the page writes what it has,
+         which is newer than the read it is waiting for. It is armed only for a plan that already has
+         a row on the account: there the state on screen IS that plan, so the write cannot be a blank
+         page landing on somebody's boxes, which is what the gate exists to prevent. */
+      if (!holdTimer && state.projectId) {
+        holdTimer = setTimeout(function () {
+          holdTimer = 0;
+          if (heldPush) openGate();
+        }, 3000);
+      }
+      return;
+    }
     if (isUntouchedSeed()) return;
     if (isDraftProject()) { setSaveState('local'); return; }
     ensurePlanName();
