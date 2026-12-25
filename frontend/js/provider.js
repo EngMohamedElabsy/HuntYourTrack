@@ -886,7 +886,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (oppsNote) oppsNote.hidden = !mine.length;
       if (!mine.length) {
         root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(provider.name) + ' carries no internships in the catalog. ' +
-          (Number(courseCount || 0) > 0 ? 'It publishes ' + Number(courseCount).toLocaleString() + ' courses, listed above.' : 'It carries neither courses nor internships yet; it is in the directory because its official website was verified.') + '</p>';
+          (Number(courseCount || 0) > 0 ? 'It publishes ' + Number(courseCount).toLocaleString() + ' courses, listed above.' : 'It carries neither courses nor internships yet; it is in the directory from the catalogue\u2019s own provider list.') + '</p>';
         return;
       }
       root.innerHTML = mine.slice(0, 60).map(function (o) {
