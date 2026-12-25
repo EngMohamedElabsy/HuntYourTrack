@@ -125,7 +125,13 @@ test('one deleted from the middle of the order leaves the rest in order', async 
      this case is about is the order the boxes keep, not which courses they are. */
   let added2 = 0;
   const own = async (label: string) => {
-    await page.locator('#hyt-add-type-own').click();
+    /* THE FORM IS OPENED ONLY WHEN IT IS CLOSED. The button toggles, so a press while the form is
+       already showing closes it: measured in the plan-name + side-spread + scored-cover combination,
+       the third box's form was open, the press closed it, and the case waited out twenty seconds for
+       a field it had just hidden. */
+    if (!(await page.locator('#hyt-own-label').isVisible().catch(() => false))) {
+      await page.locator('#hyt-add-type-own').click();
+    }
     await expect(page.locator('#hyt-own-label')).toBeVisible({ timeout: 20000 });
     const layer = page.locator('#hyt-own-layer');
     if (await layer.isVisible().catch(() => false) && await layer.locator('option').count() > 0) {
