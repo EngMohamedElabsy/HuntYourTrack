@@ -16,6 +16,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const { applyEnrichment, applyToRows, descriptionSourceFor, isEmpty } = require('../backend/lib/course-enrichment');
 const { excerptOf } = require('../backend/lib/course-text');
+const { placeholderReason } = require('../backend/lib/placeholder-descriptions');
 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
@@ -43,6 +44,17 @@ test('an entry with no value, or a field it does not carry, changes nothing', ()
   assert.strictEqual(empty.row.description, '');
   const missing = applyEnrichment(row, { id: 'c1' });
   assert.deepStrictEqual(missing.applied, []);
+});
+
+test("a description that is a provider's form is not a fact", () => {
+  const lorem = 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.';
+  const row = { id: 'c1', description: '', skills: [] };
+  const { row: out, applied } = applyEnrichment(row, { id: 'c1', fields: { description: { value: lorem, source: 'og:description', url: 'https://example.edu/c' } } });
+  assert.strictEqual(out.description, '', 'the placeholder does not fill a blanked row');
+  assert.deepStrictEqual(applied, []);
+  // a row that still holds it does not keep it either, because the shipped copies ask the same rule
+  const held = applyEnrichment({ id: 'c2', description: lorem }, { id: 'c2', fields: {} });
+  assert.strictEqual(held.row.description, lorem, 'the applier only decides what a fact does');
 });
 
 test('a skills array is copied, not shared with the document', () => {
@@ -126,6 +138,13 @@ test('the shipped catalogue is the projection of the registry copy', () => {
   const registryById = new Map(readJson('database/registry/courses-catalog.json').map((row) => [String(row.id), row]));
   for (const entry of doc.coursesWithFacts) {
     for (const [field, value] of Object.entries(entry.fields)) {
+      /* A fact the applier refuses reaches neither copy, so this asserts the other way round for it:
+         the page for course-madura-state-polytechnic-5cec0a states the Lorem Ipsum specimen, the
+         document records that honestly, and the row must hold none of it. */
+      if (field === 'description' && placeholderReason(value.value)) {
+        assert.notStrictEqual(registryById.get(String(entry.id))[field], value.value, `${entry.id}.${field} is a placeholder the applier refuses, so the registry copy must not hold it`);
+        continue;
+      }
       assert.deepStrictEqual(registryById.get(String(entry.id))[field], value.value, `${entry.id}.${field} is in the registry copy too`);
     }
   }

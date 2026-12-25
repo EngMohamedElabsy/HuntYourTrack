@@ -1,5 +1,6 @@
 'use strict';
 const { opportunityImages } = require('./opportunity-images');
+const { shippedDescription } = require('./description-minimum');
 /**
  * The shipped dataset's own record shape.
  *
@@ -135,7 +136,16 @@ function datasetCourse(row, skills = [], attributes = {}, providerFacts = null) 
     language: text(row.language),
     enrollmentUrl: text(row.enrollment_url),
     skills,
-    description: text(row.description),
+    /* THE SHIPPED DESCRIPTION GOES THROUGH THE RULE, NOT STRAIGHT FROM THE COLUMN. This is the row
+       the export writes frontend/data/courses-catalog.json from, and it read the column directly
+       while the builder in backend/lib/dataset-files.js asked shippedDescription - so the export
+       wrote "Lorem Ipsum is simply dummy text..." onto course-madura-state-polytechnic-5cec0a after
+       the writer had blanked that same placeholder in the registry copy, and the card printed the
+       text the rule exists to keep off it. Two builders with two ideas of the shipped body is the
+       three-copies fault in miniature: both ask backend/lib/description-minimum.js now, which asks
+       the placeholder rule the writer applies. Measured before the change: of 32,645 rows exactly
+       one - that one - has its text changed by this, and no stub changes. */
+    description: shippedDescription({ description: row.description, descriptionSource: row.description_source }),
     region: text(row.region),
     startDate: publishedText(row.start_date_text, row.start_date ? dateOnly(row.start_date) : ''),
     endDate: publishedText(row.end_date_text, row.end_date ? dateOnly(row.end_date) : ''),
