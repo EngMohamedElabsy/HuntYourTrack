@@ -160,3 +160,61 @@ the file each page actually reads.
 | `database/registry/courses-catalog.json` | `backend/lib/catalogue-copies.js` writes it, and a test fails if another file calls that writer | the one place in this list where authority is enforced by a check rather than by convention |
 | the copy comparison | it now compares descriptions as well as ids | ids alone could not see a copy whose text had drifted, which is how the shipped copy and the registry copy came to disagree without either count moving |
 | `frontend/data/descriptions/` | written by the export from the database, not by the harvest that writes the catalogue copies | two producers for one course's text, split by stage, and the reason a fix applied to a copy is not a fix applied to the shard |
+
+## Second pass: the 30 rows with no writer found
+
+The table above says "no writer found" for 30 files. This is the pass that settles them: for each, the
+only plausible producer was located and checked for a write, or the tree was shown to contain none.
+Read at `origin/main` on 25 December 2026. The first table's wording is unchanged.
+
+Four verdicts, and they mean different things:
+
+- **PRODUCED BY** - a script writes it, with the line that writes it.
+- **DECLARED ONLY** - a provenance table in `backend/lib/data-pipeline.js` names a writer, and no write
+  call was found. The declaration is not evidence; it is a claim to check.
+- **NOTHING WRITES IT** - the file is an input: a hand-maintained list, an authored fixture or a
+  reference document that scripts read. It will go stale silently, and nothing will notice.
+- **STILL UNKNOWN** - neither a write nor a reader was found. Either something outside the repository
+  produces it, or it is dead weight.
+
+| File | Verdict | Evidence |
+| --- | --- | --- |
+| `frontend/data/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` | `SHIPPED_ARCHIVE` at :48, written at :205 |
+| `database/registry/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` | `ARCHIVE` at :45, same writer |
+| `frontend/data/descriptions/` | PRODUCED BY `scripts/export/frontend-data.js` | the export writes it from the database, :747; declared the same in `data-pipeline.js` |
+| `database/registry/catalogue-generation.json` | PRODUCED BY `backend/lib/catalogue-copies.js` | `GENERATION_RECORD` :67, written :511-521 |
+| `database/registry/removed-rows-dropped.json` | PRODUCED BY `backend/lib/catalogue-copies.js` | `DROPPED_RECORD` :66, written :424-500 |
+| `database/registry/known-duplicate-courses.json` | PRODUCED BY `scripts/ci/course-merges.js` | `KNOWN` :57, `writeJson(KNOWN, ...)` :389 |
+| `database/registry/ingestion-run-report.json` | PRODUCED BY `scripts/ingestion/run-providers.js` | `REPORT_FILE` :40 |
+| `database/registry/ingestion-state/` | PRODUCED BY `scripts/ingestion/run-providers.js` | `STATE_DIR` :41 |
+| `frontend/data/provider-coverage.json` | DECLARED ONLY: `scripts/admin/build-provider-connectors.js` | declared in `data-pipeline.js`; the scan finds reads in `provider-shards.js` and the export, no write |
+| `frontend/data/sync-diff.json`, `database/registry/sync-diff.json` | DECLARED ONLY: "the sync comparison (backend/sync)" | declared in `data-pipeline.js` and `export-mirrors.js`; no write call found in `backend/sync/` |
+| `frontend/data/strip-marks.json` | AMBIGUOUS: `scripts/logos/apply-mark-verdicts.js` or the export | `STRIP_MARKS` :343 and a write at :367, while the export's own note says the export writes it; `data-pipeline.js` calls it authored content |
+| `frontend/data/provider-logo-order.json` | AMBIGUOUS: `scripts/logos/apply-mark-verdicts.js` or nobody | `data-pipeline.js` says no script writes it; the scan finds it in `apply-mark-verdicts.js` :372 |
+| `frontend/data/constellation.json` | NOTHING WRITES IT (authored) | declared authored in `data-pipeline.js`; read by the export and the self-test |
+| `frontend/data/earth-landmask.json` | NOTHING WRITES IT (authored) | declared authored; read by the export |
+| `frontend/data/world-countries-110m.json` | NOTHING WRITES IT (authored) | declared authored; read by `earth-pins.js` |
+| `frontend/data/jobs-demo.json` | NOTHING WRITES IT (fixture) | declared "no script in this repository writes it" |
+| `frontend/data/covers-manifest.json` | NOTHING WRITES IT | declared "no script in this repository writes it"; read by the export |
+| `frontend/data/provider-identity.json` | NOTHING WRITES IT | declared "no script writes it"; read by the export and the count check |
+| `database/registry/blanked-descriptions.json` | NOTHING WRITES IT (hand-maintained list) | read by the seed, the count check and the run report; no write anywhere |
+| `database/registry/enrichment-terms.json` | NOTHING WRITES IT (hand-maintained list) | read by three enrichment scripts as the terms of use |
+| `database/registry/image-cdns.json` | NOTHING WRITES IT (hand-maintained list) | read by `image-source.js` and `card-images.js` |
+| `database/registry/skill-list.json` | NOTHING WRITES IT (hand-maintained list) | read by the seed |
+| `database/registry/provider-course-order.json` | NOTHING WRITES IT (hand-maintained order) | read by the seed and `data-inputs.js` |
+| `database/registry/provider-link-corrections.json` | NOTHING WRITES IT (hand-maintained list) | read by `verify-provider-links.js` |
+| `database/registry/provider-merges.json` | STILL UNKNOWN | no write found; the data floor's note cites it as the record of merged providers |
+| `database/registry/merged-course-ids.json` | STILL UNKNOWN | `MAP` in `course-merges.js` :55 is read at :278 and written nowhere in that file |
+| `database/registry/provider-countries.json` | STILL UNKNOWN, and nothing reads it either | no reference in `scripts/`, `backend/` or `tools-roadmap/` |
+| `database/registry/unplaced-universities.json` | STILL UNKNOWN, and nothing reads it either | no reference anywhere in the tree |
+| `database/registry/free-platforms.json` | STILL UNKNOWN, and nothing reads it either | no reference anywhere in the tree |
+
+Three of those are worth acting on separately, and this document does not act on them: `provider-countries.json`,
+`unplaced-universities.json` and `free-platforms.json` are named by nothing, read by nothing and written
+by nothing. A shipped file in that state is either a fixture waiting for a reader or a file that should
+go, and only the owner can say which.
+
+The nine files under NOTHING WRITES IT are the other half of the same problem: they are read, so they
+matter, and no script can refresh them. A hand-maintained list that a check trusts is a list that goes
+stale without a failure, which is the shape the catalogue's removal list had before the corrections file
+was given a writer.
