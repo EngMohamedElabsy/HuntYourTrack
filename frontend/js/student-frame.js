@@ -1002,5 +1002,21 @@
   document.addEventListener('hyt:session-ready', function () { setTimeout(run, 400); });
   setTimeout(function () { if (!document.getElementById('sf-figures')) run(); }, 2500);
 
-  window.HYT_STUDENT_FRAME = { refresh: run, filterSaved: filterSaved, groupSaved: groupSaved };
+  /* Draw the figure row again from the reads as they stand now.
+   *
+   * The row is drawn once, at first paint, and buildFigures refuses a second draw of the same row -
+   * so a course saved after the page loaded left the Saved figure reading the number it had before
+   * the save, with the panel under it listing three. One screen, two answers, the wrong one on top.
+   * The page's own sync (student.html) calls this when its reads settle, which is the moment the
+   * panel is redrawn: one trigger, one order, and the figure cannot disagree with the panel it sits
+   * above. */
+  function refreshFigures() {
+    var existing = document.getElementById('sf-figures');
+    if (existing) existing.dataset.sfFilled = '0';
+    return readState().then(function (state) {
+      try { buildFigures(state); } catch (e) { /* the number keeps what it had */ }
+    });
+  }
+
+  window.HYT_STUDENT_FRAME = { refresh: run, refreshFigures: refreshFigures, filterSaved: filterSaved, groupSaved: groupSaved };
 })(window, document);

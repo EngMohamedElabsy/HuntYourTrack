@@ -1692,6 +1692,13 @@
              drawn again once those rows exist */
           renderRecommended();
           try { renderKpiShapes(); } catch (e) {}
+          /* The figure row above the panels is drawn once by js/student-frame.js and refused a second
+             draw, so a save made after this page loaded left the Saved figure at the number it had
+             before it while the panel below listed the rows - one screen, two answers. The frame
+             takes the same signal the panel does: its own reads, asked again here, once per sync. */
+          try {
+            if (window.HYT_STUDENT_FRAME && window.HYT_STUDENT_FRAME.refreshFigures) window.HYT_STUDENT_FRAME.refreshFigures();
+          } catch (e) {}
           /* And so are the charts. They read the same two lists, and they were drawn once, at
              first paint, from whatever had landed by then - so the board held a different number
              of cards depending on how fast the server answered, and the page's height moved with
@@ -2204,18 +2211,28 @@
         (function emptyState() {
           const note = document.getElementById('hyt-student-empty');
           if (!note) return;
-          const nums = ['kpi-saved-count', 'kpi-applied-count']
-            .map((id) => document.getElementById(id))
-            .map((el) => (el ? parseInt(el.textContent.replace(/[^0-9]/g, ''), 10) || 0 : 0));
-          const ats = document.getElementById('kpi-ats-score');
-          const atsEmpty = !ats || /^(\s*(?:0|—|-)\s*)?$/.test(ats.textContent);
-          /* A pending or failed read is not an empty account: four zeros with a "could not be
-             read" line under them would be one more claim nobody made. */
+          /* The two figures this read (#kpi-saved-count, #kpi-applied-count) belonged to the band that
+             was retired, so both lookups answered null, both numbers became 0, and the sentence was
+             shown to every student - including one with three saves listed in the panel below it, on
+             the same screen. It reads the rows the page actually holds, with the same rule the saved
+             figure uses: a read that has not answered is not an empty account. */
+          const catalog = window.HYT_CATALOG || null;
+          const fav = catalog && catalog.getFavorites ? catalog.getFavorites() : null;
+          const browserSaved = (fav && Array.isArray(fav.courses) ? fav.courses.length : 0)
+            + (fav && Array.isArray(fav.opportunities) ? fav.opportunities.length : 0);
+          const savedRows = serverLists.saves
+            ? serverLists.saves.length
+            : (sessionPending ? null : browserSaved);
+          const appRows = serverLists.applications
+            ? serverLists.applications.length
+            : (sessionPending ? null : 0);
+          const cvFigure = document.querySelector('.sf-figure-link[href="#cv"] .hyt-kpi-value');
+          const cvText = cvFigure ? String(cvFigure.textContent || '').trim() : '';
+          const cvEmpty = !cvText || cvText === '\u2014' || cvText === '-';
           /* In server mode the account is empty only once its rows have been read: 'idle' is a
              page that has not asked yet, and calling that empty is the same zero in words. In demo
              mode the browser holds the rows, so there is nothing to wait for. */
-          const unread = sessionPending && ['saves', 'applications'].some((k) => serverLists.state[k] !== 'ready');
-          const empty = !unread && nums.every((n) => n === 0) && atsEmpty;
+          const empty = savedRows === 0 && appRows === 0 && cvEmpty;
           /* The band this used to hide is gone, and the row that replaced it (#sf-figures) is the
              frame's: it draws a dash for every figure until the read that owns it answers, which is
              the state this note used to stand in for. Hiding it here made the four figures vanish
