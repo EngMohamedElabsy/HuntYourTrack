@@ -346,6 +346,11 @@
     }
     .hyt-posttab[aria-selected="true"] .hyt-posttab-count { background: var(--color-primary); color: var(--neutral-0); }
     .hyt-posttab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    /* A tab whose press cannot change the panel. The renderer opens the first tab that still has
+       rows, so a zero tab beside a tab that has rows is a press that goes nowhere: it stays where it
+       is, dimmed, instead of looking like a control that will act. */
+    .hyt-posttab[aria-disabled="true"] { opacity: .45; cursor: default; }
+    .hyt-posttab[aria-disabled="true"]:hover { color: var(--color-muted-foreground); }
     /* On the Providers tab the status filter and the postings export do not apply, so they are not
        on the screen: a control that does nothing is worse than no control. */
     .hyt-list-toolbar.is-provider .hyt-menu-trigger,
@@ -2632,12 +2637,17 @@
              opened, so before then it shows no badge at all rather than a placeholder: dots beside a
              label read as a count that failed, and a tab that says what it holds and promises a
              number is honest about both. */
-          const tabBtn = (b, count) => '<button type="button" role="tab" class="hyt-posttab" data-tab="' + b.kind + '"'
+          const tabBtn = (b, count, dim) => '<button type="button" role="tab" class="hyt-posttab" data-tab="' + b.kind + '"'
             + ' aria-selected="' + (b.kind === active.kind) + '" aria-controls="emp-postings-panel"'
+            + (dim ? ' aria-disabled="true"' : '')
             + (b.kind === PROVIDER_TAB.kind ? ' title="The providers behind the catalogue, with how many courses each carries. Its count is read when the tab opens."' : '') + '>'
             + '<span class="hyt-posttab-label">' + b.label + '</span>'
             + (count == null ? '' : '<span class="hyt-posttab-count">' + Number(count).toLocaleString('en-US') + '</span>') + '</button>';
-          tabsEl.innerHTML = buckets.map((b) => tabBtn(b, b.rows.length)).join('')
+          /* A tab cannot act when the fallback above would bounce the press: it holds nothing and
+             another kind does. The deadline and provider tabs open whatever they hold - a zero there
+             is a real empty panel - so they are never dimmed. */
+          const cannotAct = (b) => b.rows.length === 0 && buckets.some((o) => o.rows.length > 0) && !isSideTab(b.kind);
+          tabsEl.innerHTML = buckets.map((b) => tabBtn(b, b.rows.length, cannotAct(b))).join('')
             + tabBtn(deadlineTab, deadlineTab.count) + tabBtn(providerTab, providerTab.count);
         }
 
@@ -3883,7 +3893,7 @@
         const postTabs = document.getElementById('emp-postings-tabs');
         if (postTabs) postTabs.addEventListener('click', (e) => {
           const tab = e.target.closest('[data-tab]');
-          if (!tab) return;
+          if (!tab || tab.getAttribute('aria-disabled') === 'true') return;
           postingTab = tab.getAttribute('data-tab');
           renderPostings();
         });
