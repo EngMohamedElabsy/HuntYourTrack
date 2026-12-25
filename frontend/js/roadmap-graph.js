@@ -831,6 +831,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        from the course it finds - see backend/lib/roadmap-skills.js. A step he has not named is not
        in the map, and the server awards nothing for it. */
     var plan = Object.assign({}, state, { stepCourses: stepCoursesOf() });
+    /* Which plan this write is for. A PUT sent for the plan being left can answer after the person
+       has opened another one, and adopting that answer put the page back on the old plan. */
+    var sentProject = String(state.projectId || '');
     var body = JSON.stringify({ track: state.track || '', roadmap: plan, projectId: state.projectId || undefined });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
@@ -849,7 +852,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return;
       }
       return res.json().then(function (answer) {
-        adoptProjectAnswer(answer);
+        /* AN ANSWER IS THE PAGE'S OWN NEWS ONLY WHILE THE PAGE IS STILL ON THAT PLAN. A write sent
+           for the plan being left can land after the person opened another one; adopting it set the
+           page back to the old project - measured on roadmap-project-files' "the press decides which
+           roadmap opens": the press opened the second roadmap and the id stayed on the first. */
+        if (!sentProject || String(state.projectId || '') === sentProject) adoptProjectAnswer(answer);
         planSource = 'account';
         setSaveState('server');
         /* The figures above the canvas say where the plan is kept, and they are drawn from
