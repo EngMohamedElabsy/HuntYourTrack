@@ -142,6 +142,13 @@ jobs:
         with:
           node-version: 22
 
+      # mark-ink.js --check measures the ink of every drawn mark, and sharp is what measures it. This
+      # job never installed dependencies, so sharp was absent and the check could not measure 264
+      # marks - and it says so rather than passing them: an unmeasured mark is not a measured one. The
+      # bound stays at 0; the job installs the tool it measures with.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
       - name: New commits have an approved author
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
