@@ -710,7 +710,7 @@
                         <button type="button" class="btn btn-secondary btn-sm" onclick="renderAdminConnectors()">Refresh</button>
                     </span>
                 </div>
-                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">Read live from the connector registry, not the copy shipped with the site. A provider reached two ways has two rows, so this list can hold more rows than the directory. A row holds the <em>name</em> of a secret, never the key, because no credential is stored anywhere on the platform.</p>
+                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">Read live from the connector registry, not the copy shipped with the site. A provider reached two ways has two rows, so this list can hold more rows than the directory. A row holds the <em>name</em> of a secret, never the key: the registry stores the name of a credential and never its value.</p>
                 <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
                 <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
                 <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
@@ -1485,7 +1485,7 @@
             <p id="admin-approvals-source" class="text-muted" style="margin:-.5rem 0 1rem;font-size:.8rem;"></p>
             <div class="panel-card" style="margin-bottom:1rem;">
                 <h3 style="margin:0 0 .35rem;font-size:1.02rem;">Queue</h3>
-                <p class="text-muted" style="margin:0 0 .85rem;font-size:.84rem;">Approved once covers this posting until it is edited; approved permanently covers it until it is revoked.</p>
+                <p class="text-muted" style="margin:0 0 .85rem;font-size:.84rem;">Either approval covers this posting until it is edited, and an edit sends it back for review; approved permanently also stands until it is revoked.</p>
                 <div id="admin-approvals-queue" style="display:flex;flex-direction:column;gap:.85rem;"></div>
             </div>
             <div class="panel-card">
@@ -1641,7 +1641,7 @@
                  "how do I change my password" across the three roles. -->
             <div class="panel-card" style="margin-top:1rem;">
                 <h3 style="margin:0 0 .35rem;font-size:1.02rem;">Change your password</h3>
-                <p class="text-muted" style="margin:0 0 .8rem;font-size:.85rem;">The password you sign in with. Changing it ends nothing: this session stays signed in.</p>
+                <p class="text-muted" style="margin:0 0 .8rem;font-size:.85rem;">The password you sign in with. Changing it ends every other session on this account; this one stays signed in.</p>
                 <form id="admin-password-form" onsubmit="handleAdminPasswordChange(event)">
                     <div class="form-group">
                         <label for="admin-current-password">Current password</label>
