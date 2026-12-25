@@ -10,7 +10,7 @@ source stopped answering. If a number here disagrees with the site, the site is 
 
 | Group | Rows now | Rows last report | Change |
 | --- | --- | --- | --- |
-| Courses | 34589 | 10121 | +24468 |
+| Courses | 32645 | 10121 | +22524 |
 | Internships and training | 301 | 318 | -17 |
 | Jobs | 2264 | 2480 | -216 |
 | Arabic localizations | 1757 | 1757 | +0 |
@@ -25,23 +25,23 @@ Zero and an empty list count as empty. The course catalogue carries a 300 charac
 of each description and the full text sits in `frontend/data/descriptions/`; empty here means
 the record has neither.
 
-### Courses (34589 rows)
+### Courses (32645 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 34589 | 0 | 0% |
-| provider | 34589 | 0 | 0% |
-| platform | 32885 | 1704 | 4.9% |
-| description | 31732 | 2857 | 8.3% |
-| thumbnail | 32678 | 1911 | 5.5% |
-| language | 33217 | 1372 | 4% |
-| region | 32354 | 2235 | 6.5% |
-| skills | 16058 | 18531 | 53.6% |
-| rating | 1037 | 33552 | 97% |
-| level | 4059 | 30530 | 88.3% |
-| duration | 15419 | 19170 | 55.4% |
-| certificate | 85 | 34504 | 99.8% |
-| isFree | 3379 | 31210 | 90.2% |
+| title | 32645 | 0 | 0% |
+| provider | 32645 | 0 | 0% |
+| platform | 30941 | 1704 | 5.2% |
+| description | 30678 | 1967 | 6% |
+| thumbnail | 30735 | 1910 | 5.9% |
+| language | 31275 | 1370 | 4.2% |
+| region | 31227 | 1418 | 4.3% |
+| skills | 15630 | 17015 | 52.1% |
+| rating | 715 | 31930 | 97.8% |
+| level | 3786 | 28859 | 88.4% |
+| duration | 14270 | 18375 | 56.3% |
+| certificate | 85 | 32560 | 99.7% |
+| isFree | 3378 | 29267 | 89.7% |
 
 ### Internships and training (301 rows)
 
@@ -114,12 +114,12 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 
 | Group | Repeated ids | Extra rows from ids | Repeated URLs | Repeated titles | Extra rows from titles |
 | --- | --- | --- | --- | --- | --- |
-| Courses | 0 | 0 | 2035 | 2466 | 2859 |
+| Courses | 0 | 0 | 92 | 560 | 915 |
 | Internships and training | 0 | 0 | 0 | 8 | 8 |
 | Jobs | 0 | 0 | 0 | 172 | 425 |
 | Arabic localizations | 0 | 0 | 0 | 13 | 13 |
 
-- Courses: `google cloud x53`, `ai x46`, `google workspace x20`, `goldman sachs 10 000 women x10`, `google cloud ai x9`
+- Courses: `google cloud x52`, `ai x45`, `google workspace x20`, `goldman sachs 10 000 women x10`, `google cloud ai x9`
 - Internships and training: `data analyst intern x2`, `social media intern x2`, `insurance graduate program x2`, `2027 whs intern x2`, `2027 financial analyst intern x2`
 - Jobs: `ai ml data contributor x76`, `adas data collection driver x19`, `adas test driver x16`, `aircraft painter x15`, `ai deployment strategist x9`
 - Arabic localizations: `كورس أساليب وفنون القيادة الناجحة x2`, `كورس اكتشف قدراتك وإمكانياتك المرحلة 1 x2`, `كورس كيفية التحضير لمقابلات العمل المرحلة 4 x2`, `كورس كيف تصل إلى فرص العمل المرحلة 3 x2`, `كورس بناء علامتك الشخصية المرحلة 2 x2`
@@ -179,11 +179,11 @@ its status: 865 distinct URLs, 751 alive, 6 gone,
 
 |  | Check | Detail |
 | --- | --- | --- |
-| PASS | Printed counts match the data files | 34589 catalogue + 457 hand-added = 35046 courses drawn, and courses-catalog.json holds the 34589 catalogue rows; internships 301 and jobs 2264 match their files |
+| PASS | Printed counts match the data files | 32645 catalogue + 457 hand-added = 33102 courses drawn, and courses-catalog.json holds the 32645 catalogue rows; internships 301 and jobs 2264 match their files |
 | PASS | Every source that was called returned something we could keep | 6 sources answered, 57 job boards answered |
 | WARN | Hand-written source links still resolve | 6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder’s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410 |
-| PASS | Coursera rows carry language and duration | 28683 Coursera rows, 5 with no language, 13470 with no duration |
-| WARN | Every track is one the current code can produce | 344 rows carry 3 track(s) no current code path returns: mobile-development x20, design x306, agriculture x18 |
+| PASS | Coursera rows carry language and duration | 26740 Coursera rows, 4 with no language, 12676 with no duration |
+| WARN | Every track is one the current code can produce | 227 rows carry 3 track(s) no current code path returns: mobile-development x13, design x201, agriculture x13 |
 | WARN | The platform field names a platform | 1 rows carry a provider name in the platform field |
 | PASS | Jobs carry the fields the card shows | 2266 harvested rows: 330 with no skills, 1708 with no salary, 0 with no description |
 | PASS | No record appears twice under two identities | internships: 0 repeated ids (0 extra rows), 8 repeated titles; jobs: 0 repeated URLs, 172 repeated titles |
