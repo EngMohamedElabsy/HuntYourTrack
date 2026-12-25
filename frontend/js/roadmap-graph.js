@@ -6566,20 +6566,48 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     caption.textContent = courses + ' in ' + boxes;
   }
 
+  /* The person's own saves, as a drag source on the rail. The rail offered only the ladder's steps,
+     so a course someone had already saved could not be brought onto the plan from this page at all:
+     the saves lived on another page and the map's "Refresh from my saves" only redrew the map. */
+  function savedCourseIds() {
+    try {
+      var favs = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getFavorites === 'function')
+        ? (window.HYT_CATALOG.getFavorites() || {}) : {};
+      return (favs.courses || []).map(String).filter(function (id) { return !!byId(id); });
+    } catch (e) { return []; }
+  }
+
+  function savedRailHtml() {
+    var ids = savedCourseIds();
+    if (!ids.length) return '';
+    return '<div class="hyt-rail-saves" aria-label="Your saved courses">' +
+      '<p class="hyt-rail-saves-title">Your saves</p>' +
+      ids.slice(0, 40).map(function (id) {
+        var c = byId(id) || {};
+        return '<button type="button" class="hyt-rail-saved" draggable="true" data-saved-course="' + esc(id) + '"' +
+          ' title="Drag onto the canvas, or click to add this box">' + esc(String(c.title || id)) +
+          (c.provider ? '<span>\u00b7 ' + esc(String(c.provider)) + '</span>' : '') + '</button>';
+      }).join('') +
+      (ids.length > 40 ? '<p class="hyt-rail-more">' + (ids.length - 40) + ' more saved</p>' : '') +
+      '</div>';
+  }
+
   function renderRail() {
     var host = document.getElementById('hyt-rail-list');
     var panel = document.getElementById('hyt-rail-courses');
     if (!host) return;
+    var savesHtml = savedRailHtml();
     var L = ladderForTrack(state.track);
     if (!L) {
-      host.innerHTML = '<p class="hyt-rail-hint">No ready-made blocks for this track yet. Search a course above to add boxes.</p>';
+      host.innerHTML = savesHtml + '<p class="hyt-rail-hint">No ready-made blocks for this track yet. Search a course above to add boxes.</p>';
       if (panel) { panel.hidden = true; panel.innerHTML = ''; }
+      wireSavedRail(host);
       return;
     }
     /* one card per node, not per layer: the rail is how a box gets onto the canvas, and a layer
        that holds three steps offers three boxes here too */
     var boxes = stepBoxes(L);
-    host.innerHTML = boxes.map(function (b) {
+    host.innerHTML = savesHtml + boxes.map(function (b) {
       var layer = null;
       L.layers.forEach(function (l) { if (Number(l.n) === b.layer) layer = l; });
       var hits = b.node ? nodeCourses(L.id, layer, b.node) : layerMatches(L.id, layer);
@@ -6629,6 +6657,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         renderRail();
       });
     });
+    wireSavedRail(host);
     Array.prototype.forEach.call(host.querySelectorAll('[data-course]'), function (b) {
       b.addEventListener('click', function () { add(b.getAttribute('data-course')); });
       b.addEventListener('dragstart', function (e) {
@@ -6991,6 +7020,41 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  /* A saved course behaves like a ladder course on the way out - the same text/hyt-course payload,
+     so the canvas's one drop handler takes it - and it carries the same click as its keyboard road. */
+  function wireSavedRail(host) {
+    Array.prototype.forEach.call(host.querySelectorAll('[data-saved-course]'), function (b) {
+      if (b.getAttribute('data-hyt-wired')) return;
+      b.setAttribute('data-hyt-wired', '1');
+      b.addEventListener('click', function () { add(b.getAttribute('data-saved-course')); });
+      b.addEventListener('dragstart', function (e) {
+        try { e.dataTransfer.setData('text/hyt-course', b.getAttribute('data-saved-course')); } catch (err) { /* drag still starts */ }
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+    });
+  }
+
+  /* Where a dropped box lands. The canvas honours the point it was dropped on; the ordered views
+     lay the board out themselves. Either way the arrangement organises what arrived: a box dropped
+     on top of another is moved clear instead of hiding it, which is what a drop used to do when two
+     saved courses were dragged to the same spot. */
+  function settleDrop(id) {
+    if (state.layout !== 'canvas') { tidyLayout(); return; }
+    var p = state.pos[id];
+    if (!p) return;
+    var w = measure(id).w, h = measure(id).h;
+    var clash = items().some(function (c) {
+      if (c.id === id) return false;
+      var q = state.pos[c.id];
+      if (!q) return false;
+      return Math.abs(q.x - p.x) < w && Math.abs(q.y - p.y) < h;
+    });
+    if (!clash) return;
+    state.pos[id] = freeSpot();
+    save(); render();
+    announce('Dropped it clear of the box that was there.');
+  }
+
   function wireDrop() {
     var host = document.getElementById('hyt-graph');
     if (!host) return;
@@ -7010,8 +7074,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var p = worldPoint(e.clientX, e.clientY);
         at = { x: Math.max(0, p.x - NODE_W / 2), y: Math.max(0, p.y - 60) };
       }
+      var wasOn = state.ids.indexOf(id) >= 0;
       if (id.indexOf('step:') === 0) addStep(id, at); else add(id, at);
       if (at && keepNodeInView(id)) save();
+      if (!wasOn && state.ids.indexOf(id) >= 0) settleDrop(id);
     });
   }
 
