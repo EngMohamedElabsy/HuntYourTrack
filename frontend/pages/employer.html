@@ -3121,8 +3121,12 @@
           /* One of a thing is not "1 applications": the singular comes from `one` and only an
              exact 1 uses it. */
           const label = (String(it.value) === '1' && it.one) ? it.one : it.label;
-          const tag = it.goto ? 'button' : 'div';
-          const attrs = it.goto ? ' type="button" data-goto="' + escHtml(it.goto) + '"' : '';
+          /* A figure is a door only when it names something the page can narrow to. `filter` carries
+             the status select's own value, so the card and the select cannot mean two things by one
+             word; a figure whose state the select has no option for stays a plain number. */
+          const tag = (it.goto || it.filter) ? 'button' : 'div';
+          const attrs = it.goto ? ' type="button" data-goto="' + escHtml(it.goto) + '"'
+            : (it.filter ? ' type="button" data-applicant-filter="' + escHtml(it.filter) + '"' : '');
           return '<' + tag + ' class="hyt-figcard"' + attrs + '>'
             + '<span class="hyt-figcard-top">'
             + '<span class="hyt-figcard-icon" aria-hidden="true">' + (EMP_FIG_ICONS[it.icon] || EMP_FIG_ICONS.dot) + '</span>'
@@ -3140,6 +3144,32 @@
         if (!card) return;
         const el = document.getElementById(card.getAttribute('data-goto'));
         if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      /* A figure that names a state narrows the table to that state. The press goes through the
+         select's own change event rather than calling the renderer behind its back, so the select
+         shows the state the card set: a card that names one state and hands back the table as it
+         was is worse than a plain number. "All" is the whole queue, which is what the total counts,
+         and the posting filter goes back to all with it - a total narrowed to one posting is not the
+         number on the card. */
+      document.addEventListener('click', (e) => {
+        const card = e.target.closest && e.target.closest('.hyt-figcard[data-applicant-filter]');
+        if (!card) return;
+        const want = card.getAttribute('data-applicant-filter');
+        if (want === 'all') {
+          applicantState.postingFilter = 'all';
+          applicantState.postingFilterTitle = '';
+          const posting = document.getElementById('applicant-filter-posting');
+          if (posting) {
+            posting.value = 'all';
+            posting.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+        const status = document.getElementById('applicant-filter-status');
+        if (status) {
+          status.value = want;
+          status.dispatchEvent(new Event('change', { bubbles: true }));
+        }
       });
 
       /* What is left on a deadline, and what has already passed. A deadline is a day, so it holds
@@ -3236,11 +3266,15 @@
            strip's cells add up to less than the number they sit under. The same rule the postings
            strip follows. */
         const withdrawn = rows.filter((r) => String(r.status || '') === 'withdrawn').length;
+        /* Two of these four name a state the status select carries, so they set it. "Decided" spans
+           Shortlisted, Accepted and Rejected and "Withdrawn" has no option in that select at all, so
+           those two are readings, not doors: a card that names a state the page cannot narrow to is
+           a plain number, not a button that hands back the same table. */
         fill('emp-strip-applicants', [
-          { value: rows.length, label: 'Applications to your postings', one: 'Application to your postings', icon: 'inbox', goto: 'emp-applicants-table' },
-          { value: waiting, label: 'Waiting on you', icon: 'awaiting', goto: 'emp-applicants-table' },
-          { value: decided, label: 'Decided', icon: 'decided', goto: 'emp-applicants-table' },
-          { value: withdrawn, label: 'Withdrawn', icon: 'withdrawn', goto: 'emp-applicants-table' }
+          { value: rows.length, label: 'Applications to your postings', one: 'Application to your postings', icon: 'inbox', filter: 'all' },
+          { value: waiting, label: 'Waiting on you', icon: 'awaiting', filter: 'Pending' },
+          { value: decided, label: 'Decided', icon: 'decided' },
+          { value: withdrawn, label: 'Withdrawn', icon: 'withdrawn' }
         ]);
 
         /* Decisions are counted from the record the history is drawn from, not from the nodes
