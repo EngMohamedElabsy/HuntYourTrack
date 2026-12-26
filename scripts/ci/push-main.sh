@@ -19,6 +19,13 @@
 #      not on main yet, so nothing public is rewritten;
 #   4. push.
 #
+# ONE PUSH AT A TIME, AND WAIT FOR ITS RUN TO START, NOT MERELY TO EXIST. GitHub keeps one pending
+# run per concurrency group: cancel-in-progress false stops a newer run cancelling a RUNNING job, but
+# a newer PENDING run still replaces an older PENDING one. On 26 December three pushes inside two
+# minutes cancelled the queued CI runs for b2167d0e7e and d55bea95e8 - both heads got a deploy
+# verdict and will never get a CI verdict. So after this script returns: wait until the run for the
+# new head shows a job in progress, and only then consider the next push.
+#
 # Usage: sh scripts/ci/push-main.sh [remote] [branch]
 #   GIT_ASKPASS must be set by the caller where the remote needs credentials.
 set -e
