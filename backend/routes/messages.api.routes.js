@@ -81,6 +81,45 @@ async function syncThreadDoc(threadId) {
   );
 }
 
+/* The platform conversation a person already had before the pair key existed.
+ *
+ * 033 gave a conversation between two accounts a key, and 034 backfilled one for a conversation with
+ * the platform - but only the rows that were there when it ran, and only if nothing else had already
+ * claimed the key. A row written before either, or left unkeyed by a merge that was never done, is
+ * the same conversation as the keyed one: same person, no second participant, no key. Two rows for
+ * one conversation is exactly what the page draws twice, which is why the route below does not just
+ * create a third.
+ */
+async function legacyPlatformThread(userId, exceptId) {
+  return one(
+    `SELECT * FROM message_threads
+      WHERE participant_a = ? AND participant_b IS NULL AND pair_key IS NULL
+        AND id <> COALESCE(?, '')
+      ORDER BY created_at ASC LIMIT 1`,
+    [userId, exceptId || null]
+  );
+}
+
+/* One conversation, not two: the legacy row's messages move into the keyed thread and the legacy row
+ * goes, in one transaction. A merge moves messages; a delete would lose them, so nothing here deletes
+ * a message. The count and the last-message time are recomputed from the rows that are left rather
+ * than added up, because a legacy row's own counter may already disagree with its messages. */
+async function foldLegacyInto(legacyId, keepId) {
+  return transaction(async (conn) => {
+    const [moved] = await conn.execute('UPDATE messages SET thread_id = ? WHERE thread_id = ?', [keepId, legacyId]);
+    const [[agg]] = await conn.execute(
+      'SELECT COUNT(*) AS n, MAX(created_at) AS last FROM messages WHERE thread_id = ?',
+      [keepId]
+    );
+    await conn.execute(
+      'UPDATE message_threads SET message_count = ?, last_message_at = COALESCE(?, last_message_at) WHERE id = ?',
+      [Number((agg && agg.n) || 0), (agg && agg.last) || null, keepId]
+    );
+    await conn.execute('DELETE FROM message_threads WHERE id = ?', [legacyId]);
+    return Number((moved && moved.affectedRows) || 0);
+  });
+}
+
 /* Writing a message into a thread, in one transaction.
  *
  * These were three statements with no transaction: INSERT the message, UPDATE the thread's counter
@@ -191,7 +230,28 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
      provider_admin with one rule. */
   const pairKey = otherId ? pairKeyOf(req.user.id, otherId) : `platform:${req.user.id}`;
 
-  const existing = pairKey ? await one('SELECT * FROM message_threads WHERE pair_key = ?', [pairKey]) : null;
+  let existing = pairKey ? await one('SELECT * FROM message_threads WHERE pair_key = ?', [pairKey]) : null;
+  /* ONE CONVERSATION PER PERSON WITH THE PLATFORM, including the ones that predate the key.
+     Found by its key and an older unkeyed row also on the page: the keyed thread absorbs the older
+     one now, rather than leaving two conversations with one title until the person happens to write
+     again. Found nothing: the person's own unkeyed row is adopted - given the key it should have had -
+     instead of a second conversation being created beside it. */
+  if (!otherId) {
+    if (existing) {
+      const legacy = await legacyPlatformThread(req.user.id, existing.id);
+      if (legacy) {
+        const moved = await foldLegacyInto(legacy.id, existing.id);
+        await mongo.logEvent('thread.fold', { actorId: req.user.id, threadId: existing.id, folded: legacy.id, moved, pairKey });
+      }
+    } else {
+      const legacy = await legacyPlatformThread(req.user.id, null);
+      if (legacy) {
+        await queryAll('UPDATE message_threads SET pair_key = ? WHERE id = ?', [pairKey, legacy.id]);
+        await mongo.logEvent('thread.adopt', { actorId: req.user.id, threadId: legacy.id, pairKey });
+        existing = await one('SELECT * FROM message_threads WHERE id = ?', [legacy.id]);
+      }
+    }
+  }
   if (existing) {
     if (text) await appendToThread(existing.id, req.user, text);
     await syncThreadDoc(existing.id);
