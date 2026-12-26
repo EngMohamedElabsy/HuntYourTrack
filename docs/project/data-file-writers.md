@@ -146,7 +146,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `manual-link-health.json` | `scripts/ci/manual-link-health.js` (candidate: write-call scan) |  |
 | `merged-course-ids.json` | no writer found | no script writes it; not established whether hand-authored |
 | `opportunities.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
-| `page-reads/` | **MORE THAN ONE**: `scripts/enrichment/read-course-pages.js`, `scripts/ingestion/read-pages.js`, `scripts/ingestion/read-postings.js` |  |
+| `page-reads/` | **MORE THAN ONE**: `scripts/enrichment/read-course-pages.js`, `scripts/ingestion/read-postings.js` |  |
 | `posting-images.json` | `scripts/ingestion/harvest-posting-images.js` (candidate: write-call scan) |  |
 | `provider-countries.json` | no writer found | no script writes it; not established whether hand-authored |
 | `provider-course-order.json` | no writer found | no script writes it; not established whether hand-authored |

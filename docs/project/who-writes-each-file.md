@@ -85,7 +85,7 @@ The inventory asked for on 24 December: every file in `frontend/data` and `datab
 | `database/registry/manual-link-health.json` | `scripts/ci/manual-link-health.js` (332, 412, 413) | one writer |
 | `database/registry/merged-course-ids.json` | - | no direct writer found by this scan - the name also appears in 2 files that write something; candidates to check: `scripts/ci/course-merges.js`, `scripts/ci/verify-client-map.js` |
 | `database/registry/opportunities.json` | `scripts/ingestion/reverse-api-ingestion.js` (1571, 1572, 1573) | one writer |
-| `database/registry/page-reads/` | `scripts/enrichment/read-course-pages.js` (56, 57)<br>`scripts/enrichment/apply-provider-skills.js` (110)<br>`scripts/ingestion/read-pages.js` (60)<br>`scripts/ingestion/read-postings.js` (149) | **ambiguous - 4 scripts write it** |
+| `database/registry/page-reads/` | `scripts/enrichment/read-course-pages.js` (56, 57)<br>`scripts/enrichment/apply-provider-skills.js` (110)<br>`scripts/ingestion/read-postings.js` (149) | **ambiguous - 4 scripts write it** |
 | `database/registry/posting-images.json` | `scripts/ingestion/harvest-posting-images.js` (154) | one writer |
 | `database/registry/provider-countries.json` | - | no direct writer found by this scan |
 | `database/registry/provider-course-order.json` | - | no direct writer found by this scan - the name also appears in 2 files that write something; candidates to check: `backend/lib/data-inputs.js`, `backend/seed/seed.js` |
