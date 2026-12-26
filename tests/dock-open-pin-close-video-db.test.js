@@ -177,7 +177,16 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     mode: document.documentElement.getAttribute('data-dock-mode'),
     theme: document.documentElement.getAttribute('data-theme'),
     heading: (() => { const h = document.querySelector('.hyt-workspace-main h1'); return h ? Math.round(h.getBoundingClientRect().left) : null; })(),
-    panelRight: (() => { const el = document.getElementById('hyt-rail-panel'); return el ? Math.round(el.getBoundingClientRect().right) : null; })()
+    panelRight: (() => { const el = document.getElementById('hyt-rail-panel'); return el ? Math.round(el.getBoundingClientRect().right) : null; })(),
+    /* Whether the list is painted, which is not the same question as its data-state: the closed
+       panel keeps its element and its state and paints nothing. */
+    painted: (() => {
+      const el = document.getElementById('hyt-rail-panel');
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return { opacity: cs.opacity, width: Math.round(box.width), visibility: cs.visibility };
+    })()
   }));
 
   /* What the recording itself shows, measured in the page's own frames rather than assumed from the
@@ -361,8 +370,16 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
   const slow = await take({ label: 'slowed-5x', file: 'dock-open-pin-close-1440-slowed-5x.webm', playbackRate: 0.2 });
 
   for (const recorded of [shipped, slow]) {
-    /* The closed state has to be closed when it settles, or the recording shows a panel left behind. */
-    assert.strictEqual(recorded.settled.dock, 'closed', `the ${recorded.label} take ends closed, not on a panel left behind: ${JSON.stringify(recorded.settled)}`);
+    /* His note of 08:42 this morning, watching the take: pressing the arrow "closes it completely, it is
+       one small arrow, so it does not return me to the dock". So the resting state after the arrow back
+       is the dock open and folded to the rail, unpinned, with the list closed and nothing painted behind
+       it - which replaced the "settles closed" this case used to assert, and which is the state he asked
+       for rather than a panel left behind. */
+    const state = recorded.settled;
+    assert.strictEqual(state.dock, 'open', `the ${recorded.label} take rests with the dock open, as the arrow leaves it: ${JSON.stringify(state)}`);
+    assert.strictEqual(state.mode, 'rail', `and folded to the rail, not showing the list: ${JSON.stringify(state)}`);
+    assert.ok(state.painted && (state.painted.opacity === '0' || state.painted.width <= 60 || state.painted.visibility === 'hidden'),
+      `and the list is not painted behind it: ${JSON.stringify(state.painted)}`);
   }
   console.log(`recordings: ${shipped.mp4} (shipped speed) and ${slow.mp4} (slowed, labelled as such); the pointer in both is drawn by the case, not the browser's own cursor`);
 });
