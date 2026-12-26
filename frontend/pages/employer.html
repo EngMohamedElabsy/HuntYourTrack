@@ -3406,11 +3406,12 @@
         /* Three states, the same three the postings strip has, and only the first is a number: a
            count with the rule it was counted by, a read that failed, and no server to ask. */
         if (followerState.count === null) {
-          /* No number to print. The line used to report that ("No follower count right now"), which
-             is a sentence about a metric the page does not show; it now names the one thing this
-             account can do that produces followers. */
-          line.textContent = followerState.error ? 'Publish a posting and it reaches the catalogue.' : 'Reading followers...';
-          line.hidden = false;
+          /* No number, so no line. It used to report the absence ("No follower count right now"),
+             then it named the next step, and both were a sentence standing where a figure belongs
+             on a page that does not show followers. The header already carries its description and
+             the button that produces followers, so the line stays out of the page. */
+          line.textContent = '';
+          line.hidden = true;
           return;
         }
         /* One plain sentence. The rule it was counted by was a footnote in the hero, which is the
