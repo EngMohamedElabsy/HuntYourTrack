@@ -910,6 +910,13 @@
     else closeNow();
   }
 
+  /* The mark a destination already draws in the column, handed to its row. Read, not rebuilt:
+     the icon is the button's own child, so the two can never drift apart. */
+  function iconOf(btn) {
+    var svg = btn && btn.querySelector ? btn.querySelector('svg') : null;
+    return svg ? svg.outerHTML : '';
+  }
+
   function syncRows() {
     if (!panel || !rail) return;
     var rows = panel.querySelector('.hyt-rail-rows');
@@ -949,7 +956,11 @@
         (page ? ' data-href="' + esc(page) + '"' : '') + ' title="' + esc(label) + '">' +
         (startsGroup ? '<div class="hyt-rail-bar" role="presentation">' +
           '<span>' + esc(group) + '</span><i aria-hidden="true"></i></div>' : '') +
-        '<span class="hyt-rail-row-icon" aria-hidden="true"></span>' +
+        /* the row carries its destination's own mark, because the folded dock has no icon
+           column left to read it from: without it the list is eight bare words. In rail mode
+           the stylesheet hides this copy and the column keeps drawing the icon, so the mark is
+           never printed twice. */
+        '<span class="hyt-rail-row-icon" aria-hidden="true">' + iconOf(b) + '</span>' +
         '<span class="hyt-rail-row-label">' + esc(label) + '</span></div>';
     });
     rows.innerHTML = html;
@@ -1000,8 +1011,13 @@
     var name = user.name || user.email || 'Workspace User';
     var nameEl = panel.querySelector('.hyt-rail-name');
     var avEl = panel.querySelector('.hyt-rail-avatar');
+    var roleEl = panel.querySelector('.hyt-rail-role');
     if (nameEl) nameEl.textContent = name;
     if (avEl) avEl.textContent = initialOf(name);
+    /* the seat's own word for itself, off the dock's accessible name ("Student Workspace Dock"),
+       because the head says who is signed in and what they are looking at in one line */
+    if (roleEl) roleEl.textContent = String((rail && rail.getAttribute('aria-label')) || '')
+      .replace(/\s*Workspace Dock\s*$/i, '').trim();
   }
 
   function buildPanel(dock) {
@@ -1013,7 +1029,28 @@
     p.setAttribute('data-state', 'closed');
     p.setAttribute('aria-hidden', 'true');
     p.setAttribute('inert', '');
+    /* The head the stylesheet has always described: the account shape, the name and the role,
+       at the top of the list. It was in every rule (--rail-head sizes it, the list mode pads it
+       76px to clear the fold arrow, setUser() looks for .hyt-rail-name and .hyt-rail-avatar) and
+       in no markup, so the panel opened as eight rows with no title, and in list mode the fold
+       arrow sat at the list's vertical centre with no head to sit in: it landed on the row under
+       it. One element, and the arrow has the slot the stylesheet reserved for it. */
     p.innerHTML =
+      '<div class="hyt-rail-head">' +
+        '<span class="hyt-rail-avatar" aria-hidden="true"></span>' +
+        '<span class="hyt-rail-id">' +
+          '<span class="hyt-rail-name"></span>' +
+          '<span class="hyt-rail-role"></span>' +
+        '</span>' +
+        /* The way back, in the head, for the mode where the column is folded. The dock's own
+           arrow is the same control in rail mode, but folded the dock's box is only the head
+           slot and it is centred on the viewport while the open list is taller, so that arrow
+           landed halfway down the list on top of a row. Folded, the control belongs to the list
+           it closes. */
+        '<button type="button" class="hyt-rail-fold" aria-label="Fold the list back into the dock" title="Fold the list back into the dock">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>' +
+        '</button>' +
+      '</div>' +
       '<div class="hyt-rail-rows" role="presentation"></div>' +
       '<div class="hyt-rail-foot">' +
         '<button type="button" class="hyt-rail-pin" aria-label="Pin the rail open" aria-pressed="false" aria-expanded="false" aria-controls="hyt-rail-panel" title="Pin the rail open">' +
@@ -1025,6 +1062,17 @@
   }
 
   function wire() {
+    /* the head's fold control: the same switch the dock's arrow makes, in the surface it closes */
+    panel.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('.hyt-rail-fold');
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      suppressOpen(300);
+      setMode('rail', { keepPin: true });
+      setPinned(false);
+      closeNow();
+    });
     rail.addEventListener('pointerenter', function (e) {
       if (e.pointerType === 'touch') return;
       if (!window.matchMedia('(min-width: 960px)').matches) return;

@@ -1776,7 +1776,12 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
    the plan: the canvas keeps the width it had, which is what a person who has arranged their boxes
    needs. At 860 and below it covers the plan area instead of half of it, and the board keeps its
    own scroll, so nothing is pushed sideways. */
-.hyt-rail {
+/* The dock on a workspace page carries the class hyt-rail too (frontend/js/workspace-dock.js),
+   and this file loads after workspace-dock.css, so this panel's rules were landing on the dock:
+   z-index 6 instead of 150 put the icon column under the list's own closed strip, which paints
+   an opaque 64px band, and the column read as an empty white pill. One panel, one owner: the
+   dock is excluded here rather than the dock having to out-specify this file forever. */
+.hyt-rail:not(.hyt-side-dock) {
     isolation: isolate;
     /* fixed to the viewport, not to the board: the board is as tall as the plan, so a panel pinned
        to its bottom sits a screen and a half below the control that opened it. Fixed also means the

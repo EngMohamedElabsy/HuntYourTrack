@@ -2384,6 +2384,12 @@ html.hyt-reveal-fade::view-transition-new(root) {
      fill there covers the panel's head (it was dimming the avatar chip to the dock colour).
      Both are the same tint, so dropping the column's fill changes nothing on the strip. */
   .hyt-side-dock.hyt-rail {
+    /* the column has to paint above the panel's 149, because closed the panel is clipped to the
+       column's own 64px strip and paints an opaque band there: at 6 the whole column read as an
+       empty white pill. 150 is the number this file has always used for the column; it is stated
+       on this selector as well so a later .hyt-rail rule in another stylesheet cannot sink it
+       again (css/roadmap-surface.css carries one, and it loads after this file). */
+    z-index: 150;
     /* a transparent 1px keeps the column's content box on the same line as the panel's,
        which carries a 1px border of its own. It paints nothing. */
     border: 1px solid transparent;
@@ -2786,6 +2792,28 @@ html.hyt-reveal-fade::view-transition-new(root) {
   }
   /* the arrow keeps that spot when the menu is out, so the name starts past it rather than
      under it: avatar, arrow, then the name, the same order as the collapsed state reads */
+  /* Folded, the dock's arrow is not the fold control any more: the list's head carries one, so
+     the head starts at the panel's own edge and the avatar keeps its place. */
+  html[data-dock-mode="list"] .hyt-rail-mode { display: none; }
+  html[data-dock-mode="list"] .hyt-rail-head { padding-inline-start: 12px; }
+  .hyt-rail-fold {
+    margin-inline-start: auto;
+    inline-size: 24px;
+    block-size: 24px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .hyt-rail-fold:hover { background: color-mix(in srgb, var(--color-primary) 14%, transparent); color: var(--color-primary); }
+  .hyt-rail-fold:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
   html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-id { margin-inline-start: 20px; }
   /* pinned, the collapsed dock reserves only its own width, so the page gets the rest back */
   html[data-dock-mode="list"] body[data-rail="pinned"] .hyt-workspace-main {
@@ -2874,6 +2902,19 @@ html.hyt-reveal-fade::view-transition-new(root) {
   }
 
   .hyt-rail-row-icon { display: none; }
+  /* Folded, the column and its icons leave the screen, so each row draws its own mark and
+     starts at the panel's own edge. Before this the list was eight bare words indented past a
+     column that was no longer there: 64px of the sheet spent on a gutter and nothing in it. */
+  html[data-dock-mode="list"] .hyt-rail-row { margin-inline: 6px; }
+  html[data-dock-mode="list"] .hyt-rail-row-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 18px;
+    block-size: 18px;
+    flex: 0 0 18px;
+  }
+  html[data-dock-mode="list"] .hyt-rail-row-icon svg { inline-size: 18px; block-size: 18px; }
 
   /* rail_show_label = 0: the dock behaves like a Mac dock, where the name belongs to the
      item you are touching rather than to every row at once */
