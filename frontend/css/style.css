@@ -100,6 +100,9 @@
   --z-float-4: 220;
   /* the roadmap galaxy sheet */
   --z-sheet: 240;
+  /* the phone control that opens the dock: a control that opens a surface must not sit under it,
+     and it must sit under anything that covers the page */
+  --z-dock-toggle: 160;
 }
 
 [data-theme="dark"] {

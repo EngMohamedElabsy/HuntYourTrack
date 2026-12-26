@@ -1016,7 +1016,10 @@ body.hyt-reduced-motion *::after {
     position: fixed;
     right: 12px;
     bottom: 16px;
-    z-index: 160;
+    /* declared here, once: this control belongs to the dock, and a control declared in two files
+       is how its value and its intent drift apart. It reads --z-dock-toggle - above the dock it
+       opens, below anything that covers the page. */
+    z-index: var(--z-dock-toggle);
     width: 38px;
     height: 38px;
     border-radius: 999px;

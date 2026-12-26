@@ -453,7 +453,8 @@
     position: fixed;
     right: 12px;
     bottom: 16px;
-    z-index: 160;
+    /* no z-index here: the dock owns this control and declares its layer in workspace-dock.css.
+       Two declarations of one control in two files is how the value and the intent drift. */
     width: 38px;
     height: 38px;
     border-radius: var(--radius-pill);
