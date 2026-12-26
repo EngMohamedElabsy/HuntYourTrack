@@ -2745,6 +2745,10 @@ html.hyt-reveal-fade::view-transition-new(root) {
   .hyt-rail-mode.is-circle svg,
   .hyt-rail-mode.is-list svg { transform: rotate(180deg); }
 
+  /* the bar the list hangs from. js measures it from where the content starts, so the list's top
+     edge lands on the page's own edge on a seat with a demo strip under the bar as well as on a
+     clean one; 72 is the bar alone, the fallback before that measurement lands. */
+  :root { --rail-bar: 72px; }
   html[data-dock-mode="list"] {
     /* The folded strip is the smallest thing that holds the chevron. It used to be 90px - the
        circle plus the arrow - while the column it replaces is 64px, so pressing the arrow took
@@ -2753,6 +2757,11 @@ html.hyt-reveal-fade::view-transition-new(root) {
        and the content padding reads this variable, so the page now gains the 20px back by exactly
        the width the dock gave up. */
     --rail-w: 44px;
+    /* compact rows: a tall side list earns its height by holding more, so each row and each gap
+       between rows comes down from the dock's own 48/6. Eleven rows at 44+4 fit the band at 900
+       without scrolling, and the two-line rows under a section still read as one group. */
+    --rail-item: 44px;
+    --rail-gap: 4px;
   }
   /* the column and its icons leave, so the dock's own box shrinks to the circle's head slot.
      That box has to stop clipping: the circle and the arrow are absolutely positioned children
@@ -3401,9 +3410,14 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
 .hyt-rail-panel[data-state="closing"] {
   inline-size: var(--rail-list-w, var(--rail-w-expanded));
   block-size: var(--rail-list-h, auto);
-  max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
-  inset-block: var(--rail-top) var(--rail-inset);
-  margin-block: auto;
+  /* Flush: the list starts where the bar ends and reaches the floor with nothing under it, and
+     the band it may fill is the whole space between the two. It used to float 16px under the bar
+     and stop 20px above the floor, which read as a card hovering in the page rather than as the
+     side list it is. */
+  max-block-size: calc(100dvh - var(--rail-bar, 72px));
+  inset-block-start: var(--rail-bar, 72px);
+  inset-block-end: 0;
+  margin-block: 0;
   border-radius: var(--rail-radius);
 }
 .hyt-rail-panel .hyt-rail-rows {
@@ -3418,25 +3432,33 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
    list is out: a closed panel has nothing to size. */
 .hyt-rail-grip {
   position: absolute;
-  inset-block-end: 3px;
-  inset-inline-end: 3px;
-  inline-size: 18px;
-  block-size: 18px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-muted-foreground);
-  cursor: nwse-resize;
   opacity: 0;
-  transition: opacity .15s ease, color .15s ease;
+  transition: opacity .15s ease, color .15s ease, background .15s ease;
   touch-action: none;
+  z-index: 2;
+}
+/* the two sides size the width, the floor sizes the height, the corner does both */
+.hyt-rail-grip--e { inset-block: 8px 18px; inset-inline-end: 0; inline-size: 8px; cursor: ew-resize; }
+.hyt-rail-grip--w { inset-block: 8px 18px; inset-inline-start: 0; inline-size: 8px; cursor: ew-resize; }
+.hyt-rail-grip--s { inset-block-end: 0; inset-inline: 18px 18px; block-size: 8px; cursor: ns-resize; }
+.hyt-rail-grip--se {
+  inset-block-end: 0; inset-inline-end: 0;
+  inline-size: 18px; block-size: 18px; cursor: nwse-resize;
+}
+.hyt-rail-grip--e:hover, .hyt-rail-grip--w:hover, .hyt-rail-grip--s:hover {
+  opacity: .8 !important;
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 .hyt-rail-panel[data-state="opening"] .hyt-rail-grip,
 .hyt-rail-panel[data-state="open"] .hyt-rail-grip,
 .hyt-rail-panel[data-state="pinned"] .hyt-rail-grip { opacity: .7; }
 .hyt-rail-grip:hover,
 .hyt-rail-grip:focus-visible { opacity: 1; color: var(--color-primary); }
-.hyt-rail-grip::before {
+.hyt-rail-grip--se::before {
   content: "";
   position: absolute;
   inset: 5px;

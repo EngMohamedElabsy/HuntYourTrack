@@ -838,8 +838,21 @@
       return isFinite(v) && v > 0 ? v : 0;
     } catch (e) { return 0; }
   }
+  /* The bar is whatever chrome the page actually paints: the top bar, plus the demo strip on a
+     demo seat, plus anything else above the content. Measured from where the content starts, so
+     the list's flush top edge is flush with the page and not with a bar that has something under
+     it. */
+  function syncRailBar() {
+    var main = document.querySelector('.hyt-workspace-main');
+    var top = main ? main.getBoundingClientRect().top : 0;
+    if (!top || top < 40 || top > 240) top = 72;
+    document.documentElement.style.setProperty('--rail-bar', Math.round(top) + 'px');
+  }
+
   function listBand() {
-    return Math.max(240, Math.round(window.innerHeight - railToken('--rail-top', 88) - railToken('--rail-inset', 20)));
+    /* the band is the whole space between the bar and the floor, because the list is flush to
+       both: nothing above it, nothing beneath it */
+    return Math.max(240, Math.round(window.innerHeight - railToken('--rail-bar', 72)));
   }
   function naturalListHeight() {
     /* Measured by letting the panel be its own height for one frame: a flex column with a fixed
@@ -865,10 +878,11 @@
     else root.style.removeProperty('--rail-list-w');
     if (height) root.style.setProperty('--rail-list-h', Math.round(height) + 'px');
     else root.style.removeProperty('--rail-list-h');
-    /* nothing stored: the height is the dock's own geometry for this many rows, so the two states
-       are the same size and a longer list scrolls inside the footprint instead of running down
-       the page */
-    if (!height) root.style.setProperty('--rail-list-h', naturalListHeight() + 'px');
+    /* nothing stored: the list is the whole band between the bar and the floor. He asked for a
+       list flush to the bar with no gap above it and flush to the floor with no gap below, so its
+       resting height is the page, not the sum of its rows; the grips are how it gets smaller, and
+       a size he drags is what gets stored. */
+    if (!height) root.style.setProperty('--rail-list-h', listBand() + 'px');
     syncPinnedPad();
   }
   function resetListSize() {
@@ -879,30 +893,36 @@
     applyListSize();
     if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
   }
-  function wireGrip() {
-    var grip = panel && panel.querySelector('.hyt-rail-grip');
-    if (!grip || grip.__hytGrip) return;
-    grip.__hytGrip = true;
-    var dragging = false, startX = 0, startY = 0, startW = 0, startH = 0;
-    grip.addEventListener('pointerdown', function (e) {
+  function wireGrips() {
+    if (!panel || panel.__hytGrips) return;
+    panel.__hytGrips = true;
+    var drag = null;
+    function onDown(e) {
+      var h = e.target && e.target.closest ? e.target.closest('[data-grip]') : null;
+      if (!h) return;
       e.preventDefault();
       e.stopPropagation();
-      dragging = true;
+      e.stopImmediatePropagation();
       var r = panel.getBoundingClientRect();
-      startX = e.clientX; startY = e.clientY; startW = r.width; startH = r.height;
+      drag = { grip: h.getAttribute('data-grip'), x: e.clientX, y: e.clientY, w: r.width, h: r.height };
       document.body.classList.add('hyt-rail-resizing');
-      if (grip.setPointerCapture) { try { grip.setPointerCapture(e.pointerId); } catch (err) {} }
-    });
-    grip.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
+      if (h.setPointerCapture) { try { h.setPointerCapture(e.pointerId); } catch (err) {} }
+    }
+    function onMove(e) {
+      if (!drag) return;
       e.preventDefault();
-      var w = Math.max(232, Math.min(420, Math.round(startW + (e.clientX - startX))));
-      var h = Math.max(240, Math.min(listBand(), Math.round(startH + (e.clientY - startY))));
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      var w = drag.w, h = drag.h;
+      if (drag.grip === 'e' || drag.grip === 'se') w = drag.w + dx;
+      if (drag.grip === 'w') w = drag.w - dx;
+      if (drag.grip === 's' || drag.grip === 'se') h = drag.h + dy;
+      w = Math.max(232, Math.min(460, Math.round(w)));
+      h = Math.max(200, Math.min(listBand(), Math.round(h)));
       applyListSize(w, h);
-    });
-    var end = function () {
-      if (!dragging) return;
-      dragging = false;
+    }
+    function onUp() {
+      if (!drag) return;
+      drag = null;
       document.body.classList.remove('hyt-rail-resizing');
       var r = panel.getBoundingClientRect();
       try {
@@ -910,25 +930,30 @@
         localStorage.setItem(SIZE_H_KEY, String(Math.round(r.height)));
       } catch (e) {}
       if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
-    };
-    grip.addEventListener('pointerup', end);
-    grip.addEventListener('pointercancel', end);
-    grip.addEventListener('dblclick', function (e) {
+    }
+    panel.addEventListener('pointerdown', onDown);
+    panel.addEventListener('pointermove', onMove);
+    panel.addEventListener('pointerup', onUp);
+    panel.addEventListener('pointercancel', onUp);
+    panel.addEventListener('dblclick', function (e) {
+      var h = e.target && e.target.closest ? e.target.closest('[data-grip]') : null;
+      if (!h) return;
       e.preventDefault();
       e.stopPropagation();
       resetListSize();
     });
-    /* the grip is a pointer affordance, but a keyboard can size the list too: the same two
-       arrows the other resizable edges use, in the same 8px step */
-    grip.addEventListener('keydown', function (e) {
+    /* a keyboard can size it too: the same two arrow pairs the other resizable edges use */
+    panel.addEventListener('keydown', function (e) {
+      var h = e.target && e.target.closest ? e.target.closest('[data-grip]') : null;
+      if (!h) return;
       var r = panel.getBoundingClientRect();
       var step = e.shiftKey ? 24 : 8;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        applyListSize(Math.max(232, Math.min(420, Math.round(r.width + (e.key === 'ArrowRight' ? step : -step)))), Math.round(r.height));
+        applyListSize(Math.max(232, Math.min(460, Math.round(r.width + (e.key === 'ArrowRight' ? step : -step)))), Math.round(r.height));
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        applyListSize(Math.round(r.width), Math.max(240, Math.min(listBand(), Math.round(r.height + (e.key === 'ArrowDown' ? step : -step)))));
+        applyListSize(Math.round(r.width), Math.max(200, Math.min(listBand(), Math.round(r.height + (e.key === 'ArrowDown' ? step : -step)))));
       }
     });
   }
@@ -980,6 +1005,7 @@
 
   function openNow() {
     ensureUser();
+    syncRailBar();
     clearTimeout(openTimer);
     if (Date.now() < suppressOpenUntil) return;
     clearTimeout(closeTimer);
@@ -1280,9 +1306,13 @@
           '<span>Sign out</span>' +
         '</button>' +
       '</div>' +
-      /* The corner grip: the list is a surface with a size, so it says so where a surface
-         usually does. Dragged with a pointer, reset with a double-click. */
-      '<button type="button" class="hyt-rail-grip" aria-label="Resize the list" title="Drag to resize. Double-click to fit the dock again."></button>';
+      /* Every edge that can move, moves: the two sides for width, the floor for height, and the
+         corner for both. The top edge is not a handle because the list is flush to the bar - there
+         is nothing above it to drag into. */
+      '<button type="button" class="hyt-rail-grip hyt-rail-grip--w" data-grip="w" aria-label="Resize the list from its left edge"></button>' +
+      '<button type="button" class="hyt-rail-grip hyt-rail-grip--e" data-grip="e" aria-label="Resize the list from its right edge"></button>' +
+      '<button type="button" class="hyt-rail-grip hyt-rail-grip--s" data-grip="s" aria-label="Resize the list from its bottom edge"></button>' +
+      '<button type="button" class="hyt-rail-grip hyt-rail-grip--se" data-grip="se" aria-label="Resize the list" title="Drag to resize. Double-click to fit the dock again."></button>';
     dock.parentNode.insertBefore(p, dock.nextSibling);
     return p;
   }
@@ -1614,11 +1644,13 @@
     wire();
     if (lastUser) setUser(lastUser); else ensureUser();
     applyListSize();
-    wireGrip();
+    syncRailBar();
+    applyListSize();
+    wireGrips();
     /* a window that changes size changes the band the list may fill */
     if (!window.__hytListResizeBound) {
       window.__hytListResizeBound = true;
-      window.addEventListener('resize', function () { applyListSize(); });
+      window.addEventListener('resize', function () { syncRailBar(); applyListSize(); });
     }
     setState('closed');
     setMode(storedMode(), { silent: true });
