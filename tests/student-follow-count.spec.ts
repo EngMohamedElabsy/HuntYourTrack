@@ -375,5 +375,7 @@ test('a read that never answers ends, instead of leaving the row reading for eve
   const body = row.locator('.hyt-follow-courses');
   /* the page's own deadline is 15 seconds; this waits past it and no longer */
   await expect(body).toHaveAttribute('data-state', 'failed', { timeout: 25000 });
+  /* and it names the fault: the sender's own word for a request that got no answer in time */
+  expect(await body.getAttribute('data-reason'), 'the row says a timeout is a timeout').toBe('timeout');
   await expect(body.getByRole('button', { name: 'Try again' })).toBeVisible();
 });

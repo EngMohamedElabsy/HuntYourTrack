@@ -1381,7 +1381,18 @@
       async function readFollowData(path) {
         const server = window.HYT_SERVER;
         if (!server || typeof server.request !== 'function') throw new Error('Follow courses unavailable');
-        return server.request('GET', path);
+        try {
+          return await server.request('GET', path);
+        } catch (error) {
+          /* A request that never got an answer is its own fact: the sender throws with a status when
+             the account answered and with code 'timeout' when it did not answer in time, and anything
+             left over is the request itself failing (no route, connection dropped). Tagged here so the
+             row can say which, instead of reporting all three as 'unknown'. */
+          if (error && !error.status && !error.code) {
+            throw Object.assign(new Error('Follow courses request failed: ' + String((error && error.message) || 'no answer')), { code: 'no-answer' });
+          }
+          throw error;
+        }
       }
 
       // The public profile is the audience gate. Only its Courses section flows into Follows.
@@ -1422,7 +1433,9 @@
             && Array.isArray(row.publishedCourses)) {
             courses = row.publishedCourses.map((r) => ({ title: r.title, href: 'details.html?type=internship&id=' + encodeURIComponent(r.id) }));
           } else {
-            throw new Error('Courses not checked');
+            /* named, so the row can say which refusal this was: a row that could not be read at all
+               is a different fault from a request that never answered */
+            throw Object.assign(new Error('Courses not checked'), { code: 'not-checked' });
           }
           body.innerHTML = courses.length ? '<ul>' + courses.map((r) => '<li>' + (r.href
             ? `<a href="${escFollow(r.href)}">${escFollow(r.title)}</a>` : escFollow(r.title)) + '</li>').join('') + '</ul>'
@@ -1443,8 +1456,14 @@
              row failed; it cannot say whether the account answered 500, the read never arrived, or the
              published profile did not decode, and those are three different faults. The status is the
              fact the case could not see when it reported "expected ready, received failed". */
+          /* Each fault gets its own word: a status when the account answered, the sender's own
+             'timeout' when nothing answered in time, 'not-checked' when the row could not be read at
+             all, 'no-answer' when the request itself failed, 'unreadable' when the profile did not
+             decode. 'unknown' is what is left over, and it should never be the only thing a red says. */
           const status = error && error.status ? Number(error.status) : 0;
+          const code = String((error && error.code) || '');
           body.setAttribute('data-reason', status ? 'http-' + status
+            : (code === 'timeout' || code === 'not-checked' || code === 'no-answer') ? code
             : (/unreadable/i.test(String((error && error.message) || '')) ? 'unreadable' : 'unknown'));
           setCoursesState(body, 'failed');
         }
