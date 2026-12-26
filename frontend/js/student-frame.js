@@ -131,7 +131,7 @@
     row.id = 'sf-figures';
     row.innerHTML = figureCard('saved', 'Saved', '\u2014', '')
       + figureCard('roadmaps', 'Roadmaps', '\u2014', '')
-      + figureCard('cv', 'CV overlap', '\u2014', '')
+      + figureCard('cv', 'CV match', '\u2014', '')
       + figureCard('badge', 'Badges', '\u2014', '');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(row, anchor);
     else if (section) section.insertBefore(row, section.firstChild);
@@ -171,7 +171,10 @@
     /* Nothing saved is the figure itself, so the caption under it would repeat the zero. The other
        three captions each carry a fact the figure does not - a share, a reason for the dash, a
        denominator - and only this one had nothing of its own to say. */
-    var savedCaption = parts.length ? parts.join(', ') : '';
+    /* Empty, the caption is the sentence the banner used to say above the row: "Nothing saved
+       yet. Save a course and it lands here." The figure is already the door (it links to Saved),
+       so the sentence sits on the door instead of in a second block announcing the same fact. */
+    var savedCaption = parts.length ? parts.join(', ') : 'Nothing saved yet. Save a course and it lands here.';
 
     var roadmap = state.roadmap;
     var plans = state.roadmaps && state.roadmaps.roadmaps ? state.roadmaps.roadmaps : null;
@@ -197,7 +200,7 @@
         ? (state.cvSkills
           ? state.cvSkills + ' ' + plural(state.cvSkills, 'skill') + ' \u00b7 average overlap'
           : 'Average overlap of the postings it ranked')
-        : 'No CV read yet');
+        : 'Add your CV to see it');
 
     /* the count is the list the API returned, so the label can never disagree with the badges
        drawn under it. The line under the figure carries the denominator and nothing else: it read
@@ -207,7 +210,9 @@
     var badgeList = (state.badges && state.badges.badges) || null;
     var earned = badgeList ? num(state.badges.earned) : state.milestones.filter(function (m) { return m.earned; }).length;
     var total = badgeList ? num(state.badges.total) : state.milestones.length;
-    var milestoneCaption = total ? 'of ' + total + ' badges' : 'Not tracked yet';
+    /* 0 of 10 in one slot was a count and a fraction at once; the figure is the number, the line
+       under it is the denominator, so it reads 0 / 10. */
+    var milestoneCaption = total ? '/ ' + total : 'Not tracked yet';
 
     var row = figureRow();
     if (!row) return;
@@ -289,8 +294,12 @@
     if (!rm || rm.empty || !rm.track) {
       /* One sentence and the action beside it. What a roadmap is was a second sentence explaining
          the panel to a reader who is looking at the button that starts one. */
-      return '<div class="sf-empty sf-roadmap-empty"><span>No roadmap saved yet.</span>'
-        + '<a class="btn btn-primary" href="#roadmap" data-open="roadmap-form">New roadmap</a></div>';
+      /* "No roadmap saved yet" told a new student nothing about what he was missing. The line now
+         says what a roadmap is and the second action shows him one, because the public roadmap
+         page already draws a full example. */
+      return '<div class="sf-empty sf-roadmap-empty"><span>A roadmap is a step-by-step path to one role, built from courses you can take.</span>'
+        + '<a class="btn btn-primary" href="#roadmap" data-open="roadmap-form">Start a roadmap</a>'
+        + '<a class="btn btn-outline" href="roadmap.html">See an example</a></div>';
     }
     var name = String(rm.track).replace(/-/g, ' ').replace(/^\w/, function (c) { return c.toUpperCase(); });
     /* The count is the endpoint's own progress, the same number the figure above this panel reads:
@@ -336,7 +345,14 @@
   function badgePlaques(state) {
     var list = badgeList(state);
     if (!list) return state.milestones.map(plaque).join('');
-    return list.map(function (b) {
+    /* The wall becomes the badges that are earned plus the next two that are not, each with what
+       earns it, and a line to the full set in Achievements. Ten grey tiles told a new student that
+       nothing had happened; two live examples tell him how the system works. */
+    var earnedOnes = list.filter(function (b) { return !!b.earned; });
+    var nextOnes = list.filter(function (b) { return !b.earned; }).slice(0, 2);
+    var shown = earnedOnes.concat(nextOnes);
+    var hidden = list.length - shown.length;
+    return shown.map(function (b) {
       var icon = 'badge';
       for (var i = 0; i < BADGE_ICON.length; i++) {
         if (BADGE_ICON[i][0].test(String(b.key || '') + ' ' + String(b.label || ''))) { icon = BADGE_ICON[i][1]; break; }
@@ -351,7 +367,9 @@
         else note = b.earned ? (b.unit ? '1 ' + b.unit : 'Earned') : (b.unit ? 'No ' + b.unit + ' yet' : 'Not yet');
       }
       return plaque({ name: String(b.label || b.key || 'Badge'), note: note, icon: icon, earned: !!b.earned });
-    }).join('');
+    }).join('') + (hidden > 0
+      ? '<a class="sf-plaques-more" href="#achievements">See all ' + list.length + ' in Achievements →</a>'
+      : '');
   }
 
   function roadmapHeading(state) {

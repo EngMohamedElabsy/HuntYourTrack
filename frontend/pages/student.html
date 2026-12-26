@@ -62,6 +62,17 @@
 <!-- @@head -->
 <script src="../js/guard.js" data-allowed-roles="student" data-surface="The student dashboard" data-static-render="true"></script>
   <style>
+    /* The line from the badge wall to the full set: one door out of the compressed block. */
+    /* It sits in the wall's own last column, level with the plaques, so "there is more" reads as
+       the end of the row rather than as a line of text dropped under two tiles. */
+    .sf-plaques-more {
+      display: inline-flex; align-items: center; gap: 6px;
+      grid-column: -2 / -1; justify-self: end; align-self: center;
+      font-size: .84rem; font-weight: 650; color: var(--color-primary); text-decoration: none;
+      text-align: right;
+    }
+    .sf-plaques-more:hover, .sf-plaques-more:focus-visible { text-decoration: underline; }
+
     .hyt-student-empty {
       margin: 0 0 1.15rem;
       padding: 1.1rem 1.25rem;
@@ -437,9 +448,9 @@
         </div>
       </div>
 
-      <p class="hyt-student-empty" id="hyt-student-empty" hidden>
-        Nothing saved yet. Save a course and it lands here.
-      </p>
+      <!-- The empty-state banner stood here. Its sentence moved onto the Saved figure, which is
+           already the door to the same place: one block announcing an empty state, on the block
+           that fixes it, instead of a second line above the row saying the same thing. -->
 
       <!-- Stands in for the blocks below while the session is still being resolved. -->
       <div id="hyt-dash-skeleton" aria-hidden="true">
@@ -522,6 +533,9 @@
           <h2 style="font-size:1.05rem;margin:0;">Following</h2>
           <a href="./providers.html" class="btn btn-outline btn-sm">Browse Providers →</a>
         </div>
+        <p class="text-muted" id="student-followed-note" style="margin:0 0 .5rem;font-size:.86rem;">
+          Follow a provider and their new courses land here.
+        </p>
         <div id="student-followed-updates-list" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.88rem;"></div>
       </div>
 
@@ -682,7 +696,7 @@
          starts here: nothing on this card needs a file to exist, and nothing on it needs a
          server. js/achievements.js draws the rows; the roadmap draws the ones with evidence as
          done boxes. -->
-    <section class="hyt-ws-section" data-ws-section="achievements">
+    <section class="hyt-ws-section" id="achievements" data-ws-section="achievements">
       <div class="hyt-section-head">
         <div>
           <h1>Achievements &amp; Certificates</h1>
@@ -1252,7 +1266,13 @@
            "You are not following anyone yet" - which is the empty box the owner keeps sending back.
            The card is the record of people you follow; with nobody followed there is no record to
            show, and the Browse Providers button it carried is in the dock and on that page. */
-        if (card) card.style.display = rows.length ? '' : 'none';
+        /* Hiding the card with nobody followed was the owner's first note and the wrong cure: a
+           student who has never followed anyone then never learns that following exists. The card
+           now stays, with one line that says what following does and the Browse Providers action,
+           and only the list of people is empty. Nothing empty, nothing silent. */
+        const note = document.getElementById('student-followed-note');
+        if (note) note.style.display = rows.length ? 'none' : '';
+        if (card) card.style.display = '';
         if (!rows.length) { listEl.innerHTML = ''; followRowsSig = ''; return; }
         /* A redraw of the same rows is not a redraw: rebuilding the list closes the group a reader
            opened and throws away the courses it had already loaded, which is how a row that had
