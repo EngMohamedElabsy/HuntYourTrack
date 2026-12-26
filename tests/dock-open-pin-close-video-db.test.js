@@ -332,8 +332,24 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
        rather than re-recorded: the frames are the take's own, and the conversion is checked by
        reading the output file back rather than trusting the exit code alone. */
     const mp4 = kept.replace(/\.webm$/, '.mp4');
-    execFileSync(ffmpegBinary(), ['-y', '-loglevel', 'error', '-i', kept, '-c:v', 'libx264', '-preset', 'veryfast',
-      '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4], { stdio: 'inherit' });
+    const ffmpeg = ffmpegBinary();
+    /* h264 first, because that is the file every player opens. Playwright's bundled ffmpeg has no
+       h264 encoder at all, so the fallback is mpeg4 - still an mp4 he can open, just a larger one -
+       and if neither encoder exists the error says so instead of leaving a bare exit code. */
+    let converted = false;
+    let lastError = null;
+    for (const [codec, extra] of [['libx264', ['-preset', 'veryfast']], ['mpeg4', ['-q:v', '4']]]) {
+      try {
+        execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', kept, '-c:v', codec, ...extra,
+          '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4], { stdio: 'inherit' });
+        console.log(`take ${label}: converted with ${codec} (${ffmpeg})`);
+        converted = true;
+        break;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    assert.ok(converted, `the ${label} take was converted to mp4: neither libx264 nor mpeg4 could be used by ${ffmpeg} (${lastError && lastError.message})`);
     const mp4Size = fs.existsSync(mp4) ? fs.statSync(mp4).size : 0;
     assert.ok(mp4Size > 20000, `the ${label} mp4 was written and is a real file (${mp4Size} bytes)`);
     console.log(`take ${label}: ${mp4} (${mp4Size} bytes, converted from the take's own frames)`);
