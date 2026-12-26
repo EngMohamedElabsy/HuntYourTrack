@@ -74,3 +74,16 @@ theme toggle had to move.
 The reserve is now `calc(100vw - 210px)`. After: the name reads in full at 360 and 349, the
 document width still equals the viewport at both, and at 320 it is 40 of 65 - truncated, no
 overflow, consistent with the label decision above.
+
+## 5. Two navigation surfaces on one signed-in page
+
+A signed-in workspace page draws the dock's eight destinations in the left column and, above it,
+the shared header's own row of six icons. Both are visible, both are reachable, and neither is a
+fault a visibility check can see - the dock case asserts exactly that and passes on all four pages
+it can sign into.
+
+It is still two navigation surfaces on one page, and the consolidation the dock series is doing is
+not finished while the header row is there. Recorded here so the series is not declared complete
+before that is decided: either the header row loses its destinations and keeps only the account and
+the theme, or the dock stops carrying what the header already carries. That is a design decision,
+not a cleanup.

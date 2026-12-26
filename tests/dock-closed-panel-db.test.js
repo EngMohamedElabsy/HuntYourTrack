@@ -42,6 +42,15 @@ const PASSWORD = 'TestPass123!';
 const SHOTS = process.env.HYT_SHOT_DIR || '/tmp/hyt-shots';
 const DOCK_BUTTONS = 8;
 
+/* What the fixture accounts are called on the page. A name a person would have, because the capture
+   this case keeps is sent to a person. */
+const NAMES = {
+  student: 'Mariam Hassan',
+  employer: 'Youssef Adel',
+  admin: 'Nour Ibrahim',
+  provider: 'Salma Fathy'
+};
+
 /* Every page that loads workspace-dock.js, with the role that page is for. A student's workspace is
    three pages; the others are one each. */
 const PAGES = [
@@ -58,17 +67,39 @@ let base;
 let browser;
 const created = [];
 
+/* An account the page's role can actually sign in as.
+ *
+ * Two roles need more than an INSERT, and both were found by this case going red on them:
+ * an administrator is a tree with exactly one head, so a second head-less row is a duplicate on
+ * accounts.uq_accounts_single_root - the insert has to name the existing head; and a provider seat is
+ * provisioned rather than self-registered, bound to a provider in the directory by provider_slug,
+ * because the seat's whole permission is "read that provider's rows" and an unbound one is refused at
+ * the sign-in card. */
 async function makeAccount(role, label) {
   const slug = String(label).toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const email = `${slug}-${crypto.randomBytes(4).toString('hex')}@huntyourtrack.test`;
   const hash = await bcrypt.hash(PASSWORD, 4);
+
+  let headId = null;
+  let providerSlug = null;
+  if (role === 'admin') {
+    const root = await queryAll("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL LIMIT 1");
+    headId = root.length ? Number(root[0].id) : null;
+  }
+  if (role === 'provider') {
+    const row = await queryAll('SELECT slug FROM providers WHERE slug IS NOT NULL ORDER BY id LIMIT 1');
+    assert.ok(row.length, 'the seeded database has a provider to bind the seat to');
+    providerSlug = String(row[0].slug);
+  }
+
   const result = await queryAll(
-    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified)
-     VALUES (?, ?, ?, ?, ?, ?, 'testing', 'dock', 1)`,
-    [crypto.randomUUID(), await uniqueUsername(email), email, hash, label, role]
+    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified, admin_head_id, provider_slug)
+     VALUES (?, ?, ?, ?, ?, ?, 'testing', 'dock', 1, ?, ?)`,
+    [crypto.randomUUID(), await uniqueUsername(email), email, hash, label, role, headId, providerSlug]
   );
   const id = Number(result.insertId);
   created.push(id);
+  if (role === 'admin' && !headId) await queryAll('UPDATE app_users SET admin_head_id = ? WHERE id = ?', [id, id]);
   return { id, email, role };
 }
 
@@ -118,11 +149,10 @@ test.after(async () => {
 
 for (const { page: pagePath, role } of PAGES) {
   test(`the dock draws its buttons and is not covered: ${pagePath} as ${role}`, async () => {
-    const account = await makeAccount(role, `Dock ${role} ${pagePath.replace(/[^a-z]+/g, '-')}`);
+    /* A person's name, not the fixture's coordinates: the capture this case keeps is sent to a
+       reader, and "Welcome back, Dock student -pages-student-html" reads like a bug report. */
+    const account = await makeAccount(role, NAMES[role]);
     if (role === 'admin') {
-      const root = await queryAll("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL LIMIT 1");
-      if (!root.length) await queryAll('UPDATE app_users SET admin_head_id = ? WHERE id = ?', [account.id, account.id]);
-      else await queryAll('UPDATE app_users SET admin_head_id = ? WHERE id = ?', [Number(root[0].id), account.id]);
       for (const scope of ADMIN_SCOPES) {
         await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [account.id, scope]);
       }
