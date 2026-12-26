@@ -206,24 +206,27 @@ fs.writeFileSync(
 fs.mkdirSync(path.join(ROOT, 'database/registry/courses'), { recursive: true });
 fs.mkdirSync(path.join(ROOT, 'database/registry/internships'), { recursive: true });
 
+/* The trailing newline is part of the file, not decoration: the copies in the tree end with one, and a
+   writer that does not reproduce its own file makes every regenerate-and-compare check on these two
+   files a lie. It was missing here, so each run dirtied both manifests with a one-character diff. */
 fs.writeFileSync(
     path.join(ROOT, 'database/registry/courses/index.json'),
-    JSON.stringify({
+    `${JSON.stringify({
         sourceCatalog: '../../registry/courses-catalog.json',
         frontendCatalog: '../../../frontend/data/courses-catalog.json',
         totalCourses: courses.length,
         updatedAt: dataDate()
-    }, null, 2)
+    }, null, 2)}\n`
 );
 
 fs.writeFileSync(
     path.join(ROOT, 'database/registry/internships/index.json'),
-    JSON.stringify({
+    `${JSON.stringify({
         sourceCatalog: '../../registry/opportunities.json',
         frontendCatalog: '../../../frontend/data/opportunities.json',
         totalInternships: opps.length,
         updatedAt: dataDate()
-    }, null, 2)
+    }, null, 2)}\n`
 );
 
 console.log(`Built Master Registry: ${providers.length} providers, ${allTracks.length} tracks across ${hierarchy.length} disciplines, ${courses.length} courses, ${opps.length} internships.`);
