@@ -1,6 +1,26 @@
 # Branch audit
 
-Every branch that has been deleted, why it was deleted, and the tag that still holds its commits. A tag is not a branch: `git ls-remote --tags origin 'refs/tags/kept-archive/*'` lists everything preserved here, and `git show kept-archive/<branch>` reads it back.
+Every branch that has been deleted, why it was deleted, and what is left of its commits.
+
+## Correction, 26 December 2026: nothing is archived
+
+This file used to say that every deleted branch was preserved under a `kept-archive/<branch>` tag, and that
+`git ls-remote --tags origin 'refs/tags/kept-archive/*'` would list them. That was not true. The remote has
+**zero tags** (`git ls-remote --tags origin` returns nothing), so no `kept-archive` tag has ever existed and
+none of the branches listed below can be read back.
+
+What that means for anyone reading this file:
+
+- **A deleted branch is gone.** Once its ref is deleted, its commits are only reachable if another ref still
+  points at them. A squash merge does not: the branch's own commits are not on `main`, so deleting the branch
+  deletes the only copy.
+- **The `tag` column below records what was intended, not what exists.** Treat every row as unarchived.
+- **Nothing was tagged on 26 December either.** The owner asked for no tags at this time, so this correction
+  removes a false promise rather than creating one. If preservation is wanted later, the sequence is: tag
+  first, then delete, and check the tag with `git ls-remote --tags origin` before the branch goes.
+
+A branch that has not been deleted yet is not covered by this file at all; this is a record of deletions, not
+a statement about the current branch list.
 
 ## Deleted, commits already on main
 
