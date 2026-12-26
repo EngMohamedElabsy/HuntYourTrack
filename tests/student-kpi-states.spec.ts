@@ -125,8 +125,15 @@ test('a failed saved-items read leaves a dash, not a zero', async ({ page }) => 
   await expect(card.locator('button')).toHaveCount(0);
   const healthy = await page.locator('#sf-figures .hyt-kpi-card').nth(1).boundingBox();
   const failed = await card.boundingBox();
-  expect(failed?.height).toBe(healthy?.height);
-  expect(failed?.width).toBe(healthy?.width);
+  /* Half a pixel, not equality: the figures grid is repeat(4, minmax(0, 1fr)), so at 1440 each of
+     the four tracks is 306.140625px and the browser rounds each track to a device pixel on its own.
+     Two cards in one grid therefore differ by a rounding unit - measured 306.140625 against 306.125,
+     one sixty-fourth of a pixel - while nothing about the card, its read or its caption is different.
+     The tolerance is a rounding unit and not a layout disagreement: a real geometry change is a
+     whole pixel or more and still fails here, so do not tighten this back to equality. */
+  const near = (a?: number, b?: number) => Math.abs((a ?? 0) - (b ?? 0)) <= 0.5;
+  expect(near(failed?.height, healthy?.height), `the failed card is the height of its neighbour: ${failed?.height} against ${healthy?.height}`).toBe(true);
+  expect(near(failed?.width, healthy?.width), `the failed card is the width of its neighbour: ${failed?.width} against ${healthy?.width}`).toBe(true);
 
   /* And the next visit heals it: the same read, answering this time, puts the number back. */
   savesFail = false;
