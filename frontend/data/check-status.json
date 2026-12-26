@@ -1,8 +1,8 @@
 {
-  "runAt": "2026-12-26T11:16:19.633Z",
-  "runId": "51939840428",
-  "runUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51939840428",
-  "commit": "4221a76086a5cba2d2a0171abb60c7cb24166aa9",
+  "runAt": "2026-12-26T11:34:34.609Z",
+  "runId": "51941807814",
+  "runUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51941807814",
+  "commit": "6334fd97c7ee6f98bb1548043250987924b81b24",
   "branch": "main",
   "historyLimit": 20,
   "checks": [
@@ -14,7 +14,7 @@
       "result": "passed",
       "ranAt": "2026-12-26T11:04:31Z",
       "durationMs": 18000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160583606557",
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160590088587",
       "excerptSource": null,
       "history": [
         {
@@ -108,7 +108,7 @@
       "result": "passed",
       "ranAt": "2026-12-26T11:06:06Z",
       "durationMs": 113000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160583606708",
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160590098328",
       "excerptSource": null,
       "history": [
         {
@@ -202,7 +202,7 @@
       "result": "passed",
       "ranAt": "2026-12-26T11:04:47Z",
       "durationMs": 34000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160583606726",
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160590098539",
       "excerptSource": null,
       "history": [
         {
@@ -292,21 +292,17 @@
       "id": "browser-suites",
       "name": "Every page in a real browser",
       "jobName": "🧪 3. Playwright Browser Smoke Suite",
-      "startedAt": "2026-12-26T11:15:49Z",
+      "startedAt": "2026-12-26T11:34:00Z",
       "result": "failed",
-      "ranAt": "2026-12-26T11:15:51Z",
-      "durationMs": 2000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160587603499",
+      "ranAt": "2026-12-26T11:34:03Z",
+      "durationMs": 3000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160593775846",
       "excerptSource": {
-        "name": "🧪 3. Playwright shard 2 of 6",
-        "url": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160583606631",
-        "others": 2
+        "name": "🧪 3. Playwright shard 1 of 6",
+        "url": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160590048832",
+        "others": 0
       },
       "history": [
-        {
-          "at": null,
-          "result": "skipped"
-        },
         {
           "at": null,
           "result": "skipped"
@@ -382,6 +378,10 @@
         {
           "at": "2026-12-26T11:15:51Z",
           "result": "failed"
+        },
+        {
+          "at": "2026-12-26T11:34:03Z",
+          "result": "failed"
         }
       ],
       "excerpt": null
@@ -394,7 +394,7 @@
       "result": "passed",
       "ranAt": "2026-12-26T11:04:34Z",
       "durationMs": 22000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160583606700",
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160590087131",
       "excerptSource": null,
       "history": [
         {
@@ -488,7 +488,7 @@
       "result": "passed",
       "ranAt": "2026-12-26T11:04:32Z",
       "durationMs": 20000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160583606727",
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160590093731",
       "excerptSource": null,
       "history": [
         {
@@ -582,7 +582,7 @@
       "result": "passed",
       "ranAt": "2026-12-26T11:09:41Z",
       "durationMs": 307000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160583726456",
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160590092771",
       "excerptSource": null,
       "history": [
         {
@@ -676,7 +676,7 @@
       "result": "passed",
       "ranAt": "2026-12-26T11:05:43Z",
       "durationMs": 91000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160583606719",
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160590049731",
       "excerptSource": null,
       "history": [
         {
@@ -770,7 +770,7 @@
       "result": "passed",
       "ranAt": "2026-12-26T11:06:34Z",
       "durationMs": 118000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160583746082",
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51938555885/job/160590050649",
       "excerptSource": null,
       "history": [
         {
