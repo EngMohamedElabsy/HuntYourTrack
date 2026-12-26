@@ -2760,8 +2760,8 @@ html.hyt-reveal-fade::view-transition-new(root) {
     /* compact rows: a tall side list earns its height by holding more, so each row and each gap
        between rows comes down from the dock's own 48/6. Eleven rows at 44+4 fit the band at 900
        without scrolling, and the two-line rows under a section still read as one group. */
-    --rail-item: 44px;
-    --rail-gap: 4px;
+    --rail-item: 36px;
+    --rail-gap: 2px;
   }
   /* the column and its icons leave, so the dock's own box shrinks to the circle's head slot.
      That box has to stop clipping: the circle and the arrow are absolutely positioned children
@@ -2786,7 +2786,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
   html[data-dock-mode="list"] .hyt-rail-handle { opacity: 1; pointer-events: auto; }
   /* closed, the panel must not paint its fold sliver: in rail mode the column covers it, and
      with no column here it read as a 90px white strip standing on the page */
-  html[data-dock-mode="list"] .hyt-rail-panel[data-state="closed"] { opacity: 0; }
+  /* Closed, the panel paints nothing in either mode. In rail mode it is the dock column's own
+     geometry that stands for the closed state, and the panel behind it is a 64px sliver of the
+     whole band: with the list now flush to the bar and the floor, that sliver is 790px of white
+     behind a 440px column, so the pill the reader sees above the first icon is the panel's cap
+     stretched into an oval, not the dock. Hiding it leaves one pill, the dock's, and the panel
+     only ever appears as the thing that grows out of it. */
+  .hyt-rail-panel[data-state="closed"] { opacity: 0; pointer-events: none; }
   html[data-dock-mode="list"] .hyt-rail-mode {
     /* centred in the strip, both ways: the dock folds to 44 wide and --rail-head tall (40 at
        1440), and the chevron is 22 square, so 11 across and 9 down puts it in the middle of the
@@ -3408,7 +3414,11 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
 .hyt-rail-panel[data-state="open"],
 .hyt-rail-panel[data-state="pinned"],
 .hyt-rail-panel[data-state="closing"] {
-  inline-size: var(--rail-list-w, var(--rail-w-expanded));
+  /* Sized to its own words: the longest destination label, its icon and the panel's padding, not
+     a fixed 288 that spent half its width on air. A width he drags still wins, and a label longer
+     than the cap truncates with its own ellipsis instead of pushing the list off the page. */
+  inline-size: var(--rail-list-w, max-content);
+  max-inline-size: min(360px, calc(100vw - (var(--rail-inset) * 2)));
   block-size: var(--rail-list-h, auto);
   /* Flush: the list starts where the bar ends and reaches the floor with nothing under it, and
      the band it may fill is the whole space between the two. It used to float 16px under the bar
@@ -3495,6 +3505,13 @@ body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !im
   color: var(--color-muted-foreground);
 }
 .hyt-rail-head .hyt-rail-pin { margin-inline-start: 0; }
+/* the head is two 24px controls and nothing else now that the title is gone, so it takes their
+   height instead of the 88px slot it held for the account shape and the word NAVIGATION */
+html[data-dock-mode="list"] .hyt-rail-head {
+  block-size: 38px;
+  padding: 0 8px 0 10px;
+  gap: 4px;
+}
 
 /* a destination that holds sub-sections: the chevron turns, the branch opens under it */
 .hyt-rail-row { position: relative; }
@@ -3547,15 +3564,16 @@ body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !im
 /* the foot: who you are, and the way out */
 .hyt-rail-foot {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
   flex: 0 0 auto;
   /* the old foot was a fixed 24px strip holding one pin; it now holds the account and the way
      out, so it takes its own height instead of the strip's */
   block-size: auto;
   max-block-size: none;
   margin-block-start: auto;
-  padding: 6px 6px 2px;
+  padding: 6px;
   border-block-start: 1px solid color-mix(in srgb, var(--color-muted-foreground) 16%, transparent);
 }
 .hyt-rail-account {
@@ -3563,9 +3581,10 @@ body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !im
   align-items: center;
   gap: 10px;
   inline-size: 100%;
-  padding: 7px 8px;
+  padding: 5px 6px;
   border: 0;
   border-radius: 11px;
+  min-inline-size: 0;
   background: transparent;
   cursor: pointer;
   text-align: start;
@@ -3574,8 +3593,8 @@ body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !im
 .hyt-rail-account:hover,
 .hyt-rail-account:focus-visible { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
 .hyt-rail-account .hyt-rail-avatar {
-  inline-size: 30px;
-  block-size: 30px;
+  inline-size: 26px;
+  block-size: 26px;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -3597,17 +3616,19 @@ body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !im
   font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground);
 }
 .hyt-rail-signout {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  inline-size: 100%;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 10px;
+  justify-content: center;
+  /* a small round control beside the account, not a second row the width of the list */
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  border-radius: 50%;
   background: transparent;
   color: var(--color-muted-foreground);
   font: inherit;
-  font-size: .84rem;
   cursor: pointer;
   transition: background .14s ease, color .14s ease;
 }

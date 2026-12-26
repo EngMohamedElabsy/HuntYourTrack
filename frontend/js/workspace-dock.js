@@ -1277,7 +1277,10 @@
        it. One element, and the arrow has the slot the stylesheet reserved for it. */
     p.innerHTML =
       '<div class="hyt-rail-head">' +
-        '<span class="hyt-rail-title">Navigation</span>' +
+        /* No title. The head said NAVIGATION above a list whose only content is navigation, which
+           is a label naming the thing the reader is already looking at; what the head actually
+           holds is the two controls, the way back and the pin. */
+
         /* The way back, in the head, for the mode where the column is folded. The dock\'s own
            arrow is the same control in rail mode, but folded the dock\'s box is only the head
            slot and it is centred on the viewport while the open list is taller, so that arrow
@@ -1301,9 +1304,12 @@
             '<span class="hyt-rail-role"></span>' +
           '</span>' +
         '</button>' +
-        '<button type="button" class="hyt-rail-signout" data-rail-signout>' +
+        /* The way out, as a small round control beside the account rather than a second labelled
+           row under it: it is one action on the account, and a full-width row gave it the weight
+           of a destination. The name lives in aria-label and title, where the pointer and a
+           screen reader find it. */
+        '<button type="button" class="hyt-rail-signout" data-rail-signout aria-label="Sign out" title="Sign out">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>' +
-          '<span>Sign out</span>' +
         '</button>' +
       '</div>' +
       /* Every edge that can move, moves: the two sides for width, the floor for height, and the
