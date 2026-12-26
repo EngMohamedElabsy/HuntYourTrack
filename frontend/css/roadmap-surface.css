@@ -915,7 +915,77 @@
    the number comes from - in a strip one line shorter: label and value share a line, the sentence
    sits under them, and the padding is the card's own. Nothing is hidden and no number changes. */
 body.hyt-ws-body #sf-figures { gap: .5rem; }
-body.hyt-ws-body #sf-figures .hyt-kpi-card {
+
+/* The plan split: what is done, what is left in the layer the student is on, and what is still
+   ahead. One line under the figures rather than a card, because the figures strip is already
+   compressed to keep the board above the fold and a card here would push it down again. Nothing
+   about a figure changes; this answers the question the figures cannot. */
+.hyt-rm-split {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: .1rem 0 .55rem;
+}
+
+.hyt-rm-split[hidden] { display: none; }
+
+.hyt-rm-split-bar {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 110px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--color-muted);
+}
+
+.hyt-rm-split-seg {
+  display: block;
+  width: 0;
+  height: 100%;
+  transition: width .3s var(--motion-ease-out, ease-out);
+}
+
+.hyt-rm-split-seg.is-done { background: var(--success-500); }
+.hyt-rm-split-seg.is-now { background: var(--brand); }
+.hyt-rm-split-seg.is-ahead { background: color-mix(in srgb, var(--color-foreground) 14%, transparent); }
+
+.hyt-rm-split-key {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: .74rem;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+
+.hyt-rm-split-key b {
+  color: var(--color-foreground);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hyt-rm-split-key i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: .28rem;
+  border-radius: var(--radius-pill);
+  vertical-align: middle;
+}
+
+.hyt-rm-split-key i.is-done { background: var(--success-500); }
+.hyt-rm-split-key i.is-now { background: var(--brand); }
+.hyt-rm-split-key i.is-ahead { background: color-mix(in srgb, var(--color-foreground) 14%, transparent); }
+
+@media (max-width: 640px) {
+  .hyt-rm-split { flex-direction: column; align-items: stretch; gap: .3rem; }
+  .hyt-rm-split-key { justify-content: space-between; gap: .4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hyt-rm-split-seg { transition: none; }
+}body.hyt-ws-body #sf-figures .hyt-kpi-card {
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-areas: "badge label" "value value" "caption caption";
