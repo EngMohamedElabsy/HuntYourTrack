@@ -907,6 +907,12 @@
           options: [['deep', 'Deep'], ['flat', 'Flat']] },
         { key: 'dockLabels', label: 'Dock labels', caption: 'On a phone, this is the dock bar.',
           options: [['on', 'Shown'], ['off', 'Hidden']] },
+        /* The dock and the list are one set of destinations drawn two ways, and the arrow in the
+           dock's foot is the same switch. This row writes hyt_dock_mode, the key the dock reads at
+           boot, so the row, the arrow and the next page load cannot disagree: whichever of the two
+           a reader used last is the one the page opens in. */
+        { key: 'dockMode', label: 'Navigation', caption: 'Dock is the icon column. List shows the same destinations as named rows.',
+          options: [['rail', 'Dock'], ['list', 'List']] },
         /* Two options, because there are two behaviours. Everything that reads Motion asks one
            question - is it "full" - and answers it the same way for Reduced and for Off, so a third
            label was a choice that changed nothing. A stored "off" reads as Reduced. */
@@ -935,7 +941,7 @@
        joins Design - so a row added by another patch cannot vanish by being unclaimed. */
     var ROW_PANEL = {
         typeface: 'fonts', textSize: 'fonts', lineHeight: 'fonts', headingScale: 'fonts',
-        motion: 'interface', themeTransition: 'interface', dockLabels: 'interface',
+        motion: 'interface', themeTransition: 'interface', dockLabels: 'interface', dockMode: 'interface',
         topbar: 'interface', readingBar: 'interface', toast: 'interface',
         focusRing: 'interface', selection: 'interface',
         theme: 'design', palette: 'design', accentColor: 'design', headingInk: 'design',
@@ -953,7 +959,7 @@
         palette: 'northwave',
         glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
         themeCustom: 'var(--neutral-50)', accentCustom: 'var(--brand-600)',
-        focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
+        focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', dockMode: 'rail', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
         radius: 'soft', cardEdge: 'hairline', lineHeight: 'normal', headingScale: 'normal',
         headingInk: 'ink', readingBar: 'off', topbar: 'sticky'
     };
@@ -981,6 +987,11 @@
             var storedLabels = dockLabelsStored();
             if (storedLabels !== null) out.dockLabels = storedLabels ? 'on' : 'off';
         }
+        /* Navigation is the dock's own key, not a second copy of it. The arrow in the dock's foot
+           writes hyt_dock_mode, and this row writes the same key, so the row always shows the mode
+           the reader is actually in however they got there. Reading a copy stored under dockMode
+           would have let the arrow change the dock while the row went on saying Dock. */
+        out.dockMode = storedDockMode();
         // Motion has a second writer for the same concept: the rail's checkbox and the canvas
         // readers store a boolean under reducedMotion, and workspace-dock.js paints the body class
         // from it. The panel's row stores motion. Adopt the boolean when the row has never been
@@ -1005,6 +1016,16 @@
            being read as Default and silently shrunk. */
         if (raw.textSize === undefined && raw.typeScale === 'large') out.textSize = 'lg';
         return out;
+    }
+    /* The mode the dock is in, from the one key it stores. 'circle' is the old name for the folded
+       mode (see workspace-dock.js), so a browser that chose it then opens folded rather than
+       silently back in the column. */
+    function storedDockMode() {
+        try {
+            var v = localStorage.getItem('hyt_dock_mode');
+            if (v === 'circle') return 'list';
+            return v === 'list' ? 'list' : 'rail';
+        } catch (e) { return 'rail'; }
     }
     function dockLabelsStored() {
         try {
@@ -1117,6 +1138,18 @@
         // Density is not projected onto a boolean any more: it has one field, one attribute and
         // one control, and the compactDensity key it used to write is retired.
         if (key === 'motion') prefs.reducedMotion = value !== 'full';
+        /* Navigation writes the key the dock reads, so the choice survives the page change and the
+           arrow and this row keep saying the same thing. Picking List also opens the list, the way
+           the arrow does: without that, choosing the mode whose whole point is the named rows left
+           a folded strip with nothing out, and the reader had to hunt for the chevron to see what
+           they had just chosen. Dock folds it back to the column and closes what List opened. */
+        if (key === 'dockMode') {
+            var wantMode = value === 'list' ? 'list' : 'rail';
+            try { localStorage.setItem('hyt_dock_mode', wantMode); } catch (e) {}
+            if (window.HYT_RAIL && typeof window.HYT_RAIL.setMode === 'function') {
+                window.HYT_RAIL.setMode(wantMode, { open: wantMode === 'list' });
+            }
+        }
         // a palette opens in the mode it was built for; the theme row still overrides it afterwards
         if (key === 'theme') prefs.themePinned = true;
         if (key === 'palette') {
@@ -1333,6 +1366,13 @@
         setRootAttr('data-shadow', prefs.shadowDepth);
         setRootAttr('data-width', prefs.contentWidth);
         applyDockLabelPref();
+        /* The stored mode is applied here as well as at the dock's own boot, because this runs on
+           every page that carries the panel and after every pick: choosing List in Settings folds
+           the column on the same click instead of on the next page load. */
+        if (window.HYT_RAIL && typeof window.HYT_RAIL.setMode === 'function'
+            && typeof window.HYT_RAIL.mode === 'function' && window.HYT_RAIL.mode() !== prefs.dockMode) {
+            window.HYT_RAIL.setMode(prefs.dockMode);
+        }
         setRootAttr('data-palette', prefs.palette && prefs.palette !== 'none' ? prefs.palette : null);
         setRootAttr('data-glass-tint', prefs.glassTint);
         setRootAttr('data-radius', prefs.radius);

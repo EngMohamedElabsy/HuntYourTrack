@@ -2792,10 +2792,12 @@ html.hyt-reveal-fade::view-transition-new(root) {
   }
   /* the arrow keeps that spot when the menu is out, so the name starts past it rather than
      under it: avatar, arrow, then the name, the same order as the collapsed state reads */
-  /* Folded, the dock's arrow is not the fold control any more: the list's head carries one, so
-     the head starts at the panel's own edge and the avatar keeps its place. */
-  html[data-dock-mode="list"] .hyt-rail-mode { display: none; }
-  html[data-dock-mode="list"] .hyt-rail-head { padding-inline-start: 12px; }
+  /* Folded with the list out, the list's head carries the way back, so the strip's arrow steps
+     aside and the head starts at the panel's own edge. Folded with the list closed it does not:
+     hiding it in both states left a 44px box with nothing in it and no control on the page that
+     returned the column, so the arrow stays until the panel it belongs to is actually open. */
+  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-mode { display: none; }
+  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-head { padding-inline-start: 12px; }
   .hyt-rail-fold {
     margin-inline-start: auto;
     inline-size: 24px;
