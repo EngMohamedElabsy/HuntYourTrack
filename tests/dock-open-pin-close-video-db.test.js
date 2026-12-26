@@ -146,11 +146,19 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
   await pressed('.hyt-rail-pin', 'pin');
   await settle(600);
 
-  /* 4. close it again. */
+  /* 4. unpin it. The pin is one control in both directions - "pinned puts the list out and holds it,
+     unpinned puts it back" - and while it is pinned the arrow is behind the panel, which is the state
+     doing its job rather than a fault: there is nothing to close while the list is held open. The
+     first version of this case pressed the arrow here and timed out, with the panel intercepting the
+     press; that is the four-press cycle a person performs and the three-press one I wrote. */
+  await pressed('.hyt-rail-pin', 'unpin');
+  await settle(600);
+
+  /* 5. close it again, now that the arrow is reachable. */
   await pressed('.hyt-rail-mode', 'close');
   await settle(600);
 
-  /* 5. the transition back to closed, all the way to settled. */
+  /* 6. the transition back to closed, all the way to settled. */
   await settle(2000);
   const settled = await state();
   console.log(`step settled: ${JSON.stringify(settled)}`);
