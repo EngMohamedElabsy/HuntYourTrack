@@ -561,25 +561,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      section opening all save, and each one stamped a fresh updatedAt and queued a PUT - one write
      per view of a plan nobody touched. The snapshot is the fields a person can change; if none of
      them moved, nothing is stamped and nothing is sent. */
+  /* The fingerprint is what save() compares to decide whether anything changed, so it is built from
+     the plan itself - every field it carries as it is saved - and not from a list somebody keeps by
+     hand beside it. That hand-written list lost a field a person can set three times: showNums and
+     the view, then layout, then track, and each time the symptom was the same - the page drew the
+     change, said it was saved, and the next load had the old value. Strokes would have been the
+     fourth, and the fifth is whatever is added next.
+     One field is left out: the stamp the save itself writes, which would make every plan look
+     changed the moment it was saved. Everything else is in, so a field joins the fingerprint in the
+     same step it joins the plan - one rule instead of two that can disagree. */
   function planSnapshot(st) {
     var v = st || state;
-    /* Everything a person can change and the page must remember: the boxes and what they say, the
-       positions they dragged them to, the view they left the canvas at, and whether the step
-       numbers are on. showNums and view were missing here for one cut, and the cost was a numbers
-       toggle that came back on and a canvas that jumped 248px on reload - the page and the saved
-       state disagreeing, which is the fault this whole night has been about. layout is here for the
-       same reason and was missing the same way: the three layout buttons are the person's choice,
-       and without it in this list save() compared the plan to itself, decided nothing had changed
-       and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
-       unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.strokes, v.mine === true, v.due, v.proof, v.proofMedia, v.subs,
-      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true,
-      /* the track is the person's choice and it belongs in this list for the same reason layout
-         does. Measured on main: name a project, press Create, choose a track - the state said
-         "Other", the snapshot was identical because it never held the track, save() decided nothing
-         had changed, and nothing was written. The page then said "Saved" and the account kept
-         track "". A field a person can set and the page must remember has to be in here. */
-      v.track]);
+    var out = [];
+    Object.keys(v).filter(function (k) { return k !== 'updatedAt'; }).sort().forEach(function (k) {
+      out.push([k, v[k]]);
+    });
+    return JSON.stringify(out);
   }
 
   var lastSavedSnap = null;
@@ -3348,7 +3345,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function setTextTool(on) {
     textArmed = !!on;
-    if (textArmed) { disarmInk(); setErase(false); setCut(false); setDrawNote(false); }
+    if (textArmed) { disarmInk(); setErase(false); setCut(false); setDrawNote(false); ensureBoard(); }
     /* Text is placed in board coordinates. Layers and the chain compute every box position on each
        render, so a text placed there would have no position to keep and would never be drawn.
        Arming the tool moves the board to the free canvas, where the click means what it looks like. */
@@ -3760,7 +3757,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function setShapeTool(kind) {
     shapeArmed = shapeArmed === kind ? '' : kind;
-    if (shapeArmed) { disarmInk(); setTextTool(false); setErase(false); setCut(false); setDrawNote(false); }
+    if (shapeArmed) { disarmInk(); setTextTool(false); setErase(false); setCut(false); setDrawNote(false); ensureBoard(); }
     SHAPE_KINDS.forEach(function (k) {
       var b = document.getElementById('hyt-tool-' + k);
       if (b) { b.setAttribute('aria-pressed', shapeArmed === k ? 'true' : 'false'); b.classList.toggle('is-on', shapeArmed === k); }
@@ -3775,6 +3772,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (shapeArmed) closeShapes();
     if (el.cv) el.cv.classList.toggle('shaping', !!shapeArmed);
     announce(shapeArmed ? 'Click the board where the shape should go.' : '');
+  }
+
+  /* ── a board to work on ────────────────────────────────────────────────────
+     A plan with no boxes, no notes and no drawings is drawn as its own "add your first box" panel
+     instead of a canvas, because a blank board with nothing to press is a dead end. The cost is
+     that a tool which places something has nothing to place it on: the pen grew its own special
+     case for that and the note tool had one before it, so this is the one place they all ask, and
+     a third tool cannot grow a third. */
+  function ensureBoard() {
+    var host = document.getElementById('hyt-graph');
+    if (!host) return;
+    if (el.cv && host.contains(el.cv)) return;
+    render();
   }
 
   /* ── ink on the board ──────────────────────────────────────────────────────
@@ -3920,10 +3930,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       setDrawNote(false);
       closeShapes();
       closePen();
-      /* an empty plan draws its own "add your first box" panel instead of a board, and a pen with
-         nothing to draw on is a mode that cannot draw: arming it asks for the board */
-      var host = document.getElementById('hyt-graph');
-      if (host && (!el.cv || !host.contains(el.cv))) render();
+      /* a pen with nothing to draw on is a mode that cannot draw */
+      ensureBoard();
     }
     paintInkButton();
     announce(inkArmed ? 'Pen on: drag on the board to draw.' : '');
@@ -5768,7 +5776,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function setDrawNote(on) {
     drawNoteArmed = !!on;
-    if (drawNoteArmed) disarmInk();
+    if (drawNoteArmed) { disarmInk(); ensureBoard(); }
     if (noteDraw) {
       var drawing = noteDraw;
       noteDraw = null;
@@ -7027,7 +7035,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        wiped by this branch on the next render, so the pen's first shape on a new plan vanished the
        moment it was drawn. */
     if (!list.length && !state.cards.length && !(state.shapes || []).length
-        && !(state.strokes || []).length && !drawNoteArmed && !inkArmed) {
+        && !(state.strokes || []).length && !drawNoteArmed && !inkArmed && !textArmed && !shapeArmed) {
       host.innerHTML = emptyHtml((undrawnIds() || []).length);
       el.cv = null;
       /* Every empty state that tells a person to add a box lets them add one. Free canvas was the
@@ -9366,6 +9374,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   window.HYT_ROADMAP = {
     get state() { return state; },
+    /* read-only: the fingerprint save() compares, so a spec can hold it to the plan's own fields
+       instead of to a list beside them */
+    planFingerprint: planSnapshot,
     items: items,
     toggleDone: toggleDone,
     progress: progress,

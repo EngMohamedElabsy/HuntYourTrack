@@ -173,3 +173,28 @@ test(`[${LANE}] the pen arms ink, and its sheet has width and colour and no Shap
   expect(ink.width).toBe(4);
   expect(ink.stroke).toBe(chosen);
 });
+
+test(`[${LANE}] the plan's fingerprint follows every field the plan carries`, async ({ page }) => {
+  await board(page);
+  /* The class of bug this ends: a hand-written list of fields in the fingerprint, and a field that
+     joins the plan but not the list - the page draws the change, says it saved, and the next load
+     has the old value. A field nobody has written yet has to move the fingerprint; the one stamp
+     the save writes itself must not. */
+  const fp = await page.evaluate(() => {
+    const R = (window as any).HYT_ROADMAP;
+    const live = R.state;
+    return {
+      base: R.planFingerprint(live),
+      unknown: R.planFingerprint(Object.assign({}, live, { aFieldNobodyHasWrittenYet: { a: 1 } })),
+      stamp: R.planFingerprint(Object.assign({}, live, { updatedAt: 123456 })),
+      ink: R.planFingerprint(Object.assign({}, live, {
+        strokes: [{ id: 'k1', points: [[0, 0], [10, 10]], width: 2.5, stroke: '#ffffff' }],
+      })),
+      hasStrokesField: Object.prototype.hasOwnProperty.call(live, 'strokes'),
+    };
+  });
+  expect(fp.hasStrokesField).toBe(true);
+  expect(fp.unknown).not.toBe(fp.base);
+  expect(fp.stamp).toBe(fp.base);
+  expect(fp.ink).not.toBe(fp.base);
+});
