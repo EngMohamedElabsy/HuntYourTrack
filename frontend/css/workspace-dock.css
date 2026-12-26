@@ -2762,6 +2762,11 @@ html.hyt-reveal-fade::view-transition-new(root) {
        without scrolling, and the two-line rows under a section still read as one group. */
     --rail-item: 36px;
     --rail-gap: 2px;
+    /* One inset, and it is the only horizontal space the list spends on the sides: the row fill
+       runs from the panel's inner edge to the panel's inner edge, and the text starts one inset
+       inside it. The head's two controls sit on the same two edges, so the whole surface has one
+       left edge and one right edge instead of a gutter per part. */
+    --rail-list-inset: 8px;
   }
   /* the column and its icons leave, so the dock's own box shrinks to the circle's head slot.
      That box has to stop clipping: the circle and the arrow are absolutely positioned children
@@ -2812,7 +2817,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
      hiding it in both states left a 44px box with nothing in it and no control on the page that
      returned the column, so the arrow stays until the panel it belongs to is actually open. */
   html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-mode { display: none; }
-  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-head { padding-inline-start: 12px; }
+  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-head { padding-inline-start: var(--rail-list-inset); }
   .hyt-rail-fold {
     margin-inline-start: auto;
     inline-size: 24px;
@@ -2925,7 +2930,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
   /* Folded, the column and its icons leave the screen, so each row draws its own mark and
      starts at the panel's own edge. Before this the list was eight bare words indented past a
      column that was no longer there: 64px of the sheet spent on a gutter and nothing in it. */
-  html[data-dock-mode="list"] .hyt-rail-row { margin-inline: 6px; }
+  html[data-dock-mode="list"] .hyt-rail-row {
+    margin-inline: 0;
+    padding-inline: var(--rail-list-inset);
+    /* the fill runs the full inner width; a highlight that stopped short of one edge was the
+       same fault as the gutter, in another costume */
+    border-radius: 10px;
+  }
   html[data-dock-mode="list"] .hyt-rail-row-icon {
     display: inline-flex;
     align-items: center;
@@ -3509,9 +3520,14 @@ body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !im
    height instead of the 88px slot it held for the account shape and the word NAVIGATION */
 html[data-dock-mode="list"] .hyt-rail-head {
   block-size: 38px;
-  padding: 0 8px 0 10px;
+  padding: 0 var(--rail-list-inset);
   gap: 4px;
 }
+/* The two controls take the two edges the rows take: the way back on the left, on the same pixel
+   as the row marks, and the pin on the right, on the inner edge. They were both pushed right, so
+   the head had a gutter on the left that no row had. */
+html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-fold { margin-inline-start: 0; }
+html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-pin { margin-inline-start: auto; }
 
 /* a destination that holds sub-sections: the chevron turns, the branch opens under it */
 .hyt-rail-row { position: relative; }
@@ -3547,7 +3563,7 @@ html[data-dock-mode="list"] .hyt-rail-head {
   border: 0;
   background: transparent;
   text-align: start;
-  padding: 7px 10px;
+  padding: 7px var(--rail-list-inset, 10px);
   border-radius: 9px;
   font: inherit;
   font-size: .84rem;
@@ -3573,7 +3589,7 @@ html[data-dock-mode="list"] .hyt-rail-head {
   block-size: auto;
   max-block-size: none;
   margin-block-start: auto;
-  padding: 6px;
+  padding: 6px var(--rail-list-inset, 6px);
   border-block-start: 1px solid color-mix(in srgb, var(--color-muted-foreground) 16%, transparent);
 }
 .hyt-rail-account {
@@ -3607,9 +3623,18 @@ html[data-dock-mode="list"] .hyt-rail-head {
   font-weight: 800;
   box-shadow: 0 0 0 1px rgba(15, 23, 42, .10);
 }
-.hyt-rail-account .hyt-rail-id { display: flex; flex-direction: column; min-inline-size: 0; }
+.hyt-rail-account .hyt-rail-id {
+  display: flex; flex-direction: column; min-inline-size: 0;
+  /* The name is the widest thing in the foot, and the foot was the widest thing in the list: it
+     set the panel 27px wider than the longest destination, and that extra width was the empty
+     strip down the right of every row. Capped, the destinations set the width and a long name
+     truncates inside the foot, where it is the only thing that gives way. */
+  max-inline-size: 88px;
+}
 .hyt-rail-account .hyt-rail-name {
-  font-size: .86rem; font-weight: 700; color: var(--color-foreground);
+  /* .86 to .80 so the name fits the width the destinations ask for instead of widening the list
+     to hold it: the foot is the one place in the list where text can give way to the layout */
+  font-size: .80rem; font-weight: 700; color: var(--color-foreground);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .hyt-rail-account .hyt-rail-role {
