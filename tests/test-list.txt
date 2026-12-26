@@ -345,6 +345,7 @@ tests/the-fold-declaration-reads-the-prune-record.test.js
 tests/the-in-memory-course-search-folds-arabic.test.js
 tests/the-provider-control-knows-where-it-goes.test.js
 tests/the-record-has-one-writer.test.js
+tests/the-sources-page-says-what-is-true.test.js
 tests/thread-pair.test.js
 tests/token-accent-guard.test.js
 tests/token-secret-production.test.js

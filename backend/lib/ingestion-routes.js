@@ -155,6 +155,13 @@ function runRecord(root) {
       bySource: (jobs && jobs.meta && jobs.meta.by_source) || {},
       pageHealth: jobs && jobs.meta && jobs.meta.link_health ? jobs.meta.link_health : null,
       hosts: hostsOfJobs(jobs),
+      /* WHAT THE POSTING PAGES ACTUALLY SAID, counted from the rows rather than assumed from a
+         script's existence. A page that names a reader for these hosts is making a claim about what
+         the system does; on 26 December it named read-postings.js and harvest-posting-images.js,
+         neither of which any workflow calls, and dated the claim from the link-health check - so the
+         admin's own sources page said the posting pages were being read when not one posting carried
+         a page record. */
+      pageReads: postingPageReads(jobs),
       from: 'frontend/data/jobs-live.json, meta.generated',
     },
     pages: {
@@ -162,6 +169,14 @@ function runRecord(root) {
       from: 'database/registry/page-reads/courses.json',
     },
   };
+}
+
+/** How many postings carry a page record, and the day of the latest one. */
+function postingPageReads(jobs) {
+  const rows = jobs && Array.isArray(jobs.jobs) ? jobs.jobs : [];
+  const read = rows.filter((row) => row && row.page && row.page.read_at);
+  const latest = read.reduce((at, row) => (String(row.page.read_at) > at ? String(row.page.read_at) : at), '');
+  return { rows: rows.length, read: read.length, latest, from: 'frontend/data/jobs-live.json, the page record on each posting' };
 }
 
 /** The hosts our postings' apply links point at, and how many rows each holds. */
@@ -399,17 +414,29 @@ function scrapeRows(root, ctx) {
     .filter((h) => h.rows >= 5)
     .sort((a, b) => b.rows - a.rows)
     .slice(0, 8);
+  /* THE CLAIM IS WHAT THE ROWS SAY. A posting page that has never been read is not a source that is
+     read, and the date of the last read is the day on the row, not the day of a health check that
+     asked whether the link answers. */
+  const pageReads = ctx.record.jobs.pageReads || { rows: 0, read: 0, latest: '', from: '' };
+  const readAny = pageReads.read > 0;
   hosts.forEach((h) => {
     rows.push({
       id: 'page:' + h.host,
       source: h.host,
-      what: 'posting page text, employer mark and og:image, ' + h.rows + ' row(s)',
+      what: readAny
+        ? 'posting page text, employer mark and og:image, ' + h.rows + ' row(s)'
+        : 'posting pages: no page has been read, ' + h.rows + ' row(s) point here',
       route: 'page',
-      reader: 'scripts/ingestion/read-postings.js, harvest-posting-images.js',
-      lastRun: {
-        at: ctx.record.jobs.pageHealth && ctx.record.jobs.pageHealth.checked ? String(ctx.record.jobs.pageHealth.checked) : ctx.record.jobs.at,
-        from: 'the postings pass, frontend/data/jobs-live.json meta.link_health',
-      },
+      reader: readAny
+        ? 'scripts/ingestion/ats-jobs-ingestion.js --pages, which writes the page record on each posting'
+        : 'nothing reads these pages: read-postings.js and harvest-posting-images.js exist and no workflow calls either',
+      /* The detail a reader needs to act on, kept out of the one-line column. */
+      note: readAny
+        ? ''
+        : 'ats-jobs-ingestion.js reads posting pages only under --pages, which no workflow dispatches; until one does, this host is a link the rows point at and not a source anything has read',
+      lastRun: readAny
+        ? { at: pageReads.latest, from: pageReads.from }
+        : { at: '', from: 'no posting page has been read: 0 of ' + pageReads.rows + ' posting(s) in frontend/data/jobs-live.json carry a page record' },
       probe: pageProbe(h.sample),
       noCheck: '',
     });
