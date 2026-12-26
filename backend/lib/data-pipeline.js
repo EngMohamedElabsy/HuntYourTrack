@@ -350,14 +350,22 @@ const STAGES = {
       if (!counts) {
         return { counts: null, verdict: { state: 'none', note: 'frontend/data/counts.json is not in this checkout, so the inputs this stage reads cannot be counted here.' } };
       }
+      const jobsFile = readJson(root, `${DATA_DIR}/jobs-live.json`);
+      /* Two numbers, each named for what it counts. counts.json's `courses` is the catalogue plus the
+         hand-added rows the pages draw beside it, so a label calling that total "courses it reads"
+         claimed the seed read 33,102 course rows when 32,645 of them are the catalogue and 457 are
+         postings in manual-postings.json. The database says 32,645 courses, and this row is read by
+         an administrator checking exactly that. */
       return {
         counts: [
-          { label: 'courses it reads', value: counts.courses },
+          { label: 'catalogue rows it reads', value: counts.catalogueCourses !== undefined ? counts.catalogueCourses : counts.courses },
+          { label: 'hand-added rows the pages draw beside the catalogue', value: counts.handAddedCourses },
           { label: 'providers it reads', value: counts.providers },
           { label: 'internships it reads', value: counts.internships },
-          { label: 'jobs it reads', value: counts.jobs },
+          { label: 'job rows in the file it reads', value: jobsFile ? rowsOf(jobsFile) : null },
+          { label: 'live postings after de-duplication', value: counts.jobs },
         ].filter((row) => row.value !== null && row.value !== undefined),
-        countsFrom: `${DATA_DIR}/counts.json (the rows the seed reads; the tables it writes are in MySQL)`,
+        countsFrom: `${DATA_DIR}/counts.json and ${DATA_DIR}/jobs-live.json (the rows the seed reads; the tables it writes are in MySQL)`,
         verdict: { state: 'none', note: 'it writes rows into MySQL, and nothing in the repository records how many' },
       };
     },
@@ -372,19 +380,30 @@ const STAGES = {
       if (!counts) {
         return { counts: null, verdict: { state: 'none', note: 'frontend/data/counts.json is not in this checkout, so the files this stage writes cannot be counted here.' } };
       }
+      const jobsFile = readJson(root, `${DATA_DIR}/jobs-live.json`);
+      /* WHAT IT WROTE FIRST, THEN WHAT THE FILES HOLD. The export writes 32,645 course rows to
+         courses-catalog.json and 2,266 job rows to jobs-live.json - those are the numbers the tables
+         hold, and they are what "written" has to mean. counts.json's `courses` (33,102) is the
+         catalogue plus 457 hand-added rows the pages draw beside it, and its `jobs` (2,264) is the
+         live postings left after de-duplication; both are true and neither is what this stage wrote,
+         so each is printed under a name that says which it is. A single figure labelled "courses
+         written" told an administrator 33,102 rows were in a file holding 32,645. */
       return {
         counts: [
-          { label: 'courses written', value: counts.courses },
+          { label: 'courses written to the catalogue', value: counts.catalogueCourses !== undefined ? counts.catalogueCourses : counts.courses },
+          { label: 'hand-added course rows drawn beside it', value: counts.handAddedCourses },
+          { label: 'courses in the catalogue with those added', value: counts.handAddedCourses ? counts.courses : null },
           { label: 'providers written', value: counts.providers },
           { label: 'internships written', value: counts.internships },
-          { label: 'jobs written', value: counts.jobs },
+          { label: 'jobs written', value: jobsFile ? rowsOf(jobsFile) : null },
+          { label: 'live postings after de-duplication', value: counts.jobs },
           { label: 'data dated', value: counts.generated || null },
           { label: 'jobs dated', value: counts.jobsGenerated || null },
         ].filter((row) => row.value !== null && row.value !== undefined && row.value !== ''),
-        countsFrom: `${DATA_DIR}/counts.json (written by this stage from the database)`,
+        countsFrom: `${DATA_DIR}/counts.json and ${DATA_DIR}/jobs-live.json (written by this stage from the database)`,
         verdict: {
           state: 'none',
-          note: 'the export prints its own result and keeps no verdict, and counts.json records the date of the data it counted rather than the time the export ran. The counts above are the files it wrote.',
+          note: 'the export prints its own result and keeps no verdict, and counts.json records the date of the data it counted rather than the time the export ran. The counts above are the files it wrote, beside the totals those files add up to once hand-added rows and de-duplication are counted.',
         },
       };
     },
