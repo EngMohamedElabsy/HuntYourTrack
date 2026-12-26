@@ -118,7 +118,7 @@ const STEPS = [
         if (count(meta.rows_left_out_by_the_board_cap)) figures.push(figure('left out by the board cap', count(meta.rows_left_out_by_the_board_cap), 'the boards returned more than the run ships'));
       }
       if (counts) {
-        figures.push(figure('courses in the catalogue now', count(counts.courses)));
+        figures.push(figure('courses in the catalogue now', count(counts.catalogueCourses !== undefined ? counts.catalogueCourses : counts.courses)));
         figures.push(figure('internships now', count(counts.internships)));
         figures.push(figure('jobs now', count(counts.jobs)));
       }

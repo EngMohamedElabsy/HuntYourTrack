@@ -359,7 +359,7 @@ const STAGES = {
       return {
         counts: [
           { label: 'catalogue rows it reads', value: counts.catalogueCourses !== undefined ? counts.catalogueCourses : counts.courses },
-          { label: 'hand-added rows the pages draw beside the catalogue', value: counts.handAddedCourses },
+          { label: 'hand-added rows the pages draw beside the catalogue', value: counts.drawableHandAddedCourses !== undefined ? counts.drawableHandAddedCourses : counts.handAddedCourses },
           { label: 'providers it reads', value: counts.providers },
           { label: 'internships it reads', value: counts.internships },
           { label: 'job rows in the file it reads', value: jobsFile ? rowsOf(jobsFile) : null },
@@ -391,8 +391,8 @@ const STAGES = {
       return {
         counts: [
           { label: 'courses written to the catalogue', value: counts.catalogueCourses !== undefined ? counts.catalogueCourses : counts.courses },
-          { label: 'hand-added course rows drawn beside it', value: counts.handAddedCourses },
-          { label: 'courses in the catalogue with those added', value: counts.handAddedCourses ? counts.courses : null },
+          { label: 'hand-added course rows drawn beside it', value: counts.drawableHandAddedCourses !== undefined ? counts.drawableHandAddedCourses : counts.handAddedCourses },
+          { label: 'courses in the catalogue with those added', value: counts.drawableCourses !== undefined ? counts.drawableCourses : (counts.handAddedCourses ? counts.courses : null) },
           { label: 'providers written', value: counts.providers },
           { label: 'internships written', value: counts.internships },
           { label: 'jobs written', value: jobsFile ? rowsOf(jobsFile) : null },

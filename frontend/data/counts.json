@@ -3,6 +3,8 @@
  "courses": 33102,
  "catalogueCourses": 32645,
  "handAddedCourses": 457,
+ "drawableCourses": 33087,
+ "drawableHandAddedCourses": 442,
  "guidedProjects": 2059,
  "localisations": 1757,
  "providers": 5476,
@@ -11,6 +13,8 @@
  "trackFamilies": 31,
  "internships": 306,
  "handAddedInternships": 0,
+ "drawableInternships": 306,
+ "drawableHandAddedInternships": 0,
  "logos": 2000,
  "countries": 193,
  "providersWithCountry": 3641,
@@ -93,6 +97,13 @@
   "handAddedCourses": [
    "manual-postings.json"
   ],
+  "drawableCourses": [
+   "courses-catalog.json",
+   "manual-postings.json"
+  ],
+  "drawableHandAddedCourses": [
+   "manual-postings.json"
+  ],
   "guidedProjects": [
    "courses-catalog.json"
   ],
@@ -104,6 +115,13 @@
    "manual-postings.json"
   ],
   "handAddedInternships": [
+   "manual-postings.json"
+  ],
+  "drawableInternships": [
+   "opportunities.json",
+   "manual-postings.json"
+  ],
+  "drawableHandAddedInternships": [
    "manual-postings.json"
   ],
   "providers": [

@@ -25,9 +25,12 @@ test('every course the catalogue holds is in a provider listing', (t) => {
   const catalogue = read('frontend/data/courses-catalog.json');
   const counts = read('frontend/data/counts.json');
   /* The suite rewrites the catalogue as a fixture in other files, so a catalogue that disagrees with
-     counts.json is not the committed one; the check says so rather than failing on the harness. */
-  if (Number(counts.courses) !== catalogue.length) {
-    t.skip(`the catalogue on disk holds ${catalogue.length} rows and counts.json records ${counts.courses}: another test in this run rewrote it`);
+     counts.json is not the committed one; the check says so rather than failing on the harness.
+     catalogueCourses, not courses: `courses` is the catalogue plus the hand-added rows, so comparing
+     it to the catalogue's length skipped this check on every run since the two parted company. */
+  const recorded = Number(counts.catalogueCourses !== undefined ? counts.catalogueCourses : counts.courses);
+  if (recorded !== catalogue.length) {
+    t.skip(`the catalogue on disk holds ${catalogue.length} rows and counts.json records ${recorded}: another test in this run rewrote it`);
     return;
   }
   const listed = Object.values(listings || {}).reduce((n, ids) => n + (Array.isArray(ids) ? ids.length : 0), 0);
