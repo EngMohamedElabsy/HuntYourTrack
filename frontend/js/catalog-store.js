@@ -4437,6 +4437,15 @@ function langAttrFor(item) {
                        ran past its row by a few pixels was measured against the old number, so the
                        pass that takes a line off About never saw the overflow it was there to fix. */
                     group.forEach(c => fitFrontToCard(c));
+                    /* AND ONCE MORE WHEN THE HEIGHT HAS SETTLED. The guard decides against the height
+                       the card has at that moment; the height was written a few lines above, and a
+                       card whose box had not been laid out yet was still measured against the number
+                       it had before - so one card in four on the saved page kept a `display:none` the
+                       pass had put there while it was short, and nothing asked again. One settle pass
+                       per group per height write, on the next frame, bounded: measured at 375 on the
+                       saved page, one decision per card before it, two after, and the third card's
+                       time row came back. */
+                    window.requestAnimationFrame(() => group.forEach(c => fitFrontToCard(c)));
                 }
             });
         });
@@ -4487,6 +4496,14 @@ function langAttrFor(item) {
         let need = 0;
         document.querySelectorAll('.hyt-3d-card, .hyt-job-card').forEach(card => {
             if (card.classList.contains('is-showing-all')) return;
+            /* A CARD THAT IS STILL WAITING FOR ITS ABOUT IS NOT THE PAGE'S NUMBER. This writes one
+               height onto `--hyt-row-h` for the whole page from the tallest card it can measure, and
+               a card drawn from the save's own row has no about yet, so it measured 379 while the
+               finished card of the same course measured 554: the number it wrote was then given to
+               every card on the page, which is why the saved page's `--hyt-row-h` was 379px. The
+               fill asks for this pass again when the words land, so the number is re-derived from
+               the cards the reader actually gets. */
+            if (card.querySelector('.hyt-3d-front .hyt-card-desc--waiting')) return;
             need = Math.max(need, cardContentNeed(card));
         });
         /* The number is this page's own tallest card, in both directions. It was only ever raised,
@@ -4557,7 +4574,17 @@ function langAttrFor(item) {
            the duration is a back fact now. Hiding it is the difference between a card that fits its
            ceiling and one whose button sits under the card. */
         const sched = front.querySelector('.hyt-card-schedule');
-        if (sched && over() > 1) sched.style.display = 'none';
+        /* AND THE ROW COMES BACK WHEN THERE IS ROOM. This only ever hid the row, so a pass that ran
+           while the card was short left it hidden for good: measured on the saved page at 375, one
+           card in four kept a `display:none` on a face that had two pixels to spare, which is a guard
+           hiding a row the card had room for. One decision, taken in both directions, every pass -
+           the same rule as the two-way clamp: a guard that only ever takes things away is a ratchet
+           on the reader, not a guard. It costs one comparison per card per pass, and it converges:
+           instrumented at 375, one decision per card per pass, never a second one from the same pass. */
+        if (sched) {
+            if (over() > 1) sched.style.display = 'none';
+            else if (sched.style.display === 'none') sched.style.display = '';
+        }
     }
 
     /* The face carries three lines of About and the back carries the record's description, from its
