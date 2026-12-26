@@ -2767,12 +2767,12 @@ html.hyt-reveal-fade::view-transition-new(root) {
        inside it. The head's two controls sit on the same two edges, so the whole surface has one
        left edge and one right edge instead of a gutter per part. */
     --rail-list-inset: 8px;
-    /* The gap between the row fill and the panel's inner edge. Deliberately not symmetric: the
-       narrow left gap is what says the panel is a layer lying on the page, and the wider right gap
-       carries the depth. The head and the foot take the same pair, so there is still one left edge
-       and one right edge for the whole surface. */
+    /* The gap between the row fill and the panel's inner edge. Equal on both sides: the air that
+       makes the panel read as a layer lives outside the panel (6px to the window), not inside it.
+       The head and the foot take the same pair, so the whole surface has one left edge and one
+       right edge. */
     --rail-row-gap-left: 4px;
-    --rail-row-gap-right: 8px;
+    --rail-row-gap-right: 4px;
   }
   /* the column and its icons leave, so the dock's own box shrinks to the circle's head slot.
      That box has to stop clipping: the circle and the arrow are absolutely positioned children
@@ -2939,8 +2939,12 @@ html.hyt-reveal-fade::view-transition-new(root) {
   /* The panel owns its band: its left edge is the window's edge and its right edge is the band's,
      so the space it was given is the space it draws. It used to start 20px in, and those 20px were
      dead page that belonged to nothing. */
-  html[data-dock-mode="list"] .hyt-rail-panel {
-    inset-inline-start: 0;
+  /* The panel is a layer lying on the page, so it keeps air on the outside: 6px from the window
+     edge. The closed dock takes the same 6, so the list grows out of the dock instead of sliding
+     off the window. */
+  html[data-dock-mode="list"] .hyt-rail-panel,
+  html[data-dock-mode="list"] .hyt-side-dock.hyt-rail {
+    inset-inline-start: 6px;
   }
   html[data-dock-mode="list"] .hyt-rail-row {
     /* the fill keeps its rounded shape and a small gap inside the panel; the gap is the row's
