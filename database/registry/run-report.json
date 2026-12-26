@@ -1578,12 +1578,12 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-25T20:31:46.672Z",
+  "readAt": "2026-12-26T12:53:27.894Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
    "found": true,
-   "steps": 44
+   "steps": 45
   },
   "steps": [
    {
@@ -1781,7 +1781,7 @@
       },
       "lastRanAt": "2026-12-15T17:57:25.081Z",
       "lastRanFrom": "database/registry/ingestion-run.json",
-      "lastWrittenAt": "2026-12-25T14:03:24.154Z",
+      "lastWrittenAt": "2026-12-26T12:45:25.393Z",
       "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=0"
      },
      {
@@ -1794,7 +1794,7 @@
       },
       "lastRanAt": "2026-12-16",
       "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-25T14:03:39.312Z",
+      "lastWrittenAt": "2026-12-26T12:45:25.589Z",
       "command": "node scripts/ingestion/ats-jobs-ingestion.js"
      }
     ],
@@ -1845,7 +1845,7 @@
      },
      {
       "label": "internships now",
-      "value": 301,
+      "value": 306,
       "note": ""
      },
      {
@@ -1913,7 +1913,7 @@
       },
       "lastRanAt": "2026-12-15T17:57:42.519Z",
       "lastRanFrom": "database/registry/ingestion-run-report.json",
-      "lastWrittenAt": "2026-12-25T14:03:53.419Z",
+      "lastWrittenAt": "2026-12-26T12:45:25.625Z",
       "command": "node scripts/ingestion/run-providers.js --concurrency=4"
      }
     ],
@@ -1986,7 +1986,7 @@
       "file": "scripts/ci/data-floor.js",
       "verdict": {
        "state": "none",
-       "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-25. Press Verify now to run the check here."
+       "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-26. Press Verify now to run the check here."
       },
       "lastRanAt": null,
       "lastRanFrom": null,
@@ -2065,7 +2065,7 @@
        },
        {
         "name": "internships",
-        "detail": "now 301 · floor 301 · 0 above"
+        "detail": "now 306 · floor 306 · 0 above"
        },
        {
         "name": "arabicEditions",
@@ -2132,11 +2132,11 @@
       "file": "scripts/export/frontend-data.js",
       "verdict": {
        "state": "none",
-       "note": "the export prints its own result and keeps no verdict, and counts.json records the date of the data it counted rather than the time the export ran. The counts above are the files it wrote."
+       "note": "the export prints its own result and keeps no verdict, and counts.json records the date of the data it counted rather than the time the export ran. The counts above are the files it wrote, beside the totals those files add up to once hand-added rows and de-duplication are counted."
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-25T19:52:07.855Z",
+      "lastWrittenAt": "2026-12-26T12:49:06.573Z",
       "command": "npm run data:export -- --merged-file /tmp/course-merges-applied.json"
      },
      {
@@ -2188,7 +2188,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-25T14:03:39.379Z",
+      "lastWrittenAt": "2026-12-26T12:45:25.601Z",
       "command": "node scripts/admin/build-provider-connectors.js"
      }
     ],
@@ -2241,7 +2241,7 @@
      },
      {
       "label": "internships in the projection",
-      "value": 301,
+      "value": 306,
       "note": ""
      },
      {
@@ -2701,7 +2701,7 @@
     "short": "Derived",
     "why": "These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These stages rebuild them, ask for every card photograph at the size a card draws it, hold the index to the shards that complete its rows, and then hold three of the rebuilt files to the catalogue they came from; the rest are held by the node suite. Two of these stages came out of failures the suite itself reported rather than out of a decision: the internships copies the writer would write are repaired after the settle, and the unbacked ceiling is lowered to what the run measured - a move written into the commit message, so the commit that ships the data is the commit that says why.",
     "state": "warned",
-    "stageCount": 7,
+    "stageCount": 8,
     "stagesRan": 1,
     "stagesWrote": 1,
     "stages": [
@@ -2715,7 +2715,7 @@
       },
       "lastRanAt": "2026-12-21T20:51:44.550Z",
       "lastRanFrom": "frontend/data/run-report.json",
-      "lastWrittenAt": "2026-12-25T20:29:55.608Z",
+      "lastWrittenAt": "2026-12-26T12:52:57.089Z",
       "command": "node scripts/ci/run-report.js"
      },
      {
@@ -2733,6 +2733,19 @@
      },
      {
       "number": 34,
+      "name": "The settle left nothing unsettled",
+      "file": "scripts/build/data-settle.js",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "node scripts/build/data-settle.js --check"
+     },
+     {
+      "number": 35,
       "name": "Repair the internships copies the writer would write",
       "file": "scripts/ci/repair-internships.js",
       "verdict": {
@@ -2745,7 +2758,7 @@
       "command": "node scripts/ci/repair-internships.js"
      },
      {
-      "number": 35,
+      "number": 36,
       "name": "Lower the unbacked ceiling to what this run measured",
       "file": "scripts/ci/lower-unbacked-ceiling.js",
       "verdict": {
@@ -2758,7 +2771,7 @@
       "command": "node scripts/ci/lower-unbacked-ceiling.js"
      },
      {
-      "number": 36,
+      "number": 37,
       "name": "Every card photograph is asked for at card size",
       "file": "scripts/build/size-card-photos.js",
       "verdict": {
@@ -2771,7 +2784,7 @@
       "command": "node scripts/build/size-card-photos.js --enforce"
      },
      {
-      "number": 37,
+      "number": 38,
       "name": "Every row the index names is a row a shard can complete",
       "file": "scripts/ci/verify-catalogue-index.js",
       "verdict": {
@@ -2784,7 +2797,7 @@
       "command": "node scripts/ci/verify-catalogue-index.js"
      },
      {
-      "number": 38,
+      "number": 39,
       "name": "The derived files are what the catalogue produces",
       "file": "scripts/ci/verify-ladder-build.js",
       "verdict": {
@@ -2805,6 +2818,7 @@
     "commands": [
      "node scripts/ci/run-report.js",
      "node scripts/build/data-settle.js --allow-dirty",
+     "node scripts/build/data-settle.js --check",
      "node scripts/ci/repair-internships.js",
      "node scripts/ci/lower-unbacked-ceiling.js",
      "node scripts/build/size-card-photos.js --enforce",
@@ -2815,6 +2829,7 @@
     "walkCommands": [
      "node scripts/ci/run-report.js",
      "node scripts/build/data-settle.js --allow-dirty",
+     "node scripts/build/data-settle.js --check",
      "node scripts/ci/repair-internships.js",
      "node scripts/ci/lower-unbacked-ceiling.js",
      "node scripts/build/size-card-photos.js --enforce",
@@ -2904,7 +2919,7 @@
     "stagesWrote": 1,
     "stages": [
      {
-      "number": 39,
+      "number": 40,
       "name": "Verify data counts before committing",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -2917,16 +2932,16 @@
       "command": "node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json"
      },
      {
-      "number": 40,
+      "number": 41,
       "name": "Move the floor to what this run shipped",
       "file": "scripts/ci/data-floor.js",
       "verdict": {
        "state": "none",
        "note": "the file records the floor and the day it was raised; it does not record which run raised it"
       },
-      "lastRanAt": "2026-12-25",
+      "lastRanAt": "2026-12-26",
       "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-25T16:14:01.386Z",
+      "lastWrittenAt": "2026-12-26T12:45:25.089Z",
       "command": "node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json --dedupe-file database/registry/catalogue-duplicates-folded.json"
      }
     ],
@@ -2973,7 +2988,7 @@
        },
        {
         "name": "internships",
-        "detail": "now 301 · floor 301 · 0 above"
+        "detail": "now 306 · floor 306 · 0 above"
        },
        {
         "name": "arabicEditions",
@@ -3009,7 +3024,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 41,
+      "number": 42,
       "name": "The repository's own tests pass on this tree",
       "file": "scripts/run-tests.js",
       "verdict": {
@@ -3022,7 +3037,7 @@
       "command": "npm test"
      },
      {
-      "number": 42,
+      "number": 43,
       "name": "Keep the built tree",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -3067,7 +3082,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 43,
+      "number": 44,
       "name": "Commit Updated Catalog Data",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -3077,10 +3092,10 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\n# The commit that ships the data is the commit that says why a record moved with it.\nMESSAGE=\"chore(catalog): automated daily courses & internships sync\"\nif [ -s /tmp/ceiling-move.txt ]; then\nMESSAGE=\"$MESSAGE\"$'\\n\\n'\"$(cat /tmp/ceiling-move.txt)\"\nfi\ngit commit -m \"$MESSAGE\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n"
+      "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\n# The nightly commits as the bot, so its work is visible as the bot's: the owner asked\n# to see what the automation does. His own commits stay under his name; this is the one\n# commit per night that the pipeline makes on its own.\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\n# The commit that ships the data is the commit that says why a record moved with it.\nMESSAGE=\"chore(catalog): automated daily courses & internships sync\"\nif [ -s /tmp/ceiling-move.txt ]; then\nMESSAGE=\"$MESSAGE\"$'\\n\\n'\"$(cat /tmp/ceiling-move.txt)\"\nfi\ngit commit -m \"$MESSAGE\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n"
      },
      {
-      "number": 44,
+      "number": 45,
       "name": "Keep the run report on failure",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -3101,7 +3116,7 @@
     "commands": [],
     "heldBack": [
      {
-      "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\n# The commit that ships the data is the commit that says why a record moved with it.\nMESSAGE=\"chore(catalog): automated daily courses & internships sync\"\nif [ -s /tmp/ceiling-move.txt ]; then\nMESSAGE=\"$MESSAGE\"$'\\n\\n'\"$(cat /tmp/ceiling-move.txt)\"\nfi\ngit commit -m \"$MESSAGE\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n",
+      "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\n# The nightly commits as the bot, so its work is visible as the bot's: the owner asked\n# to see what the automation does. His own commits stay under his name; this is the one\n# commit per night that the pipeline makes on its own.\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\n# The commit that ships the data is the commit that says why a record moved with it.\nMESSAGE=\"chore(catalog): automated daily courses & internships sync\"\nif [ -s /tmp/ceiling-move.txt ]; then\nMESSAGE=\"$MESSAGE\"$'\\n\\n'\"$(cat /tmp/ceiling-move.txt)\"\nfi\ngit commit -m \"$MESSAGE\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n",
       "why": "this commits and pushes the data. The button never commits or pushes: that is the step that belongs to the workflow, and to whoever runs it on GitHub."
      }
     ],
@@ -3129,7 +3144,7 @@
    "withARecord": 3,
    "ranNoVerdict": 2,
    "withoutARecord": 9,
-   "stages": 44,
+   "stages": 45,
    "unplacedStages": 0
   },
   "provenance": [
@@ -3137,25 +3152,28 @@
     "file": "card-images-check.json",
     "rows": 7526,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/build/check-card-images.js",
+    "from": "a re-check of every card image URL in the catalogue",
+    "producer": "the nightly",
+    "declared": true
    },
    {
     "file": "card-images-og.json",
     "rows": 337,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/build/crawl-og-images.js",
+    "from": "the og:image each posting's own page publishes",
+    "producer": "by hand, when a posting image is added: the nightly re-checks and repacks the map and does not crawl pages for new ones",
+    "declared": true
    },
    {
     "file": "card-images.json",
     "rows": 12919,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/build/card-images.js",
+    "from": "the image URLs the catalogue rows publish, and the files those URLs returned",
+    "producer": "the nightly",
+    "declared": true
    },
    {
     "file": "catalogue-index.json",
@@ -3163,31 +3181,35 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/build/catalogue-index.js",
     "from": "frontend/data/courses-catalog.json: one compact row per course, the page finds its card from it",
+    "producer": "the nightly",
     "declared": true
    },
    {
     "file": "check-status.json",
     "rows": 7,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/ci/write-check-status.js",
+    "from": "the results of the page-verification run",
+    "producer": "the \"Record the check results\" workflow_run workflow, not the nightly",
+    "declared": true
    },
    {
     "file": "closed-job-postings.json",
     "rows": 5,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/ingestion/ats-jobs-ingestion.js and scripts/ci/job-link-health.js",
+    "from": "the job postings a board or its own page says are closed",
+    "producer": "the nightly, in the ingestion and in jobs:health",
+    "declared": true
    },
    {
     "file": "closed-postings.json",
-    "rows": 5,
+    "rows": 6,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/ci/opportunity-link-health.js",
+    "from": "the internship postings whose own pages answered 404 or gone",
+    "producer": "the nightly, in opportunities:health",
+    "declared": true
    },
    {
     "file": "company-logos.json",
@@ -3195,6 +3217,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/covers/harvest-company-logos.js",
     "from": "the employer boards",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3203,6 +3226,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "authored content",
     "from": "the constellation graphic on the landing page",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3211,6 +3235,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the course table, grouped by country",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3219,15 +3244,17 @@
     "detail": "the course count the site prints",
     "writer": "scripts/export/frontend-data.js",
     "from": "the files it writes in the same run, counted after they are built",
+    "producer": "the nightly",
     "declared": true
    },
    {
     "file": "course-instructors.json",
     "rows": 5,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/ingestion/coursera-instructors.js",
+    "from": "Coursera's public API: who teaches each Coursera course, with the date it was read",
+    "producer": "a run that may call that API - scripts/build/rebuild-derived.js skips this step under --skip-network, which is how the nightly runs it",
+    "declared": true
    },
    {
     "file": "courses-arabic.json",
@@ -3235,6 +3262,7 @@
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the Arabic localisations table",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3243,6 +3271,7 @@
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the courses table, seeded from database/registry/courses-catalog.json (the harvest) and corrected by database/registry/course-corrections.json",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3251,15 +3280,17 @@
     "detail": "keys in a map, not a row list",
     "writer": "no script in this repository writes it",
     "from": "the cover harvest's verdict map: course id, the image URL its own source publishes, and the file it was saved as. scripts/covers/harvest-covers.js keeps its own record at database/registry/covers.json; nothing in the repository writes this copy, and the nightly workflow does not touch it",
+    "producer": "the nightly",
     "declared": true
    },
    {
     "file": "cv-index.json",
     "rows": 324,
     "detail": "",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/build/build-cv-index.js",
+    "from": "frontend/data/courses-catalog.json: the index the CV matcher reads, and the browser copy of the matcher itself",
+    "producer": "the nightly, through scripts/build/rebuild-derived.js",
+    "declared": true
    },
    {
     "file": "descriptions",
@@ -3267,6 +3298,7 @@
     "detail": "entries across 256 shard file(s)",
     "writer": "scripts/export/frontend-data.js",
     "from": "the full description text in the course table",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3275,6 +3307,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "authored content",
     "from": "the land mask behind the earth pins",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3283,6 +3316,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/build/earth-pins.js",
     "from": "frontend/data/providers.json, counted by country",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3291,15 +3325,17 @@
     "detail": "keys in a map, not a row list",
     "writer": "no script in this repository writes it",
     "from": "the covers the home page shows; frontend/js/home-rows.js reads it",
+    "producer": "the nightly",
     "declared": true
    },
    {
     "file": "home.json",
     "rows": 60,
     "detail": "",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the first catalogue rows the landing page shows, from the course table",
+    "producer": "the nightly, in the export",
+    "declared": true
    },
    {
     "file": "job-descriptions",
@@ -3307,6 +3343,7 @@
     "detail": "entries across 64 shard file(s)",
     "writer": "scripts/ingestion/ats-jobs-ingestion.js",
     "from": "the posting bodies the boards return",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3315,6 +3352,7 @@
     "detail": "",
     "writer": "scripts/build/build-job-titles.js",
     "from": "frontend/data/jobs-live.json: one [id, title, company] row per posting the board would show, in board order",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3323,6 +3361,7 @@
     "detail": "",
     "writer": "no script in this repository writes it",
     "from": "a demo fixture for the jobs page",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3331,6 +3370,7 @@
     "detail": "",
     "writer": "scripts/ingestion/ats-jobs-ingestion.js writes it, then scripts/export/frontend-data.js writes it from the jobs table",
     "from": "the employer boards in the connector registry",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3339,30 +3379,34 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/admin/manual-admin.js",
     "from": "what an administrator typed in; no collector writes it",
+    "producer": "the nightly",
     "declared": true
    },
    {
     "file": "mark-ink.json",
     "rows": 5,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/ci/mark-ink.js",
+    "from": "a measurement of each drawn provider mark: the colour of its own ink",
+    "producer": "by hand when a mark changes; CI runs mark-ink.js --check, which fails when the measurement and the marks disagree",
+    "declared": true
    },
    {
     "file": "mark-source.json",
     "rows": 5,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/ci/mark-source.js",
+    "from": "which drawn marks have no source recorded for them",
+    "producer": "by hand when a mark changes; CI runs mark-source.js --check",
+    "declared": true
    },
    {
     "file": "opportunities.json",
-    "rows": 301,
+    "rows": 306,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the internships table, seeded from database/registry/opportunities.json",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3371,6 +3415,7 @@
     "detail": "a CSV, not a row list",
     "writer": "scripts/admin/build-provider-connectors.js",
     "from": "the same inventory as the JSON above",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3379,6 +3424,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/admin/build-provider-connectors.js",
     "from": "the provider registry and the connector table",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3387,6 +3433,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the course and provider tables",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3395,6 +3442,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/admin/build-provider-connectors.js",
     "from": "the provider registry",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3403,6 +3451,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "no script in this repository writes it",
     "from": "the harvest identity map (aliases and canonical names), kept by hand",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3411,6 +3460,7 @@
     "detail": "",
     "writer": "no script in this repository writes it",
     "from": "an editorial choice about the order of the logo strip",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3419,15 +3469,17 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the provider logo table and frontend/assets/logos",
+    "producer": "the nightly",
     "declared": true
    },
    {
     "file": "provider-mix.json",
     "rows": 4,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/build/provider-mix.js",
+    "from": "frontend/data/providers.json, opportunities.json and jobs-live.json: internships and postings per provider, matched on the provider name",
+    "producer": "the nightly, through scripts/build/rebuild-derived.js",
+    "declared": true
    },
    {
     "file": "providers-first.json",
@@ -3435,6 +3487,7 @@
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the providers table",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3443,6 +3496,7 @@
     "detail": "",
     "writer": "scripts/build/build-master-registry.js",
     "from": "the provider registry the harvest reads",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3451,6 +3505,7 @@
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the providers table, seeded from database/registry/providers.json",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3459,15 +3514,17 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the course table, grouped by the regions of the world it names",
+    "producer": "the nightly",
     "declared": true
    },
    {
     "file": "region-flags.json",
     "rows": 210,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "no script in this repository writes it",
+    "from": "authored data: the flag sheet the region marks are drawn from, and the grid it declares",
+    "producer": "by hand; scripts/ci/verify-flag-grid.js checks it against the sheet it declares",
+    "declared": true
    },
    {
     "file": "run-report.json",
@@ -3475,6 +3532,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/ci/run-report.js",
     "from": "the shipped files, the ingestion counters and the last report",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3483,6 +3541,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/build/skill-courses.js",
     "from": "the skill vocabulary of the catalogue, through the course finder the CV check uses (backend/cv/match.js): a course is named only where its own data and its own title name the skill, and the entry says so where none does",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3491,15 +3550,17 @@
     "detail": "keys in a map, not a row list",
     "writer": "authored content",
     "from": "the marks on the home page strip",
+    "producer": "the nightly",
     "declared": true
    },
    {
     "file": "students.json",
     "rows": 7,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/build/students-demo.js",
+    "from": "the seeded demo seats, for a build with no server behind it",
+    "producer": "by hand, for a demo build: no collector writes it and the nightly does not",
+    "declared": true
    },
    {
     "file": "sync-diff.json",
@@ -3507,14 +3568,16 @@
     "detail": "keys in a map, not a row list",
     "writer": "the sync comparison (backend/sync)",
     "from": "the difference between two reconciliation runs",
+    "producer": "the nightly",
     "declared": true
    },
    {
     "file": "track-ladders.json",
     "rows": 2,
     "detail": "keys in a map, not a row list",
-    "writer": "authored content",
-    "from": "the career ladder copy the roadmap page shows",
+    "writer": "scripts/roadmap/build.py",
+    "from": "the ladder shape a person writes in scripts/roadmap/defs.py, the neighbour list in scripts/roadmap/neighbours.json and the topic map in scripts/roadmap/ontopic.py, with every step's title and provider copied from that step's own row in frontend/data/courses-catalog.json; it writes scripts/roadmap/gaps.json in the same run",
+    "producer": "the nightly, through scripts/build/rebuild-derived.js",
     "declared": true
    },
    {
@@ -3523,6 +3586,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the tracks table",
+    "producer": "the nightly",
     "declared": true
    },
    {
@@ -3531,6 +3595,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "authored content",
     "from": "the world outline the globe draws",
+    "producer": "the nightly",
     "declared": true
    }
   ],
