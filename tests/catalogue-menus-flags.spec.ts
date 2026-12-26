@@ -19,7 +19,9 @@ const PAGES = [
    die at "Element is not visible" in the other. */
 const openRail = async (page: Page) => {
   const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
-  if (await fold.count() && await fold.isVisible().catch(() => false)) {
+  /* Press only when the button says the rail is shut: the rail opens on load at 1100 and above now, which is the filter default he asked for, so a
+     press here closed it and this step then waited for an open the press had taken away. */
+  if (await fold.count() && await fold.isVisible().catch(() => false) && (await fold.getAttribute('aria-expanded')) !== 'true') {
     await fold.click({ force: true });
     await page.waitForTimeout(500);
   }

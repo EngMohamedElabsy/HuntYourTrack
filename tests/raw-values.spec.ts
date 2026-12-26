@@ -119,7 +119,9 @@ test('the courses Region filter labels the unknown-region bucket without changin
      and courses.html's is the plural one, so both are asked for - matching only the singular left
      the rail shut and this click waiting on an element that had no box. */
   const railToggle = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
-  if (await railToggle.count() && await railToggle.isVisible()) {
+  /* Press only when the button says the rail is shut: the rail opens on load at 1100 and above now, which is the filter default he asked for, so a
+     press here closed it and this step then waited for an open the press had taken away. */
+  if (await railToggle.count() && await railToggle.isVisible() && (await railToggle.getAttribute('aria-expanded')) !== 'true') {
     await railToggle.click();
     await page.waitForTimeout(400);
   }

@@ -119,9 +119,10 @@ for (const board of BOARDS) {
 
     await page.goto(board.path);
 
-    /* The rail is folded until its button is pressed, at every width. */
+    /* The rail opens on load at 1100 and above now, which is the filter default he asked for, so the
+       press is only for the widths where it still arrives folded: pressing an open rail closed it. */
     const fold = page.locator(board.toggle);
-    await fold.click();
+    if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
 
     /* Every trigger exists, because the menu is attached at DOMContentLoaded; none of them answers. */
