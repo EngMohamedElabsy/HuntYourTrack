@@ -2861,7 +2861,14 @@ html.hyt-reveal-fade::view-transition-new(root) {
   .hyt-rail-fold:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
   html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-id { margin-inline-start: 20px; }
   /* pinned, the collapsed dock reserves only its own width, so the page gets the rest back */
+  /* Open or pinned, the page makes room. It used to make room only when pinned, so an open list
+     simply covered the content: the heading sat at 96 while the panel ran to 196. The list is a
+     surface with a width, so the page steps aside by that width plus the gap in both states, and
+     the step is animated on the same curve the panel reveals on, so the space is distributed
+     rather than taken. */
+  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-workspace-main,
   html[data-dock-mode="list"] body[data-rail="pinned"] .hyt-workspace-main {
+    transition: padding-inline-start var(--rail-dur-in) var(--rail-ease);
     /* pinned in the folded mode, the page steps aside by the list it is showing, at the width the
        reader gave it - the strip's 44px was reserved for a panel that used to float over the
        content, and the list is a surface now, so the content has to clear it. */
