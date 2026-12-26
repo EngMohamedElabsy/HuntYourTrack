@@ -3,17 +3,20 @@ import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
 import { announceOrigin } from './support/origin';
 
-/* Item 4 of his list: "the pen should open a proper sheet with shape, size and colour".
+/* The pen's own sheet, held to the pattern the owner named: one button with an arrow beside it.
  *
- * The toolbar's five shape buttons place one plain shape and leave it to be changed afterwards.
- * The pen is the other order: a sheet opens, the shape and its size and its colour are chosen
- * there, and the shape lands with them. Four cases, each pressed and read in one session:
+ * The pen was a shape placer when these cases were first written - pressing it opened a sheet and
+ * the sheet put shapes down. It is an ink tool now: a press on the pen arms the ink and opens
+ * nothing, and the arrow beside it is the sheet's door. This file asserts THAT, because the version
+ * of it that asserted the old behaviour is what quietly turned the pen back into a sheet-opener in
+ * the red list: a spec that encodes yesterday's shape is a spec that argues against today's.
  *
- *   A. the sheet opens from the pen and fits the window at 1280 and at 375
- *   B. Draw it puts the chosen shape down at the chosen size and colour, and it survives a reload
- *   C. Drag it draws the shape's box from the drag
- *   D. the toolbar's own shape button still places the plain default - the pen adds a road, it
- *      does not change the one that was there
+ * Three cases:
+ *   A. a press on the pen arms the ink and opens no sheet; the arrow opens the sheet; the sheet is
+ *      inside the window at 1440 and at 375, and it carries width and colour and no Shape row
+ *   B. the sheet's choices reach the ink: Large and a colour land as a 4px stroke in that colour,
+ *      and survive a reload
+ *   C. the shapes door beside the pen still places the plain default
  */
 
 const SITE = process.env.ROADMAP_PEN_TEST_ORIGIN || LITE_ORIGIN;
@@ -72,33 +75,42 @@ async function emptyRoadmap(page: any) {
 
 test.setTimeout(90_000);
 
-for (const width of [1280, 375]) {
-  test(`[${LANE}] the pen opens a sheet with shape, size and colour, inside the window at ${width}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 375 ? 812 : 900 });
+for (const [width, height] of [[1440, 900], [375, 812]] as const) {
+  test(`[${LANE}] the pen's press arms the ink and its arrow opens the sheet, at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await emptyRoadmap(page);
 
+    /* A press on the pen is the tool being taken up, not a form being opened: the ink is armed and
+       no sheet appears. If this ever fails, the pen has been turned back into a sheet-opener. */
     await page.locator('#hyt-tool-pen').click();
+    await expect(page.locator('#hyt-tool-pen')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#hyt-tool-pen')).toHaveClass(/is-on/);
+    await expect(page.locator('#hyt-pen-sheet')).toBeHidden();
+    await expect(page.locator('#hyt-tool-pen')).toHaveAttribute('aria-expanded', 'false');
+
+    /* the arrow is the sheet's door, and the sheet is inside the window at this width */
+    await page.locator('#hyt-pen-caret').click();
     const sheet = page.locator('#hyt-pen-sheet');
     await expect(sheet).toBeVisible({ timeout: 10000 });
-    await expect(sheet.getByRole('button', { name: 'Rectangle' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(sheet.getByRole('button', { name: 'Medium' })).toHaveAttribute('aria-pressed', 'true');
-    expect(await sheet.locator('[data-pen-colour]').count()).toBeGreaterThan(2);
     await expect(page.locator('#hyt-tool-pen')).toHaveAttribute('aria-expanded', 'true');
 
-    /* the sheet is placed by script, so the only proof it is usable is where it landed: fully
-       inside the window at this width, and not under the strip it opens from */
     const rect = await sheet.boundingBox();
     expect(rect).not.toBeNull();
     expect(rect!.x).toBeGreaterThanOrEqual(0);
     expect(rect!.y).toBeGreaterThanOrEqual(0);
     expect(rect!.x + rect!.width).toBeLessThanOrEqual(width + 0.5);
-    expect(rect!.y + rect!.height).toBeLessThanOrEqual((width === 375 ? 812 : 900) + 0.5);
+    expect(rect!.y + rect!.height).toBeLessThanOrEqual(height + 0.5);
     console.log(`sheet ${width} ` + JSON.stringify(rect));
+
+    /* width and colour, and no Shape row: shapes are the door beside the pen */
+    expect(await sheet.locator('[data-pen-size]').count()).toBe(3);
+    expect(await sheet.locator('[data-pen-colour]').count()).toBeGreaterThan(2);
+    expect(await sheet.locator('[data-pen-shape]').count()).toBe(0);
 
     await page.screenshot({ path: shot(`pen-sheet-${width}.png`), fullPage: false });
 
-    /* the arrow is the sheet's own door: closed, it opens again */
-    await sheet.getByRole('button', { name: 'Close the pen' }).click();
+    /* the x closes it, and the arrow opens it again */
+    await sheet.locator('[data-pen-action="close"]').click();
     await expect(sheet).toBeHidden();
     await expect(page.locator('#hyt-tool-pen')).toHaveAttribute('aria-expanded', 'false');
     await page.locator('#hyt-pen-caret').click();
@@ -106,106 +118,65 @@ for (const width of [1280, 375]) {
   });
 }
 
-test(`[${LANE}] Draw it puts the chosen shape down at the chosen size and colour, and the plan keeps it`, async ({ page }) => {
+test(`[${LANE}] the sheet's width and colour reach the ink, and survive a reload`, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const at = await emptyRoadmap(page);
 
-  await page.locator('#hyt-tool-pen').click();
+  await page.locator('#hyt-pen-caret').click();
   const sheet = page.locator('#hyt-pen-sheet');
-  await sheet.getByRole('button', { name: 'Diamond' }).click();
-  await sheet.getByRole('button', { name: 'Large' }).click();
+  await sheet.locator('[data-pen-size="l"]').click();
   await sheet.locator('[data-pen-colour]').nth(1).click();
   const chosen = await sheet.locator('[data-pen-colour][aria-pressed="true"]').getAttribute('data-pen-colour');
-  await sheet.getByRole('button', { name: 'Draw it' }).click();
+  await sheet.locator('[data-pen-action="draw"]').click();
   await expect(sheet).toBeHidden();
 
-  /* the canvas itself starts below the panels above it, so the shape is placed against the canvas
-     box and the page is scrolled to it - a frame that proves the shape landed has to have it in it */
-  /* an empty plan has no canvas element yet - the first shape is what turns the empty state back
-     into a board - so the press is aimed at the board's own box, at a point inside the window */
   const board = (await page.locator('#hyt-graph').boundingBox())!;
-  const vp = page.viewportSize()!;
-  await page.mouse.click(board.x + 300, Math.min(board.y + 140, vp.height - 140));
-  await expect(page.locator('#hyt-graph .hyt-shape')).toHaveCount(1, { timeout: 10000 });
-
-  const drawn = await readShapes(page);
-  console.log('drawn ' + JSON.stringify(drawn) + ' chosen ' + chosen);
-  expect(drawn.count).toBe(1);
-  expect(drawn.last.kind).toBe('diamond');
-  expect(drawn.last.stroke).toBe(chosen);
-  expect(drawn.last.width).toBe(4);
-  expect(drawn.last.w).toBe(240);
-  expect(drawn.ink?.tag).toBe('polygon');
-  expect(drawn.ink?.strokeWidth).toBe('4');
-  /* the frame that proves it: scrolled so the canvas and the shape that landed are both in shot */
-  await page.evaluate(() => {
-    const cv = document.querySelector('#hyt-graph .hyt-cv') as HTMLElement | null;
-    if (cv) window.scrollTo(0, cv.getBoundingClientRect().top + window.scrollY - 120);
-  });
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: shot('pen-drawn-1280.png'), fullPage: false });
-
-  /* the plan's own answer after a load: the shape came back, in the colour it was drawn */
-  await page.reload();
-  await expect(page.locator('#hyt-graph .hyt-shape')).toHaveCount(1, { timeout: 25000 });
-  const back = await readShapes(page);
-  expect(back.last.kind).toBe('diamond');
-  expect(back.last.stroke).toBe(chosen);
-  expect(back.last.width).toBe(4);
-});
-
-test(`[${LANE}] Drag it draws the shape's box from the drag`, async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const at = await emptyRoadmap(page);
-
-  await page.locator('#hyt-tool-pen').click();
-  const sheet = page.locator('#hyt-pen-sheet');
-  await sheet.getByRole('button', { name: 'Rectangle' }).click();
-  await sheet.getByRole('button', { name: 'Drag it' }).click();
-  await expect(sheet).toBeHidden();
-
-  const board = await page.locator('#hyt-graph').boundingBox();
-  const x0 = (board?.x || 0) + 260, y0 = (board?.y || 0) + 220;
+  const x0 = board.x + 220, y0 = board.y + 240;
   await page.mouse.move(x0, y0);
   await page.mouse.down();
-  await page.mouse.move(x0 + 320, y0 + 180, { steps: 8 });
+  for (let i = 1; i <= 24; i += 1) await page.mouse.move(x0 + i * 7, y0 + Math.sin(i / 4) * 30);
   await page.mouse.up();
-  await expect(page.locator('#hyt-graph .hyt-shape')).toHaveCount(1, { timeout: 10000 });
+  await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(1, { timeout: 10000 });
 
-  const dragged = await readShapes(page);
-  console.log('dragged ' + JSON.stringify(dragged));
-  expect(dragged.last.kind).toBe('rect');
-  expect(dragged.last.w).toBeGreaterThan(280);
-  expect(dragged.last.h).toBeGreaterThan(150);
-  await page.screenshot({ path: shot('pen-dragged-1280.png'), fullPage: false });
+  const ink = await page.evaluate(() => {
+    const list = ((window as any).HYT_ROADMAP.state.strokes) || [];
+    const s = list[list.length - 1];
+    return { count: list.length, width: s.width, stroke: s.stroke, points: s.points.length };
+  });
+  console.log('ink ' + JSON.stringify(ink) + ' chosen ' + chosen);
+  expect(ink.count).toBe(1);
+  expect(ink.width).toBe(4);
+  expect(ink.stroke).toBe(chosen);
+
+  await page.reload();
+  await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(1, { timeout: 25000 });
+  const back = await page.evaluate(() => {
+    const list = ((window as any).HYT_ROADMAP.state.strokes) || [];
+    const s = list[list.length - 1];
+    return { width: s.width, stroke: s.stroke };
+  });
+  expect(back.width).toBe(4);
+  expect(back.stroke).toBe(chosen);
+  expect(at.x).toBeGreaterThan(0);
 });
 
-test(`[${LANE}] the toolbar's own shapes still place the plain default`, async ({ page }) => {
+test(`[${LANE}] the shapes door still places the plain default`, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const at = await emptyRoadmap(page);
 
-  /* the pen is used first, so this proves the pen's paint is spent on its own shape and not left
-     lying on the toolbar's road */
-  await page.locator('#hyt-tool-pen').click();
-  const sheet = page.locator('#hyt-pen-sheet');
-  await sheet.getByRole('button', { name: 'Ellipse' }).click();
-  await sheet.getByRole('button', { name: 'Large' }).click();
-  await sheet.getByRole('button', { name: 'Draw it' }).click();
-  await page.locator('#hyt-graph').click({ position: { x: at.x, y: at.y } });
-  await expect(page.locator('#hyt-graph .hyt-shape')).toHaveCount(1, { timeout: 10000 });
-
-  /* the five shape buttons are one door now: the plain rectangle is reached through the list the
-     door opens, and what it places is the same plain default this case has always asserted */
+  /* the pen draws now, so a plain shape comes from the door beside it - and what it places is the
+     same plain default it has always placed: default width, default size, default ink, no fill */
   await page.locator('#hyt-tool-shapes').click();
   await page.locator('#hyt-shapes-sheet #hyt-tool-rect').click();
   await page.locator('#hyt-graph').click({ position: { x: Math.max(80, at.x - 260), y: at.y } });
-  await expect(page.locator('#hyt-graph .hyt-shape')).toHaveCount(2, { timeout: 10000 });
+  await expect(page.locator('#hyt-graph .hyt-shape')).toHaveCount(1, { timeout: 10000 });
 
-  const both = await readShapes(page);
-  console.log('both ' + JSON.stringify(both));
-  expect(both.count).toBe(2);
-  expect(both.last.kind).toBe('rect');
-  expect(both.last.width).toBe(2);
-  expect(both.last.w).toBe(180);
-  expect(both.last.stroke).toBe('var(--color-foreground)');
+  const placed = await readShapes(page);
+  console.log('placed ' + JSON.stringify(placed));
+  expect(placed.count).toBe(1);
+  expect(placed.last.kind).toBe('rect');
+  expect(placed.last.width).toBe(2);
+  expect(placed.last.w).toBe(180);
+  expect(placed.last.stroke).toBe('var(--color-foreground)');
+  expect(placed.last.bg).toBe('transparent');
 });
