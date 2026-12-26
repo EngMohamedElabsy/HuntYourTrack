@@ -837,7 +837,10 @@
      rather than absent, so the row keeps its height and its place and nothing below it shifts when
      the first step lands. Undo and redo keep their own state - they are disabled by history, not by
      an empty board. */
-  var TOOLS_NEED_A_BOX = ['hyt-tool-join', 'hyt-tool-connect', 'hyt-tool-erase',
+  /* The eraser is not here: it is enabled by anything it can remove, which includes ink, and it is
+     decided below. It used to wait for a box, so a plan holding only a drawing had an eraser that
+     could not be pressed - a drawing with no way out. */
+  var TOOLS_NEED_A_BOX = ['hyt-tool-join', 'hyt-tool-connect',
     'hyt-tool-cut', 'hyt-tidy', 'hyt-add-note', 'hyt-draw-note', 'hyt-reset-layout'];
   /* These four act on positions the person placed by hand, which only the free canvas keeps. On
      Layers and the chain every box sits where the layout computed it, so they dim rather than
@@ -847,7 +850,7 @@
   function paintToolState() {
     var R = window.HYT_ROADMAP;
     var plan = R && R.state ? R.state : null;
-    var empty = !plan || !plan.ids || !plan.ids.length;
+    var empty = (R && typeof R.boardEmpty === 'function') ? R.boardEmpty(plan) : (!plan || !plan.ids || !plan.ids.length);
     /* the page needs to know the board is empty, not only the tools: an empty board carries no
        tools row and no join row at all, so the one way to start sits directly under the tabs */
     var surface = document.getElementById('hyt-roadmap-surface');
@@ -857,6 +860,12 @@
       var el = document.getElementById(id);
       if (el) el.disabled = empty || (!onCanvas && TOOLS_NEED_CANVAS.indexOf(id) >= 0);
     });
+    /* The eraser answers to whatever is on the board that it can take: a box, a note, or a stroke
+       of ink. */
+    var eraserBtn = document.getElementById('hyt-tool-erase');
+    if (eraserBtn) {
+      eraserBtn.disabled = !plan || !(((plan.ids || []).length) || ((plan.cards || []).length) || ((plan.strokes || []).length));
+    }
     /* one box cannot be joined to another, so the join row waits for the second */
     var cannotJoin = !plan || !plan.ids || plan.ids.length < 2;
     JOIN_NEEDS_BOXES.forEach(function (id) {

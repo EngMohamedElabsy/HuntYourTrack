@@ -187,6 +187,31 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var flowPos = {};
   var flowBox = null;
 
+  /* What "Clear roadmap" takes off the board: everything the person put on it, and nothing that
+     says which plan it is. Read off blank() rather than written out here, because the hand-list this
+     replaces had already lost the shapes, the frames and the ink - a plan that said it was cleared
+     still had drawings on it. */
+  var KEPT_BY_CLEAR = { track: 1, layout: 1, view: 1, folderName: 1, projectId: 1, draft: 1, mine: 1, updatedAt: 1 };
+  function clearBoardFields() {
+    var base = blank();
+    Object.keys(base).forEach(function (k) {
+      if (KEPT_BY_CLEAR[k]) return;
+      state[k] = base[k];
+    });
+  }
+
+  /* "Empty" means nothing on the board at all: no boxes, no notes, no words, no drawings, no ink.
+     It used to mean "no boxes", and two definitions of empty in one page is how a plan holding only
+     a drawing came to have an eraser nobody could press and a Clear button that could not be
+     clicked. Every reader asks this one function - the page's own empty state, the tools row, and
+     the figures above the board. */
+  function boardEmpty(plan) {
+    var p = plan || state;
+    if (!p) return true;
+    return !((p.ids || []).length || (p.cards || []).length || (p.texts || []).length
+      || (p.shapes || []).length || (p.frames || []).length || (p.strokes || []).length);
+  }
+
   function blank() {
     return {
       ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {}, cardText: {}, proofMedia: Object.create(null),
@@ -572,9 +597,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      same step it joins the plan - one rule instead of two that can disagree. */
   function planSnapshot(st) {
     var v = st || state;
-    var out = [];
+    var out = {};
     Object.keys(v).filter(function (k) { return k !== 'updatedAt'; }).sort().forEach(function (k) {
-      out.push([k, v[k]]);
+      out[k] = v[k];
     });
     return JSON.stringify(out);
   }
@@ -1847,14 +1872,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* ── undo: one snapshot per change, the last 20 kept ─────────────────────── */
 
+  /* Undo carries the plan, not a list of fields written beside it. That list had lost the shapes,
+     the texts and the ink - so a stroke could not be taken back at all, and the same hand-written
+     habit is what had already cost the save side four fields. Whatever the plan carries is what an
+     undo carries, minus the stamp the save writes: one rule, in the same place as the fingerprint. */
   function snapshot() {
-    return JSON.stringify({ ids: state.ids, pos: state.pos, edges: state.edges, notes: state.notes,
-      custom: state.custom, done: state.done, placed: state.placed, layers: state.layers, cards: state.cards, cardText: state.cardText,
-      due: state.due, proof: state.proof, subs: state.subs,
-      /* The numbers are the person's too. Auto-number rewrites every one of them in a single press,
-         so an undo that took back the arrangement and left the new numbers behind would be half an
-         undo: the boxes would be where they were and read in an order nobody chose. */
-      nums: state.nums, seq: state.seq });
+    return planSnapshot(state);
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -1866,11 +1889,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function restore(raw) {
     var snap;
     try { snap = JSON.parse(raw); } catch (e) { return false; }
-    state.ids = snap.ids; state.pos = snap.pos; state.edges = snap.edges;
-    state.notes = snap.notes; state.custom = snap.custom; state.layers = snap.layers;
-    state.done = snap.done || {}; state.placed = snap.placed || {}; state.cards = snap.cards || []; state.cardText = snap.cardText || {};
-    state.due = snap.due || {}; state.proof = snap.proof || {}; state.subs = snap.subs || {};
-    state.nums = snap.nums || {}; state.seq = Number(snap.seq) || 0;
+    /* the same walk, the other way: every field the plan has takes the snapshot's value, and a field
+       the snapshot does not carry goes back to what a blank plan holds rather than keeping a value
+       nobody asked for */
+    var base = blank();
+    Object.keys(base).forEach(function (k) {
+      state[k] = Object.prototype.hasOwnProperty.call(snap, k) ? snap[k] : base[k];
+    });
     save(); render();
     return true;
   }
@@ -2227,6 +2252,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var hitEdge = e.target.closest('.hyt-edge-hit');
       var note = e.target.closest('.hyt-note');
       var box = e.target.closest('.hyt-cnode');
+      /* ink is something the eraser can take: a drawing with no way out is a drawing nobody dares
+         make. The path only answers the pointer while the eraser is armed, so a stroke under a card
+         cannot swallow the card's own press. */
+      var ink = e.target.closest('.hyt-ink');
+      if (ink && !cutArmed) {
+        e.preventDefault(); e.stopPropagation();
+        removeStroke(ink.getAttribute('data-ink'));
+        return;
+      }
       if (cutArmed) {
         if (hitEdge) {
           e.preventDefault(); e.stopPropagation();
@@ -3755,6 +3789,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     announce(s.lock ? 'Pinned: that drawing will not move by accident. Unpin it in its panel.' : 'Unpinned: that drawing moves again.', 'Undo', undo);
   }
 
+  /* Taking one stroke off the board. The undo step is pushed first, so an eraser that caught the
+     wrong line is one press to put back - and since undo now carries the plan's own fields, the
+     stroke really does come back. */
+  function removeStroke(id) {
+    if (!id) return;
+    var before = (state.strokes || []).length;
+    pushUndo();
+    state.strokes = (state.strokes || []).filter(function (k) { return k.id !== id; });
+    if ((state.strokes || []).length === before) return;
+    save(); render();
+    announce('Stroke erased.', 'Undo', undo);
+  }
+
   function setShapeTool(kind) {
     shapeArmed = shapeArmed === kind ? '' : kind;
     if (shapeArmed) { disarmInk(); setTextTool(false); setErase(false); setCut(false); setDrawNote(false); ensureBoard(); }
@@ -3897,6 +3944,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         el.inkLayer.appendChild(p);
         strokeEls[k.id] = p;
       }
+      p.setAttribute('data-ink', k.id);
       p.setAttribute('d', inkPath(k.points));
       p.setAttribute('stroke', k.stroke || 'var(--color-foreground)');
       p.setAttribute('stroke-width', String(k.width || 2.5));
@@ -3950,6 +3998,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   };
   var SHAPE_LABELS = { rect: 'Rectangle', diamond: 'Diamond', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
   var penChoice = { size: 'm', stroke: 'var(--color-foreground)' };
+  /* The pen's own settings, remembered in this browser: a person who draws in teal with a large nib
+     should not have to say so again on every visit. They are a tool preference, not part of the plan,
+     so they live beside it rather than inside it - two plans drawn in the same hand should not carry
+     each other's ink. */
+  var PEN_CHOICE_KEY = 'hyt_pen_choice';
+  function readPenChoice() {
+    try {
+      var raw = window.localStorage.getItem(PEN_CHOICE_KEY);
+      if (!raw) return;
+      var v = JSON.parse(raw);
+      if (v && PEN_SIZES[v.size]) penChoice.size = v.size;
+      if (v && isPaint(v.stroke)) penChoice.stroke = v.stroke;
+    } catch (e) { /* private mode, or a value from an older shape: the default stands */ }
+  }
+  function rememberPenChoice() {
+    try { window.localStorage.setItem(PEN_CHOICE_KEY, JSON.stringify(penChoice)); } catch (e) { /* quota */ }
+  }
+  readPenChoice();
   var penSheetEl = null;
 
   function penShapeIcon(kind) {
@@ -3994,9 +4060,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var t = e.target && e.target.closest ? e.target : null;
       if (!t) return;
       var sizeBtn = t.closest('[data-pen-size]');
-      if (sizeBtn) { penChoice.size = sizeBtn.getAttribute('data-pen-size'); paintPenSheet(); return; }
+      if (sizeBtn) { penChoice.size = sizeBtn.getAttribute('data-pen-size'); rememberPenChoice(); paintPenSheet(); return; }
       var colourBtn = t.closest('[data-pen-colour]');
-      if (colourBtn) { penChoice.stroke = colourBtn.getAttribute('data-pen-colour'); paintPenSheet(); return; }
+      if (colourBtn) { penChoice.stroke = colourBtn.getAttribute('data-pen-colour'); rememberPenChoice(); paintPenSheet(); return; }
       var act = t.closest('[data-pen-action]');
       if (!act) return;
       var what = act.getAttribute('data-pen-action');
@@ -4009,6 +4075,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     d.addEventListener('input', function (e) {
       if (e.target && e.target.classList && e.target.classList.contains('hyt-pen-picker')) {
         penChoice.stroke = e.target.value;
+        rememberPenChoice();
         paintPenSheet();
       }
     });
@@ -7034,8 +7101,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* A plan carrying a drawing is not an empty plan: a shape on a board with no boxes used to be
        wiped by this branch on the next render, so the pen's first shape on a new plan vanished the
        moment it was drawn. */
-    if (!list.length && !state.cards.length && !(state.shapes || []).length
-        && !(state.strokes || []).length && !drawNoteArmed && !inkArmed && !textArmed && !shapeArmed) {
+    if (boardEmpty() && !drawNoteArmed && !inkArmed && !textArmed && !shapeArmed) {
       host.innerHTML = emptyHtml((undrawnIds() || []).length);
       el.cv = null;
       /* Every empty state that tells a person to add a box lets them add one. Free canvas was the
@@ -7098,12 +7164,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      owner's rule: a control that cannot act is present and dimmed, never absent. They come back the
      moment there is a box, a note or an own box to act on. */
   function syncPlanFileControls() {
-    var holds = state.ids.length
-      || Object.keys(state.custom || {}).length
-      || (state.cards || []).length
-      || Object.keys(state.notes || {}).length
-      || Object.keys(state.texts || {}).length
-      || (state.edges || []).length;
+    /* "holds something" is the canvas's own answer, not a list written here: this list had lost the
+       drawings and the ink, so a plan holding only a drawing had a Clear button that could not be
+       pressed and a title saying it had nothing to clear. */
+    var holds = !boardEmpty();
     var clear = document.getElementById('hyt-rm-clear');
     if (clear) {
       clear.disabled = !holds;
@@ -8097,9 +8161,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       e.preventDefault();
       if (Object.keys(state.proofMedia).length && !window.confirm('Clear this roadmap and permanently delete its proof pictures?')) return;
       pushUndo();
-      state.proofMedia = Object.create(null);
-      state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.cardText = {}; state.cards = []; state.texts = []; state.edges = []; state.layers = 1;
-      state.nums = {}; state.seq = 0; state.showNums = true; state.done = {}; state.placed = {};
+      clearBoardFields();
       save(); render(); ownLayerOptions();
       announce('Roadmap cleared for this track.', 'Undo', undo);
     }, true);
@@ -9374,6 +9436,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   window.HYT_ROADMAP = {
     get state() { return state; },
+    /* read-only: whether the board holds nothing at all - the one answer the page, the tools row
+       and the figures all ask */
+    boardEmpty: boardEmpty,
     /* read-only: the fingerprint save() compares, so a spec can hold it to the plan's own fields
        instead of to a list beside them */
     planFingerprint: planSnapshot,

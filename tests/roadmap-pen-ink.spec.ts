@@ -53,9 +53,15 @@ async function board(page: any) {
   await expect(page.locator('#hyt-tool-pen')).toHaveAttribute('aria-pressed', 'true');
   await page.waitForTimeout(300);
   /* arming the pen asks for the board, and the board is below the panels above it: the drag points
-     are measured from a board that is actually in the window, or the press lands outside it */
-  await page.locator('#hyt-graph').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(150);
+     are measured from a board whose top is near the top of the window, or a stroke drawn 200px into
+     the board lands below the fold and every press aimed at it afterwards lands outside the window.
+     scrollIntoViewIfNeeded is not enough - the board is taller than the window, so it counts as
+     visible and does nothing. */
+  await page.evaluate(() => {
+    const g = document.getElementById('hyt-graph');
+    if (g) window.scrollTo(0, g.getBoundingClientRect().top + window.scrollY - 80);
+  });
+  await page.waitForTimeout(200);
   return (await page.locator('#hyt-graph').boundingBox())!;
 }
 
@@ -197,4 +203,127 @@ test(`[${LANE}] the plan's fingerprint follows every field the plan carries`, as
   expect(fp.unknown).not.toBe(fp.base);
   expect(fp.stamp).toBe(fp.base);
   expect(fp.ink).not.toBe(fp.base);
+});
+
+/* ── what using the pen turned up ─────────────────────────────────────────────
+ * Five faults found by drawing with the live pen rather than by testing it: undo did not take a
+ * stroke back, the eraser could not remove one, Clear roadmap left the ink on the board, a plan
+ * holding only ink had an eraser that could not be pressed, and the pen forgot its colour and width
+ * on every visit. They are one cause - ink was a first-class thing in the saved plan and a stranger
+ * to everything that manipulates the plan - so each case reads BOTH answers: the canvas, and the
+ * plan as it is stored. A proof that only checks the canvas misses the plan, and the other way
+ * round misses the canvas, and tonight's whole history is those two disagreeing. */
+
+/** the plan as this browser has it stored, whichever key holds it */
+const stored = (page: any) => page.evaluate(() => {
+  for (let i = 0; i < localStorage.length; i += 1) {
+    const k = localStorage.key(i)!;
+    try {
+      const v = JSON.parse(localStorage.getItem(k)!);
+      if (v && typeof v === 'object' && Object.prototype.hasOwnProperty.call(v, 'strokes')) {
+        return { key: k, strokes: (v.strokes || []).length, ids: (v.ids || []).length };
+      }
+    } catch (e) { /* not a plan */ }
+  }
+  return null;
+});
+
+async function oneStroke(page: any) {
+  const b = await board(page);
+  const x0 = b.x + 140, y0 = b.y + 200;
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  for (let i = 1; i <= 24; i += 1) await page.mouse.move(x0 + i * 8, y0 + Math.sin(i / 3) * 26);
+  await page.mouse.up();
+  await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(1, { timeout: 10000 });
+  return b;
+}
+
+test(`[${LANE}] undo takes a stroke back, off the canvas and out of the plan`, async ({ page }) => {
+  await oneStroke(page);
+  expect((await stored(page))!.strokes).toBe(1);
+
+  /* the page puts the caret in the course search on load, and a keyboard shortcut typed into a field
+     belongs to the field: the pen is put down and the board is pressed first, which is where a
+     person's hands are when they press Ctrl+Z */
+  await page.locator('#hyt-tool-pen').click();
+  await page.locator('#hyt-graph').click({ position: { x: 40, y: 40 } });
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(0, { timeout: 10000 });
+  expect((await readInk(page)).count).toBe(0);
+  expect((await stored(page))!.strokes).toBe(0);
+});
+
+test(`[${LANE}] the eraser takes a stroke off the canvas and out of the plan`, async ({ page }) => {
+  const b = await oneStroke(page);
+  await page.locator('#hyt-tool-erase').click();
+  /* A point that is actually ON the stroke, not the middle of its box: the ink answers the pointer
+     along the line itself, and the middle of a curve's box is empty space. The point is computed
+     from the stroke's own board coordinates and the canvas as it stands now, and it is checked
+     against what is under it before it is pressed - a page that scrolled between the drawing and
+     this press produces a point that is right in the plan's space and wrong on the screen, which
+     looks exactly like a click landing somewhere else. */
+  const onLine = await page.evaluate(() => {
+    const R = (window as any).HYT_ROADMAP;
+    const s = (R.state.strokes || [])[0];
+    const p = s.points[Math.floor(s.points.length / 2)];
+    const cv = document.querySelector('.hyt-cv') as HTMLElement;
+    const r = cv.getBoundingClientRect();
+    const v = R.state.view;
+    let x = r.left + v.x + p[0] * v.k;
+    let y = r.top + v.y + p[1] * v.k;
+    const off = y - window.innerHeight / 2;
+    if (Math.abs(off) > 200) {
+      window.scrollBy(0, off);
+      const r2 = cv.getBoundingClientRect();
+      x = r2.left + v.x + p[0] * v.k;
+      y = r2.top + v.y + p[1] * v.k;
+    }
+    const under = document.elementFromPoint(x, y);
+    return { x, y, under: under ? under.tagName + '|' + (under.getAttribute('class') || '') : 'none' };
+  });
+  console.log('erase at ' + JSON.stringify(onLine));
+  expect(onLine.under).toContain('hyt-ink');
+  await page.mouse.click(onLine.x, onLine.y);
+
+  await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(0, { timeout: 10000 });
+  expect((await readInk(page)).count).toBe(0);
+  expect((await stored(page))!.strokes).toBe(0);
+  expect(b.width).toBeGreaterThan(0);
+});
+
+test(`[${LANE}] Clear roadmap takes the ink with it`, async ({ page }) => {
+  await oneStroke(page);
+  expect((await stored(page))!.strokes).toBe(1);
+
+  await page.locator('#hyt-rm-clear').click();
+  await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(0, { timeout: 10000 });
+  expect((await readInk(page)).count).toBe(0);
+  expect((await stored(page))!.strokes).toBe(0);
+});
+
+test(`[${LANE}] a plan holding only ink still has an eraser that can be pressed`, async ({ page }) => {
+  /* no boxes, no notes: the only thing on the board is the stroke */
+  await oneStroke(page);
+  expect((await stored(page))!.ids).toBe(0);
+  await expect(page.locator('#hyt-tool-erase')).toBeEnabled();
+});
+
+test(`[${LANE}] the pen remembers its colour and width across a reload`, async ({ page }) => {
+  await board(page);
+  await page.locator('#hyt-pen-caret').click();
+  const sheet = page.locator('#hyt-pen-sheet');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-pen-size="l"]').click();
+  await sheet.locator('[data-pen-colour]').nth(2).click();
+  const chosen = await sheet.locator('[data-pen-colour][aria-pressed="true"]').getAttribute('data-pen-colour');
+  await sheet.locator('[data-pen-action="close"]').click();
+
+  await page.reload();
+  await expect(page.locator('#hyt-graph')).toBeVisible({ timeout: 25000 });
+  await page.waitForTimeout(1200);
+  await page.locator('#hyt-pen-caret').click();
+  await expect(page.locator('#hyt-pen-sheet')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#hyt-pen-sheet [data-pen-size="l"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`#hyt-pen-sheet [data-pen-colour="${chosen}"]`)).toHaveAttribute('aria-pressed', 'true');
 });

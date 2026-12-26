@@ -50,6 +50,15 @@
         .hyt-cv-ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; z-index: var(--z-base-2); }
         .hyt-ink, .hyt-ink-live { fill: none; stroke-linecap: round; stroke-linejoin: round; }
         .hyt-ink-live { opacity: .92; }
+        /* a stroke answers the pointer only while the eraser is armed, so ink under a card cannot
+           swallow the card's own press */
+        .hyt-cv.erasing .hyt-ink { pointer-events: stroke; }
+        /* and the ink is lifted over the boxes while the eraser is armed: the cards are drawn in a
+           layer above it, so without this a stroke under a card could not be reached at all. The
+           layer itself still ignores the pointer, so a press between strokes falls through to
+           whatever is under it - a card, a note, the board. */
+        .hyt-cv.erasing .hyt-cv-ink { z-index: var(--z-raise-5); }
+
         .hyt-cv.inking { cursor: crosshair; }
         .hyt-cv-nodes { position: absolute; top: 0; left: 0; }
         .hyt-edge-hit { fill: none; stroke: transparent; stroke-width: 22; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }

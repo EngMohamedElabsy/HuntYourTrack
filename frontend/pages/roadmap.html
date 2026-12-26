@@ -369,8 +369,16 @@
           || Object.keys(st.custom || {}).length
           || Object.keys(st.notes || {}).length
           || (st.edges || []).length
-          || (st.cards || []).length;
-        var noPlan = (!boxes && !track) || (source === 'empty' && !ownWork);
+          || (st.cards || []).length
+          /* a plan someone has drawn on is a plan: the drawings and the ink are work, and the page
+             says so here the same way the canvas does (HYT_ROADMAP.boardEmpty) */
+          || (st.shapes || []).length
+          || (st.strokes || []).length
+          || (st.texts || []).length;
+        /* a plan someone has put work into is a plan even with no boxes and no track: the drawings
+           and the ink are work too, and this is the answer the canvas gives (HYT_ROADMAP.boardEmpty)
+           read through the page's own counts */
+        var noPlan = !ownWork && ((!boxes && !track) || source === 'empty');
 
         if (noPlan) {
           /* the frame gives this row display:grid by id, which out-ranks [hidden]: the row is
