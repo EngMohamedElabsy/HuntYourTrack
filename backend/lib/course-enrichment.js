@@ -103,4 +103,31 @@ function descriptionSourceFor(entry, excerpt) {
     return excerpt && String(excerpt).endsWith('\u2026') ? 'excerpt' : null;
 }
 
-module.exports = { FIELDS, isEmpty, applyEnrichment, applyToRows, indexById, entriesOf, descriptionSourceFor };
+/**
+ * The label a row's description should carry, decided once.
+ *
+ * THE ROW'S OWN RECORD BEATS A LABEL INFERRED FROM THE SHAPE OF THE TEXT. On 25 December a
+ * description the provider published arrived in the database with no source at all, because the chain
+ * that rebuilt the column asked three other places and not the row; the stub rule then read a short
+ * text with no provenance as a stub and blanked it. So the row's own value comes second only to a
+ * correction, which is a decision rather than an observation.
+ *
+ * AND THE MARKER IS NOT PROOF OF ANYTHING ON ITS OWN. descriptionSourceFor reads the truncation
+ * marker, which a later strip can remove: seven rows on main carry "excerpt" with text that ends
+ * "with Cloud Pub/Sub ." - an excerpt cut inside an <A HREF="..."> tag, whose marker went with the tag
+ * when the tag was stripped. Their label is true and their text no longer proves it, so a rule that
+ * recomputed it from the text called seven correct rows drift. The marker rule stays, for a row that
+ * carries no label yet - a row a fetch has just written - and for nothing else.
+ *
+ * @param {{correction?: object, own?: string, entry?: object, excerpt?: string}} options
+ * @returns {string|null}
+ */
+function descriptionSourceForRow(options = {}) {
+    const decided = String((options.correction && options.correction.descriptionSource) || '').trim();
+    if (decided) return decided;
+    const recorded = String(options.own || '').trim();
+    if (recorded) return recorded;
+    return descriptionSourceFor(options.entry, options.excerpt);
+}
+
+module.exports = { FIELDS, isEmpty, applyEnrichment, applyToRows, indexById, entriesOf, descriptionSourceFor, descriptionSourceForRow };

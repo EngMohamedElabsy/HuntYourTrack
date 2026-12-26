@@ -46,7 +46,7 @@ const DESCRIPTIONS = path.join(SHIPPED, 'descriptions');
 
 const { excerptOf } = require(path.join(ROOT, 'backend', 'lib', 'course-text.js'));
 const { writeCatalogueCopies } = require(path.join(ROOT, 'backend', 'lib', 'catalogue-copies.js'));
-const { applyEnrichment, descriptionSourceFor, isEmpty } = require(path.join(ROOT, 'backend', 'lib', 'course-enrichment.js'));
+const { applyEnrichment, descriptionSourceFor, descriptionSourceForRow, isEmpty } = require(path.join(ROOT, 'backend', 'lib', 'course-enrichment.js'));
 const shards = require(path.join(ROOT, 'scripts', 'build', 'course-shards.js'));
 
 const write = process.argv.includes('--write');
@@ -82,7 +82,9 @@ function projectShipped(row, entry, fix) {
     delete out.descriptionSource;
     out.description = excerpt;
     if (row.source_url) out.source_url = row.source_url;
-    const source = (fix && fix.descriptionSource) || descriptionSourceFor(entry, excerpt);
+    /* The same rule the seed asks, from the same module: the row's own label is a record, the
+       correction is a decision, and the truncation marker only labels a row that has no label yet. */
+    const source = descriptionSourceForRow({ correction: fix, own: row.descriptionSource, entry, excerpt });
     if (source) out.descriptionSource = source;
     return out;
 }
@@ -96,6 +98,7 @@ function replay(doc) {
     const corrections = JSON.parse(fs.readFileSync(path.join(REGISTRY, 'course-corrections.json'), 'utf8'));
     const fixes = new Map((corrections.corrections || []).map((c) => [String(c.id), c]));
     const enriched = new Set(((doc && doc.coursesWithFacts) || []).map((e) => String(e.id)));
+    const entriesById = new Map(((doc && doc.coursesWithFacts) || []).map((e) => [String(e.id), e]));
     const shipped = new Map(readRows(SHIPPED_COPY).map((row) => [String(row.id), row]));
     const problems = [];
     for (const row of registry) {
@@ -108,7 +111,11 @@ function replay(doc) {
             problems.push(`${row.id}: shipped description is not excerptOf(the registry row after corrections)`);
             continue;
         }
-        const expected = fix.descriptionSource || (excerpt.endsWith('\u2026') ? 'excerpt' : null);
+        /* The same one rule, asked a third time and answered in one place. This line used to restate
+           it - the correction, then the marker - which is how the same question came to have two
+           answers: it called seven rows drift whose label was true and whose text no longer proved it,
+           because the marker had gone with a tag that was stripped off the end. */
+        const expected = descriptionSourceForRow({ correction: fix, own: target.descriptionSource, entry: entriesById.get(String(row.id)), excerpt });
         const got = target.descriptionSource === undefined ? null : target.descriptionSource;
         // 'page' is written by one path only (a description read off the page), so a row already
         // carrying it is not drift: a later document that drops that fact does not un-read the page
@@ -254,3 +261,8 @@ if (require.main === module) {
         process.exit(1);
     }
 }
+
+/* The projection is the thing the tests hold: a row carrying a label keeps it, and a row with no
+   label gets one from the rule. Nothing else in this file is worth exporting, and main() runs only
+   when this file is the program, so a test can require it. */
+module.exports = { projectShipped, replay };

@@ -340,6 +340,7 @@ tests/sync-run-record-failure.test.js
 tests/test-database-separation.test.js
 tests/test-suite-wiring.test.js
 tests/the-built-tree-carries-what-the-suite-reads.test.js
+tests/the-description-label-is-a-record.test.js
 tests/the-fold-declaration-reads-the-prune-record.test.js
 tests/the-in-memory-course-search-folds-arabic.test.js
 tests/the-provider-control-knows-where-it-goes.test.js

@@ -17,7 +17,7 @@ const { text } = require('../lib/dataset-shapes');
 const { opportunityImages } = require('../lib/opportunity-images');
 const { excerptOf, sourceAttributes } = require('../lib/course-text');
 const { dedupeCatalogue } = require('../lib/catalogue-identity');
-const { applyToRows, descriptionSourceFor, indexById } = require('../lib/course-enrichment');
+const { applyToRows, descriptionSourceFor, descriptionSourceForRow, indexById } = require('../lib/course-enrichment');
 const { applyCorrections } = require('../lib/course-corrections');
 const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
 const { uniqueUsername } = require('../lib/accounts');
@@ -425,10 +425,12 @@ async function seedCourses(providers) {
          holding "" and the copy holding "重要なアセットとコンプライアンス要件を特定する。". A correction
          still wins, because it is a decision; the row's own record beats a label inferred from the
          shape of the text. */
-      full === null ? null : (corrections.map.get(publishedId)?.descriptionSource
-        || String(c.descriptionSource || '').trim()
-        || descriptionSourceFor(enrichmentById.get(publishedId), excerptOf(full))
-        || descriptionSource(excerptOf(full))),
+      full === null ? null : descriptionSourceForRow({
+        correction: corrections.map.get(publishedId),
+        own: c.descriptionSource,
+        entry: enrichmentById.get(publishedId),
+        excerpt: excerptOf(full),
+      }),
       dbStamp(c.verifiedAt),
       published(c.verifiedAt),
       publishedKeys.get(publishedId) || Object.keys(c).join(','),
