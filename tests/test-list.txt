@@ -195,6 +195,7 @@ tests/labels.test.js
 tests/language-tags.test.js
 tests/link-check-age.test.js
 tests/link-key-is-defined.test.js
+tests/link-preview-refuses-private-addresses.test.js
 tests/lite-durable-write.test.js
 tests/lite-for-you-profile.test.js
 tests/lite-opportunities-paging.test.js
