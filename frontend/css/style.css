@@ -2177,6 +2177,42 @@ img {
    reach the panel instead of being swallowed as a pan. pan-y keeps the thread scrolling. */
 .hyt-msg-bubble { touch-action: pan-y; }
 .hyt-msg-bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* ---------------------------------------------------------------- a link in a message
+   One box in both states: the card drawn from the address and the card filled in from the page are
+   the same element with the same padding, radius and band, so a reader cannot tell whether the page
+   was read or the card was drawn. The band keeps its shape through anything the page's image does -
+   the site's letter is in it from the start, an image paints over it, and an image that never loads
+   leaves the letter showing, so a broken image is a finished card rather than a hole in a message. */
+.hyt-msg-card {
+  display: flex; flex-direction: column; width: 280px; max-width: 100%; min-width: 0;
+  margin-top: .5rem; overflow: hidden; text-decoration: none; color: inherit;
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  background: var(--color-card);
+}
+.hyt-msg-card-media {
+  position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-background));
+}
+.hyt-msg-card-mark {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 1.45rem; font-weight: 700; letter-spacing: .02em;
+  color: color-mix(in srgb, var(--color-primary) 62%, var(--color-muted-foreground, var(--neutral-500)));
+}
+.hyt-msg-card-img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.hyt-msg-card-body { display: flex; flex-direction: column; gap: .12rem; padding: .45rem .6rem .55rem; min-width: 0; }
+.hyt-msg-card-site {
+  font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--color-muted-foreground, var(--neutral-500));
+}
+.hyt-msg-card-title {
+  font-size: .84rem; font-weight: 600; color: var(--color-foreground); line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hyt-msg-card-desc {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: .78rem; color: var(--color-muted-foreground, var(--neutral-500));
+}
+.hyt-msg-card:hover { border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border)); }
 .hyt-msg-arrow {
   position: absolute; top: -11px; right: 6px; width: 26px; height: 26px; border-radius: var(--radius-circle); padding: 0;
   border: 1px solid var(--color-border); background: var(--color-card);

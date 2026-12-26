@@ -682,6 +682,113 @@
     });
   }
 
+  /* ---------------------------------------------------------------- a link in a message
+     A link used to arrive as a bare address in the words. Now the words stay words and a card sits
+     under them, the way a chat app shows a link: the card is drawn from the address in the same turn
+     as the message, so a message never waits on a page, and when the server has read the page the
+     same card fills in with what the page says about itself.
+     The card is one box in both states. Its media band keeps its shape whatever the page's image
+     does: the site's letter stands in the band until an image paints over it, and stays if the image
+     never loads, so a broken image is a card that looks finished rather than a hole in a message.
+     Escaping is the rule linkify() sets: the address is escaped before it becomes an attribute, and
+     nothing a page says is ever inserted as markup. */
+
+  /* Parameters a share button adds. They say nothing about where the link goes, so the card drawn
+     from the address shows the address without them. This is the fallback path only: a card that
+     came back from the page shows the page's own words and no address at all. */
+  var TRACKING_PARAMS = /^(utm_.+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|twclid|ttclid|mc_cid|mc_eid|igshid|si|_hsenc|_hsmi|vero_id|oly_anon_id|oly_enc_id|ref_src|ref_url)$/i;
+
+  function firstLink(text) {
+    var m = /(https?:\/\/[^\s<]+)/.exec(String(text || ''));
+    return m ? m[1] : '';
+  }
+
+  function readableUrl(raw) {
+    var u;
+    try { u = new URL(raw); } catch (e) { return null; }
+    var keys = [];
+    u.searchParams.forEach(function (v, k) { keys.push(k); });
+    for (var i = 0; i < keys.length; i++) if (TRACKING_PARAMS.test(keys[i])) u.searchParams.delete(keys[i]);
+    return u;
+  }
+
+  /* The card a message is drawn with: the site, and the path it points at. */
+  function cardHtml(text) {
+    var raw = firstLink(text);
+    if (!raw) return '';
+    var u = readableUrl(raw);
+    var site = u ? u.hostname.replace(/^www\./, '') : raw;
+    var path = u && u.pathname && u.pathname !== '/' ? u.pathname : '';
+    return '<a class="hyt-msg-card" href="' + esc(raw) + '" target="_blank" rel="noopener noreferrer"'
+      + ' data-card="' + esc(raw) + '" data-card-state="plain">'
+      + '<span class="hyt-msg-card-media" aria-hidden="true">'
+      + '<span class="hyt-msg-card-mark">' + esc((site.charAt(0) || '?').toUpperCase()) + '</span>'
+      + '</span>'
+      + '<span class="hyt-msg-card-body">'
+      + '<span class="hyt-msg-card-site" data-card-site>' + esc(site) + '</span>'
+      + '<span class="hyt-msg-card-title" data-card-title>' + esc(path || site) + '</span>'
+      + '</span>'
+      + '</a>';
+  }
+
+  /* What the server said about an address, kept for the life of the page so a redraw of the thread
+     does not ask again. null means it was asked and there was nothing to show. */
+  var previewCache = {};
+
+  function fillCard(el, card) {
+    var body = el.querySelector('.hyt-msg-card-body');
+    var site = el.querySelector('[data-card-site]');
+    var title = el.querySelector('[data-card-title]');
+    if (site && card.site) site.textContent = card.site;
+    if (title && card.title) title.textContent = card.title;
+    if (body && card.description) {
+      var desc = document.createElement('span');
+      desc.className = 'hyt-msg-card-desc';
+      desc.textContent = card.description;
+      body.appendChild(desc);
+    }
+    var media = el.querySelector('.hyt-msg-card-media');
+    if (media && card.image) {
+      var img = document.createElement('img');
+      img.className = 'hyt-msg-card-img';
+      img.alt = '';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); };
+      img.src = card.image;
+      media.appendChild(img);
+    }
+    el.setAttribute('data-card-state', 'preview');
+  }
+
+  function upgradeCard(el) {
+    var raw = el.getAttribute('data-card');
+    if (!raw) return;
+    if (Object.prototype.hasOwnProperty.call(previewCache, raw)) {
+      if (previewCache[raw]) fillCard(el, previewCache[raw]);
+      return;
+    }
+    el.setAttribute('data-card-state', 'asked');
+    var answer;
+    try { answer = send('GET', '/link-preview?url=' + encodeURIComponent(raw)); } catch (e) { return; }
+    if (!answer || typeof answer.then !== 'function') return;
+    answer.then(function (res) {
+      var card = res && res.card;
+      previewCache[raw] = card || null;
+      if (card) fillCard(el, card);
+      else el.setAttribute('data-card-state', 'plain');
+    }, function () {
+      /* A read that fails says nothing: the card the message was drawn with stays as it is. */
+      el.setAttribute('data-card-state', 'plain');
+    });
+  }
+
+  function upgradePreviews(host) {
+    if (!host || !serverOn()) return;
+    var cards = host.querySelectorAll('[data-card]');
+    for (var i = 0; i < cards.length; i++) upgradeCard(cards[i]);
+  }
+
   function bubbleHtml(m, viewer, who) {
     var isAdmin = m.from === 'admin';
     var own = viewer === 'admin' ? isAdmin : !isAdmin;
@@ -695,6 +802,7 @@
       + quote
       + '<div class="hyt-msg-bubble-head">' + esc(m.name || (isAdmin ? 'HuntYourTrack Admin' : 'Account')) + ' · ' + when(m.at) + '</div>'
       + '<div class="hyt-msg-bubble-text">' + linkify(m.text) + '</div>'
+      + cardHtml(m.text)
       + chipsHtml(m, who)
       + '<button type="button" class="hyt-msg-arrow" data-reply-arrow aria-label="Reply to this message" title="Reply">' + ARROW_SVG + '</button>'
       + '</div>';
@@ -887,6 +995,7 @@
       + '</div>';
     applyListWidth(host);
     wire(host, viewer, who);
+    upgradePreviews(host);
     restoreDrafts(host, snapshot);
     restoreScroll(host, scroll, openId);
     sizeChat(host);
@@ -1824,6 +1933,7 @@
     KEY: KEY, all: all, mine: mine, create: create, reply: reply, react: react, startWith: startWith, mount: mount,
     unreadFor: unreadFor, unreadForAdmin: unreadForAdmin, unreadMessages: unreadMessages,
     markRead: markRead, when: when, roles: ROLES,
+    cardHtml: cardHtml, firstLink: firstLink, readableUrl: readableUrl, upgradePreviews: upgradePreviews,
     serverMode: serverOn
   };
 })();
