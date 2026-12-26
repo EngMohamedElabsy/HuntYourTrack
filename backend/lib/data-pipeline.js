@@ -500,7 +500,7 @@ const STAGES = {
   },
 
   'Commit Updated Catalog Data': {
-    what: 'Commits database/nosql, database/registry, frontend/data, the logo files and the run report, and pushes, only if every stage above was green.',
+    what: 'Commits database/mongodb, database/registry, frontend/data, the logo files and the run report, and pushes, only if every stage above was green.',
     verdict: { state: 'none', note: 'the commit is the record, and it lives in the repository history rather than in a file' },
   },
 

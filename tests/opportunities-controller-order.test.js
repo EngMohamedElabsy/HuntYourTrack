@@ -9,7 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
 
-/* The third copy this used to read - database/nosql/opportunities.json - was retired when the
+/* The third copy this used to read - database/mongodb/opportunities.json - was retired when the
    harvest stopped writing the nosql catalogue back; frontend/data/opportunities.json is the one
    the page and the seed both read now, and it is the same rows in the same shape. */
 const CATALOGUE = path.join(__dirname, '..', 'frontend', 'data', 'opportunities.json');

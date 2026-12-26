@@ -1,7 +1,7 @@
 {
   "_meta": {
     "what": "Skill terms for the jobs board, and the record of where each block came from.",
-    "why_its_own_file": "database/nosql/ats_keywords.json is shared with CV scoring. A CV check and a job posting are different questions, and growing that file would change what a CV reports without anyone deciding to. This file is read by the jobs ingestion only.",
+    "why_its_own_file": "database/mongodb/ats_keywords.json is shared with CV scoring. A CV check and a job posting are different questions, and growing that file would change what a CV reports without anyone deciding to. This file is read by the jobs ingestion only.",
     "measured": "2026-12-08",
     "corpus": "the 512 postings in frontend/data/jobs-live.json on that date",
     "method": [

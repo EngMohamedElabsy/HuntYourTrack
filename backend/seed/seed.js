@@ -277,7 +277,7 @@ const COURSE_COLUMNS = [
 
 /**
  * The 80-skill index, imported once from the file that used to be the only record of it.
- * After this the file is an output: see database/sql/student/015_skill_index.sql.
+ * After this the file is an output: see database/mysql/student/015_skill_index.sql.
  */
 async function seedSkillIndex() {
   // The only record of the 80 skills. Without it skill_index stays empty and skill-courses.json

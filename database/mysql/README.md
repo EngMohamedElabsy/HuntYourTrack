@@ -53,7 +53,7 @@ nothing. The other half of the bargain is the rule that has to hold from now on:
 
 `migrate.js` refuses to run if the manifest and the folders disagree: a file on disk that the
 manifest does not list (it would never run), an entry with no file, a name listed twice, a `.sql`
-file left at the root of `database/sql`, or a sequence with a gap. It also names, as a warning, any
+file left at the root of `database/mysql`, or a sequence with a gap. It also names, as a warning, any
 row in `schema_migrations` that no file answers to, because that is what a rename looks like from
 the database's side.
 

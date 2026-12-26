@@ -18,7 +18,7 @@ as each role and as nobody. The table in section 4 is that run, not a reading of
 | `provider` | A course provider's own seat, bound to one provider slug | `pages/provider.html` |
 
 `accounts.role` is an ENUM of those four. The `provider` value was added by
-`database/sql/provider/030_provider_accounts.sql`, which also added `accounts.provider_slug` and
+`database/mysql/provider/030_provider_accounts.sql`, which also added `accounts.provider_slug` and
 extended `messages.sender_role`. The same migration deliberately leaves provider rows out of the
 legacy `users` view, because that view maps role with `CASE admin 3, employer 2, ELSE 1` and a
 provider would have read as a student through it.

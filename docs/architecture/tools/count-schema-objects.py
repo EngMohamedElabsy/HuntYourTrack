@@ -10,7 +10,7 @@ statement the migrator runs, in the order the manifest lists it, and count what 
 
 The rules it applies, which are the rules migrate.js applies:
 
-  * the order is database/sql/manifest.json, top to bottom. The folder is a taxonomy, the manifest
+  * the order is database/mysql/manifest.json, top to bottom. The folder is a taxonomy, the manifest
     is the schedule. Nothing sorts by file name.
   * CREATE TABLE adds a table. CREATE VIEW adds a view. DROP TABLE removes one.
   * RENAME TABLE moves a name and keeps its kind. This matters: 016_accounts.sql creates the one
@@ -28,11 +28,11 @@ import re
 import sys
 
 def main(root):
-    manifest_path = os.path.join(root, "database", "sql", "manifest.json")
+    manifest_path = os.path.join(root, "database", "mysql", "manifest.json")
     manifest = json.load(open(manifest_path))["migrations"]
     state = {}
     for entry in manifest:
-        path = os.path.join(root, "database", "sql", entry["folder"], entry["file"])
+        path = os.path.join(root, "database", "mysql", entry["folder"], entry["file"])
         sql = re.sub(r"--[^\n]*", "", open(path, encoding="utf-8", errors="replace").read())
         for statement in re.split(r";\s*\n", sql):
             s = statement.strip()

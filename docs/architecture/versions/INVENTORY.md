@@ -56,7 +56,7 @@ The repository is older than its structure suggests. Five things came up before 
 | 24 Oct 2026, `ad566b34` "Add project documentation" | the five architecture `.puml` files and their five PDFs, plus the course guidelines PDF | moved to `docs/designs/` on 2 Nov, deleted from the tree on 8 Dec, still in git |
 | 24 Oct 2026, `219bde88` "Sync all current project files" | a React boilerplate (`frontend/src/App.tsx`, `index.tsx`, `public/`), `CLAUDE.md`, `backend/package.json` | deleted the same day by `34584c27`, "Remove premature boilerplate and prepare for architecture phase" |
 | 24 Oct 2026, `d5badc43` | the five `.puml` files edited to remove comments | the last source-content change; the 2 November commit moved the same bytes |
-| 23 Nov 2026, `9f91a880` | the first SQL file, `database/sql/01_schema_init.sql`, five tables | deleted on 2 Dec by `0f6f910b`, which replaced it with separate migration files; the 8 Dec project tree replaced those again with the set that grew into today's `database/sql/core/` |
+| 23 Nov 2026, `9f91a880` | the first SQL file, `database/mysql/01_schema_init.sql`, five tables | deleted on 2 Dec by `0f6f910b`, which replaced it with separate migration files; the 8 Dec project tree replaced those again with the set that grew into today's `database/mysql/core/` |
 
 Two things that surprised me and are worth knowing:
 

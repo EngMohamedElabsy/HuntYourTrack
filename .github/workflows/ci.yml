@@ -1352,7 +1352,7 @@ jobs:
         # state that served an empty search page.
         run: |
           set -euo pipefail
-          expected="$(node -e "process.stdout.write(String(require('./database/sql/manifest.json').migrations.length))")"
+          expected="$(node -e "process.stdout.write(String(require('./database/mysql/manifest.json').migrations.length))")"
           applied="$(mysql -h127.0.0.1 -uhyt_boot -pci-boot-password -N -B hyt_boot_smoke -e 'SELECT COUNT(*) FROM schema_migrations')"
           echo "manifest lists $expected migrations; schema_migrations records $applied"
           mysql -h127.0.0.1 -uhyt_boot -pci-boot-password -N -B hyt_boot_smoke -e \

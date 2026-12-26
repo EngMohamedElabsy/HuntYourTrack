@@ -33,7 +33,7 @@ const SHIPPED = path.join(ROOT, 'frontend', 'data');
 const DOC = path.join(REGISTRY, 'course-enrichment.json');
 const COPIES = [
     path.join(REGISTRY, 'courses-catalog.json'),
-    path.join(ROOT, 'database', 'nosql', 'courses-catalog.json'),
+    path.join(ROOT, 'database', 'mongodb', 'courses-catalog.json'),
     path.join(SHIPPED, 'courses-catalog.json'),
 ];
 const SHIPPED_COPY = COPIES[2];

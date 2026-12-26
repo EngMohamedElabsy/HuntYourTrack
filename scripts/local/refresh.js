@@ -12,7 +12,7 @@
  *   1  fetch    the three ingestion scripts, writing database/registry and frontend/data
  *   2  copy     the fetched tree aside, before anything reads it
  *   3  floor    the fetch has to clear database/registry/data-floor.json
- *   4  migrate  database/sql, once each, recorded in schema_migrations
+ *   4  migrate  database/mysql, once each, recorded in schema_migrations
  *   5  seed     the database from what the fetch wrote
  *   6  export   frontend/data from the database
  *   7  diff     the fetch and the database must hold the same rows

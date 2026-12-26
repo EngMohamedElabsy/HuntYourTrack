@@ -26,7 +26,7 @@ const SHIPPED = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
 const COPIES = [
     path.join(ROOT, 'frontend', 'data', 'courses-catalog.json'),
     path.join(ROOT, 'database', 'registry', 'courses-catalog.json'),
-    path.join(ROOT, 'database', 'nosql', 'courses-catalog.json'),
+    path.join(ROOT, 'database', 'mongodb', 'courses-catalog.json'),
 ];
 
 function readRows(file) {

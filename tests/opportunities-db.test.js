@@ -89,7 +89,7 @@ test.after(async () => {
 
 test('the list answers the same count as the documents in MongoDB', async () => {
   // The first call also warms the document side: getMongoDb seeds the collection
-  // from database/nosql when it is empty, so ask for the list before counting.
+  // from database/mongodb when it is empty, so ask for the list before counting.
   const first = await call('/opportunities?limit=1');
   assert.equal(first.status, 200);
   const db = mongo.getDb();

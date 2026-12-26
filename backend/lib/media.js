@@ -5,7 +5,7 @@
  * An account photo used to be a base64 data URL in the row, which meant every response carrying a
  * user row carried the picture: /auth/me, every /people result, every admin list row. Measured, one
  * 140 KB photo took /auth/me from 591 bytes to 191,759 bytes. The row keeps a URL now and the bytes
- * live in account_media (database/sql/core/058_account_media.sql).
+ * live in account_media (database/mysql/core/058_account_media.sql).
  *
  * The URL has to work in an <img src>, and an <img> cannot send an Authorization header, so the
  * route that serves these bytes is public and the id is 22 random characters - the same trade the

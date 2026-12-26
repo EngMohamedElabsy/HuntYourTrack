@@ -5,8 +5,8 @@
  *
  * The people search compares a folded term to `accounts.full_name_ar_norm`, a column the database
  * derives from `accounts.full_name_ar` (created by
- * database/sql/core/055_accounts_full_name_ar.sql, rebuilt with this rule by
- * database/sql/core/070_accounts_full_name_ar_fold.sql). Two
+ * database/mysql/core/055_accounts_full_name_ar.sql, rebuilt with this rule by
+ * database/mysql/core/070_accounts_full_name_ar_fold.sql). Two
  * implementations of one rule is how a name gets found on one page and not another, so this file
  * holds them against each other: the folds in backend/lib/arabic-names.js must be the folds in the
  * migration, in the same order, and the whitespace and case handling must be the same too.
@@ -26,7 +26,7 @@ const ROOT = path.join(__dirname, '..');
    it without the space collapse and with the standalone hamza folded, and is the expression the
    database runs today. A later migration that changes it again has to move this constant with it,
    which is the point: the test reads the rule the database is under. */
-const MIGRATION = path.join(ROOT, 'database', 'sql', 'core', '070_accounts_full_name_ar_fold.sql');
+const MIGRATION = path.join(ROOT, 'database', 'mysql', 'core', '070_accounts_full_name_ar_fold.sql');
 const PEOPLE_ROUTE = path.join(ROOT, 'backend', 'routes', 'social.api.routes.js');
 const ADMIN_ROUTE = path.join(ROOT, 'backend', 'routes', 'admin.api.routes.js');
 

@@ -132,7 +132,7 @@ order it publishes them, and drops a block that only repeats one already kept.
 | Amazon.jobs | `description`, `basic_qualifications`, `preferred_qualifications`, and `description_short` (a one-line teaser) | the posting and both qualification blocks; the teaser only when the posting is missing |
 
 Skills are only what the posting itself names: the words in its own text that the vocabulary in
-`database/nosql/ats_keywords.json` matches. None of the seven boards publishes a skills list on its
+`database/mongodb/ats_keywords.json` matches. None of the seven boards publishes a skills list on its
 feed. What they publish beside the text is a category (Ashby `department`/`team`, Workable
 `function`/`industry`, SmartRecruiters `function`/`industry`/`experienceLevel`, Amazon
 `job_category`/`job_family`, Lever `categories.team`), and a category is not a skill the role wants.

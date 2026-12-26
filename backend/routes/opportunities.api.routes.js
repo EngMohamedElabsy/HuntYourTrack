@@ -45,7 +45,7 @@ router.get('/internships', asyncHandler(async (req, res) => {
   const whereSql = where.join(' AND ');
   const sort = req.query.sort === 'newest' ? 'i.created_at DESC' : 'i.deadline ASC';
   const countRow = await one(`SELECT COUNT(*) AS total FROM internships i WHERE ${whereSql}`, params);
-  // Approved employer postings (database/sql/employer/010_employer_postings.sql) join the
+  // Approved employer postings (database/mysql/employer/010_employer_postings.sql) join the
   // same list, so a posting an admin approved is reachable from the one read path the
   // page uses. A database that has not run that migration contributes nothing.
   //
@@ -164,7 +164,7 @@ router.get('/jobs/:id', asyncHandler(async (req, res) => {
  * internships row: GET /internships appends the approved employer postings to the same list, and
  * the apply dialog posts the id it was given with targetType 'internship'. An id that matches no
  * internship is looked up in employer_postings, and a live posting is stored as a posting target
- * (database/sql/student/027_application_posting_target.sql) instead of being refused. The client never
+ * (database/mysql/student/027_application_posting_target.sql) instead of being refused. The client never
  * has to know which table the row it applied to came from. */
 async function resolveTarget(targetType, id) {
   if (targetType === 'course') {
@@ -253,7 +253,7 @@ router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
       [req.user.id, target.targetType, target.value, body.coverNote || null]
     );
   } catch (err) {
-    /* uq_applications_user_target (database/sql/student/028_application_target_unique.sql): one
+    /* uq_applications_user_target (database/mysql/student/028_application_target_unique.sql): one
        application per student per target. A second call is not an error and not a second row: it
        answers with the application that already exists, so the dialog can say what is true (it is
        on the server) instead of telling the student nothing was saved. */

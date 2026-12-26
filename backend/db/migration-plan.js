@@ -1,6 +1,6 @@
 'use strict';
 /**
- * The migration plan: what database/sql/manifest.json lists, checked against the folders on disk.
+ * The migration plan: what database/mysql/manifest.json lists, checked against the folders on disk.
  *
  * Kept apart from backend/db/migrate.js so the order can be read, and tested, without a database
  * driver or a connection: the checks here are about files.
@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SQL_ROOT = path.join(__dirname, '..', '..', 'database', 'sql');
+const SQL_ROOT = path.join(__dirname, '..', '..', 'database', 'mysql');
 const MANIFEST_FILE = 'manifest.json';
 
 /**
@@ -59,10 +59,10 @@ function loadPlan(root = SQL_ROOT) {
   });
 
   // What is on disk but not in the manifest would never run. A .sql file left at the root of
-  // database/sql has no role folder, which is the shape this layout exists to remove.
+  // database/mysql has no role folder, which is the shape this layout exists to remove.
   const listed = new Set(plan.map((p) => `${p.folder}/${p.file}`));
   for (const name of fs.readdirSync(root)) {
-    if (name.endsWith('.sql')) problems.push(`${name} sits in database/sql itself; every migration belongs to a role folder`);
+    if (name.endsWith('.sql')) problems.push(`${name} sits in database/mysql itself; every migration belongs to a role folder`);
   }
   for (const folder of folders) {
     const dir = path.join(root, folder);

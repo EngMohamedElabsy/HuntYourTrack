@@ -169,7 +169,7 @@ test('the run report ships twice and a copy that stopped changing is reported', 
 /* This test read /provider-logos\.json exists in both/ and the message moved when the guard learned
  * the third tree: it now names the trees it found the file in ("exists in frontend/data and
  * database/registry") instead of the word "both", because "both" was the assumption that let
- * database/nosql sit outside every pair check. The guard was right and the tree was right; the
+ * database/mongodb sit outside every pair check. The guard was right and the tree was right; the
  * assertion was left behind, which is why the series that added the third tree went red on 22
  * December ("not ok 620"). The assertion now holds the message to its substance: the file is
  * named, every tree it was found in is named, and the remedy is given. */
@@ -182,13 +182,13 @@ test('a file that appears in both trees and is declared nowhere fails the run', 
 });
 
 /* The third tree is the case the wider coverage exists for: a file the ingestion writes into
- * database/nosql as well as the shipped tree, which no pair declaration mentioned and which the
+ * database/mongodb as well as the shipped tree, which no pair declaration mentioned and which the
  * two-tree scan could not see at all. */
 test('a file that also appears in the ingestion tree is reported, not just the two shipped trees', () => {
-  const root = tree({ ...inStep(), 'frontend/data/provider-logos.json': '{}', 'database/nosql/provider-logos.json': '{}' });
+  const root = tree({ ...inStep(), 'frontend/data/provider-logos.json': '{}', 'database/mongodb/provider-logos.json': '{}' });
   const lines = pairCoverage(root);
   assert.strictEqual(lines.length, 1);
-  assert.match(lines[0], /provider-logos\.json exists in frontend\/data and database\/nosql and is declared nowhere/);
+  assert.match(lines[0], /provider-logos\.json exists in frontend\/data and database\/mongodb and is declared nowhere/);
 });
 
 /* And the tree in this checkout, through the same call: the declaration and the files on disk have
@@ -203,7 +203,7 @@ test("the repository's own three data trees are covered by its declarations", ()
  * editing PAIRS: the list is the guard's input, and a test that has to change the module to reach a
  * branch tests the edit, not the guard. */
 test('a directional pair that names no record among its trees is reported', () => {
-  const root = tree({ ...inStep(), 'frontend/data/courses-arabic.json': '[]', 'database/nosql/courses-arabic.json': '[]' });
+  const root = tree({ ...inStep(), 'frontend/data/courses-arabic.json': '[]', 'database/mongodb/courses-arabic.json': '[]' });
   const declared = [{ name: 'courses-arabic.json', direction: 'directional', trees: ['shipped', 'nosql'], writer: 'nobody since 8 December' }];
   const lines = pairCoverage(root, declared).filter((line) => /courses-arabic/.test(line));
   assert.strictEqual(lines.length, 1);
@@ -212,7 +212,7 @@ test('a directional pair that names no record among its trees is reported', () =
 
 /* And the same pair with a record named is a declaration the guard accepts. */
 test('a directional pair that names the copy that is the record is accepted', () => {
-  const root = tree({ ...inStep(), 'frontend/data/courses-arabic.json': '[]', 'database/nosql/courses-arabic.json': '[]' });
+  const root = tree({ ...inStep(), 'frontend/data/courses-arabic.json': '[]', 'database/mongodb/courses-arabic.json': '[]' });
   const declared = [{ name: 'courses-arabic.json', direction: 'directional', record: 'shipped', trees: ['shipped', 'nosql'], writer: 'nobody since 8 December' }];
   assert.deepStrictEqual(pairCoverage(root, declared).filter((line) => /courses-arabic/.test(line)), []);
 });

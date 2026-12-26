@@ -13,7 +13,7 @@
  * rather than reaching for the pool, so the comparison is testable without a database, and so the
  * caller decides which connection it is about (the app's pool, a probe database, a transaction).
  *
- * The plan comes from database/sql/manifest.json through migration-plan.js - the same list the
+ * The plan comes from database/mysql/manifest.json through migration-plan.js - the same list the
  * migrator runs - so this cannot drift from what `npm run migrate` would do.
  */
 const { loadPlan } = require('./migration-plan');

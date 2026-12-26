@@ -73,7 +73,7 @@ test('every copy named is written from the same rows, without the removed one', 
   const root = workspace();
   writeCorrections(root, [{ id: 'course-gone', reason: 'not a course' }]);
   const copies = [
-    { path: path.join(root, 'database', 'nosql', 'courses-catalog.json') },
+    { path: path.join(root, 'database', 'mongodb', 'courses-catalog.json') },
     { path: path.join(root, 'frontend', 'data', 'courses-catalog.json') },
     { path: path.join(root, 'database', 'registry', 'courses-catalog.json'), compact: true },
   ];
@@ -98,14 +98,14 @@ test('a copy that cannot be written names the copies it would have left behind',
   assert.throws(
     () => writeCatalogueCopies(rows, {
       copies: [
-        { path: path.join(root, 'database', 'nosql', 'courses-catalog.json') },
+        { path: path.join(root, 'database', 'mongodb', 'courses-catalog.json') },
         { path: path.join(blocked, 'courses-catalog.json') },
       ],
       root,
     }),
     (err) => {
       assert.match(err.message, /blocked\/courses-catalog\.json could not be written/);
-      assert.match(err.message, /already written: database\/nosql\/courses-catalog\.json/);
+      assert.match(err.message, /already written: database\/mongodb\/courses-catalog\.json/);
       assert.match(err.message, /would have been left behind: blocked\/courses-catalog\.json/);
       return true;
     },
@@ -122,7 +122,7 @@ test('a sibling copy holding a row the shipped copy does not is a disagreement t
   const root = workspace();
   writeCorrections(root, []);
   const registry = path.join(root, 'database', 'registry', 'courses-catalog.json');
-  const nosql = path.join(root, 'database', 'nosql', 'courses-catalog.json');
+  const nosql = path.join(root, 'database', 'mongodb', 'courses-catalog.json');
   fs.mkdirSync(path.dirname(registry), { recursive: true });
   fs.mkdirSync(path.dirname(nosql), { recursive: true });
   fs.writeFileSync(registry, JSON.stringify([{ id: 'course-a' }, { id: 'course-left-behind' }]), 'utf8');

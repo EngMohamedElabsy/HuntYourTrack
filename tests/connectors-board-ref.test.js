@@ -120,10 +120,10 @@ test('a board is one row per employer, so a slug change updates it instead of ad
 test('the connector table keys a board row on the employer, not on the address', () => {
     // The migrations live in one folder per role; the manifest says which one, so this test does
     // not have to be edited again when a file moves between folders.
-    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'sql', 'manifest.json'), 'utf8'));
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'mysql', 'manifest.json'), 'utf8'));
     const entry = manifest.migrations.find((m) => m.file === '020_connector_board_identity.sql');
     assert.ok(entry, 'the migration that rekeys provider_connectors is missing from the manifest');
-    const file = path.join(ROOT, 'database', 'sql', entry.folder, entry.file);
+    const file = path.join(ROOT, 'database', 'mysql', entry.folder, entry.file);
     assert.ok(fs.existsSync(file), 'the migration that rekeys provider_connectors is missing');
     const sql = fs.readFileSync(file, 'utf8');
     assert.match(sql, /ADD UNIQUE KEY uq_connector_board_employer \(ats_name, employer_name\)/);

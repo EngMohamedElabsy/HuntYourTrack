@@ -109,7 +109,7 @@ test('GET without a track names the newest of two saved tracks', async () => {
   assert.equal(blank.status, 400, JSON.stringify(blank.body));
 });
 
-/* A folder is a label on the roadmap row (database/sql/student/071_roadmap_folders.sql), and every
+/* A folder is a label on the roadmap row (database/mysql/student/071_roadmap_folders.sql), and every
    read the page makes has to carry it: the list, the create, the move, and the single project the
    page opens by id. The single read was the one that did not, in both mirrors, so a page that
    opened a project could not say which folder it was in. */

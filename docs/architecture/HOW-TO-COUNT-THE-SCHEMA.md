@@ -9,7 +9,7 @@ record of how that count is made, what the answer is, and the rule for quoting i
 A count of this schema is meaningless unless it says two things: **how** it was counted, and **whether
 `schema_migrations` is in it**.
 
-Count it by replaying the migrations, in the order `database/sql/manifest.json` lists them, and count what is
+Count it by replaying the migrations, in the order `database/mysql/manifest.json` lists them, and count what is
 left:
 
 1. `CREATE TABLE` adds a table.

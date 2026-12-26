@@ -6053,7 +6053,7 @@
            this browser, so a real open report was invisible and a decision was painted onto a row
            the server had never heard of. */
         /* reports.status is ENUM('open','triaged','actioned','dismissed') on the server
-           (database/sql/core/001_schema.sql). The panel says "Resolved" because that is the
+           (database/mysql/core/001_schema.sql). The panel says "Resolved" because that is the
            decision being made, but the value it sends has to be the server's own word: 'resolved'
            is not in the enum, so the API answers 400 and no decision is recorded. */
         const REPORT_STATUS_WORDS = { open: 'OPEN', triaged: 'TRIAGED', actioned: 'RESOLVED', resolved: 'RESOLVED', removed: 'REMOVED', dismissed: 'DISMISSED' };
@@ -6097,7 +6097,7 @@
             }
             // open first, then what has been decided, so the queue reads top-down.
             // The keys are the server's own values: reports.status is an ENUM of
-            // open/triaged/actioned/dismissed (database/sql/core/001_schema.sql). resolved and
+            // open/triaged/actioned/dismissed (database/mysql/core/001_schema.sql). resolved and
             // removed stay because a row a browser recorded before the API was reachable carries
             // them, and those rows still have to sort somewhere sensible.
             const order = { open: 0, triaged: 1, actioned: 2, resolved: 2, removed: 2, dismissed: 3 };

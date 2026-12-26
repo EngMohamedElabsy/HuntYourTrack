@@ -108,7 +108,7 @@ working default or only matters in a mode the cluster does not run. Add them to
   real Secret must be created with `kubectl create secret generic`, as its header
   says, before anything that references it will work.
 - **The ingestion job's file writes do not survive the pod.** That script writes
-  JSON into `database/nosql/`, `frontend/data/` and `frontend/assets/logos/`; in
+  JSON into `database/mongodb/`, `frontend/data/` and `frontend/assets/logos/`; in
   the cluster those are `emptyDir` mounts, so the durable output of a run is the
   MongoDB upsert. Mount a `ReadWriteMany` volume at the same paths if you want the
   files kept.

@@ -502,7 +502,7 @@ jobs:
           # frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it
           # uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository
           # only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.
-          REGENERATED="database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md"
+          REGENERATED="database/mongodb/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md"
           SKIP=":(exclude)frontend/data/catalogue-index.json"
           if [ -n "$(git status --porcelain $REGENERATED)" ]; then
             # The nightly commits as the bot, so its work is visible as the bot's: the owner asked
@@ -529,7 +529,7 @@ jobs:
               resolved=1
               for f in $unmerged; do
                 case "$f" in
-                  database/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)
+                  database/mongodb/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)
                     if git checkout --theirs -- "$f" && git add -- "$f"; then
                       echo "took this run's copy of $f"
                     else

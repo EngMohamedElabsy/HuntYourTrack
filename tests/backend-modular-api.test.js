@@ -148,7 +148,7 @@ async function runTestSuite() {
         console.log('  ✓ Auth registration and Bearer session verification verified.');
 
         // [7/8] Hybrid Database SQL Schemas Integrity
-        console.log('--- [7/8] Testing Modular SQL Schemas (database/sql/) ---');
+        console.log('--- [7/8] Testing Modular SQL Schemas (database/mysql/) ---');
         const sqlFiles = [
             '001_users_rbac.sql',
             '002_student_profiles.sql',
@@ -157,13 +157,13 @@ async function runTestSuite() {
             '005_courses_catalog.sql'
         ];
         // The files live in one folder per role now, so each one is found through
-        // database/sql/manifest.json rather than by a path written here: the manifest is the list
+        // database/mysql/manifest.json rather than by a path written here: the manifest is the list
         // of what runs, and a test that hard-codes the old flat path only proves the old layout.
-        const sqlManifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'sql', 'manifest.json'), 'utf-8'));
+        const sqlManifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'mysql', 'manifest.json'), 'utf-8'));
         for (const file of sqlFiles) {
             const entry = sqlManifest.migrations.find((m) => m.file === file);
             assert(entry, `Missing SQL schema file in the manifest: ${file}`);
-            const p = path.join(__dirname, '..', 'database', 'sql', entry.folder, file);
+            const p = path.join(__dirname, '..', 'database', 'mysql', entry.folder, file);
             assert(fs.existsSync(p), `Missing SQL schema file: ${entry.folder}/${file}`);
             const content = fs.readFileSync(p, 'utf-8');
             assert(content.includes('CREATE TABLE'), `${file} must contain CREATE TABLE statement`);
@@ -171,14 +171,14 @@ async function runTestSuite() {
         console.log('  ✓ All 5 modular SQL DDL schemas validated.');
 
         // [8/8] Hybrid Database NoSQL Catalogs Integrity
-        console.log('--- [8/8] Testing Modular NoSQL Catalogs (database/nosql/) ---');
+        console.log('--- [8/8] Testing Modular NoSQL Catalogs (database/mongodb/) ---');
         /* THE FOLDER IS THE LIST. The data reorganisation moved the catalogues: opportunities.json
            went when the two database trees stopped being a pair, and courses-catalog.json and the
            job skills moved too. Three files live here now, and a hardcoded list that names the old
            ones fails on files nobody removed - the list is what was stale, not the data. */
         const nosqlFiles = ['ats-jobs-skills.json', 'ats_keywords.json', 'courses-arabic.json'];
         for (const file of nosqlFiles) {
-            const p = path.join(__dirname, '..', 'database', 'nosql', file);
+            const p = path.join(__dirname, '..', 'database', 'mongodb', file);
             assert(fs.existsSync(p), `Missing NoSQL file: ${file}`);
             const content = JSON.parse(fs.readFileSync(p, 'utf-8'));
             assert(content !== null && typeof content === 'object', `${file} must be valid JSON`);

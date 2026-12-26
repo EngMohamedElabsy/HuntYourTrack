@@ -11,7 +11,7 @@
  *
  * So the types are read from the migrations rather than from memory: every CREATE TABLE and every
  * ALTER TABLE ... ADD / MODIFY / CHANGE is replayed in the order the migrate runner applies them
- * (database/sql first, then database/sql/core, each in filename order), and every statement in the
+ * (database/mysql first, then database/mysql/core, each in filename order), and every statement in the
  * delete route is then checked against the type it is actually binding to.
  *
  *   node scripts/ci/verify-cascade-bindings.js
@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SQL_ROOT = path.join(ROOT, 'database', 'sql');
+const SQL_ROOT = path.join(ROOT, 'database', 'mysql');
 const ROUTE = path.join(ROOT, 'backend', 'routes', 'auth.api.routes.js');
 
 const NUMERIC = /^(TINY|SMALL|MEDIUM|BIG)?INT|^DECIMAL|^NUMERIC|^FLOAT|^DOUBLE|^BIT/i;
@@ -45,7 +45,7 @@ function migrationFiles() {
     .map((file) => path.join(dir, file));
   const fallback = () => [...scan(SQL_ROOT), ...scan(path.join(SQL_ROOT, 'core'))];
   if (!fs.existsSync(manifestPath)) {
-    ORDER = 'filename order (database/sql, then database/sql/core; no manifest.json)';
+    ORDER = 'filename order (database/mysql, then database/mysql/core; no manifest.json)';
     const files = fallback();
     assertComplete(files);
     return files;
@@ -54,16 +54,16 @@ function migrationFiles() {
   try {
     manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   } catch (err) {
-    throw new Error(`database/sql/manifest.json exists but does not parse: ${err.message}`);
+    throw new Error(`database/mysql/manifest.json exists but does not parse: ${err.message}`);
   }
   const list = Array.isArray(manifest)
     ? manifest
     : (manifest.files || manifest.migrations || manifest.order || manifest.sequence || []);
   /* An entry is either a path or the manifest's own shape, {"seq": 1, "folder": "core",
      "file": "001_users_rbac.sql"}, where the folder is part of the location: dropping it looks for
-     database/sql/001_users_rbac.sql, finds nothing, and the guard then reports that it cannot read
+     database/mysql/001_users_rbac.sql, finds nothing, and the guard then reports that it cannot read
      the order at all. The folder is joined when it is there, and an entry without one is resolved
-     where it exists - from the repository root ("database/sql/core/001_schema.sql"), from the SQL
+     where it exists - from the repository root ("database/mysql/core/001_schema.sql"), from the SQL
      root ("core/001_schema.sql") or by filename alone. */
   const named = list
     .map((entry) => {
@@ -81,17 +81,17 @@ function migrationFiles() {
     });
   const readable = named.filter((file) => fs.existsSync(file));
   if (!readable.length) {
-    throw new Error('database/sql/manifest.json exists but names no readable .sql file; '
+    throw new Error('database/mysql/manifest.json exists but names no readable .sql file; '
       + 'the guard cannot replay the real order, so it will not pretend the schema is known');
   }
-  ORDER = `database/sql/manifest.json (${readable.length} of ${named.length} named files)`;
+  ORDER = `database/mysql/manifest.json (${readable.length} of ${named.length} named files)`;
   assertComplete(readable);
   return readable;
 }
 
 let ORDER = 'unknown';
 
-/** Every .sql file under database/sql has to be in the order that was replayed.
+/** Every .sql file under database/mysql has to be in the order that was replayed.
  *
  * The tree is moving its SQL into role folders. On that tree the filename fallback finds only the
  * files still sitting where it looks, replays a schema missing the rest, and can still pass the
@@ -111,9 +111,9 @@ function assertComplete(files) {
   const replayed = new Set(files.map((f) => path.resolve(f)));
   const missing = all.filter((f) => !replayed.has(path.resolve(f)));
   if (missing.length) {
-    throw new Error(`${all.length} .sql file(s) live under database/sql and the replayed order names ${replayed.size}; `
+    throw new Error(`${all.length} .sql file(s) live under database/mysql and the replayed order names ${replayed.size}; `
       + `missing: ${missing.map((f) => path.relative(ROOT, f)).join(', ')}. `
-      + 'Add them to database/sql/manifest.json, or the guard is describing a schema nobody runs.');
+      + 'Add them to database/mysql/manifest.json, or the guard is describing a schema nobody runs.');
   }
 }
 

@@ -14,7 +14,7 @@
  * only its `skills` change, so nothing else in a shipped row moves.
  *
  * What it writes: the same three copies scripts/enrichment/apply-course-enrichment.js keeps in
- * step - database/registry/courses-catalog.json (the source the seed loads), database/nosql, and
+ * step - database/registry/courses-catalog.json (the source the seed loads), database/mongodb, and
  * frontend/data/courses-catalog.json (what the pages read).
  *
  *   node scripts/enrichment/recompute-course-skills.js            report only
@@ -26,7 +26,7 @@ const { inferSkillsFromOwnText, splitParagraphs } = require(path.join(__dirname,
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const REGISTRY = path.join(ROOT, 'database', 'registry', 'courses-catalog.json');
-const NOSQL = path.join(ROOT, 'database', 'nosql', 'courses-catalog.json');
+const MONGODB = path.join(ROOT, 'database', 'mongodb', 'courses-catalog.json');
 const SHIPPED = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
 
 const write = process.argv.includes('--write');
@@ -123,7 +123,7 @@ if (!write) {
 
 writeRows(REGISTRY, registryRows);
 
-/* database/nosql/courses-catalog.json is retired (60c3d498, #3181); this used to rewrite it beside
+/* database/mongodb/courses-catalog.json is retired (60c3d498, #3181); this used to rewrite it beside
    the registry copy. Two copies now: the registry (the seed's input) and the shipped excerpt. */
 
 /* The shipped copy keeps its own shape - truncated descriptions, its own key order - and only its
@@ -156,4 +156,4 @@ for (let i = 0; i < shippedRows.length; i += 1) {
 }
 writeRows(SHIPPED, shippedRows);
 
-console.log('\nwritten:', path.relative(ROOT, REGISTRY), fs.existsSync(NOSQL) ? path.relative(ROOT, NOSQL) : '(no nosql copy)', path.relative(ROOT, SHIPPED));
+console.log('\nwritten:', path.relative(ROOT, REGISTRY), fs.existsSync(MONGODB) ? path.relative(ROOT, MONGODB) : '(no nosql copy)', path.relative(ROOT, SHIPPED));

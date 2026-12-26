@@ -7,7 +7,7 @@
  * 2. Verifies canonical university/open-courseware URLs (HTTP 200) and extracts real og:image.
  * 3. Deduplicates by enrollmentUrl/id and enforces zero-mock / zero-stock-image standards.
  * 4. Prunes expired opportunities (deadline < today) in both JSON and MongoDB.
- * 5. Syncs verified catalog into MongoDB (when connected) + database/nosql/courses-catalog.json.
+ * 5. Syncs verified catalog into MongoDB (when connected) + database/mongodb/courses-catalog.json.
  */
 
 const fs = require('fs');
@@ -50,7 +50,7 @@ const REGISTRY_CATALOG_FILE = path.join(ROOT_DIR, 'database', 'registry', 'cours
 /* The Arabic catalogue is a file the seed reads (backend/seed/seed.js) and the export writes, so the
    harvest merges into it rather than writing it: see backend/lib/arabic-catalogue.js. */
 const ARABIC_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-arabic.json');
-const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'opportunities.json');
+const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'mongodb', 'opportunities.json');
 const FRONTEND_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'opportunities.json');
 // The copy the seed reads. Without it a round of page checks - an internship whose link died, one the
 // boards opened tonight - was written to the shipped copy and the nosql mirror, then thrown away when
@@ -1905,7 +1905,7 @@ async function runIngestionPipeline(options = {}) {
         });
         const written = writeCatalogueCopies(strippedCourses.map(orderForExport), {
             copies: [
-                /* Two copies, not three: database/nosql/courses-catalog.json was deleted on purpose
+                /* Two copies, not three: database/mongodb/courses-catalog.json was deleted on purpose
                    (60c3d498, #3181) and writing it here would bring it back. */
                 { path: FRONTEND_CATALOG_FILE, project: shippedExcerpt },
                 { path: REGISTRY_CATALOG_FILE, compact: true },

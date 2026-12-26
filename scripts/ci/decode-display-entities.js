@@ -36,7 +36,7 @@ const FLOOR_FIELDS = new Set(['description', 'desc', 'descEn', 'summary']);
 const TARGETS = [
   'frontend/data',
   'database/registry',
-  'database/nosql',
+  'database/mongodb',
 ];
 
 function walkJson(dir, out) {

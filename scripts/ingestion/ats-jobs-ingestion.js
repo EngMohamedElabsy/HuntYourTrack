@@ -32,7 +32,7 @@ const OUT_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'jobs-live.json');
 // database/registry is what the seed loads, so one producer feeds both and a reseed rebuilds the
 // rows the site ships. The courses ingest keeps its registry copy the same way.
 const REGISTRY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'jobs-live.json');
-const KEYWORD_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'ats_keywords.json');
+const KEYWORD_FILE = path.join(ROOT_DIR, 'database', 'mongodb', 'ats_keywords.json');
 /*
  * Terms measured against the postings themselves, in a file of their own.
  *
@@ -41,7 +41,7 @@ const KEYWORD_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'ats_keywords.json
  * file is read here and nowhere else. Its _meta block records how each term was counted, and the
  * loader skips every value that is not a block of terms, so the record can sit beside the list.
  */
-const JOB_SKILL_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'ats-jobs-skills.json');
+const JOB_SKILL_FILE = path.join(ROOT_DIR, 'database', 'mongodb', 'ats-jobs-skills.json');
 const KEYWORD_FILES = [KEYWORD_FILE, JOB_SKILL_FILE];
 
 const SOURCE_LABELS = {
