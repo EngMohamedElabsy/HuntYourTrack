@@ -265,6 +265,7 @@ tests/pending-files-hand-off.test.js
 tests/people-search-render.test.js
 tests/people-search.test.js
 tests/person-chat-category.test.js
+tests/photo-one-compressor.test.js
 tests/pipeline-connections.test.js
 tests/pipeline-steps.test.js
 tests/pipeline-verifier-agree.test.js

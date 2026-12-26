@@ -855,51 +855,6 @@ async function pushPendingCv() {
     }
 }
 
-/* The photo, made small enough to keep on an account.
- *
- * The account's budget is a data URL under 60,000 characters, stepped down through 160, 128, 96 and
- * 64 pixels until it fits. js/photo-prepare.js owns this now; this copy is here so that this patch
- * lands on a tree that does not carry that module yet, and the follow-up that deletes it lands as
- * soon as photo-prepare.js is on main. Until then: one file, one copy, no other caller.
- */
-function preparePhotoForAccount(file) {
-    if (!file || !/^image\//.test(file.type)) return Promise.reject(new Error('Choose an image file (PNG, JPG or WebP).'));
-    var PHOTO_MAX = 60000;
-    function loadImage(src) {
-        return new Promise(function (resolve, reject) {
-            var img = new Image();
-            img.onload = function () { resolve(img); };
-            img.onerror = function () { reject(new Error('That image could not be read.')); };
-            img.src = src;
-        });
-    }
-    function encode(img, maxDim, quality) {
-        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        var w = Math.max(1, Math.round(img.width * scale));
-        var h = Math.max(1, Math.round(img.height * scale));
-        var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        return canvas.toDataURL('image/jpeg', quality);
-    }
-    return new Promise(function (resolve, reject) {
-        var reader = new FileReader();
-        reader.onload = function () { resolve(reader.result); };
-        reader.onerror = function () { reject(new Error('That file could not be read.')); };
-        reader.readAsDataURL(file);
-    }).then(loadImage).then(function (img) {
-        var steps = [[160, 0.82], [160, 0.7], [128, 0.72], [128, 0.6], [96, 0.6], [64, 0.55]];
-        var account = '';
-        for (var i = 0; i < steps.length; i++) {
-            account = encode(img, steps[i][0], steps[i][1]);
-            if (account.length <= PHOTO_MAX) break;
-        }
-        if (account.length > PHOTO_MAX) throw new Error('That photo could not be made small enough to save.');
-        return { account: account };
-    });
-}
-
 /* The photo chosen on the wizard, to the account, once there is one.
  *
  * The CV and the photo are taken one at a time, each by name, and each puts back only its own entry
@@ -921,10 +876,16 @@ async function pushPendingPhoto() {
     const pending = await store.take('photo');
     if (!pending || !pending.blob) return null;
     try {
-        const prepare = (window.HYT_PHOTO && typeof window.HYT_PHOTO.prepare === 'function')
-            ? window.HYT_PHOTO.prepare
-            : preparePhotoForAccount;
-        const sizes = await prepare(pending.blob);
+        /* One photo compressor in the product: frontend/js/photo-prepare.js. It is loaded before
+           this file on the pages that can reach here, so the local copy this used to fall back to
+           is gone - a fallback is the second implementation coming back the first time a page
+           forgets the tag. Without the module the photo stays in the pending store, which is the
+           same place a failed send leaves it. */
+        if (!window.HYT_PHOTO || typeof window.HYT_PHOTO.prepare !== 'function') {
+            if (typeof store.save === 'function') store.save('photo', pending.blob);
+            return null;
+        }
+        const sizes = await window.HYT_PHOTO.prepare(pending.blob);
         if (!window.HYT_API || typeof window.HYT_API.updateProfile !== 'function') throw new Error('no profile call');
         const user = await window.HYT_API.updateProfile({ avatarUrl: sizes.account });
         return user || null;
