@@ -227,7 +227,7 @@ main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip
     gap: 0.4rem;
     width: 100%;
     margin: 0;
-    padding: 0.34rem 0.15rem;
+    padding: 0.16rem 0.15rem;
     border: 0;
     border-radius: var(--radius-md, 0.5rem);
     background: none;
@@ -269,12 +269,102 @@ main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip
     transform: rotate(180deg);
 }
 
+/* The body opens rather than appears: a grid row that grows from nothing, with the fade running
+   slightly ahead of it so the first few pixels are not a jump. Short on purpose - the row is a
+   filter, not a curtain - and the chevron turns on the same clock. */
 .hyt-facet-body {
-    padding: 0.15rem 0 0.45rem;
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 190ms cubic-bezier(0.2, 0.7, 0.3, 1), opacity 130ms ease;
 }
 
-.hyt-facet-body[hidden] {
-    display: none;
+.hyt-filter-item.is-open .hyt-facet-body {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.hyt-facet-inner {
+    overflow: hidden;
+    min-height: 0;
+    /* no padding here: a padded box still measures a few pixels at 0fr, which is a sliver of open
+       section under every closed row. The spacing lives on the children instead. */
+    padding: 0;
+}
+
+/* The list behind the arrow opens the same way, so a reader who types and a reader who picks by
+   hand see the same movement. */
+.hyt-facet-options {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 190ms cubic-bezier(0.2, 0.7, 0.3, 1), opacity 130ms ease;
+}
+
+.hyt-facet-options.is-shown {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.hyt-facet-options-inner {
+    overflow: hidden;
+    min-height: 0;
+    padding-bottom: 0.35rem;
+}
+
+.hyt-facet-findrow {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.12rem 0 0.1rem;
+}
+
+.hyt-facet-findrow .hyt-facet-filter {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.hyt-facet-more {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 14%, transparent);
+    border-radius: var(--radius-md, 0.5rem);
+    background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+}
+
+.hyt-facet-more svg {
+    transition: transform 190ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.hyt-facet-more[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.hyt-facet-more:hover {
+    color: var(--color-foreground);
+}
+
+.hyt-facet-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: var(--color-muted-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hyt-facet-body,
+    .hyt-facet-options,
+    .hyt-facet-more svg {
+        transition: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -284,13 +374,6 @@ main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip
 }
 
 /* ── the panel is as tall as what is open in it ──────────────────────────── */
-/* filter-rail.css reserves dock room under the open phone panel
-   (56px + 12px + 4rem = 132px) so the pinned Reset is never covered. That room is needed when a
-   section is open and the panel is long; with every section closed there is nothing to scroll and
-   nothing to clear, and the reservation was 132px of empty card under Reset - measured 375 closed:
-   645px of box around 495px of content. Closed, the panel ends at its content. */
-@media (max-width: 768px) {
-    .hyt-filter-toolbar.is-open:not(.has-open-section) {
-        padding-bottom: 1rem;
-    }
-}
+/* filter-rail.css now caps the open panel's content at the footer and keeps one padding under it,
+   so the phone panel ends at its content at every length of list: no dock-sized reservation to
+   switch on and off, and nothing behind the footer to scroll out from under it. */

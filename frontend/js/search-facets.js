@@ -97,6 +97,16 @@
         head.className = 'hyt-facet-head';
         head.setAttribute('aria-expanded', 'false');
         head.setAttribute('aria-controls', 'search-facet-body-' + key);
+        /* One glyph per section, from the product's own set (js/icons.js) rather than a second
+           vocabulary drawn for the rail: the book for a field of study, the ladder for a
+           sub-track, the globe for a region, the speech bubble for a language, the building for a
+           provider. Small enough to sit on a one-line row, and drawn by the same function that
+           draws every other icon in the dashboard. */
+        const icon = document.createElement('span');
+        icon.className = 'hyt-facet-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        const glyph = { discipline: 'courses', subtrack: 'roadmap', region: 'globe', language: 'speech', provider: 'building' }[key];
+        if (glyph && window.HYT_ICONS && window.HYT_ICONS.svg) icon.innerHTML = window.HYT_ICONS.svg(glyph, 15);
         const name = document.createElement('span');
         name.className = 'hyt-filter-item-label';
         name.textContent = text(label.textContent);
@@ -117,22 +127,63 @@
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', 'm6 9 6 6 6-6');
         chevron.appendChild(path);
+        if (icon.innerHTML) head.append(icon);
         head.append(name, count, chevron);
 
         const body = document.createElement('div');
         body.className = 'hyt-facet-body';
         body.id = 'search-facet-body-' + key;
-        body.hidden = true;
+        body.setAttribute('aria-hidden', 'true');
+
+        /* Inside the open section: the field and, beside it, the arrow that opens that section's own
+           list. Typing narrows the list and the same list is behind the arrow, so the two routes
+           reach one set of options - the reader can spell what he wants or pick it by hand. */
+        const inner = document.createElement('div');
+        inner.className = 'hyt-facet-inner';
+        const findRow = document.createElement('div');
+        findRow.className = 'hyt-facet-findrow';
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'hyt-facet-more';
+        more.setAttribute('aria-expanded', 'false');
+        more.setAttribute('aria-controls', 'search-facet-options-' + key);
+        more.setAttribute('aria-label', 'Open the ' + text(label.textContent).toLowerCase() + ' list');
+        const moreIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        moreIcon.setAttribute('width', '14'); moreIcon.setAttribute('height', '14');
+        moreIcon.setAttribute('viewBox', '0 0 24 24'); moreIcon.setAttribute('fill', 'none');
+        moreIcon.setAttribute('stroke', 'currentColor'); moreIcon.setAttribute('stroke-width', '2');
+        moreIcon.setAttribute('stroke-linecap', 'round'); moreIcon.setAttribute('stroke-linejoin', 'round');
+        moreIcon.setAttribute('aria-hidden', 'true');
+        const morePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        morePath.setAttribute('d', 'm6 9 6 6 6-6');
+        moreIcon.appendChild(morePath);
+        more.appendChild(moreIcon);
+        const optionsWrap = document.createElement('div');
+        optionsWrap.className = 'hyt-facet-options';
+        optionsWrap.id = 'search-facet-options-' + key;
+        const optionsInner = document.createElement('div');
+        optionsInner.className = 'hyt-facet-options-inner';
 
         label.replaceWith(head);
         list.parentNode.insertBefore(body, list);
-        body.appendChild(list);
+        optionsInner.appendChild(list);
+        optionsWrap.appendChild(optionsInner);
+        findRow.appendChild(more);
+        inner.append(findRow, optionsWrap);
+        body.appendChild(inner);
+
+        const showOptions = (show) => {
+            optionsWrap.classList.toggle('is-shown', show);
+            more.setAttribute('aria-expanded', show ? 'true' : 'false');
+        };
+        more.addEventListener('click', () => showOptions(!optionsWrap.classList.contains('is-shown')));
 
         head.addEventListener('click', () => {
             const open = head.getAttribute('aria-expanded') === 'true';
             head.setAttribute('aria-expanded', open ? 'false' : 'true');
-            body.hidden = open;
+            body.setAttribute('aria-hidden', open ? 'true' : 'false');
             item.classList.toggle('is-open', !open);
+            if (open) showOptions(false);
             /* the panel is only as tall as what is open inside it: with every section closed there
                is nothing to scroll and nothing to clear, so the room the dock needs is not reserved
                (see .hyt-facet-open-room in css/search-rail.css). Without this the closed panel on a
@@ -144,16 +195,11 @@
         return sections[key];
     }
 
-    /* The room the dock and the pinned Reset need is reserved only when the open panel is actually
-       taller than the window. Reserved unconditionally it was 132px of empty card under Reset even
-       with every section closed; reserved never, the pinned Reset lands under the dock on a long
-       panel. So the panel asks the window: is what is open taller than what is on screen? */
+    /* How tall the panel may get is filter-rail.js's measurement, not this file's: it owns the
+       panel, the footer and the dock numbers. What this file knows is when a section changed, which
+       is when the question is worth asking again. */
     function syncRoom() {
-        const anyOpen = !!rail.querySelector('.hyt-facet-head[aria-expanded="true"]');
-        rail.classList.remove('has-open-section');
-        if (!anyOpen) return;
-        const room = window.innerHeight - 96;
-        if (rail.getBoundingClientRect().height > room) rail.classList.add('has-open-section');
+        if (window.hytFilterRail && window.hytFilterRail.room) window.hytFilterRail.room();
     }
     window.addEventListener('resize', syncRoom);
 
@@ -248,14 +294,23 @@
             box.value = facetFind[key] || '';
             box.addEventListener('input', () => {
                 facetFind[key] = box.value;
+                const item = list.closest('.hyt-filter-item');
+                const options = item && item.querySelector('.hyt-facet-options');
+                /* typing is a way into the list, so it opens the list: a reader who spells a name
+                   and sees nothing move would think the search did nothing */
+                if (options && !options.classList.contains('is-shown')) {
+                    options.classList.add('is-shown');
+                    const more = item.querySelector('.hyt-facet-more');
+                    if (more) more.setAttribute('aria-expanded', 'true');
+                }
                 narrow(list, key);
             });
             wrap.setAttribute('for', box.id);
             wrap.append(hidden, box);
-            /* inside the open body, above the rows: the field is part of the list it narrows and
-               is not in the page at all while the section is closed */
-            const body = item.querySelector('.hyt-facet-body');
-            if (body) body.insertBefore(wrap, body.firstChild);
+            /* inside the open body, in the row beside the arrow: the field is part of the list it
+               narrows and is not in the page's layout at all while the section is closed */
+            const row = item.querySelector('.hyt-facet-findrow');
+            if (row) row.insertBefore(wrap, row.firstChild);
             else if (list && list.parentNode) list.parentNode.insertBefore(wrap, list);
             else item.appendChild(wrap);
         }
@@ -447,7 +502,12 @@
 
     const button = document.getElementById('search-facets-toggle');
     if (button) button.addEventListener('click', function () {
-        button.setAttribute('aria-expanded', String(rail.classList.toggle('is-open')));
+        const open = rail.classList.toggle('is-open');
+        button.setAttribute('aria-expanded', String(open));
+        /* The panel is on the screen now, so its content has a top to measure from - and on a phone
+           an opening that would land cramped brings itself up first. */
+        if (open && window.hytFilterRail && window.hytFilterRail.reveal) window.hytFilterRail.reveal(rail, button);
+        syncRoom();
     });
 
     window.HYT_SEARCH_FACETS = {

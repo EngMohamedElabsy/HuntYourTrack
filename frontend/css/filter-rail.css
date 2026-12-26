@@ -250,9 +250,19 @@ a.hyt-count-fig:focus-visible { outline: 2px solid var(--brand-600); outline-off
     box-shadow: none;
   }
 
-  /* Room under the last facet for the pinned button and the dock, so the panel can be scrolled
-     to its end without the button covering the row behind it. */
-  .hyt-filter-toolbar.is-open { padding-bottom: calc(var(--hyt-dock-h, 56px) + var(--hyt-dock-inset, 12px) + 4rem); }
+  /* The content stops at the footer. js/filter-rail.js measures the window and writes the cap -
+     the window, minus the dock, minus the footer, from where the content actually starts - and the
+     panel then ends where its footer is instead of running past the bottom of the screen with a
+     facet under an opaque bar. Below that cap the content scrolls in place, so a long list of
+     disciplines moves inside the panel rather than the whole page moving and the footer with it.
+     The panel keeps a small padding under the footer and no dock-sized reservation: the reservation
+     existed to give a pinned footer somewhere to sit, and the footer is no longer pinned. */
+  .hyt-filter-toolbar.is-open .hyt-filter-rest {
+    max-height: var(--hyt-facet-room, none);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .hyt-filter-toolbar.is-open { padding-bottom: 1rem; }
 }
 
 /* The rail keeps its own scroll, so a long facet list never pushes the results column down and a
