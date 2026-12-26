@@ -3378,6 +3378,8 @@
     }
 
     var tablist = document.querySelector('[data-fy-bar]');
+    /* Placed below, once the bar is on the page. Declared here so selectTab can move it. */
+    var placePill = function () {};
     function selectTab(id, focus) {
       if (VIEWS.indexOf(id) < 0) id = 'courses';
       S.tab = id;
@@ -3397,6 +3399,7 @@
         var b = document.getElementById('hyt-fy-tab-' + id);
         if (b) b.focus();
       }
+      placePill(true);
     }
     if (tablist) {
       tablist.addEventListener('click', function (e) {
@@ -3416,6 +3419,52 @@
         selectTab(ids[idx], true);
       });
     }
+
+    /* The fill that says which tab is open, drawn once and moved: the styles, and why only a one-row
+       bar gets it, are on .sf-secbar-pill in css/student-frame.css. */
+    (function mountPill() {
+      if (!tablist) return;
+      var tabs = tablist.querySelector('.sf-secbar-tabs');
+      if (!tabs) return;
+      var first = tabs.querySelector('[data-fy-tab]');
+      if (!first) return;
+
+      var dot = document.createElement('span');
+      dot.className = 'sf-secbar-pill';
+      dot.setAttribute('aria-hidden', 'true');
+      tabs.insertBefore(dot, tabs.firstChild);
+
+      function activeTab() {
+        return tabs.querySelector('[data-fy-tab][aria-selected="true"]');
+      }
+
+      placePill = function (animate) {
+        var btn = activeTab();
+        if (!btn || btn.offsetTop !== first.offsetTop) {
+          tablist.classList.remove('has-pill');
+          return;
+        }
+        /* The first placement happens before the reader has done anything, so it is drawn where it
+           belongs instead of sliding in from the left edge. */
+        if (!animate) dot.style.transition = 'none';
+        dot.style.width = btn.offsetWidth + 'px';
+        dot.style.height = btn.offsetHeight + 'px';
+        dot.style.transform = 'translate(' + btn.offsetLeft + 'px,' + btn.offsetTop + 'px)';
+        tablist.classList.add('has-pill');
+        if (!animate) {
+          void dot.offsetWidth;
+          dot.style.transition = '';
+        }
+      };
+
+      placePill(false);
+      /* A bar that wraps, a font that lands late and a window that changes width all move the tabs
+         under the pill, so it is re-measured rather than guessed. */
+      window.addEventListener('resize', function () { placePill(false); });
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(function () { placePill(false); });
+      }
+    })();
 
     // pagers, resets and the empty-state link, delegated once for the whole section
     document.addEventListener('click', function (e) {

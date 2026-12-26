@@ -337,7 +337,43 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
   flex-wrap: wrap;
 }
 
-.sf-secbar-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.sf-secbar-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; position: relative; }
+
+/* The fill that says which tab is open. It is drawn once, under the words, and moved from the tab
+   that was open to the tab that was pressed - the pill slides rather than blinking out in one place
+   and on in another. The owner asked for that shape on 12 December, when the My Track bar was
+   designed.
+
+   Only a bar whose tabs all sit on one row gets it: a wrapped bar has no straight line to slide
+   along, so it keeps the plain active fill it has always had (the script takes .has-pill off when
+   the open tab is not on the first tab's row). Nothing about the fill itself changes - the same
+   accent, radius and shadow the active tab already carried. */
+.sf-secbar-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 36px;
+  border-radius: var(--radius-lg);
+  background: var(--sf-accent);
+  box-shadow: var(--shadow-action);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition: transform .34s var(--motion-ease-out, cubic-bezier(.23, 1, .32, 1)),
+              width .34s var(--motion-ease-out, cubic-bezier(.23, 1, .32, 1)),
+              opacity .12s linear;
+}
+
+.sf-secbar.has-pill .sf-secbar-pill { opacity: 1; }
+.sf-secbar.has-pill .sf-secbar-tab { position: relative; z-index: 1; }
+
+/* the words and the count sit on the pill, so the tab itself carries no fill while the pill does */
+.sf-secbar.has-pill .sf-secbar-tab[aria-selected="true"],
+.sf-secbar.has-pill .sf-secbar-tab.is-active { background: transparent; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-secbar-pill { transition: none; }
+}
 
 /* A filter bar over no rows is four controls that cannot change anything: the Saved section takes
    the bar off the page at zero rows (js/student-frame.js syncSavedBar) and the display above would
