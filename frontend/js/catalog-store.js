@@ -2191,10 +2191,11 @@
             </div>
             ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
-                <a href="${compactDetailsUrl}" class="btn btn-primary btn-sm">View details</a>
-                ${/^https?:\/\//i.test(url) ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm hyt-compact-provider" title="Visit the provider" aria-label="Visit the provider">Visit provider ↗</a>` : ''}
+                ${/* No "View details": the title above is that link, and his instruction removes the label
+                      from every card. The wide control here is the provider's, labelled by what the card is. */''}
+                ${/^https?:\/\//i.test(url) ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-compact-provider" title="${escapeHtml(providerLabel('course'))}" aria-label="${escapeHtml(providerLinkName('course', item.platform || ''))}">${escapeHtml(providerLabel('course'))}</a>` : ''}
                 <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="course" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
-                    <span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>
             </div>
             </div>
@@ -3567,7 +3568,19 @@ function langAttrFor(item) {
                                  One card cannot have a foot that leaves the site on one side and stays in it
                                  on the other, and the back is where a reader has just read the details and
                                  is ready to act, so the provider's own button is one press further on. -->
-                            <a href="${escapeHtml(detailsUrl)}" class="btn btn-primary btn-sm hyt-card-primary${commitClass(primaryLabel)}" style="flex:1;text-align:center;" title="${primaryLabel}" aria-label="${primaryLabel}">${primaryLabel}</a>
+                            ${(() => {
+                                /* The back face's wide control says what the card is, like the front's, and goes
+                                   where the front's goes. It used to say "View details" and open our own record -
+                                   the one label his instruction removes from every card, and a second way to a
+                                   page the title already opens. A record with no address to visit draws no wide
+                                   control here either, exactly as on the front. */
+                                const backUrl = String(item.enrollmentUrl || item.applyUrl || item.apply_url
+                                    || item.source_url || item.url || '').trim();
+                                const backLive = /^https?:\/\//i.test(backUrl) && (isJob ? usableJob(item) : true);
+                                if (!backLive) return '';
+                                const backLabel = providerLabel(isCourse ? 'course' : (isJob ? 'job' : 'internship'));
+                                return `<a href="${escapeHtml(backUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary" style="flex:1;text-align:center;" title="${escapeHtml(backLabel)}" aria-label="${escapeHtml(backLabel)}">${escapeHtml(backLabel)}</a>`;
+                            })()}
                             ${/* His order of 20 December: the back's buttons end where the front's do. The save
                                  control is the last thing on the right on both sides, with the details control
                                  before it - the back had them the other way round, which is why the flipped

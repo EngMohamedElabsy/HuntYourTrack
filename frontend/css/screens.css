@@ -7749,6 +7749,15 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
 .hyt-3d-front .hyt-card-prov .hyt-prov-pill { flex: 0 1 auto; }
 .hyt-3d-front .hyt-card-prov .hyt-platform-chip { margin-left: auto; }
 
+/* A card is the same card on every page. The workspace surface sets a 24px base line-height and a
+   44px minimum for buttons - both right for a page of text and for thumb targets - and the card
+   inherited them, so the same card measured 23px of chips and a 56px action bar on the saved page
+   and 21px and 48px on Courses. His rule is that a saved card is the card he saved, identical, so
+   the card states its own typography and its own control size and no surface can resize it. */
+.hyt-3d-front .hyt-card-tags { line-height: normal; }
+.hyt-3d-front .hyt-card-tags .hyt-tag-pill { line-height: 11.5px; }
+.hyt-3d-front .hyt-card-actions .btn { min-height: 32px; height: 32px; font-size: 13px; padding: 0 12px; }
+
 /* 26 December, his report: a card with no Follow on it. The button was a float inside the title,
    and the title is a clamped box - so a long title pushed the float past the box's edge and the
    control left the card. It is a flex row now: the title text keeps the room it needs on the left,

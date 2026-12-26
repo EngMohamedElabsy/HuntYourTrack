@@ -1165,6 +1165,12 @@
 <script src="../js/course-ids.js"></script>
 <script src="../js/home-covers.js"></script>
 <script src="../js/language-tags.js"></script>
+<!-- The course shard is what lets a card finish itself: the prose under the title and the
+     address the wide button opens are both read from the record's shard, after the card is drawn.
+     Courses and the details page load it and their cards are complete; this page did not, so a
+     saved card kept an empty about and a wide button that resolved to nothing and was removed -
+     the same card, half drawn, because one page was missing the reader the other two have. -->
+<script src="../js/course-shard.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/profile-share.js"></script>
 <script src="../js/course-skills.js"></script>
