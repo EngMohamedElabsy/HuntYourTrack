@@ -87,6 +87,10 @@
     if (!d) return;
     publishCounts(d);
     var c = d.counts || {};
+    /* kpi-total-users has no element on purpose: the accounts card (kpi-accounts) owns that
+       figure under a stricter rule - the account rows the page can read, or /admin/stats only
+       when the seat cannot read them - and giving this id a card would put the server's total
+       over a device count. The line stays as the record of that decision. */
     set('kpi-total-users', c.users !== undefined ? c.users : (d.users && d.users.total));
     set('kpi-total-courses', c.courses);
     set('kpi-total-opps', c.internships);
