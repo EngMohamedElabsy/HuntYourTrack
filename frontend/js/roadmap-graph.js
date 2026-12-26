@@ -122,6 +122,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* A change made while the gate is closed is held, not dropped: the person's box is written the
      moment the page has finished opening, without waiting for a next change that may never come. */
   var heldPush = false;
+  /* Every write this page makes, newest last, so a failure can say which one made a second plan
+     instead of only that two exist. Measured 26 December: the create flow came back with "Python
+     path" beside "My first roadmap" and nothing on the page said which write created the second.
+     A write that carries no projectId while the page already has a row creates one; this records
+     what each carried, for whom, and how much it held. */
+  var writeLog = [];
+  try { window.HYT_ROADMAP_WRITES = writeLog; } catch (e) { /* no window, no log */ }
+  function noteWrite(carried, why) {
+    try {
+      writeLog.push({ at: Date.now(), projectId: carried || null, name: String(state.folderName || ''), boxes: (state.ids || []).length, why: why });
+      if (writeLog.length > 20) writeLog.shift();
+    } catch (e) { /* a log that cannot be written is not a reason to fail a save */ }
+  }
   /* the timer that opens the gate if the read it waits on never answers: see apiPush */
   var holdTimer = 0;
   /* A change that arrived while the gate was closed, so the seed marker must not adopt it and the
@@ -874,6 +887,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        has opened another one, and adopting that answer put the page back on the old plan. */
     var sentProject = String(state.projectId || '');
     var body = JSON.stringify({ track: state.track || '', roadmap: plan, projectId: state.projectId || undefined });
+    noteWrite(sentProject, sentProject ? 'a write for the plan the page knows' : 'a write that creates the row');
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
     window.fetch(base + API_PATH, {

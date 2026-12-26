@@ -83,7 +83,12 @@ test(`[${LANE}] a course added through the search box is a box, and it survives 
      account - measured once as p2 track "Other" and p3 track "" both called "Python path". The
      reader cannot tell those apart, so the count is part of what this test holds. */
   const rows = await account();
-  expect(rows.length, `one plan, not ${rows.length}: ` + JSON.stringify(rows.map((r) => r.name))).toBe(1);
+  /* The page keeps a log of every write it made and what each one carried, because "two plans" is a
+     symptom and the cause is which write created the second: a write with no projectId on a plan that
+     already has a row makes one. Printed here so the next failure says so itself. */
+  const writes = await page.evaluate(() => (window as any).HYT_ROADMAP_WRITES || []);
+  expect(rows.length, `one plan, not ${rows.length}: ` + JSON.stringify(rows.map((r) => r.name))
+    + ' | writes: ' + JSON.stringify(writes.map((w: any) => (w.projectId ? 'id' : 'no-id') + ' ' + w.name + ' (' + w.boxes + ' boxes)'))).toBe(1);
   expect(rows[0].name).toBe('Python path');
   await page.reload();
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 30000 });
