@@ -47,21 +47,12 @@ const providers = providerLines.map((line, idx) => {
         name = clean.slice(0, dashIdx).trim();
         url = clean.slice(dashIdx + 3).trim();
     }
-    const lowerName = name.toLowerCase();
-    const firstWord = lowerName.split(/\s+/)[0];
-    const courseCount = courses.filter(c => {
-        const p = String(c.provider || '').toLowerCase();
-        const pl = String(c.platform || '').toLowerCase();
-        return p === lowerName || p.includes(lowerName) || lowerName.includes(p) && p.length > 3 || (firstWord.length > 4 && (p.includes(firstWord) || pl.includes(firstWord)));
-    }).length;
-
     return {
         id: `prov-${String(idx + 1).padStart(4, '0')}-${slugify(name).slice(0, 28)}`,
         rank: idx + 1,
         name,
         url,
-        status: 'active',
-        courseCount
+        status: 'active'
     };
 });
 
