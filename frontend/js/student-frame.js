@@ -1019,4 +1019,89 @@
   }
 
   window.HYT_STUDENT_FRAME = { refresh: run, refreshFigures: refreshFigures, filterSaved: filterSaved, groupSaved: groupSaved };
+
+  /* Rows arrive in the order they were read.
+
+     A grid that has just been given rows for the first time plays a short stagger, 70ms a row, and
+     then does not play again: a redraw from a filter, a page change or a catalogue reload is not a
+     first look, and a stagger there would make every press feel slow. A grid that was emptied is
+     armed again - the next draw after an empty one is a first look too - which is why the flag sits
+     on the element and is cleared by an empty draw rather than being kept for the page's lifetime.
+
+     The cap is ten rows. Past the tenth there is nothing left to see, because the rest are below the
+     screen, and a hundred rows waiting their turn would put a second of blank grid where the page
+     used to paint at once. */
+  var ROWS_IN_STEP_MS = 70;
+  var ROWS_IN_MAX = 10;
+
+  function rowsIn(root, hasRows) {
+    if (!root) return;
+    var grids = [];
+    if (root.matches && root.matches('.hyt-cards-grid, .hyt-unified-grid')) grids.push(root);
+    if (root.querySelectorAll) grids = grids.concat([].slice.call(root.querySelectorAll('.hyt-cards-grid, .hyt-unified-grid')));
+    grids.forEach(function (grid) {
+      if (!grid) return;
+      if (!hasRows || !grid.children.length) {
+        /* an empty draw arms the grid again: it has nothing to stagger, and the next draw of rows
+           into it is the first look at them */
+        grid.removeAttribute('data-rows-in-done');
+        return;
+      }
+      if (grid.getAttribute('data-rows-in-done') === '1') return;
+      /* A grid nobody can see is not a first look. The draw almost always lands before the reader
+         opens the section - the data arrives at load, the section opens on a press - and a stagger
+         that runs inside a hidden panel is motion nobody ever sees, with the cards already settled
+         by the time the panel appears. So the grid is watched instead, and plays on the frame it
+         first becomes visible. */
+      var box = grid.getBoundingClientRect();
+      if (grid.offsetParent === null || !box.width || !box.height) {
+        if (typeof IntersectionObserver !== 'function') return;
+        if (grid.__rowsWatch) return;
+        grid.__rowsWatch = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            grid.__rowsWatch.disconnect();
+            grid.__rowsWatch = null;
+            window.requestAnimationFrame(function () { rowsIn(grid, true); });
+          });
+        });
+        grid.__rowsWatch.observe(grid);
+        return;
+      }
+      if (grid.__rowsWatch) { grid.__rowsWatch.disconnect(); grid.__rowsWatch = null; }
+      grid.setAttribute('data-rows-in-done', '1');
+      [].slice.call(grid.children).forEach(function (row, i) {
+        if (row.style) row.style.setProperty('--row-i', String(Math.min(i, ROWS_IN_MAX)));
+      });
+      grid.setAttribute('data-rows-in', '');
+      window.setTimeout(function () {
+        grid.removeAttribute('data-rows-in');
+        [].slice.call(grid.children).forEach(function (row) {
+          if (row.style) row.style.removeProperty('--row-i');
+        });
+      }, ROWS_IN_STEP_MS * ROWS_IN_MAX + 400);
+    });
+  }
+
+  /* The section a grid lives in can open after the grid was drawn. This is the same first look
+     arriving late rather than early, so it plays the same way: once, and only into a grid that has
+     not been seen yet. The dock announces both moments. */
+  function armVisible() {
+    var grids = document.querySelectorAll('[data-ws-section].active .hyt-cards-grid, [data-ws-section].active .hyt-unified-grid');
+    /* two frames: the section's own switch paints first, and a grid measured before that paint has
+       no box, which reads as hidden and would never be armed */
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        [].slice.call(grids).forEach(function (grid) {
+          if (grid && grid.children.length) rowsIn(grid, true);
+        });
+      });
+    });
+  }
+
+  document.addEventListener('hyt:section-shown', function () { window.setTimeout(armVisible, 60); });
+  document.addEventListener('hyt:section-open', function () { window.setTimeout(armVisible, 60); });
+  window.addEventListener('hashchange', function () { window.setTimeout(armVisible, 60); });
+
+  window.HYT_ROWS_IN = { play: rowsIn, arm: armVisible };
 })(window, document);
