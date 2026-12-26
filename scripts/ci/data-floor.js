@@ -62,6 +62,7 @@ const { execFileSync } = require('child_process');
    that kept its own copy of the file's shape would be the same rule written twice, which is how the
    four rows below became an accident. */
 const { readDroppedRecord } = require('../../backend/lib/catalogue-copies');
+const { readMovedToArabic, readArabicIds } = require('../../backend/lib/arabic-catalogue');
 
 const root = path.join(__dirname, '..', '..');
 /* A test points this at a tree it owns, the same way DATA_DIR and DATA_FLOOR_FILE do; the run itself
@@ -214,6 +215,11 @@ function checkDeclaration({ root, file, currentIds }) {
   }
   const folded = new Set((Array.isArray(doc && doc.rows) ? doc.rows : []).map((row) => String((row && row.id) || '')).filter(Boolean));
   const dropped = new Set(readDroppedRecord({ root: REGISTRY_ROOT }).rows.map((row) => String((row && row.id) || '')).filter(Boolean));
+  /* A MOVE IS A DECLARATION TOO, and it is the one this guard used to miss: a course the Arabic
+     catalogue holds leaves the English one, which is a row that left with a reason. The record is the
+     run's own, so a declaration is only as good as the run that wrote it - and a declaration that lies
+     fails below, in both directions. */
+  const moved = new Set(readMovedToArabic({ root: REGISTRY_ROOT }).rows.map((row) => String((row && row.id) || '')).filter(Boolean));
   let previous;
   try {
     /* WHAT WAS THERE BEFORE, from the file a caller names or from the commit. A test owns its own
@@ -229,11 +235,19 @@ function checkDeclaration({ root, file, currentIds }) {
     return { problems: [`the catalogue that was there before could not be read, so what disappeared this run cannot be known (${err.message})`], folded: folded.size, dropped: dropped.size, vanished: 0 };
   }
   const vanished = new Set([...previous].filter((id) => !currentIds.has(id)));
-  const undeclared = [...vanished].filter((id) => !folded.has(id) && !dropped.has(id));
+  const undeclared = [...vanished].filter((id) => !folded.has(id) && !dropped.has(id) && !moved.has(id));
   const stillThere = [...folded].filter((id) => currentIds.has(id));
   if (undeclared.length) problems.push(`${undeclared.length} row(s) left the catalogue and nothing declared them (first: ${undeclared.slice(0, 5).join(', ')}) - a declared merge is allowed to lose rows, an accident is not`);
   if (stillThere.length) problems.push(`${stillThere.length} id(s) are declared folded and are still in the catalogue (first: ${stillThere.slice(0, 5).join(', ')}) - a declaration that does not match what happened is a permission slip, not a record`);
-  return { problems, folded: folded.size, dropped: dropped.size, vanished: vanished.size };
+  /* Both directions on a move: a row declared moved that is still in the English catalogue is a move
+     that came undone (the Arabic list dropped it and it came back), and a row declared moved that the
+     Arabic list does not hold is a declaration with nothing behind it. */
+  const movedBack = [...moved].filter((id) => currentIds.has(id));
+  if (movedBack.length) problems.push(`${movedBack.length} row(s) are declared moved to the Arabic catalogue and are in the English one (first: ${movedBack.slice(0, 5).join(', ')}) - a move that came undone is not a move`);
+  const arabicIds = readArabicIds({ root: REGISTRY_ROOT });
+  const movedNowhere = arabicIds ? [...moved].filter((id) => !arabicIds.has(id)) : [];
+  if (movedNowhere.length) problems.push(`${movedNowhere.length} row(s) are declared moved to the Arabic catalogue and it does not hold them (first: ${movedNowhere.slice(0, 5).join(', ')}) - a declaration with nothing behind it`);
+  return { problems, folded: folded.size, dropped: dropped.size, moved: moved.size, vanished: vanished.size };
 }
 
 /** the lowest count a run may ship without the no-loss comparison failing */
@@ -271,7 +285,7 @@ function check(exact = false, dedupeFile = '') {
       for (const problem of result.problems) failures.push(`dedupe: ${problem}`);
       if (!result.problems.length) {
         declaredFall = result.vanished;
-        console.log(`ok dedupe: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}; ${result.vanished} row(s) left the catalogue and every one was named`);
+        console.log(`ok dedupe: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}, ${result.moved} declared move(s) to the Arabic catalogue; ${result.vanished} row(s) left the catalogue and every one was named`);
       }
     }
     /* The exact comparison keeps the floor as the count and nothing else. The no-loss comparison
@@ -362,7 +376,7 @@ function sync(merged, dedupeFile = '') {
       process.exit(1);
     }
     declaredFall = result.vanished;
-    console.log(`floor sync: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}; ${declaredFall} row(s) left the catalogue and every one was named`);
+    console.log(`floor sync: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}, ${result.moved} declared move(s) to the Arabic catalogue; ${declaredFall} row(s) left the catalogue and every one was named`);
   }
   const doc = floorDoc();
   const { counts } = measure();

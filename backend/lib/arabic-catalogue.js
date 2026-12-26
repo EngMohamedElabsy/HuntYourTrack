@@ -1,4 +1,6 @@
 'use strict';
+const fs = require('fs');
+const path = require('path');
 /**
  * The Arabic catalogue is a list of its own, not a footnote to the English one.
  *
@@ -48,10 +50,17 @@ function mergeArabicCatalogue(curated, harvested) {
  *
  * The rule is one list per course: a course that goes to the Arabic catalogue leaves the English one.
  * On 25 December two Coursera rows sat in both - coursera-q6Sa3YbsEe-DEBK9SfSQ3Q and
- * coursera-4or7mvyNEeyt8Q7irRwuzw - because the merge above adds without looking at the other list,
+ * coursera-4or7mvyNEeyt8Q7irWwuzw - because the merge above adds without looking at the other list,
  * so the rule was written and not implemented. The row has not vanished, it has moved: the Arabic
  * count rises by the same rows the catalogue falls by, and a guard that only watches one number
  * cannot tell a move from a loss, which is why this returns the ids it took out.
+ *
+ * THE MOVE IS DECLARED WHERE THE MOVE HAPPENS. Returning the ids was not enough: on 26 December the
+ * nightly moved these same two rows out of the English catalogue and the floor's declaration check
+ * stopped the run, because it reads the fold record and the dropped record and a move is in neither -
+ * a legitimate move read exactly like an accident. So writeMovedToArabic() below writes the record the
+ * guard reads, from this run's moves, regenerated rather than appended: a stale declaration is worse
+ * than none, because the guard would take it as permission.
  *
  * @param {object[]} rows the English catalogue as it stands
  * @param {Set<string>|string[]} arabicIds the ids the Arabic catalogue holds
@@ -69,4 +78,64 @@ function withoutMovedToArabic(rows, arabicIds) {
   return { rows: kept, moved };
 }
 
-module.exports = { mergeArabicCatalogue, withoutMovedToArabic };
+/* The record of the moves this run made, in the registry beside the other declarations. Regenerated
+   every run that reaches the Arabic branch, the same way the dropped-rows record is: what a run
+   declares is what that run moved. */
+const MOVED_RECORD = path.join('database', 'registry', 'moved-to-arabic.json');
+const ARABIC_LIST = path.join('database', 'nosql', 'courses-arabic.json');
+
+function readMovedToArabic({ root }) {
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(root, MOVED_RECORD), 'utf8'));
+    return { generated: doc && doc.generated ? String(doc.generated) : '', rows: Array.isArray(doc && doc.rows) ? doc.rows : [] };
+  } catch (err) {
+    return { generated: '', rows: [] };
+  }
+}
+
+/**
+ * The ids the Arabic catalogue holds, for the guard to check a declaration against.
+ *
+ * null when the file cannot be read, an empty set when it is there and holds nothing: those are two
+ * different answers, and a guard that treated them the same would pass a declaration it could not
+ * check.
+ */
+function readArabicIds({ root }) {
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(root, ARABIC_LIST), 'utf8'));
+    const rows = Array.isArray(doc) ? doc : (doc.rows || []);
+    return new Set(rows.map((row) => String((row && row.id) || '')).filter(Boolean));
+  } catch (err) {
+    return null;
+  }
+}
+
+/**
+ * Declare the rows this run moved out of the English catalogue, and why.
+ *
+ * @returns {{rows: object[], added: number, file: string}}
+ */
+function writeMovedToArabic({ root, moved, day, into }) {
+  const rows = [...new Set((moved || []).map((id) => String(id)).filter(Boolean))]
+    .sort()
+    .map((id) => ({ id, movedAt: day, into: into || 'database/nosql/courses-arabic.json' }));
+  const doc = {
+    generated: day,
+    note: 'Rows that left the English catalogue because the Arabic catalogue holds them. A course is in one list: the row has not vanished, it has moved. Written by the Arabic merge in scripts/ingestion/reverse-api-ingestion.js, one record per run, and read by scripts/ci/data-floor.js so a move is not mistaken for a loss.',
+    rows,
+  };
+  const file = path.join(root, MOVED_RECORD);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
+  return { rows, added: rows.length, file };
+}
+
+module.exports = {
+    mergeArabicCatalogue,
+    withoutMovedToArabic,
+    readMovedToArabic,
+    readArabicIds,
+    writeMovedToArabic,
+    MOVED_RECORD,
+    ARABIC_LIST
+};
