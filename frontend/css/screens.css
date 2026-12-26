@@ -7716,3 +7716,30 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
    the whole of the overflow. The other seven carry a long list of teachers and stay cut; that is
    the credit-line question, still open. */
 .hyt-unified-card:has(.hyt-issuer-mark) .hyt-card-prov .hyt-prov-pill { display: none; }
+
+/* 26 December, his report: a card with no Follow on it. The button was a float inside the title,
+   and the title is a clamped box - so a long title pushed the float past the box's edge and the
+   control left the card. It is a flex row now: the title text keeps the room it needs on the left,
+   the button keeps its seat on the right, and neither can push the other off the card. Same look,
+   same place, and it cannot go missing on a long title again. */
+.hyt-card-headline .hyt-card-title { display: flex; align-items: flex-start; gap: .45rem; }
+.hyt-card-headline .hyt-card-title > a { flex: 1 1 auto; min-width: 0; }
+.hyt-card-headline .hyt-follow-btn--head {
+  float: none;
+  flex: 0 0 auto;
+  margin: .05rem 0 .1rem .45rem;
+  align-self: flex-start;
+}
+
+/* 26 December, his order: three lines, on the card's front, everywhere. One rule for the front's
+   description rather than a page's, so a card in a list on one page cannot read for a different
+   length than the same card on another. The clamp is a maximum: a record with less to say fills
+   fewer lines and the rows under it move up. */
+/* Not scoped to the 3d wrapper: the Saved grid's grouped list holds copies of the card's front, and a
+   copy is not inside .hyt-3d-front, so a rule scoped there left those cards at the old two lines. */
+.hyt-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
