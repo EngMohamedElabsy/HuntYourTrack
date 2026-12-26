@@ -9,6 +9,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { queryAll, one, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
+const access = require('../lib/thread-access');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const mongo = require('../db/mongo');
@@ -284,8 +285,15 @@ router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
 router.get('/threads/:id', requireAuth, asyncHandler(async (req, res) => {
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [String(req.params.id)]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
-  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
+  /* An administrator reads a thread only when it is reported: a role is not a permission, and the
+     scope that handles reports is what the product says opens a conversation. See
+     backend/lib/thread-access.js for the rule and tests/admin-thread-scope.test.js for its truth table. */
+  const allowed = access.mayReadThread({
+    user: req.user,
+    thread,
+    reported: access.isParticipant(req.user, thread) ? false : await access.threadIsReported(thread.id),
+  });
+  if (!allowed) throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
   const messages = await readThreadMessages(thread.id, req.user.id);
   let doc = null;
   try {
@@ -315,8 +323,12 @@ router.post('/messages', requireAuth, asyncHandler(async (req, res) => {
   if (!text) throw new ApiError(400, 'Message text is required.');
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [threadId]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
-  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
+  const allowed = access.mayReadThread({
+    user: req.user,
+    thread,
+    reported: access.isParticipant(req.user, thread) ? false : await access.threadIsReported(thread.id),
+  });
+  if (!allowed) throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
 
   /* A reply quotes one message OF THIS CONVERSATION. A pointer into another thread would draw a
      quote the reader of this thread cannot open, so it is refused here rather than stored. */
@@ -360,8 +372,13 @@ router.post('/messages/:id/reactions', requireAuth, asyncHandler(async (req, res
   if (!message) throw new ApiError(404, 'Message not found.');
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [message.thread_id]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
-  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
+  /* The same rule as the read route: a report an administrator is handling, not a role. */
+  const allowed = access.mayReadThread({
+    user: req.user,
+    thread,
+    reported: access.isParticipant(req.user, thread) ? false : await access.threadIsReported(thread.id),
+  });
+  if (!allowed) throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
 
   const emoji = String(body.emoji || '').trim().slice(0, 24);
   if (!emoji) {
@@ -398,8 +415,12 @@ router.post('/messages/:id/reactions', requireAuth, asyncHandler(async (req, res
 router.post('/threads/:id/read', requireAuth, asyncHandler(async (req, res) => {
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [String(req.params.id)]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
-  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
+  const allowed = access.mayReadThread({
+    user: req.user,
+    thread,
+    reported: access.isParticipant(req.user, thread) ? false : await access.threadIsReported(thread.id),
+  });
+  if (!allowed) throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
   const result = await queryAll(
     'UPDATE messages SET read_at = NOW() WHERE thread_id = ? AND read_at IS NULL AND sender_id <> ?',
     [thread.id, req.user.id]
