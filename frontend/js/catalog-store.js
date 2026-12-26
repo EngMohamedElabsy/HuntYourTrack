@@ -2406,7 +2406,19 @@ function langAttrFor(item) {
             return people || house;
         })();
         const attribution = formatAttribution({ ...item, provider });
-        const fullDesc = plainText(item.description || item.desc || item.descEn) || '';
+        /* One scraped record reaches us with a markup attribute still in its prose - the BetterDoc
+           posting in opportunities.json carries `----- style="line-height:1.2;margin-top:0pt;
+           margin-bottom:0pt;">` in the middle of its description - and a card printed it at the
+           reader. Stripped here, once, so every surface that draws a description draws the words
+           without the attribute: an inline style attribute, and a run of three or more dashes,
+           removed where they sit inside the text and nothing else touched. The projection is where
+           this should stop entering at all; until it does, the reader must not see it. */
+        const stripScrapedMarkup = (value) => String(value || '')
+            .replace(/\s*style="[^"]*"/gi, '')
+            .replace(/\s*-{3,}\s*/g, ' ')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+        const fullDesc = stripScrapedMarkup(plainText(item.description || item.desc || item.descEn) || '');
         // a cut that lands in the middle of a word reads as a mistake, so a long description is
         // cut at a sentence or a space and the card never shows a word with its tail missing
         const clipWords = (text, max) => {

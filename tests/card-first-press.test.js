@@ -206,3 +206,34 @@ test('the turn-over control is off screen, still says what it does, and never sa
   assert.match(trigger[0], /aria-label="Turn the card over for the rest of its facts"/);
   assert.match(trigger[0], /title="Turn the card over for the rest of its facts"/);
 });
+
+/* One scraped record reaches the product with a markup attribute in its prose - the BetterDoc posting in
+   frontend/data/opportunities.json carries `----- style="line-height:1.2;...">` inside its description -
+   and the card printed it at the reader. The description is cleaned once where it is read, so this
+   asserts on what the back face actually prints rather than on the card's own markup, which carries
+   style attributes of its own by design. */
+test('a description that arrived with a markup attribute prints without it, and a clean one is untouched', () => {
+  const window = harness();
+  const about = (html) => {
+    const found = /<p class="hyt-back-about"[^>]*>([\s\S]*?)<\/p>/.exec(html);
+    return found ? found[1] : '';
+  };
+  const scraped = window.HYT_CARDS.renderUnifiedCard({
+    id: 'job-scraped', title: 'Junior Consultant', company: 'BetterDoc',
+    description: 'We support patients with serious illnesses ----- style="line-height:1.2;margin-top:0pt;margin-bottom:0pt;"> and complex diagnoses in finding the right specialists.',
+    apply_url: 'https://jobs.example.test/apply/9',
+  }, 'job');
+  const printed = about(scraped);
+  assert.ok(printed, 'the back face prints the description: ' + scraped.slice(0, 300));
+  assert.ok(!/style=/.test(printed), 'no attribute reaches the reader: ' + printed);
+  assert.ok(!/-{3,}/.test(printed), 'and no run of dashes is printed as text: ' + printed);
+  assert.match(printed, /serious illnesses/);
+  assert.match(printed, /complex diagnoses/);
+
+  const clean = window.HYT_CARDS.renderUnifiedCard({
+    id: 'job-clean', title: 'Analyst', company: 'Acme',
+    description: 'Build the services behind the product, in a team of six.',
+    apply_url: 'https://jobs.example.test/apply/10',
+  }, 'job');
+  assert.match(about(clean), /Build the services behind the product, in a team of six\./, 'a clean description is untouched');
+});
