@@ -387,6 +387,10 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
      - the same neither-state the arrow had, reached by a second path nobody had walked. */
   await expect(page.locator('body')).toHaveAttribute('data-rail-open', '0');
   expect(await page.evaluate(() => document.documentElement.getAttribute('data-dock-mode'))).toBe('rail');
+  /* printed, not only asserted: a green run that shows the two values says the state moved, where
+     a passing assertion nobody can read afterwards says only that it did not stop looking. */
+  console.log('RAIL AFTER ESCAPE body[data-rail-open]=' + (await page.locator('body').getAttribute('data-rail-open'))
+    + ' html[data-dock-mode]=' + (await page.evaluate(() => document.documentElement.getAttribute('data-dock-mode'))));
   expect(await contentX(page)).toBe(closedX);
 });
 

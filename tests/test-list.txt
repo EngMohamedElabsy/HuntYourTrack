@@ -262,6 +262,7 @@ tests/pipeline-connections.test.js
 tests/pipeline-steps.test.js
 tests/pipeline-verifier-agree.test.js
 tests/placeholder-description.test.js
+tests/platform-thread-key.test.js
 tests/playwright-shard-map.test.js
 tests/playwright-summary.test.js
 tests/port-owner.test.js
