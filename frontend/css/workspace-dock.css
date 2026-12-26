@@ -2866,6 +2866,14 @@ html.hyt-reveal-fade::view-transition-new(root) {
      surface with a width, so the page steps aside by that width plus the gap in both states, and
      the step is animated on the same curve the panel reveals on, so the space is distributed
      rather than taken. */
+  /* The way back animates too. The transition was declared only on the open and pinned selectors, so
+     closing matched no transition at all and the page snapped from the list's width back to its own
+     inside one frame: the recording measured 210 to 76 in a single frame on the way back while the way
+     in measured 412ms on the same curve. Declaring it on the main column in list mode covers both
+     directions, so the space is given back the way it was taken. */
+  html[data-dock-mode="list"] .hyt-workspace-main {
+    transition: padding-inline-start var(--rail-dur-in) var(--rail-ease);
+  }
   html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-workspace-main,
   html[data-dock-mode="list"] body[data-rail="pinned"] .hyt-workspace-main {
     transition: padding-inline-start var(--rail-dur-in) var(--rail-ease);
