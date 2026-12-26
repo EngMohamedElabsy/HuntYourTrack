@@ -6463,7 +6463,11 @@
                     var name = KIND_WORDS[k] || HYT_LABELS.labelCase(k);
                     return name + ': ' + tally[k].toLocaleString();
                 });
-                el.textContent = doc.rows.length.toLocaleString() + ' connector rows checked on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
+                /* "checked" was a claim this file cannot support: last_checked_at is NULL on every
+                   row of the table behind it and provider_connector_runs holds nothing at all, so
+                   the only date this page has is the day the file was written. The sentence says
+                   that, and the word "checked" is kept for a line that reads an actual run. */
+                el.textContent = doc.rows.length.toLocaleString() + ' connector rows generated on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
             });
         /* The postings module reads this file too; one request serves both, and the cache keeps
            the no-cache read this panel wants on each page load. */
