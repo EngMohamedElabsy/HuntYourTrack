@@ -346,6 +346,7 @@ tests/skill-courses-honest.test.js
 tests/skill-prune.test.js
 tests/spec-data-ids.test.js
 tests/specs-own-their-writes.test.js
+tests/sql-checks-are-not-migrations.test.js
 tests/status-labels-truthful.test.js
 tests/strip-singular.test.js
 tests/students-directory-static.test.js
