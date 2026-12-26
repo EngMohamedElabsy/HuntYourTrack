@@ -7448,17 +7448,18 @@ a.hyt-people-card:focus-visible {
   padding: 0;
 }
 .hyt-job-cover--post.hyt-job-cover--strip .hyt-clean-cover-glyph { display: block; }
-/* One fixed band on every card, at the course card's own number. The course and internship cards
-   hold 190px at every width (`.hyt-3d-front .hyt-card-media`), and a job band on 16:9 measured 191
-   at 1440 and 196 at a phone width - one pixel on a desktop reads as rounding, six on a phone reads
-   as a different picture size, and he was comparing the three cards side by side. The band is the
-   same box now, so a job card opens on the same picture as the card beside it. */
+/* The band is the course card's rule on all three card types: 16:9 of the card's own width. The
+   fixed 190px this replaces was measured against the course band when that band was 190 at every
+   width; the course band is 16:9 now, so 190 is 181 on a 324 card and 196 on a 348 one, and the job
+   card was the odd one at every width (190 against 181 at 1440, 190 against 196 at a phone).
+   His standing rule is that a job and internship picture is at the course picture's size, so the
+   job band takes the same ratio and follows the card's width like the other two. */
 .hyt-3d-front .hyt-job-cover,
 .hyt-job-face--front .hyt-job-cover {
-  height: 190px !important;
+  aspect-ratio: 16 / 9 !important;
+  height: auto !important;
   box-sizing: border-box;
   flex: 0 0 auto !important;
-  aspect-ratio: auto !important;
   min-height: 0 !important;
 }
 
@@ -7633,7 +7634,7 @@ a.hyt-people-card:focus-visible {
    The stylesheet holds the number; the sizing pass in catalog-store.js raises it on a page load
    only if a card's own content needs more than the number, which is the one case a fixed height
    must not clip. */
-:root { --hyt-row-h: 576px; }
+:root { --hyt-row-h: 578px; }
 @media (max-width: 900px) { :root { --hyt-row-h: 552px; } }
 @media (max-width: 480px) { :root { --hyt-row-h: 560px; } }
 
