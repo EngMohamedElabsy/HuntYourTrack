@@ -40,10 +40,20 @@ for (const width of [1280, 390]) {
     const toggle = page.getByRole('button', { name: 'Filters', exact: true });
     if (width === 390) await toggle.click();
 
+    /* Each list is one row until it is opened (8f307467f): the row carries the section's name, its
+       chevron and the count of what is ticked, and the checkboxes are in the body it reveals. So each
+       list is reached the way a reader reaches it, and the assertions are the ones this spec always
+       made - a list is visible, and so is its first box. */
+    const openSection = async (name: string) => {
+      const head = page.locator(`button.hyt-facet-head[aria-controls="search-facet-body-${name}"]`);
+      if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+      await expect(page.locator(`[data-facet="${name}"]`)).toBeVisible();
+    };
+
     /* The rail offers a checkbox list per facet, and the sort stays a select because it orders the
        results rather than narrowing them. */
     for (const name of ['discipline', 'subtrack', 'region', 'language', 'provider']) {
-      await expect(page.locator(`[data-facet="${name}"]`)).toBeVisible();
+      await openSection(name);
       await expect(page.locator(`[data-facet="${name}"] input[type="checkbox"]`).first()).toBeVisible();
     }
     await expect(page.locator('#search-facet-sort')).toBeVisible();
@@ -82,6 +92,8 @@ for (const width of [1280, 390]) {
     const kept = await count('#tab-count-courses');
     await page.reload();
     if (width === 390) await toggle.click();
+    /* a reload is a fresh page: the language section is shut again, so it is opened again */
+    await openSection('language');
     await expect(english()).toBeChecked();
     await expect(page.locator('#search-facet-sort')).toHaveValue('az');
     await expect.poll(() => count('#tab-count-courses')).toBe(kept);

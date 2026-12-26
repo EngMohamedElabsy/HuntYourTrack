@@ -15,11 +15,19 @@ const rail = (page: any) => page.locator('[data-facet="subtrack"]');
 const rowNamed = (page: any, name: string) => rail(page).locator('.hyt-facet-check', { hasText: name });
 const countLine = async (page: any) => Number(((await page.locator('.hyt-filter-head-count').first().textContent()) || '').replace(/[^\d]/g, ''));
 
+/* Two presses, because that is what the page asks for now: the Filters button opens the rail on a
+   phone, and the sub-track section is one row until it is opened, its list inside the body that row
+   reveals. Every assertion below is the one it was before; the list is simply one press further in. */
 async function openRail(page: any) {
   const first = rail(page).locator('.hyt-facet-check').first();
   if (await first.isVisible().catch(() => false)) return;
   const toggle = page.getByRole('button', { name: 'Filters', exact: true });
   if (await toggle.isVisible().catch(() => false)) await toggle.click();
+  if (!(await first.isVisible().catch(() => false))) {
+    const head = page.locator('button.hyt-facet-head[aria-controls="search-facet-body-subtrack"]');
+    await expect(head, 'the sub-track section is a row that opens').toBeVisible({ timeout: 20000 });
+    await head.click();
+  }
   await expect(first).toBeVisible({ timeout: 20000 });
 }
 
