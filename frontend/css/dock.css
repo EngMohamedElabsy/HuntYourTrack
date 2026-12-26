@@ -184,9 +184,9 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--danger-500);
-  color: var(--action-on-fill, #fff);
+  color: var(--action-on-fill);
   font-size: 10px;
   font-weight: 800;
   line-height: 16px;
