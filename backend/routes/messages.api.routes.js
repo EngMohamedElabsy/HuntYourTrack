@@ -88,6 +88,54 @@ async function syncThreadDoc(threadId) {
  * thread's count did not know about, or a thread with a message and a count of zero - a state that
  * half-happened with nothing telling the page. It is the same transaction for the ordinary reply and
  * for the reuse path below, so both are equally safe. */
+/* The bell, told in the same breath as the message.
+ *
+ * Until now nothing wrote a notification when a message was appended: the bell read the
+ * notifications table, and that table was only ever written by an admin ping and the trust routes.
+ * So a message could land and the bell could not know, which is what the owner reported as "the bell
+ * does not alert when a message actually arrives".
+ *
+ * The row is written inside appendToThread's transaction, so the two cannot disagree: no
+ * notification for a message that did not land, and no landed message the bell was not told about.
+ * The recipient is the other account on the thread. A thread with no second account is a
+ * conversation with the platform, and the platform is every admin except the sender - the same
+ * reading 033's platform:<id> key takes.
+ */
+const SURFACE_FOR_ROLE = { student: 'student.html#support', employer: 'employer.html#support', provider: 'provider.html#support' };
+
+async function notifyThreadRecipients(conn, threadId, sender, text) {
+  const [rows] = await conn.execute(
+    'SELECT subject, participant_a, participant_b FROM message_threads WHERE id = ?',
+    [threadId]
+  );
+  const thread = rows[0];
+  if (!thread) return;
+  const body = String(text || '').slice(0, 500);
+  const fromPlatform = String(sender.role) === 'admin';
+  const title = fromPlatform ? 'New message from the HuntYourTrack team' : `New message: ${String(thread.subject || 'a conversation').slice(0, 80)}`;
+
+  let recipients = [];
+  if (thread.participant_b) {
+    const other = String(thread.participant_a) === String(sender.id) ? thread.participant_b : thread.participant_a;
+    if (other && String(other) !== String(sender.id)) recipients = [other];
+  } else {
+    const [admins] = await conn.execute("SELECT id FROM app_users WHERE role = 'admin' AND id <> ?", [sender.id]);
+    recipients = admins.map((a) => a.id);
+  }
+  if (!recipients.length) return;
+
+  const [people] = await conn.execute(
+    `SELECT id, role FROM app_users WHERE id IN (${recipients.map(() => '?').join(',')})`,
+    recipients
+  );
+  for (const person of people) {
+    await conn.execute(
+      'INSERT INTO notifications (user_id, kind, title, body, link, read_at) VALUES (?, ?, ?, ?, ?, NULL)',
+      [person.id, 'message', title.slice(0, 255), body, SURFACE_FOR_ROLE[person.role] || 'student.html#support']
+    );
+  }
+}
+
 async function appendToThread(threadId, user, text, replyToId) {
   return transaction(async (conn) => {
     const [result] = await conn.execute(
@@ -98,6 +146,7 @@ async function appendToThread(threadId, user, text, replyToId) {
       'UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW(), status = ? WHERE id = ?',
       ['open', threadId]
     );
+    await notifyThreadRecipients(conn, threadId, user, text);
     return result.insertId;
   });
 }

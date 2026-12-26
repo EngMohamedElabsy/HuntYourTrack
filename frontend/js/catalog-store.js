@@ -1848,6 +1848,9 @@
                 if (user && window.HYT_NOTIFICATIONS) {
                     window.HYT_NOTIFICATIONS.refreshBadges();
                     window.HYT_NOTIFICATIONS.syncFromServer();
+                    /* One read on boot is not a bell: a message that lands while the reader is on
+                       another page has to reach the badge without a reload. */
+                    window.HYT_NOTIFICATIONS.watch();
                 }
                 return true;
             };
@@ -6940,6 +6943,7 @@ function langAttrFor(item) {
         document.addEventListener('hyt:session-ready', run);
     })();
 
+    var watchTimer = null;
     window.HYT_NOTIFICATIONS = {
         getAll() {
             return safeReadJson(getUserScopedKey(NOTIFS_KEY), []);
@@ -7001,6 +7005,33 @@ function langAttrFor(item) {
                     return added + changed;
                 })
                 .catch(function () { return 0; });
+        },
+        /* A bell that only reads when a page loads is not a bell: a message that arrives while the
+           reader is looking at another surface has to reach the badge without a reload. One read a
+           minute while a signed-in session exists, and one when the window comes back into focus,
+           which is when a reader who has been away expects the number to be current. A hidden tab
+           does not read at all - the poll costs nothing while nobody is looking - and the timer is
+           set once per page, not once per draw. */
+        watch() {
+            if (watchTimer || typeof window === 'undefined') return;
+            var self = this;
+            var tick = function () {
+                if (typeof document !== 'undefined' && document.hidden) return;
+                /* The static build has no server to answer: a request every minute there is a
+                   request that cannot succeed, and that link is the one he demos from. */
+                if (!window.HYT_API_CONFIG || !window.HYT_API_CONFIG.useServer) return;
+                var token = '';
+                try {
+                    token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+                } catch (e) { token = ''; }
+                if (!token) return;
+                self.syncFromServer();
+            };
+            watchTimer = setInterval(tick, 60000);
+            if (typeof window.addEventListener === 'function') {
+                window.addEventListener('focus', tick);
+                document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+            }
         },
         /* The list the panel draws, and the number the badge and the panel header both print.
            There used to be two answers: the badge counted every unread in the store and the header
@@ -7242,6 +7273,12 @@ function langAttrFor(item) {
             }
             this.openPanel(btn);
         },
+        /** Is there a session for the bell to read from? Nothing can arrive without one. */
+        signedIn() {
+            try {
+                return !!(window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token'));
+            } catch (e) { return false; }
+        },
         renderDropdown(dd) {
             if (!dd) return;
             const items = this.visibleItems();
@@ -7264,7 +7301,13 @@ function langAttrFor(item) {
                         return n.link
                             ? `<a class="${cls}" style="display:block;text-decoration:none;color:inherit;" href="${escapeHtml(n.link)}" onclick="window.HYT_NOTIFICATIONS.markRead('${openId}')">${inner}</a>`
                             : `<div class="${cls}">${inner}</div>`;
-                    }).join('') : '<div class="hyt-sd-empty">You are all caught up!</div>'}
+                    }).join('') : '<div class="hyt-sd-empty">' + (this.signedIn()
+                        /* A bell that shows nothing because there is no session is the same fault as
+                           a page claiming something the code does not do: on a host with no server
+                           it can never know about a message, so it says so instead of pretending
+                           there is nothing to know. */
+                        ? 'You are all caught up!'
+                        : 'Notifications need a signed-in account. Sign in and this bell tells you when a message arrives.') + '</div>'}
                 </div>
             `;
         }
