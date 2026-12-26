@@ -44,6 +44,25 @@ test('an administrator with moderate_reports reads it only while it is reported'
     'a scope is not a licence to read every conversation in the product');
 });
 
+test('a thread the product routed to admin is readable by the seat that answers admin', () => {
+  const routed = { ...THREAD, participant_b: null, routed_to: 'admin' };
+  assert.strictEqual(access.mayReadThread({ user: moderator, thread: routed, reported: false }), true,
+    'a student writing to admin opened a support thread; the seat that answers it reads it');
+  assert.strictEqual(access.mayReadThread({ user: subAdminNoScope, thread: routed, reported: false }), false,
+    'routing a thread to admin does not hand it to every administrator seat');
+});
+
+test('a thread routed nowhere, or to another queue, stays closed without a report', () => {
+  const privateThread = { ...THREAD, routed_to: null };
+  const employerQueue = { ...THREAD, participant_b: null, routed_to: 'employer' };
+  assert.strictEqual(access.mayReadThread({ user: moderator, thread: privateThread, reported: false }), false,
+    'a scope is not a licence to read every conversation in the product');
+  assert.strictEqual(access.mayReadThread({ user: moderator, thread: employerQueue, reported: false }), false,
+    'only the queue this scope serves opens a thread to it');
+  assert.strictEqual(access.mayReadThread({ user: moderator, thread: employerQueue, reported: true }), true,
+    'a reported thread is still readable by the seat that handles reports');
+});
+
 test('a missing scopes list is refused rather than assumed', () => {
   assert.strictEqual(access.hasModerationScope({ id: 66, role: 'admin' }), false);
   assert.strictEqual(access.mayReadThread({ user: { id: 66, role: 'admin' }, thread: THREAD, reported: true }), false);
