@@ -75,6 +75,11 @@
 
     main.explore-shell:has(> .hyt-search-types):has(> .hyt-filter-toolbar) > .hyt-search-types .opp-filter-chip.active {
         background: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+        /* 26 Dec 2026, measured on search at 1440: this rule moved the active chip's fill to a 10%
+           tint but left the label at the solid chip's --color-background, so the active entry's
+           word was painted near-white on near-white - "All" at 1.05:1, invisible. The rail keeps
+           its tinted fill and the label takes the ink that fill can carry (about 15:1). */
+        color: var(--color-foreground);
         font-weight: 700;
     }
 }
@@ -132,10 +137,16 @@ main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip
     cursor: pointer;
 }
 
+/* Measured 26 Dec 2026 on search at 1440: the longest facet names were cut by 258, 232 and 205px -
+   "International Institut…", "Korea Advanced Institu…" - and a filter whose name cannot be read is
+   worse than no filter, which is the same argument this file already makes for the two audience
+   ticks below. The name wraps to as many lines as it needs and the count stays on its own end. */
 .hyt-facet-check-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
 }
 
 .hyt-facet-check-count {

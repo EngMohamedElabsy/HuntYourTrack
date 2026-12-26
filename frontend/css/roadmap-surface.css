@@ -557,7 +557,11 @@
            --state-ok for a checked issuer address and --state-info for a certificate that is
            only on file. The chip repeats it in words, because a green box with nothing written
            on it would be this page claiming a check nobody performed. */
-        .hyt-node.ach { background: color-mix(in srgb, var(--lane-color) 6%, var(--color-card)); }
+        /* 26 Dec 2026: this was the one place --lane-color was mixed with no fallback. Where the lane is
+   not set the whole declaration is dropped and the node paints with no surface at all, which is the
+   same silent-nothing as a chip whose fill resolves to transparent. The three sibling rules already
+   carry the fallback; this one now does too. */
+.hyt-node.ach { background: color-mix(in srgb, var(--lane-color, var(--brand-700)) 6%, var(--color-card)); }
         .hyt-node.ach .hyt-node-title { margin: .1rem 0 0; }
         .hyt-node.ach .hyt-node-prov-name { white-space: normal; overflow: visible; }
         .hyt-ach-proof { align-self: flex-start; margin-top: .4rem; padding: .1rem .5rem; border-radius: var(--radius-pill); font-size: .66rem; font-weight: 800; letter-spacing: .02em; color: var(--state-ok); background: var(--state-ok-soft); }

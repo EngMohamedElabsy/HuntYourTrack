@@ -841,6 +841,10 @@ html { font-size: calc(100% * var(--text-scale, 1)); }
   --level-intermediate-ink: #ffc27a;
   --level-intermediate-ink-light: #8a4a06;
   --level-advanced: #d2453f;
+  /* 26 Dec 2026: the fill the advanced chip is painted with. White on --level-advanced reads 4.50,
+     exactly the 4.5 floor and no margin, so the chip takes this step darker (5.20 with white) while
+     the token above stays the level's colour everywhere else. */
+  --level-advanced-solid: #c13f3a;
   --level-advanced-ink: #ff9d97;
   --level-advanced-ink-light: #8f2420;
   /* the shape tokens the shell reads; one value each, here */

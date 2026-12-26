@@ -5810,7 +5810,10 @@ a.hyt-people-card:focus-visible {
    it said - the thing he objected to. */
 .hyt-sched-row { flex-wrap: nowrap; min-width: 0; align-items: flex-start; gap: .5rem; }
 .hyt-sched-left { display: flex; align-items: center; gap: .35rem; min-width: 0; flex-wrap: wrap; flex: 1 1 auto; }
-.hyt-sched-where { font-size: .76rem; color: var(--color-muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 26 Dec 2026: this line was cut by 133px on the search page - "Online, self-paced, 5 weeks…" - while
+   the duration beside it was already allowed two lines. Same rule for both halves of the row: the
+   fact is shown, not abbreviated. */
+.hyt-sched-where { font-size: .76rem; color: var(--color-muted-foreground); white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; line-height: 1.35; }
 /* The plate's word belongs to the plate: on a card whose cover carries a photograph the card says so
    itself, and the word and the base's mark slot stay off the picture. */
 .hyt-unified-card[data-cover-photo="1"] .hyt-clean-cover-track { display: none; }
@@ -6948,6 +6951,17 @@ a.hyt-people-card:focus-visible {
 .hyt-level-chip.is-intermediate { background: var(--hyt-level-mid); }
 .hyt-level-chip.is-advanced { background: var(--hyt-level-hard); }
 .hyt-level-chip.is-academic { background: var(--hyt-provider-blue); color: var(--hyt-ink-on-fill); }
+/* Ink on the filled chip, measured 26 Dec 2026 on the fills he chose, at the chip's own 11.5px:
+   the dark green and the amber could not carry the old ink (1.91:1 and 2.36:1) and neither can
+   carry white (3.41 and 2.91), so both take the near-black that reads 5.24 and 6.14 on the same
+   fill. The red carries white at 4.50, which is the floor and not a margin, so the chip's fill is
+   darkened 8% to read 4.83 - the token behind it is untouched. Two fills unchanged, one moved. */
+/* The theme-scoped ink rules above carry one class more than a bare `.hyt-level-chip.is-beginner`,
+   so these are written with the same attribute on the front and win on order, in both themes. */
+html[data-theme] .hyt-level-chip.is-beginner,
+html[data-theme] .hyt-level-chip.is-intermediate { color: var(--hyt-ink-on-fill); }
+html[data-theme] .hyt-level-chip.is-advanced { color: var(--neutral-0); background: var(--level-advanced-solid); }
+html[data-theme] .hyt-level-chip::before { background: currentColor; }
 .hyt-level-chip::before {
   content: '';
   width: .62rem; height: .62rem;
@@ -7673,3 +7687,4 @@ a.hyt-people-card:focus-visible {
     drop-shadow(0.5px 0.5px 0 var(--mark-halo-ink)) drop-shadow(-0.5px -0.5px 0 var(--mark-halo-ink))
     drop-shadow(0.5px -0.5px 0 var(--mark-halo-ink)) drop-shadow(-0.5px 0.5px 0 var(--mark-halo-ink)) !important;
 }
+

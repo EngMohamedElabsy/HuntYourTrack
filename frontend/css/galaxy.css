@@ -84,7 +84,7 @@
    pixel can reach it, it cannot be clipped by the card's rounded corner, and the map gets its
    bottom-left corner back. Measured after the move: at 1440 the strip is 27px tall and every one of
    the six entries is whole at sub-track zoom; at 375 it is two rows inside the card. */
-.hyt-gx-legend { display: flex; gap: 8px 14px; flex-wrap: wrap; padding: 9px 14px 11px; font-size: 10.5px; color: color-mix(in srgb, var(--neutral-0) 90%, transparent); background: var(--neutral-950); border-top: 1px solid color-mix(in srgb, var(--neutral-1) 14%, transparent); }
+.hyt-gx-legend { display: flex; gap: 8px 14px; flex-wrap: wrap; padding: 9px 14px 11px; font-size: 10.5px; color: color-mix(in srgb, var(--neutral-0) 90%, transparent); background: var(--neutral-950); border-top: 1px solid color-mix(in srgb, var(--neutral-1, var(--neutral-800)) 14%, transparent); }
 .hyt-gx-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .hyt-gx-legend i { width: 7px; height: 7px; border-radius: var(--radius-circle); display: inline-block; }
 

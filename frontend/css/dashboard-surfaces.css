@@ -53,6 +53,10 @@
     padding: 0.14rem 0.6rem;
     border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--brand-500) 14%, transparent);
+    /* Measured 26 Dec 2026 on Saved at 1440: --brand-600 on this 14% wash reads 4.14:1 at 10.9px,
+       under the 4.5 floor. The one step darker blue reads 5.37 on the same wash and 5.72 on the
+       pale row the saved list draws, which is the other under-floor item on that page. */
+    color: var(--brand-700);
     color: var(--state-info);
     font-family: var(--font-main);
     font-size: 0.68rem;
@@ -406,3 +410,10 @@ body[data-secbar="1"] .hyt-ws-body .hyt-ws-section > .hyt-sec-bar {
     outline: 2px solid var(--color-primary);
     outline-offset: 1px;
 }
+
+/* Measured 26 Dec 2026 on Saved at 1440: the section eyebrow sat at 4.14:1 (--brand-600 on its own
+   14% wash, 10.9px) and the saved list's link at 4.42:1 on the pale row. One step darker reads
+   5.37 and 5.72 on the same two surfaces. Written at this specificity because the earlier rule in
+   this file did not win the cascade. */
+body.hyt-ws-body .hyt-ws-section .hyt-sec-eyebrow { color: var(--brand-700); }
+[data-ws-section="saved"] a:not(.btn):not(.hyt-follow-btn):not(.hyt-card-media-link) { color: var(--brand-700); }

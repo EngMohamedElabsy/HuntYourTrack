@@ -2120,10 +2120,14 @@
 /* ==========================================================================
    Storytelling Motion Showcase (Lost Student -> Arrow -> Bullseye -> Career)
    ========================================================================== */
+/* Measured 26 Dec 2026 at 1440: the home page put its text on three edges - the hero headline and
+   every section title at x=104, this showcase at x=120, the provider strip's label at x=124. The
+   three blocks now share the section wrapper's own box (1280 wide, 24px gutter), so there is one
+   edge at every width. Only the box moved; the card inside it is unchanged. */
 .story-showcase-wrap {
-    max-width: 1200px;
+    max-width: 1280px;
     margin: 2rem auto 0;
-    padding: 0 1.25rem;
+    padding: 0 24px;
 }
 
 .story-showcase-card {
@@ -2549,7 +2553,7 @@
  * headline, the hero paragraph and every section title began at x=104 - three content edges
  * on one page, 26px apart, which is what the owner meant by too many alignment lines. The
  * width here is the hero container's own, so the two share one edge at every width. */
-.hyt-provider-strip { margin: 1.5rem auto 0; max-width: 1232px; padding: 0 1.25rem; }
+.hyt-provider-strip { margin: 1.5rem auto 0; max-width: 1280px; padding: 0 24px; } /* same box as the section wrappers: one content edge, 26 Dec */
 .hyt-provider-strip-label { margin: 0 0 .7rem; text-align: center; font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted-foreground); }
 .hyt-provider-strip-track { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.4rem 2rem; padding: 1rem 2.4rem; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
 .hyt-provider-mark { display: inline-flex; align-items: center; justify-content: center; height: 40px; }
