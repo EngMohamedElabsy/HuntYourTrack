@@ -211,6 +211,10 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper:is(:hover, :focus-visible, .is-expanded) { z-index: 5; }
 :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper .brand-title { padding-block: 0.25rem; background: var(--color-card); box-shadow: 0 0 0 0.25rem var(--color-card), var(--shadow-md); border-radius: var(--radius-sm); }
 }
+@keyframes hyt-row-in {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: none; }
+}
 /* /css/landing.css */
 .landing-nav { background: var(--glass-strong); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); position: sticky; top: 0px; z-index: 1000; transition: background 0.3s, border-color 0.3s, box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 [data-theme="dark"] .landing-nav, [data-theme="abyss"] .landing-nav, [data-theme="reef"] .landing-nav, [data-theme="nebula"] .landing-nav, [data-theme="ember"] .landing-nav { background: var(--glass-strong); border: var(--border-w) solid var(--color-border); }
