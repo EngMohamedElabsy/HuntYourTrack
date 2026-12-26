@@ -1105,6 +1105,19 @@
     }, CLOSE_MS);
   }
 
+  /* The one way back to the column. The arrow and Escape both take it, so the two cannot drift
+     apart: the arrow's press used to inline this and Escape used to clear the pin and stop, which
+     left the mode saying list with the list still standing and the page still stepped aside - the
+     same neither-state, reached by a second path nobody had walked. It lives here, beside the
+     state it moves, because the arrow is wired inside mount() and Escape inside wire(), and a
+     helper declared inside one of them is invisible to the other. */
+  function returnToColumn() {
+    suppressOpen(300);
+    if (pinned) setPinned(false);
+    if (mode === 'list') setMode('rail', { keepPin: true });
+    closeNow();
+  }
+
   function setPinned(on) {
     pinned = !!on;
     savePin(pinned);
@@ -1633,7 +1646,10 @@
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       if (state === 'closed' && !pinned) return;
-      if (pinned && modePolicy().pinOpensPanel) setPinned(false);
+      /* Escape means "put it back", so it takes the same path the arrow does: unpin, return the
+         column, close the panel. Clearing the pin and stopping left the list standing with the
+         page still stepped aside for it - neither of the dock's two states. */
+      if (mode === 'list' || pinned) returnToColumn();
       else closeNow();
       if (rail.contains(document.activeElement)) document.activeElement.blur();
     });
@@ -1709,18 +1725,11 @@
              list, and the icon column could never come back - the mode stayed "list" (and stayed
              saved) with no control that returned it. Measured before this: fold, move the pointer
              away, press the arrow, and the mode was still "list". */
-          var inList = mode === 'list';
-          setMode(inList ? 'rail' : 'list', { keepPin: true, open: !inList });
-          if (inList) {
-            /* From the list the arrow puts the column back, pinned or not. The pin is the promise
-               that the list stays out across a page change; the arrow is the promise that it goes
-               back in now. Pinned, both paths used to skip the close - setMode keeps the pin when
-               asked and closeNow refuses while pinned - so the mode said rail with the list still
-               painted, the page still stepped aside, and no control that returned it. */
-            suppressOpen(300);
-            if (pinned) setPinned(false);
-            closeNow();
-          }
+          /* From the list the arrow puts the column back, pinned or not; from the column it opens
+             the list. The pin is the promise that the list stays out across a page change, the
+             arrow is the promise that it goes back in now. */
+          if (mode === 'list') { returnToColumn(); return; }
+          setMode('list', { keepPin: true, open: true });
         });
         rail.insertBefore(modeBtn, rail.firstChild);
         /* a control that was just created needs the label for the mode it is in */

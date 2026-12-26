@@ -381,6 +381,12 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
   await page.keyboard.press('Escape');
   await dockSettles(page, 'closed');
   await expect(page.locator('body')).toHaveAttribute('data-rail', 'closed');
+  /* Escape puts it back the way the arrow does: unpinned AND the column returned, so the panel is
+     closed and the page stops reserving the list's room. It used to clear the pin and stop, which
+     left the mode saying list with the list still standing and the page still stepped aside for it
+     - the same neither-state the arrow had, reached by a second path nobody had walked. */
+  await expect(page.locator('body')).toHaveAttribute('data-rail-open', '0');
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-dock-mode'))).toBe('rail');
   expect(await contentX(page)).toBe(closedX);
 });
 
