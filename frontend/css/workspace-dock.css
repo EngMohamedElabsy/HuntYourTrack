@@ -2543,6 +2543,28 @@ html.hyt-reveal-fade::view-transition-new(root) {
     transition-duration: var(--rail-dur-out);
   }
 
+  /* The box grows; the rows do not re-flow. Laid out at the panel's own width, every frame of the
+     growth re-lays them: the fill's width, the labels' wrap point and the icon column's centring
+     all move while the list arrives, which reads as the buttons changing place mid-flight rather
+     than as one object opening. So while the width is animating the three children are held at the
+     width the list will have (the panel's border box less its two 1px borders) and the panel's own
+     clip-path reveals them as the box catches up. Measured at 1440x900 on the first row's icon and
+     label: they hold one position from the first frame to the settled list. */
+  .hyt-rail-panel[data-state="opening"] > .hyt-rail-head,
+  .hyt-rail-panel[data-state="opening"] > .hyt-rail-rows,
+  .hyt-rail-panel[data-state="opening"] > .hyt-rail-foot {
+    inline-size: calc(var(--rail-list-w, var(--rail-list-open-w, 191px)) - 2px);
+    flex: 0 0 auto;
+  }
+  /* and the rows do not slide in from the left while the box grows: an 8px translate on the
+     container moved every icon and label sideways over the same 220ms the width was moving, which
+     is the other half of what reads as the buttons changing place. The panel's clip-path is the
+     reveal; the rows stay on the pixels they settle on. */
+  .hyt-rail-panel[data-state="opening"] > .hyt-rail-rows {
+    transform: none;
+    transition: none;
+  }
+
   /* ---- the motion: the panel unfolds out of the dock, and folds back into it ----
      The clip-path already grows the sheet out of the icon column. The retreat adds a
      translate on the same origin, which is compositor-only, so the blur is never

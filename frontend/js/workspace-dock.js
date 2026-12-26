@@ -1448,8 +1448,11 @@
         /* through HYT_NAV like every other navigation in the product: a bare href drops the API
            base this tab was opened with, so signing out of the dock landed on a page that could
            not reach the server it had just been signed out of */
-        if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go('auth.html');
-        else location.href = 'auth.html';
+        /* HYT_NAV is defined by api-config.js, which all six pages that load this file load
+           first (admin, cv-match, employer, provider-settings, roadmap, student), so there is no
+           page here without it and the bare fallback was dead code - a fallback that can never
+           run is a way for a bare navigation to survive without anyone noticing. */
+        window.HYT_NAV.go('auth.html');
         return;
       }
     });
@@ -1698,7 +1701,16 @@
              away, press the arrow, and the mode was still "list". */
           var inList = mode === 'list';
           setMode(inList ? 'rail' : 'list', { keepPin: true, open: !inList });
-          if (inList) { if (!pinned) closeNow(); }
+          if (inList) {
+            /* From the list the arrow puts the column back, pinned or not. The pin is the promise
+               that the list stays out across a page change; the arrow is the promise that it goes
+               back in now. Pinned, both paths used to skip the close - setMode keeps the pin when
+               asked and closeNow refuses while pinned - so the mode said rail with the list still
+               painted, the page still stepped aside, and no control that returned it. */
+            suppressOpen(300);
+            if (pinned) setPinned(false);
+            closeNow();
+          }
         });
         rail.insertBefore(modeBtn, rail.firstChild);
         /* a control that was just created needs the label for the mode it is in */
