@@ -2163,6 +2163,11 @@
                a cell's own stacking context keeps its descendants under the next row. */
             menu.__home = btn.parentNode;
             menu.__trigger = btn;
+            /* Where the button sat when the menu was opened, so a scroll event can ask whether the
+               row actually moved instead of shutting a menu on any scroll anywhere on the page. */
+            const anchor = btn.getBoundingClientRect();
+            menu.__anchorTop = anchor.top;
+            menu.__anchorLeft = anchor.left;
             document.body.appendChild(menu);
             menu.classList.add('is-fixed', 'open');
             const r = btn.getBoundingClientRect();
@@ -2203,7 +2208,20 @@
         /* The menu is fixed to the viewport while it is open, so anything that moves the page moves
            the row out from under it. Capture catches the scrolling table wrapper as well as the page;
            a wheel or a finger on a touch screen sends no click, so the outside-click rule never fired. */
-        window.addEventListener('scroll', closeKebabMenus, true);
+        /* Only the menu whose button actually moved goes: a scroll event with the row where it was
+           took the menu away from the hand that had just opened it, and the second press worked
+           because by then nothing was left to scroll. */
+        function closeMenusWhoseAnchorMoved() {
+            document.querySelectorAll('.hyt-kebab-menu.open').forEach((m) => {
+                const t = m.__trigger;
+                if (!t || !document.contains(t)) { closeOneKebabMenu(m); return; }
+                const r = t.getBoundingClientRect();
+                const moved = Math.abs(r.top - (typeof m.__anchorTop === 'number' ? m.__anchorTop : r.top)) > 1
+                    || Math.abs(r.left - (typeof m.__anchorLeft === 'number' ? m.__anchorLeft : r.left)) > 1;
+                if (moved) closeOneKebabMenu(m);
+            });
+        }
+        window.addEventListener('scroll', closeMenusWhoseAnchorMoved, true);
         /* A resize moves the button the menu was placed against, with no scroll and no click. */
         window.addEventListener('resize', closeKebabMenus);
 
