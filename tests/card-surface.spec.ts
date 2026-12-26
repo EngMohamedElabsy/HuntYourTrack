@@ -30,6 +30,8 @@ type ListPage = {
   title: string;
   // the parts of the card a reader aims at, most specific first: the body's own writing
   body: string[];
+  // the same idea on the back face, for the press that turns the card back
+  bodyBack?: string[];
   // the picture: a photographed cover, a designed cover, or the job card's mark
   media: string[];
   kind: string;
@@ -67,6 +69,12 @@ const LISTS: ListPage[] = [
     card: '.hyt-job-card',
     title: '.hyt-job-face--front .hyt-job-title a',
     body: ['.hyt-job-face--front .hyt-job-sum', '.hyt-job-face--front .hyt-job-facts'],
+    /* The back's own writing. A job card's back carries its action bar in the place the front's body
+       sits, so pressing the front's coordinates a second time lands on the wide button that leaves
+       for the posting - a control, not the card - and the card does not turn back. Measured on
+       current main: the element at that point after the turn is btn hyt-job-apply inside the back's
+       action row. That is the product behaving correctly and the press aimed at the wrong thing. */
+    bodyBack: ['.hyt-job-face--back .hyt-job-back-body'],
     media: ['.hyt-job-face--front .hyt-job-cover', '.hyt-job-face--front .hyt-job-mark'],
     kind: 'job',
     save: '.hyt-job-face--front .hyt-job-save',
@@ -185,7 +193,11 @@ test('a click on the card body or the card picture turns the card over and stays
     await clickBox(page, await firstVisible(card, list.body));
     await stillOnList(page, list);
     expect(await flipped(card), `${list.name}: a press on the body turns the card over`).toBe(true);
-    await clickBox(page, await firstVisible(card, list.body));
+    /* The second press is on the face on show: the back's own writing where the list names it, and
+       the same element as before where it does not. Pressing the front's coordinates again is
+       pressing whatever the back happens to have there, which on a job card is its action bar. */
+    const backBody = list.bodyBack ? await firstVisible(card, list.bodyBack) : await firstVisible(card, list.body);
+    await clickBox(page, backBody);
     await stillOnList(page, list);
     expect(await flipped(card), `${list.name}: a second press turns it back`).toBe(false);
 
