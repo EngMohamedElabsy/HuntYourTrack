@@ -2573,7 +2573,17 @@ function langAttrFor(item) {
         const oppChip = (raw) => (window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.chip === 'function')
             ? window.HYT_OPP_TYPE.chip(raw)
             : (String(raw == null ? '' : raw).toLowerCase().indexOf('train') >= 0 ? 'Training' : 'Internship');
-        const countLabel = count ? (isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`) : '';
+        /* This card prints no applicants or enrolment count, and it never has: the line that built
+           the label was assigned here and read nowhere, so it looked like the card said something it
+           did not. Two reasons it stays out. A course's enrolment figure is templated - one rating,
+           one review count, a hashed enrolment - and a card that says 1,145 enrolled when nobody
+           counted is a made-up measurement. A posting's applicant count IS a measurement now (the API
+           counts application rows), but the place a person reads it is the dialog they open on the
+           posting (js/components.js, "Applicants: N candidates"), not this card. If someone wants it
+           here, that is a change to the card's design and it should be asked for, not slipped in by
+           reviving this line.
+           `count` from computeDatesAndCount is still destructured above and is now unused for the same
+           reason; it is left in the destructuring so the next reader can see where the value came from. */
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
         // A card has to say what the course is, who it is for and how long it takes. It says
         // nothing about when it ends unless the record states that: the timer that used to be
