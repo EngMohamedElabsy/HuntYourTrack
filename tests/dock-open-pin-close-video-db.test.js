@@ -17,12 +17,38 @@ const assert = require('node:assert');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const bcrypt = require('bcryptjs');
 
 const { createApp } = require('../backend/app');
 const mongo = require('../backend/db/mongo');
 const { pool, queryAll } = require('../backend/db/mysql');
 const { uniqueUsername } = require('../backend/lib/accounts');
+
+/* The mp4 is what leaves this machine, and the runner is not guaranteed to have ffmpeg on its path -
+   the browser install already carries one for its own recordings. So this asks the path first and falls
+   back to Playwright's bundled binary, and if neither answers it says which two places it looked instead
+   of failing with a bare ENOENT that reads like a product fault. */
+function ffmpegBinary() {
+  const candidates = ['ffmpeg'];
+  for (const root of [process.env.PLAYWRIGHT_BROWSERS_PATH, path.join(process.env.HOME || '', '.cache', 'ms-playwright')]) {
+    if (!root || !fs.existsSync(root)) continue;
+    for (const entry of fs.readdirSync(root)) {
+      if (!entry.startsWith('ffmpeg')) continue;
+      for (const name of ['ffmpeg-linux', 'ffmpeg']) {
+        const candidate = path.join(root, entry, name);
+        if (fs.existsSync(candidate)) candidates.push(candidate);
+      }
+    }
+  }
+  for (const candidate of candidates) {
+    try {
+      execFileSync(candidate, ['-version'], { stdio: 'ignore' });
+      return candidate;
+    } catch (error) { /* try the next one */ }
+  }
+  throw new Error('no ffmpeg to convert the take to mp4: looked on the path and in the Playwright browser cache');
+}
 
 const PASSWORD = 'TestPass123!';
 const SHOTS = process.env.HYT_SHOT_DIR || '/tmp/hyt-shots';
@@ -99,6 +125,38 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     token: localStorage.getItem('hyt_token')
   }));
   await signInContext.close();
+
+  /* The press has to be legible: the person judging this could not tell where the click happened in a
+     take that had no pointer in it. Playwright dispatches real mouse events, so a dot that follows
+     mousemove and a ring that flashes on mousedown show the actual press at the actual coordinates.
+     It is drawn, not the browser's own cursor - the note that carries this file says so, and the log
+     line below says so too, so it is never mistaken for a captured pointer. */
+  const installPointer = (page) => page.addInitScript(() => {
+    const mount = () => {
+      if (document.getElementById('hyt-rec-pointer')) return;
+      const dot = document.createElement('div');
+      dot.id = 'hyt-rec-pointer';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.style.cssText = 'position:fixed;left:-100px;top:-100px;width:18px;height:18px;margin:-9px 0 0 -9px;'
+        + 'border-radius:50%;background:rgba(220,38,38,.9);box-shadow:0 0 0 2px rgba(255,255,255,.95);'
+        + 'pointer-events:none;z-index:2147483647;';
+      document.documentElement.appendChild(dot);
+      const place = (element, x, y) => { element.style.left = x + 'px'; element.style.top = y + 'px'; };
+      window.addEventListener('mousemove', (event) => place(dot, event.clientX, event.clientY), true);
+      window.addEventListener('mousedown', (event) => {
+        place(dot, event.clientX, event.clientY);
+        const ring = document.createElement('div');
+        ring.style.cssText = 'position:fixed;left:' + event.clientX + 'px;top:' + event.clientY + 'px;'
+          + 'width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid rgba(220,38,38,.95);'
+          + 'pointer-events:none;z-index:2147483647;transition:transform .45s ease,opacity .45s ease;';
+        document.documentElement.appendChild(ring);
+        requestAnimationFrame(() => { ring.style.transform = 'scale(3.2)'; ring.style.opacity = '0'; });
+        setTimeout(() => ring.remove(), 800);
+      }, true);
+    };
+    if (document.documentElement) mount();
+    else document.addEventListener('DOMContentLoaded', mount);
+  });
 
   /* The takes. Two of them, from the same session and the same page, because the person judging this
      asked for both by name: one at the shipped speed, so he sees what a person sees, and one slowed, so
@@ -178,6 +236,7 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     }, storage);
 
     const page = await context.newPage();
+    await installPointer(page);
     await page.goto(`${base}${PAGE}`);
     await page.waitForSelector('#hyt-side-dock .hyt-dock-btn', { timeout: 25000 });
 
@@ -195,11 +254,11 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     }
 
     const settle = async (ms) => page.waitForTimeout(Math.round(ms * scale));
-    const press = async (selector, step) => {
+    const press = async (selector, step, options = {}) => {
       const control = page.locator(selector).first();
-      await control.waitFor({ state: 'visible', timeout: 15000 });
+      await control.waitFor({ state: 'visible', timeout: options.timeout || 15000 });
       await startMotionRecorder(page);
-      await control.click();
+      await control.click({ timeout: options.timeout });
       await settle(900);
       console.log(`take ${label} step ${step}: ${JSON.stringify(await state(page))} motion=${JSON.stringify(await readMotion(page))}`);
     };
@@ -208,17 +267,24 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     await settle(1400);
     console.log(`take ${label} step closed at load: ${JSON.stringify(await state(page))}`);
 
-    /* the press: the arrow at the foot of the rail, and the dock grows into the list */
+    /* the press: the arrow at the foot of the rail, and the panel's width grows out of it */
     await press('.hyt-rail-mode', 'press-and-grow');
-    await settle(700);
+    await settle(900);
 
-    /* the pin: and the page steps aside */
+    /* the pin: the page steps aside and holds */
     await press('.hyt-rail-pin', 'pin-page-steps-aside');
     await settle(900);
 
-    /* unpin: the page comes back, and that is the close */
-    await press('.hyt-rail-pin', 'unpin-page-returns');
-    await settle(2000);
+    /* the arrow back. It is the control the take is asked to show, so it is tried first and its
+       failure is loud: if the panel is over it, the take says so in the log and falls back to the pin,
+       which is the other control that returns the list, rather than pretending the arrow worked. */
+    try {
+      await press('.hyt-rail-mode', 'arrow-back', { timeout: 3000 });
+    } catch (error) {
+      console.log(`take ${label} step arrow-back: the arrow was not pressable (${String(error.message).split('\n')[0]}), so the pin returned the list instead`);
+      await press('.hyt-rail-pin', 'pin-back');
+    }
+    await settle(2200);
 
     const settled = await state(page);
     console.log(`take ${label} step settled: ${JSON.stringify(settled)}`);
@@ -234,7 +300,17 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     const size = fs.statSync(kept).size;
     assert.ok(size > 20000, `the ${label} recording is a real file, not an empty one (${size} bytes)`);
     console.log(`take ${label}: ${kept} (${size} bytes)`);
-    return { label, kept, settled, size };
+
+    /* He cannot open a webm, so the file that leaves this machine is an mp4. Converted with ffmpeg
+       rather than re-recorded: the frames are the take's own, and the conversion is checked by
+       reading the output file back rather than trusting the exit code alone. */
+    const mp4 = kept.replace(/\.webm$/, '.mp4');
+    execFileSync(ffmpegBinary(), ['-y', '-loglevel', 'error', '-i', kept, '-c:v', 'libx264', '-preset', 'veryfast',
+      '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4], { stdio: 'inherit' });
+    const mp4Size = fs.existsSync(mp4) ? fs.statSync(mp4).size : 0;
+    assert.ok(mp4Size > 20000, `the ${label} mp4 was written and is a real file (${mp4Size} bytes)`);
+    console.log(`take ${label}: ${mp4} (${mp4Size} bytes, converted from the take's own frames)`);
+    return { label, kept, mp4, settled, size, mp4Size };
   }
 
   const shipped = await take({ label: 'shipped', file: 'dock-open-pin-close-1440.webm' });
@@ -244,5 +320,5 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     /* The closed state has to be closed when it settles, or the recording shows a panel left behind. */
     assert.strictEqual(recorded.settled.dock, 'closed', `the ${recorded.label} take ends closed, not on a panel left behind: ${JSON.stringify(recorded.settled)}`);
   }
-  console.log(`recordings: ${shipped.kept} (shipped speed) and ${slow.kept} (slowed, labelled as such)`);
+  console.log(`recordings: ${shipped.mp4} (shipped speed) and ${slow.mp4} (slowed, labelled as such); the pointer in both is drawn by the case, not the browser's own cursor`);
 });
