@@ -2829,7 +2829,10 @@ html.hyt-reveal-fade::view-transition-new(root) {
     opacity: 1;
     inline-size: var(--rail-list-w, var(--rail-list-open-w, max-content));
   }
-  html[data-dock-mode="list"] .hyt-rail-panel {
+  /* Declared on the panel itself, not only in list mode: the press changes the mode and the state
+     in the same frame, so a transition that only exists in the new mode is not in the computed
+     style the browser compares against, and the width jumps instead of interpolating. */
+  .hyt-rail-panel {
     transition: inline-size var(--rail-dur-in) var(--rail-ease),
                 opacity var(--rail-dur-in) var(--rail-ease),
                 clip-path var(--rail-dur-in) var(--rail-ease);
@@ -3505,7 +3508,7 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
   /* Sized to its own words: the longest destination label, its icon and the panel's padding, not
      a fixed 288 that spent half its width on air. A width he drags still wins, and a label longer
      than the cap truncates with its own ellipsis instead of pushing the list off the page. */
-  inline-size: var(--rail-list-w, max-content);
+  inline-size: var(--rail-list-w, var(--rail-list-open-w, max-content));
   max-inline-size: min(360px, calc(100vw - (var(--rail-inset) * 2)));
   block-size: var(--rail-list-h, auto);
   /* Flush: the list starts where the bar ends and reaches the floor with nothing under it, and

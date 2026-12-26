@@ -322,7 +322,21 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
   await expect(page.locator('body')).toHaveAttribute('data-rail', 'pinned');
 
   const pinnedX = await contentX(page);
-  expect(pinnedX).toBeGreaterThan(closedX + 150);
+  /* The invariant, not a magnitude. This used to assert the pinned step exceeded 278 because the
+     pin was the only state that moved the page: 0030 made the open list move it too, so the pin
+     adds nothing on top and the old number encoded an asymmetry he asked us to remove. What has to
+     hold is that the content clears the panel by the gap in both states - the page makes room for
+     the surface it is showing, open or pinned. */
+  const openX = await contentX(page);
+  const clearance = await page.evaluate(() => {
+    const panel = document.getElementById('hyt-rail-panel') as HTMLElement | null;
+    const main = document.querySelector('.hyt-workspace-main') as HTMLElement | null;
+    const first = main ? (main.querySelector('.hyt-ws-section.active > *') as HTMLElement | null) : null;
+    if (!panel || !first) return null;
+    return Math.round(first.getBoundingClientRect().left - panel.getBoundingClientRect().right);
+  });
+  expect(clearance, 'the page clears the panel by the gap').toBeGreaterThan(0);
+  expect(pinnedX, 'and the pin does not move it again').toBe(openX);
   expect(await page.evaluate(() => document.body.getAttribute('data-rail'))).toBe('pinned');
   await dockSettles(page, 'open');
 
