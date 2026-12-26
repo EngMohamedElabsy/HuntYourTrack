@@ -1106,7 +1106,14 @@ body.hyt-reduced-motion *::after {
 .hyt-side-dock.is-tip-release .hyt-dock-btn .hyt-dock-tooltip { transition-duration: .34s; }
 
 /* floating dock label: solid chip, clear of the rail, above page content, never clipped */
-.hyt-side-dock { z-index: 40; }
+
+/* THIS DECLARATION MUST NOT COME BACK: .hyt-side-dock { z-index: 40; }
+ *
+ * It sat here once, and it won by file order over the dock's own z-index 150 above, because the
+ * selector is the same and this one is later in the file. The dock's column then sat under the page
+ * content: the eight rows and their icons were drawn and covered, which reads to a reader as a dock
+ * with nothing in it. A dock at 40 in any measurement is this line returning.
+ */
 .hyt-dock-btn { position: relative; }
 .hyt-dock-btn .hyt-dock-tooltip {
   position: absolute;
