@@ -51,6 +51,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var nodeEls = {};
   /* the notes on the canvas, by id: a note is not a box and is not in nodeEls */
   var noteNodes = {};
+  /* one path per saved stroke, keyed by its id, so a render updates the ink instead of rebuilding it */
+  var strokeEls = {};
   var drawNoteArmed = false, noteDraw = null;
   var nodeHtmlCache = {};
   var edgeEls = {};
@@ -62,7 +64,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The pen: the sheet's own choice of shape, size and colour, used for the next shape it places and
      for nothing else. The toolbar's shape buttons keep placing their plain default - the pen adds a
      way to say what the shape is before it goes down, it does not change what those buttons do. */
-  var penPaint = null, penDragArmed = false;
+  /* Ink: the pen draws freehand, so a stroke in progress is the pointer id, the points so far in
+     board coordinates, and the path being drawn live. Nothing is committed to the plan until the
+     hand comes up, so a stroke is one undo step and one save, not one per point. */
+  var inkArmed = false, inkStroke = null;
+  var INK_MIN_STEP = 2;
   var connectFrom = null;
   /* ── one answer, one rule ─────────────────────────────────────────────────────
      A read is requested, the person works, the answer lands. Every local write bumps this number,
@@ -193,6 +199,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* shapes the person drew: plain geometry with its own paint, and frames that hold boxes.
          Neither is a plan box - no course, no number, no layer. */
       shapes: [], frames: [],
+      /* ink the pen drew: points in board coordinates, a width and a paint. Not a shape and not a
+         step - no kind, no box, no layer - so it lives beside the shapes the way the notes do. */
+      strokes: [],
       /* done is the student's own record that a box is finished, with the day they said so.
          placed is the layer a student put a searched-for course in: the catalogue carries no
          layer for a course, so putting one somewhere is a decision, and it is kept as one. */
@@ -494,6 +503,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         lock: k.lock === true
       };
     });
+    /* Ink: what the pen drew. A stroke is points in board coordinates, the width of the nib and its
+       paint - no kind, no box, no layer, because ink is not a step. A field that cannot be read is
+       dropped rather than repaired into a line nobody drew, and the stroke COUNT is what is bounded,
+       never a stroke's own length: a line that stops dead at a cap is a broken line on the board.
+       What keeps a real stroke small is the pen's own sampler - a point is recorded only when the
+       hand has moved, and the points that sit on a straight line between their neighbours are
+       dropped - so the bound here is only a guard against a hostile or broken file. */
+    s.strokes = (Array.isArray(raw.strokes) ? raw.strokes : []).filter(function (k) {
+      return k && typeof k === 'object' && typeof k.id === 'string' && k.id
+        && Array.isArray(k.points) && k.points.length > 1;
+    }).slice(0, 400).map(function (k) {
+      return {
+        id: String(k.id),
+        points: k.points.filter(function (p) {
+          return Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]);
+        }).slice(0, 10000).map(function (p) {
+          return [Math.max(0, Math.round(Number(p[0]))), Math.max(0, Math.round(Number(p[1])))];
+        }),
+        width: Math.max(0.5, Math.min(40, Number(k.width) || 2.5)),
+        stroke: isPaint(k.stroke) ? String(k.stroke) : 'var(--color-foreground)'
+      };
+    }).filter(function (k) { return k.points.length > 1; });
     /* Text on the board: the words as written, where they sit and how wide they were placed.
        Kept in the same record as everything else, so a reload puts them back where they were. */
     s.texts = (Array.isArray(raw.texts) ? raw.texts : []).filter(function (t) {
@@ -541,7 +572,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and without it in this list save() compared the plan to itself, decided nothing had changed
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true, v.due, v.proof, v.proofMedia, v.subs,
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.strokes, v.mine === true, v.due, v.proof, v.proofMedia, v.subs,
       v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true,
       /* the track is the person's choice and it belongs in this list for the same reason layout
          does. Measured on main: name a project, press Create, choose a track - the state said
@@ -1984,6 +2015,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      clicks. Escape, or the same button, stops it. */
   function setErase(on) {
     eraseArmed = !!on;
+    if (eraseArmed) disarmInk();
     if (eraseArmed && cutArmed) cutArmed = false;
     syncTools();
     if (eraseArmed) {
@@ -2172,9 +2204,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         e.preventDefault();
         e.stopPropagation();
         var penAt = worldPoint(e.clientX, e.clientY);
-        if (penDragArmed && penPaint) { beginPenDrag(penAt); return; }
-        addShapeAt(shapeArmed, penAt, penPaint);
-        penPaint = null;
+        addShapeAt(shapeArmed, penAt, null);
         setShapeTool('');
         return;
       }
@@ -2923,6 +2953,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<p id="hyt-cv-help" class="hyt-sr-only">Roadmap canvas. Tab to a box, arrow keys move it, C starts a connection, C again on another box finishes it, Delete removes a selected arrow. Drag empty space to pan.</p>' +
       '<div class="hyt-cv-world">' +
         '<svg class="hyt-cv-bands" width="10" height="10" aria-hidden="true" focusable="false"></svg>' +
+        /* ink sits over the bands and under the arrows and the boxes: a stroke is something drawn on
+           the board, and a card on top of it must stay readable */
+        '<svg class="hyt-cv-ink" width="10" height="10" aria-hidden="true" focusable="false"><g class="hyt-ink-layer"></g></svg>' +
         '<svg class="hyt-cv-edges" width="10" height="10" role="group" aria-label="Arrows between boxes"><defs></defs><g class="hyt-edge-layer"></g></svg>' +
         '<div class="hyt-cv-nodes"></div>' +
         '<div class="hyt-cv-band-cta"></div>' +
@@ -2933,10 +2966,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     el.defs = cv.querySelector('defs');
     el.edgeLayer = cv.querySelector('.hyt-edge-layer');
     el.bands = cv.querySelector('.hyt-cv-bands');
+    el.inkLayer = cv.querySelector('.hyt-ink-layer');
     el.bandCta = cv.querySelector('.hyt-cv-band-cta');
     el.world = cv.querySelector('.hyt-cv-world');
     el.nodes = cv.querySelector('.hyt-cv-nodes');
-    nodeEls = {}; nodeHtmlCache = {}; edgeEls = {}; markerIds = {}; noteNodes = {};
+    nodeEls = {}; nodeHtmlCache = {}; edgeEls = {}; markerIds = {}; noteNodes = {}; strokeEls = {};
     wireViewport(cv);
     applyView();
   }
@@ -3314,7 +3348,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function setTextTool(on) {
     textArmed = !!on;
-    if (textArmed) { setErase(false); setCut(false); setDrawNote(false); }
+    if (textArmed) { disarmInk(); setErase(false); setCut(false); setDrawNote(false); }
     /* Text is placed in board coordinates. Layers and the chain compute every box position on each
        render, so a text placed there would have no position to keep and would never be drawn.
        Arming the tool moves the board to the free canvas, where the click means what it looks like. */
@@ -3726,7 +3760,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function setShapeTool(kind) {
     shapeArmed = shapeArmed === kind ? '' : kind;
-    if (shapeArmed) { setTextTool(false); setErase(false); setCut(false); setDrawNote(false); }
+    if (shapeArmed) { disarmInk(); setTextTool(false); setErase(false); setCut(false); setDrawNote(false); }
     SHAPE_KINDS.forEach(function (k) {
       var b = document.getElementById('hyt-tool-' + k);
       if (b) { b.setAttribute('aria-pressed', shapeArmed === k ? 'true' : 'false'); b.classList.toggle('is-on', shapeArmed === k); }
@@ -3743,6 +3777,158 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     announce(shapeArmed ? 'Click the board where the shape should go.' : '');
   }
 
+  /* ── ink on the board ──────────────────────────────────────────────────────
+     The pen draws. A stroke is what the hand made: points in board coordinates, the width of the
+     nib and its colour, kept in the plan's own `strokes` list beside the notes and the shapes.
+     Nothing is written until the hand comes up, so a stroke is one save and one undo step.
+
+     Two rules keep a stroke small without ever shortening it: a point is recorded only after the
+     hand has moved a couple of board pixels from the last one, and when the stroke ends the points
+     that sit on a straight line between their neighbours are dropped. A thousand-point curve and a
+     sixty-point curve that look the same save as the sixty - and the last point is always kept, so
+     a long stroke is still drawn end to end. */
+  function inkPath(points) {
+    if (!points || !points.length) return '';
+    var d = 'M' + points[0][0] + ' ' + points[0][1];
+    for (var i = 1; i < points.length; i += 1) d += 'L' + points[i][0] + ' ' + points[i][1];
+    return d;
+  }
+
+  /* how far a point sits from the line through its neighbours: the test for "this point says
+     nothing the two around it do not already say" */
+  function inkOffLine(b, a, c) {
+    var dx = c[0] - a[0], dy = c[1] - a[1];
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (!len) return Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return Math.abs(dy * b[0] - dx * b[1] + c[0] * a[1] - c[1] * a[0]) / len;
+  }
+
+  function inkSimplify(points) {
+    if (points.length < 3) return points.map(function (p) { return [Math.round(p[0]), Math.round(p[1])]; });
+    var out = [points[0]];
+    for (var i = 1; i < points.length - 1; i += 1) {
+      if (inkOffLine(points[i], out[out.length - 1], points[i + 1]) >= 0.75) out.push(points[i]);
+    }
+    /* the end of the stroke is never dropped: a line that stops short of where the hand stopped is
+       a broken line, and that is the one fault a cap on points would cause */
+    out.push(points[points.length - 1]);
+    return out.map(function (p) { return [Math.round(p[0]), Math.round(p[1])]; });
+  }
+
+  function beginInk(cv, e) {
+    var at = worldPoint(e.clientX, e.clientY);
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('class', 'hyt-ink-live');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', penChoice.stroke);
+    path.setAttribute('stroke-width', String(PEN_SIZES[penChoice.size].width));
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    path.setAttribute('d', 'M' + at.x + ' ' + at.y);
+    if (el.inkLayer) el.inkLayer.appendChild(path);
+    inkStroke = { id: e.pointerId, cv: cv, points: [[at.x, at.y]], path: path };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+    cv.classList.add('inking-live');
+  }
+
+  function extendInk(e) {
+    var at = worldPoint(e.clientX, e.clientY);
+    var last = inkStroke.points[inkStroke.points.length - 1];
+    if (Math.hypot(at.x - last[0], at.y - last[1]) < INK_MIN_STEP) return;
+    inkStroke.points.push([at.x, at.y]);
+    inkStroke.path.setAttribute('d', inkPath(inkStroke.points.map(function (p) {
+      return [Math.round(p[0]), Math.round(p[1])];
+    })));
+  }
+
+  function endInk(e) {
+    var s2 = inkStroke;
+    if (!s2) return;
+    inkStroke = null;
+    if (e && isFinite(e.clientX)) {
+      var end = worldPoint(e.clientX, e.clientY);
+      var last = s2.points[s2.points.length - 1];
+      if (Math.hypot(end.x - last[0], end.y - last[1]) >= 1) s2.points.push([end.x, end.y]);
+    }
+    try { if (s2.cv.hasPointerCapture && s2.cv.hasPointerCapture(s2.id)) s2.cv.releasePointerCapture(s2.id); } catch (err) { /* gone */ }
+    s2.cv.classList.remove('inking-live');
+    if (s2.path.parentNode) s2.path.parentNode.removeChild(s2.path);
+    var points = inkSimplify(s2.points);
+    if (points.length < 2) {
+      announce('A tap is not a stroke: drag on the board to draw.');
+      return;
+    }
+    pushUndo();
+    state.strokes = (state.strokes || []).concat([{
+      id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+      points: points,
+      width: PEN_SIZES[penChoice.size].width,
+      stroke: penChoice.stroke
+    }]);
+    save(); render();
+    announce('Ink on the board. It saves with the plan.');
+  }
+
+  function syncStrokes() {
+    if (!el.inkLayer) return;
+    var list = state.strokes || [];
+    var seen = {};
+    list.forEach(function (k) {
+      if (!k || !k.points || k.points.length < 2) return;
+      seen[k.id] = 1;
+      var p = strokeEls[k.id];
+      if (!p) {
+        p = document.createElementNS(NS, 'path');
+        p.setAttribute('class', 'hyt-ink');
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke-linecap', 'round');
+        p.setAttribute('stroke-linejoin', 'round');
+        p.setAttribute('aria-hidden', 'true');
+        el.inkLayer.appendChild(p);
+        strokeEls[k.id] = p;
+      }
+      p.setAttribute('d', inkPath(k.points));
+      p.setAttribute('stroke', k.stroke || 'var(--color-foreground)');
+      p.setAttribute('stroke-width', String(k.width || 2.5));
+    });
+    Object.keys(strokeEls).forEach(function (id) {
+      if (!seen[id]) { strokeEls[id].remove(); delete strokeEls[id]; }
+    });
+  }
+
+  /* The pen is a mode: pressing it arms the ink, pressing it again puts it down, and every other
+     tool's press takes it down too - two tools armed at once is a press that does two things. */
+  function paintInkButton() {
+    var b = document.getElementById('hyt-tool-pen');
+    if (!b) return;
+    b.setAttribute('aria-pressed', inkArmed ? 'true' : 'false');
+    b.classList.toggle('is-on', inkArmed);
+    if (el.cv) el.cv.classList.toggle('inking', inkArmed);
+  }
+  function disarmInk() {
+    if (!inkArmed) return;
+    inkArmed = false;
+    paintInkButton();
+  }
+  function setInkTool(on) {
+    inkArmed = !!on;
+    if (inkArmed) {
+      setShapeTool('');
+      setTextTool(false);
+      setErase(false);
+      setCut(false);
+      setDrawNote(false);
+      closeShapes();
+      closePen();
+      /* an empty plan draws its own "add your first box" panel instead of a board, and a pen with
+         nothing to draw on is a mode that cannot draw: arming it asks for the board */
+      var host = document.getElementById('hyt-graph');
+      if (host && (!el.cv || !host.contains(el.cv))) render();
+    }
+    paintInkButton();
+    announce(inkArmed ? 'Pen on: drag on the board to draw.' : '');
+  }
+
   /* ── the pen sheet ─────────────────────────────────────────────────────────
      The toolbar's shape buttons place one plain shape and let you change it afterwards. The pen is
      the other order: choose the shape, its size and its colour first, in a sheet that opens from the
@@ -3755,7 +3941,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     l: { width: 4, box: 240, run: 260, label: 'Large' }
   };
   var SHAPE_LABELS = { rect: 'Rectangle', diamond: 'Diamond', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
-  var penChoice = { kind: 'rect', size: 'm', stroke: 'var(--color-foreground)' };
+  var penChoice = { size: 'm', stroke: 'var(--color-foreground)' };
   var penSheetEl = null;
 
   function penShapeIcon(kind) {
@@ -3776,15 +3962,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     d.hidden = true;
     d.innerHTML =
       '<p class="hyt-pen-title">Pen</p>' +
-      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-shape-label">Shape</span>' +
-        '<span class="hyt-pen-shapes" role="group" aria-labelledby="hyt-pen-shape-label">' +
-          SHAPE_KINDS.map(function (k) {
-            return '<button type="button" class="hyt-pen-shape" data-pen-shape="' + k + '" aria-pressed="' + (k === 'rect' ? 'true' : 'false') + '" aria-label="' + SHAPE_LABELS[k] + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + penShapeIcon(k) + '</svg></button>';
-          }).join('') +
-        '</span>' +
-      '</div>' +
-      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-size-label">Size</span>' +
-        '<span class="hyt-pen-sizes" role="group" aria-labelledby="hyt-pen-size-label">' +
+      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-width-label">Width</span>' +
+        '<span class="hyt-pen-sizes" role="group" aria-labelledby="hyt-pen-width-label">' +
           ['s', 'm', 'l'].map(function (k) {
             return '<button type="button" class="hyt-pen-size" data-pen-size="' + k + '" aria-pressed="' + (k === 'm' ? 'true' : 'false') + '" aria-label="' + PEN_SIZES[k].label + '">' + k.toUpperCase() + '</button>';
           }).join('') +
@@ -3799,16 +3978,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         '</span>' +
       '</div>' +
       '<div class="hyt-pen-actions">' +
-        '<button type="button" class="btn btn-primary hyt-pen-draw" data-pen-action="draw">Draw it</button>' +
-        '<button type="button" class="btn btn-outline hyt-pen-drag" data-pen-action="drag">Drag it</button>' +
+        '<button type="button" class="btn btn-primary hyt-pen-draw" data-pen-action="draw">Draw</button>' +
         '<button type="button" class="hyt-pen-close" data-pen-action="close" aria-label="Close the pen">&times;</button>' +
       '</div>';
     document.body.appendChild(d);
     d.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target : null;
       if (!t) return;
-      var shapeBtn = t.closest('[data-pen-shape]');
-      if (shapeBtn) { penChoice.kind = shapeBtn.getAttribute('data-pen-shape'); paintPenSheet(); return; }
       var sizeBtn = t.closest('[data-pen-size]');
       if (sizeBtn) { penChoice.size = sizeBtn.getAttribute('data-pen-size'); paintPenSheet(); return; }
       var colourBtn = t.closest('[data-pen-colour]');
@@ -3817,7 +3993,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!act) return;
       var what = act.getAttribute('data-pen-action');
       if (what === 'close') { closePen(); return; }
-      armPen(what);
+      /* Draw is the one action: it arms the ink and puts the sheet away, so the next press on the
+         board is the stroke going down. The nibs and their widths are the sheet's own rows. */
+      setInkTool(true);
+      closePen();
     });
     d.addEventListener('input', function (e) {
       if (e.target && e.target.classList && e.target.classList.contains('hyt-pen-picker')) {
@@ -3833,9 +4012,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      answer the shape will be drawn with - there is no second copy of the choice to drift */
   function paintPenSheet() {
     var d = penSheet();
-    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-shape]'), function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-pen-shape') === penChoice.kind ? 'true' : 'false');
-    });
     Array.prototype.forEach.call(d.querySelectorAll('[data-pen-size]'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-pen-size') === penChoice.size ? 'true' : 'false');
     });
@@ -3895,71 +4071,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     placeUnder(btn, d, 236);
   }
 
-  /* Draw it and Drag it both arm the pen's shape; they differ only in what the next gesture on the
-     board does - a click places the preset size, a drag sizes it. The paint is spent on that one
-     shape and cleared, so the next press of a toolbar shape button is the plain default again. */
-  function armPen(how) {
-    penPaint = { kind: penChoice.kind, size: penChoice.size, stroke: penChoice.stroke };
-    penDragArmed = how === 'drag';
-    closePen();
-    if (shapeArmed !== penChoice.kind) setShapeTool(penChoice.kind);
-    else { setShapeTool(''); setShapeTool(penChoice.kind); }
-    var penBtn = document.getElementById('hyt-tool-pen');
-    if (penBtn) { penBtn.setAttribute('aria-pressed', 'true'); penBtn.classList.add('is-on'); }
-    announce(penDragArmed
-      ? 'Drag on the board to draw the ' + SHAPE_LABELS[penChoice.kind].toLowerCase() + '.'
-      : 'Click the board where the ' + SHAPE_LABELS[penChoice.kind].toLowerCase() + ' should go.');
-  }
-
-  /* A drag draws the shape's box: from where the finger went down to where it came up, in the pen's
-     colour and line. The dashed box under the finger is the same rect the shape will take, in the
-     board's own coordinates, so what is under the hand is what lands. */
-  function beginPenDrag(at) {
-    var paint = penPaint;
-    var start = { x: at.x, y: at.y };
-    var box = { x: at.x, y: at.y, w: 0, h: 0 };
-    var preview = document.createElement('div');
-    preview.className = 'hyt-shape-preview';
-    if (el.nodes) el.nodes.appendChild(preview);
-    function draw(ev) {
-      var p = worldPoint(ev.clientX, ev.clientY);
-      box.x = Math.min(start.x, p.x); box.y = Math.min(start.y, p.y);
-      box.w = Math.abs(p.x - start.x); box.h = Math.abs(p.y - start.y);
-      preview.style.left = box.x + 'px'; preview.style.top = box.y + 'px';
-      preview.style.width = box.w + 'px'; preview.style.height = box.h + 'px';
-    }
-    function up(ev) {
-      document.removeEventListener('pointermove', draw, true);
-      document.removeEventListener('pointerup', up, true);
-      document.removeEventListener('pointercancel', up, true);
-      if (preview.parentNode) preview.parentNode.removeChild(preview);
-      penDragArmed = false;
-      penPaint = null;
-      var w = Math.max(SHAPE_MIN, Math.round(box.w));
-      var h = Math.max(SHAPE_MIN, Math.round(box.h));
-      if (box.w < 6 && box.h < 6) {
-        /* a tap where a drag was asked for still puts the shape down, at the sheet's size */
-        addShapeAt(paint.kind, { x: start.x, y: start.y }, { kind: paint.kind, size: paint.size, stroke: paint.stroke });
-        setShapeTool('');
-        return;
-      }
-      addShapeAt(paint.kind, { x: box.x, y: box.y }, { kind: paint.kind, size: paint.size, stroke: paint.stroke, box: { w: w, h: h } });
-      setShapeTool('');
-    }
-    document.addEventListener('pointermove', draw, true);
-    document.addEventListener('pointerup', up, true);
-    document.addEventListener('pointercancel', up, true);
-  }
-
   function bindPen() {
     var penBtn = document.getElementById('hyt-tool-pen');
     if (penBtn && !penBtn.getAttribute('data-hyt-wired')) {
       penBtn.setAttribute('data-hyt-wired', '1');
       penBtn.addEventListener('click', function (e) {
-        /* the arrow is the sheet's own door; the body of the pen button opens it too, because a
-           person who presses the pen wants to say what they are drawing before they draw it */
-        if (penBtn.classList.contains('is-on')) { setShapeTool(''); penBtn.classList.remove('is-on'); penBtn.setAttribute('aria-pressed', 'false'); penPaint = null; penDragArmed = false; }
-        if (penSheetEl && !penSheetEl.hidden) closePen(); else openPen();
+        /* The pen is an ink tool: pressing it arms the ink, pressing it again puts it down. Width
+           and colour are behind the arrow, so a press that only wants to draw does not have to walk
+           through a sheet first. */
+        if (penSheetEl && !penSheetEl.hidden) { closePen(); return; }
+        setInkTool(!inkArmed);
       });
       var caret = document.getElementById('hyt-pen-caret');
       if (caret) caret.addEventListener('click', function (e) { e.stopPropagation(); openPen(); });
@@ -5647,6 +5768,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function setDrawNote(on) {
     drawNoteArmed = !!on;
+    if (drawNoteArmed) disarmInk();
     if (noteDraw) {
       var drawing = noteDraw;
       noteDraw = null;
@@ -5678,6 +5800,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (e.target.closest('.hyt-cnode, .hyt-note')) return;
       if (e.target.closest('.hyt-edge-hit')) return;
       if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
+      if (inkArmed) {
+        /* a press on the board starts a stroke; a press on something already on it belongs to that
+           thing, so a card, a shape or a note is not drawn over by accident */
+        if (e.button !== 0 || inkStroke) return;
+        if (e.target.closest('.hyt-cnode, .hyt-note, .hyt-shape, .hyt-text, .hyt-edge-hit')) return;
+        beginInk(cv, e);
+        e.preventDefault();
+        return;
+      }
       if (drawNoteArmed) {
         if (e.button !== 0 || noteDraw) return;
         var ghost = document.createElement('div');
@@ -5699,6 +5830,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
 
     cv.addEventListener('pointermove', function (e) {
+      if (inkStroke && inkStroke.id === e.pointerId) { extendInk(e); return; }
       if (noteDraw && noteDraw.id === e.pointerId) {
         if (Math.hypot(e.clientX - noteDraw.x, e.clientY - noteDraw.y) < 5 && noteDraw.ghost.hidden) return;
         var box = drawNoteBounds(cv, e);
@@ -5719,6 +5851,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
 
     function endPointer(e) {
+      if (inkStroke && inkStroke.id === e.pointerId) { endInk(e); return; }
       if (noteDraw && noteDraw.id === e.pointerId) {
         var box = null;
         if (e.type === 'pointerup') {
@@ -6870,6 +7003,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (state.layout === 'layers') {
       renderLayers(host, list);
       syncShapes();
+      syncStrokes();
       placeBoundShapes();
       syncControls();
       return;
@@ -6877,6 +7011,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (state.layout === 'chain') {
       renderChain(host, list);
       syncShapes();
+      syncStrokes();
       placeBoundShapes();
       syncControls();
       return;
@@ -6891,7 +7026,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* A plan carrying a drawing is not an empty plan: a shape on a board with no boxes used to be
        wiped by this branch on the next render, so the pen's first shape on a new plan vanished the
        moment it was drawn. */
-    if (!list.length && !state.cards.length && !(state.shapes || []).length && !drawNoteArmed) {
+    if (!list.length && !state.cards.length && !(state.shapes || []).length
+        && !(state.strokes || []).length && !drawNoteArmed && !inkArmed) {
       host.innerHTML = emptyHtml((undrawnIds() || []).length);
       el.cv = null;
       /* Every empty state that tells a person to add a box lets them add one. Free canvas was the
@@ -6915,6 +7051,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     syncNotes();
     syncTexts();
     syncShapes();
+    syncStrokes();
     ensurePositions();
     list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
