@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, '..');
 const admin = fs.readFileSync(path.join(ROOT, 'backend', 'routes', 'admin.api.routes.js'), 'utf8');
 const opps = fs.readFileSync(path.join(ROOT, 'backend', 'routes', 'opportunities.api.routes.js'), 'utf8');
 const catalog = fs.readFileSync(path.join(ROOT, 'backend', 'routes', 'catalog.api.routes.js'), 'utf8');
-const migration = fs.readFileSync(path.join(ROOT, 'database', 'sql', 'provider', '041_opportunity_visibility.sql'), 'utf8');
+const migration = fs.readFileSync(path.join(ROOT, 'database', 'mysql', 'provider', '041_opportunity_visibility.sql'), 'utf8');
 
 test('both tables have a visibility route, under the same scope as the course one', () => {
   for (const [route, scope] of [["/admin/jobs/:id/visibility", 'manage_catalogue'], ["/admin/internships/:id/visibility", 'manage_catalogue']]) {

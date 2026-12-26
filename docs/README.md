@@ -17,7 +17,7 @@ wins; the fix is to change the document.
   paths end to end and says where each one is fragile.
 - **Where the twelve versions came from.**
   [architecture/versions/](architecture/versions/) holds V0 to V11, one folder per shape of the schema.
-  Each was cut by replaying the migrations in `database/sql/manifest.json` in manifest order and
+  Each was cut by replaying the migrations in `database/mysql/manifest.json` in manifest order and
   counting what existed at that commit, not by reading the documents of the day; every version README
   names its boundary commit. [architecture/versions/INVENTORY.md](architecture/versions/INVENTORY.md)
   says which versions exist, how many commits and issues sit behind each, and what design material

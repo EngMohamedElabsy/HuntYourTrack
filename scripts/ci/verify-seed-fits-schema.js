@@ -38,7 +38,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SQL = path.join(ROOT, 'database', 'sql');
+const SQL = path.join(ROOT, 'database', 'mysql');
 const RECORD_ENV = 'HYT_SEED_RECORD';
 
 /* ------------------------------------------------------------------ recording the seed's rows */

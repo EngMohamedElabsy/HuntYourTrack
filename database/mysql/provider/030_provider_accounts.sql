@@ -3,7 +3,7 @@
 --
 -- APPLIED BY THE RUNNER. This header used to read "WRITTEN, NOT RUN. No database has executed
 -- this file", and the migration runner executed it anyway: it applies every file in
--- database/sql/core once, in name order, and has no skip list. The claim was false, and a false
+-- database/mysql/core once, in name order, and has no skip list. The claim was false, and a false
 -- header on a file that runs is how 031 came to be needed - 030 re-created app_users without the
 -- status column 025 had put on it.
 --

@@ -9,7 +9,7 @@
  *
  * The rule needs both halves and this file holds both: the lookup (two simultaneous starts land in
  * one thread, with both messages present) and the unique key that stops two requests which both look
- * before either inserts (database/sql/core/033_thread_pair.sql). The second half cannot be executed
+ * before either inserts (database/mysql/core/033_thread_pair.sql). The second half cannot be executed
  * here - there is no MySQL - so it is held statically at the end, in the same way the account
  * lifecycle test holds the full-mode router.
  *
@@ -183,7 +183,7 @@ test('two people writing to the platform never share a conversation', async () =
 
 test('the database layer carries both halves of the rule', () => {
   const root = path.join(__dirname, '..');
-  const migration = fs.readFileSync(path.join(root, 'database/sql/core/033_thread_pair.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'database/mysql/core/033_thread_pair.sql'), 'utf8');
   assert.match(migration, /ADD UNIQUE KEY uq_thread_pair \(pair_key\)/, 'the pair key carries a unique index');
   assert.match(migration, /ADD COLUMN pair_key/, 'and the column exists');
 

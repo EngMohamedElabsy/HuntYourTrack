@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Applies the migrations database/sql/manifest.json lists, in the order it lists them, once each,
+ * Applies the migrations database/mysql/manifest.json lists, in the order it lists them, once each,
  * and records the file name of each in schema_migrations.
  *
  * The files live in one folder per role (core, provider, employer, student, admin) and the folders
@@ -12,7 +12,7 @@
  * what let every file move into a role folder without a database that had already run it applying
  * it a second time. The other half of that bargain is that a file is never renamed - a rename
  * reads as a new migration, and a migration is not written to survive being applied twice. See
- * database/sql/README.md.
+ * database/mysql/README.md.
  *
  *   node backend/db/migrate.js          -- apply what the manifest lists and the database has not seen
  *   node backend/db/migrate.js --drop   -- drop every table and view, then apply all of it
@@ -31,7 +31,7 @@ const env = require('../config/env');
 const { describeMissing } = require('./local-ports');
 const { main: repairRegistry } = require('../../scripts/ci/repair-registry-certificate');
 
-// The order lives in database/sql/manifest.json and the checks on it live in migration-plan.js,
+// The order lives in database/mysql/manifest.json and the checks on it live in migration-plan.js,
 // which needs no database driver - the suite reads the plan without one.
 const { loadPlan, appliedButMissing, SQL_ROOT, MANIFEST_FILE } = require('./migration-plan');
 
@@ -244,7 +244,7 @@ async function runMigrations(options = {}) {
   const [appliedRows] = await conn.query('SELECT filename FROM schema_migrations');
   const applied = new Set(appliedRows.map((r) => r.filename));
 
-  if (!quiet) log(`[migrate] plan: ${plan.length} migration(s) from database/sql/${MANIFEST_FILE}, folders ${[...new Set(plan.map((p) => p.folder))].join(', ')}`);
+  if (!quiet) log(`[migrate] plan: ${plan.length} migration(s) from database/mysql/${MANIFEST_FILE}, folders ${[...new Set(plan.map((p) => p.folder))].join(', ')}`);
   const appliedNowList = [];
   let appliedNow = 0;
   for (const { folder, file, path: filePath } of plan) {
@@ -297,7 +297,7 @@ async function main() {
   if (drop) await confirmDropOrExit();
   const result = await runMigrations({ drop });
   /* The registry repair is a CLI concern, not a boot concern: it REWRITES files under the app tree
-     (frontend/data, database/registry, database/nosql), which a server started from a read-only
+     (frontend/data, database/registry, database/mongodb), which a server started from a read-only
      image cannot do, and which the schema does not need. It stays where it was, after the schema is
      up to date. */
   // The registry copy can carry a key its producer stopped writing (the provider pass used to
@@ -305,7 +305,7 @@ async function main() {
   // the nightly's guard runs after this step, and running it again removes nothing.
   //
   // The repair REWRITES three files under the app directory (frontend/data and database/registry,
-  // database/nosql), so it cannot run where the app tree is mounted read-only - which is how the
+  // database/mongodb), so it cannot run where the app tree is mounted read-only - which is how the
   // migrate Job runs. There it is also unnecessary: CI fails when a copy drifts, so the image's
   // copies are already repaired. A deployment says so with HYT_SKIP_REGISTRY_REPAIR=1 rather than
   // discovering it as an EROFS crash on the one run that had something to repair.

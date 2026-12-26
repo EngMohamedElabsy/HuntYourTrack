@@ -64,7 +64,7 @@ has no guard and anyone may load it.
 | 11 | `/pages/roadmap.html` | Your Roadmap | The canvas: layers, boxes, arrows, done marks | none (reads the session) | roadmap-graph, roadmap-map, roadmap-layers, roadmap-done, achievements | `/roadmap` (GET, PUT), `/achievements`, `/courses` | user_roadmaps, student_achievements, courses |
 | 12 | `/pages/student.html` | Student Workspace | The student's whole dashboard in eight sections | `student` | guard, shared-shell, workspace-dock, roadmap-*, for-you, achievements, messages, cv-* | `/auth/me`, `/roadmap`, `/achievements`, `/applications`, `/saves`, `/follows`, `/notifications`, `/threads`, `/messages`, `/profile/publish`, `/cv/*`, `/saved-searches` | accounts, student_profiles, user_roadmaps, student_achievements, applications, saved_items, follows, notifications, message_threads, messages, profile_publications |
 | 13 | `/pages/employer.html` | Employer Workspace | Post, screen applicants, message | `employer` | guard, shared-shell, workspace-dock, approvals, messages | `/opportunities/mine`, `/opportunities` (POST, PATCH, DELETE), `/employer/applicants`, `/employer/approvals`, `/employers/me/followers`, `/threads`, `/messages` | employer_postings, applications, follows, message_threads, messages |
-| 14 | `/pages/admin.html` | Admin Console | Eleven sections from overview to settings | `admin` | guard, shared-shell, workspace-dock, admin-* (8 modules), approvals, messages | 37 `/admin/*` paths plus `/approvals`, `/stats`, `/health`, `/ping` | every table in `database/sql/tables.json` is reachable from here except `schema_migrations` and `seed_runs` |
+| 14 | `/pages/admin.html` | Admin Console | Eleven sections from overview to settings | `admin` | guard, shared-shell, workspace-dock, admin-* (8 modules), approvals, messages | 37 `/admin/*` paths plus `/approvals`, `/stats`, `/health`, `/ping` | every table in `database/mysql/tables.json` is reachable from here except `schema_migrations` and `seed_runs` |
 | 15 | `/pages/onboarding.html` | Welcome & Onboarding | Three answers: path, track, skills | none | onboarding-flow, roadmap-layers, cv-engine | `/auth/onboarding`, `/auth/me`, `/auth/profile` | accounts, student_profiles |
 | 16 | `/pages/cv-match.html` | CV match report | CV against the catalogue, on this device | none | cv-engine, cv-text, cv-match | `/cv/analyze`, `/cv/sample` | none (analysis runs in the page) |
 | 17 | `/pages/auth.html` | Sign in | Sign in, register, forgot, provision the demo admin | none | auth, local-api | `/auth/login`, `/auth/register`, `/auth/forgot`, `/auth/reset`, `/auth/admin/provision` | accounts, app_sessions, app_password_resets, admin_scopes |
@@ -135,7 +135,7 @@ API side of the mirror.
 ## 5. The tables, by the folder that owns them
 
 51 tables and views (48 tables, the 2 read views, and the migrator's `schema_migrations`), from
-`database/sql/tables.json`, which `tests/migration-layout.test.js` holds against the migrations.
+`database/mysql/tables.json`, which `tests/migration-layout.test.js` holds against the migrations.
 Ownership follows the role that reads and writes the row.
 
 | Folder | Count | Tables |
@@ -147,9 +147,9 @@ Ownership follows the role that reads and writes the row.
 | admin | 7 | admin_head_transfers, admin_scopes, moderation_queue, record_verifications, reports, service_actions, verification_runs |
 
 `accounts` is the only identity table. `users` and `app_users` are read views over it, kept so
-code written against either older shape keeps working (`database/sql/core/016_accounts.sql`).
+code written against either older shape keeps working (`database/mysql/core/016_accounts.sql`).
 There is no `provider` row in the legacy `users` view: a provider account is deliberately left
-out of it rather than read as a student (`database/sql/provider/030_provider_accounts.sql`).
+out of it rather than read as a student (`database/mysql/provider/030_provider_accounts.sql`).
 
 ---
 

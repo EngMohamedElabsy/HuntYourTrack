@@ -40,7 +40,7 @@ const https = require('https');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHIPPED = path.join(ROOT, 'frontend', 'data', 'opportunities.json');
 const REGISTRY = path.join(ROOT, 'database', 'registry', 'opportunities.json');
-const NOSQL = path.join(ROOT, 'database', 'nosql', 'opportunities.json');
+const MONGODB = path.join(ROOT, 'database', 'mongodb', 'opportunities.json');
 const COUNTS = path.join(ROOT, 'frontend', 'data', 'counts.json');
 const ARCHIVE = path.join(ROOT, 'database', 'registry', 'closed-postings.json');
 /* the same archive, shipped: the details page reads this copy to answer a saved card with the
@@ -341,7 +341,7 @@ async function main() {
   writeLike(ARCHIVE, archive);
   writeLike(SHIPPED_ARCHIVE, archive);
   writeLike(REGISTRY, kept);
-  writeLike(NOSQL, kept);
+  writeLike(MONGODB, kept);
   writeLike(SHIPPED, kept);
   const counts = JSON.parse(fs.readFileSync(COUNTS, 'utf8'));
   counts.internships = kept.length;

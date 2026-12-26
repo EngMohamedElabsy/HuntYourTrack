@@ -82,7 +82,7 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
 
 - **Caused by.** The caller sent a value the route's own validation refuses: a number where an address belongs, a blank required field, a subject past 200 characters. lib/validate.js does the checking and names the field and the limit.
 - **Raised by.** backend/lib/validate.js (text, email, password, profileName, plainObject), and every route that validates a body
-- **Fix.** Send the field the sentence names, as the type it states and inside the limit it states. The limits are the MAX table in backend/lib/validate.js, and they match the columns in database/sql.
+- **Fix.** Send the field the sentence names, as the type it states and inside the limit it states. The limits are the MAX table in backend/lib/validate.js, and they match the columns in database/mysql.
 - **The sentence a caller sees.** "The request was refused: a field is missing, the wrong type, or past the limit its column allows."
 
 ```json
@@ -92,7 +92,7 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
   "code": "VALIDATION_FAILED",
   "error": "The request was refused: a field is missing, the wrong type, or past the limit its column allows.",
   "message": "The request was refused: a field is missing, the wrong type, or past the limit its column allows.",
-  "fix": "Send the field the sentence names, as the type it states and inside the limit it states. The limits are the MAX table in backend/lib/validate.js, and they match the columns in database/sql.",
+  "fix": "Send the field the sentence names, as the type it states and inside the limit it states. The limits are the MAX table in backend/lib/validate.js, and they match the columns in database/mysql.",
   "source": "backend/lib/validate.js",
   "path": "/api/v1/auth/register"
 }
@@ -564,7 +564,7 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
 
 **The company invitation is not open.** The invitation behind this link was used already, was cancelled by the company, or has passed its expiry, so there is no seat to join with it.
 
-- **Caused by.** A team invitation is one link with one use (database/sql/employer/056_employer_memberships.sql). A second visit after it was accepted, a link the company revoked when it sent a newer one, or one left past its seven days reaches this.
+- **Caused by.** A team invitation is one link with one use (database/mysql/employer/056_employer_memberships.sql). A second visit after it was accepted, a link the company revoked when it sent a newer one, or one left past its seven days reaches this.
 - **Raised by.** the invitation reads in backend/routes/employers.api.routes.js and backend/lite/routes.js
 - **Fix.** Ask the company to send a new invitation from its Team section. If you already joined, sign in instead: the seat is on your account, not on the link.
 - **The sentence a caller sees.** "This invitation is not open any more."

@@ -37,7 +37,7 @@
 #
 # There is one compose file and one image. The earlier five-service stack (a second nginx
 # frontend, an ingestion worker, MySQL and MongoDB) is gone rather than kept beside this one: it
-# mounted database/sql into MySQL's initdb, which does not recurse into the role folders, and its
+# mounted database/mysql into MySQL's initdb, which does not recurse into the role folders, and its
 # backend image had no migrate step - so it came up with an empty schema and could not work. One
 # file that works beats two where one of them silently does not.
 #

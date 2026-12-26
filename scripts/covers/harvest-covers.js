@@ -1086,12 +1086,12 @@ function applyVerdicts(covers) {
   // the ledger forgets what was taken back, once both copies have been walked
   for (const id of takenBack) delete written[id];
 
-  // the third copy. database/nosql/courses-catalog.json is the nightly run's copy of the same
+  // the third copy. database/mongodb/courses-catalog.json is the nightly run's copy of the same
   // rows in its own order, and nothing in this repository regenerates it, so the field is carried
   // across by id from the registry copy rather than typed a third time: one derivation, three
   // copies, and a copy that disagrees shows up as a drift check instead of a hand edit.
-  const nosqlCoursesPath = path.join(ROOT, 'database', 'nosql', 'courses-catalog.json');
-  const nosqlOppsPath = path.join(ROOT, 'database', 'nosql', 'opportunities.json');
+  const nosqlCoursesPath = path.join(ROOT, 'database', 'mongodb', 'courses-catalog.json');
+  const nosqlOppsPath = path.join(ROOT, 'database', 'mongodb', 'opportunities.json');
   let nosqlCourses = 0;
   let nosqlOppsSet = 0;
   if (fs.existsSync(nosqlCoursesPath)) {

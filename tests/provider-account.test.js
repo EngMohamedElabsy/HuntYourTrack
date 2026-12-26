@@ -18,7 +18,7 @@
  *
  * Lite mode, because that is the mode a test can start with no database. The MySQL stack answers
  * the same registration request with the same sentence (backend/routes/auth.api.routes.js) and
- * refuses a provider sign-in by naming database/sql/provider/030_provider_accounts.sql, which is
+ * refuses a provider sign-in by naming database/mysql/provider/030_provider_accounts.sql, which is
  * written and has not been run.
  */
 const test = require('node:test');

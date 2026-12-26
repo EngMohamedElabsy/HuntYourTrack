@@ -413,5 +413,5 @@ test('run-providers names no frontend catalogue or shard path', () => {
 
 test('run-providers names no nosql catalogue path', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ingestion', 'run-providers.js'), 'utf-8');
-    assert.doesNotMatch(source, /'nosql'|NOSQL_CATALOGUE/, 'run-providers.js names the retired nosql catalogue again');
+    assert.doesNotMatch(source, /'nosql'|MONGODB_CATALOGUE/, 'run-providers.js names the retired nosql catalogue again');
 });

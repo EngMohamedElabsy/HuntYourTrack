@@ -63,7 +63,7 @@ package "Ingestion  - no orchestrator, no model in the nightly path" as ING {
   component "normaliser\nlib/shapes.js, toRow(), makeRow()\nstripHtml, isoDate, skills, country,\nsalary, remote" as Norm
   component "validation gate\nisSoft404, HTTP 200, og:image,\nisGenuineInternshipTitle,\nscripts/ci/verify-data-counts.js" as Gate
   component "dedupe\ncanonical URL (normaliseUrl, slug),\nmerge by key, union never shrink" as Dedupe
-  component "publish\nfrontend/data, database/nosql,\ndatabase/registry, assets/logos" as Publish
+  component "publish\nfrontend/data, database/mongodb,\ndatabase/registry, assets/logos" as Publish
   component "run log\nmeta.boards per source,\nMongo ingestion_logs / sync_log" as RunLog
   component "MySQL sync\nbackend/sync/run.js -> live.js ->\nreconcile.js (insert / update /\nmark stale), sync/log.js" as Sync
 }

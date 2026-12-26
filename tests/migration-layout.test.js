@@ -1,6 +1,6 @@
 'use strict';
 /*
- * The layout of database/sql, and the one property that makes moving it safe.
+ * The layout of database/mysql, and the one property that makes moving it safe.
  *
  * `schema_migrations` records the file NAME of every migration a database has run. The schema was
  * reorganised into role folders on 2026-12-13 by moving files and changing nothing else, so every
@@ -24,7 +24,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const SQL = path.join(ROOT, 'database', 'sql');
+const SQL = path.join(ROOT, 'database', 'mysql');
 const { loadPlan, appliedButMissing } = require('../backend/db/migration-plan');
 
 /** The names every database has already recorded, in the order the old runner applied them. */
@@ -114,7 +114,7 @@ test('no migration is listed twice, and no .sql file is left outside a role fold
     seen.set(entry.file, entry.seq);
   }
   const strays = fs.readdirSync(SQL).filter((f) => f.endsWith('.sql'));
-  assert.deepEqual(strays, [], 'a migration at the root of database/sql belongs to a role folder');
+  assert.deepEqual(strays, [], 'a migration at the root of database/mysql belongs to a role folder');
   for (const folder of manifest.folders) {
     assert.ok(fs.existsSync(path.join(SQL, folder)), `${folder}/ must exist`);
   }

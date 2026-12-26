@@ -30,7 +30,7 @@ const ROOT = path.join(__dirname, '..');
 const CORRECTIONS = path.join(ROOT, 'database', 'registry', 'course-corrections.json');
 const FRONTEND_CATALOGUE = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
 const REGISTRY_CATALOGUE = path.join(ROOT, 'database', 'registry', 'courses-catalog.json');
-const NOSQL_CATALOGUE = path.join(ROOT, 'database', 'nosql', 'courses-catalog.json');
+const MONGODB_CATALOGUE = path.join(ROOT, 'database', 'mongodb', 'courses-catalog.json');
 
 const { stripPlatformAnnouncements } = require('./ingestion/platform-announcements');
 const { stripSharedOpenings } = require('../backend/lib/card-openings');
@@ -298,11 +298,11 @@ function repairDescriptionShards() {
      frontend copy ships an excerpt and the other two keep the full text. Each one gets the rows it
      is missing, its own description shape, and the same strip pass, so a group of five cannot
      survive in one copy and be cleaned in another. */
-  /* Every copy the tree holds, and only those: database/nosql/courses-catalog.json left the tree on
+  /* Every copy the tree holds, and only those: database/mongodb/courses-catalog.json left the tree on
      23 December, and a writer that insists on it fails on a tree that is correct. */
   const copies = [
     { file: REGISTRY_CATALOGUE, shape: (row) => row },
-    { file: NOSQL_CATALOGUE, shape: (row) => row },
+    { file: MONGODB_CATALOGUE, shape: (row) => row },
     { file: FRONTEND_CATALOGUE, shape: asExcerpt },
   ].filter((copy) => fs.existsSync(copy.file));
   const counts = [];

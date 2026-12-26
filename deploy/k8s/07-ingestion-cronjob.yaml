@@ -18,7 +18,7 @@
 # What it writes, and what survives:
 #   - MongoDB: the verified courses and opportunities are upserted into the
 #     document store. That is the durable output.
-#   - JSON files: database/nosql/*.json, frontend/data/*.json and downloaded logos
+#   - JSON files: database/mongodb/*.json, frontend/data/*.json and downloaded logos
 #     under frontend/assets/logos/. Inside a pod the image is not a place to keep
 #     state, so those three paths are emptyDir mounts: the writes succeed and are
 #     thrown away with the pod. If you want the files to persist, mount a
@@ -92,7 +92,7 @@ spec:
                   memory: 1Gi
               volumeMounts:
                 - name: nosql
-                  mountPath: /app/database/nosql
+                  mountPath: /app/database/mongodb
                 - name: frontend-data
                   mountPath: /app/frontend/data
                 - name: logos

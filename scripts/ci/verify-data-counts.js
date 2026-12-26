@@ -133,7 +133,7 @@ console.log('ok pairs: every file that ships in two places is declared, and the 
 
 /*
  * The catalogue ships in three places: frontend/data is what the pages read, database/registry is
- * the copy `npm run data:sync` used to treat as canonical, and database/nosql is the nightly run's
+ * the copy `npm run data:sync` used to treat as canonical, and database/mongodb is the nightly run's
  * own output. A copy that stops changing is silent. On Dec 8 the registry copy still held
  * enrolledCount, hashed start dates, region 'Global' and mojibake titles from before the fixes, so
  * a single `npm run data:sync` would have rolled the whole catalogue back, and this guard never
@@ -917,7 +917,7 @@ const REGIONS = new Set([
   'Other / not recorded', 'Central Asia', 'Oceania',
 ]);
 
-// Both copies matter: frontend/data is what the pages read, database/nosql is what the nightly
+// Both copies matter: frontend/data is what the pages read, database/mongodb is what the nightly
 // ingestion writes and merges from, so a fabricated field left in the mirror comes back tomorrow.
 /*
  * `deadline` and `endDate` join the opportunities lists for the same reason the hashed dates sit in
@@ -1696,7 +1696,7 @@ console.log('no card repeats another card description, and no description carrie
  */
 const { findEntities, findMarkup, findControls, isDataField } = require(path.join(root, 'backend', 'lib', 'display-text.js'));
 
-const SHIPPED_DIRS = ['frontend/data', 'database/registry', 'database/nosql'];
+const SHIPPED_DIRS = ['frontend/data', 'database/registry', 'database/mongodb'];
 
 function shippedJson(dir, out) {
   let entries = [];
@@ -1795,7 +1795,7 @@ function checkValue(value, field, id, file) {
   }
 }
 
-for (const file of shippedJson('frontend/data', []).concat(shippedJson('database/registry', []), shippedJson('database/nosql', []))) {
+for (const file of shippedJson('frontend/data', []).concat(shippedJson('database/registry', []), shippedJson('database/mongodb', []))) {
   let doc;
   try {
     /* Read without the cache. This loop touches every shipped file, and readJson keeps each parsed
@@ -1865,7 +1865,7 @@ if (entityFailures > 0 || markupFailures > 0 || controlFailures > 0) {
   }
   process.exit(1);
 }
-console.log(`ok display text: no entity-encoded sequence, no HTML tag, no C1 control character and no U+FFFD in any field a visitor reads, across ${shippedJson('frontend/data', []).length + shippedJson('database/registry', []).length + shippedJson('database/nosql', []).length} shipped file(s)${dataFieldEntities ? ` (${dataFieldEntities} left alone in url fields, which are fetched rather than read)` : ''}`);
+console.log(`ok display text: no entity-encoded sequence, no HTML tag, no C1 control character and no U+FFFD in any field a visitor reads, across ${shippedJson('frontend/data', []).length + shippedJson('database/registry', []).length + shippedJson('database/mongodb', []).length} shipped file(s)${dataFieldEntities ? ` (${dataFieldEntities} left alone in url fields, which are fetched rather than read)` : ''}`);
 
 /*
  * A company name that came from a board slug.

@@ -1,6 +1,26 @@
 # Branch audit
 
-Every branch that has been deleted, why it was deleted, and the tag that still holds its commits. A tag is not a branch: `git ls-remote --tags origin 'refs/tags/kept-archive/*'` lists everything preserved here, and `git show kept-archive/<branch>` reads it back.
+Every branch that has been deleted, why it was deleted, and what is left of its commits.
+
+## Correction, 26 December 2026: nothing is archived
+
+This file used to say that every deleted branch was preserved under a `kept-archive/<branch>` tag, and that
+`git ls-remote --tags origin 'refs/tags/kept-archive/*'` would list them. That was not true. The remote has
+**zero tags** (`git ls-remote --tags origin` returns nothing), so no `kept-archive` tag has ever existed and
+none of the branches listed below can be read back.
+
+What that means for anyone reading this file:
+
+- **A deleted branch is gone.** Once its ref is deleted, its commits are only reachable if another ref still
+  points at them. A squash merge does not: the branch's own commits are not on `main`, so deleting the branch
+  deletes the only copy.
+- **The `tag` column below records what was intended, not what exists.** Treat every row as unarchived.
+- **Nothing was tagged on 26 December either.** The owner asked for no tags at this time, so this correction
+  removes a false promise rather than creating one. If preservation is wanted later, the sequence is: tag
+  first, then delete, and check the tag with `git ls-remote --tags origin` before the branch goes.
+
+A branch that has not been deleted yet is not covered by this file at all; this is a record of deletions, not
+a statement about the current branch list.
 
 ## Deleted, commits already on main
 
@@ -57,7 +77,7 @@ becomes a mystery, so each was tagged and deleted rather than merged on a guess.
 | ci/tests-nothing-runs | 884e17f1 | `.github/workflows/ci.yml`, `tests/auth-security.test.js`, `tests/browser-suites.txt`, `tests/test-list.txt` | ci.yml changed four times in this sweep. Its subject - run the suites nothing ran - may already be satisfied: the shards, the smoke gate and the "Every shard passed" gate are all in ci.yml now. Whether the guard it carries is still worth having is a decision, not a merge. |
 | feat/admin-attention | ccbd1914 | `frontend/pages/admin.html` | admin.html was rewritten by the figure-captions and seven-fixes batches an hour before. |
 | feat/admin-overview-clean | e49ddd1a | `frontend/pages/admin.html` | same file, same reason. |
-| feat/arabic-names | ec4cab2d | `backend/routes/admin.api.routes.js`, `database/sql/core/055_accounts_full_name_ar.sql`, `database/sql/manifest.json`, `database/sql/core/README.md`, `tests/arabic-name-search.test.js`, `tests/run-api-if-databases.js`, `tests/test-suite-wiring.test.js` | a migration plus the route and test wiring around it; the manifest and the suite wiring both moved in this sweep. |
+| feat/arabic-names | ec4cab2d | `backend/routes/admin.api.routes.js`, `database/mysql/core/055_accounts_full_name_ar.sql`, `database/mysql/manifest.json`, `database/mysql/core/README.md`, `tests/arabic-name-search.test.js`, `tests/run-api-if-databases.js`, `tests/test-suite-wiring.test.js` | a migration plus the route and test wiring around it; the manifest and the suite wiring both moved in this sweep. |
 | feat/chat-fill | 6aaed784 | `frontend/css/style.css`, `frontend/js/messages.js`, `frontend/pages/employer.html` | the messages page and its stylesheet were rewritten by the chat work and the seven-fixes batch. |
 | feat/chat-section-fill | fd45c2eb | `frontend/css/style.css`, `frontend/js/messages.js` | same two files, same reason. |
 | feat/completions-guard | e0a3fe05 | `backend/app.js`, `backend/lib/shapes.js`, `backend/routes/achievements.api.routes.js`, `backend/routes/auth.api.routes.js`, `backend/routes/completions.api.routes.js`, `tests/test-list.txt` | adds a route and touches five shared files; the app wiring and the suite list both moved today. |
@@ -97,7 +117,7 @@ becomes a mystery, so each was tagged and deleted rather than merged on a guess.
 | card-images-files | 23746b7e | frontend/data/card-images.json, frontend/js/card-images.js, frontend/js/catalog-store.js | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
 | copy/A-admin-empty-states | de7b0908 | frontend/js/messages.js, frontend/pages/admin.html | resolvable in principle, but main already carries a fuller version of the same copy change written later the same day; taking the branch would have reverted it |
 | coursera-series | 330fd911 | applies clean; parked on purpose | the parked full Coursera read. Its three commits apply clean and were deliberately not landed - it is kept so it can be re-cut when he decides whether the full read ships |
-| feat/admin-console-e177 | 64c1e1d7 | backend/lite/routes.js, backend/routes/admin.api.routes.js, database/sql/manifest.json, database/sql/core/README.md, frontend/js/messages.js, frontend/pages/admin.html, tests/run-api-if-databases.js, tests/test-suite-wiring.test.js | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+| feat/admin-console-e177 | 64c1e1d7 | backend/lite/routes.js, backend/routes/admin.api.routes.js, database/mysql/manifest.json, database/mysql/core/README.md, frontend/js/messages.js, frontend/pages/admin.html, tests/run-api-if-databases.js, tests/test-suite-wiring.test.js | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
 | feat/cv-pages-pair | 11693097 | frontend/css/roadmap-surface.css, frontend/pages/roadmap.html | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
 | feat/profile-and-controls | 366597d0 | PROJECT_LOG.md, frontend/404.html | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
 | fix/card-image-and-rows | 87fa3586 | frontend/css/screens.css, frontend/data/card-images.json, frontend/js/card-images.js, frontend/js/catalog-store.js, frontend/js/jobs.js, scripts/build/card-images.js | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |

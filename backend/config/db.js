@@ -120,7 +120,7 @@ async function reconcileMongoCatalogue(db) {
     const seeded = { courses: { changed: false, inserted: 0 }, opportunities: { changed: false, inserted: 0 } };
 
     // The catalogue documents live in course_details, written by backend/seed/seed.js.
-    // This file used to seed a second `courses` collection from database/nosql, which
+    // This file used to seed a second `courses` collection from database/mongodb, which
     // nothing read and which the legacy controller answered from instead of the seeded
     // 8,805 documents. One collection, one shape.
 
@@ -202,7 +202,7 @@ async function getMongoDb() {
                promises a fallback which then does not happen is worse than no line. */
             const canFallBack = String(process.env.DATABASE_MODE || '').trim().toLowerCase() !== 'full';
             console.warn(canFallBack
-                ? `[mongo] not available, the API will serve the JSON in database/nosql: ${safeText(err && err.message ? err.message : err, [passwordOf(env.mongo.uri)])}`
+                ? `[mongo] not available, the API will serve the JSON in database/mongodb: ${safeText(err && err.message ? err.message : err, [passwordOf(env.mongo.uri)])}`
                 : `[mongo] not available: ${safeText(err && err.message ? err.message : err, [passwordOf(env.mongo.uri)])}`);
             mongoAvailable = false;
             mongoDb = null;

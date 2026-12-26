@@ -114,18 +114,18 @@ function mirrorDrift(pairs) {
  */
 const SHIPPED_DIR = path.join('frontend', 'data');
 const REGISTRY_DIR = path.join('database', 'registry');
-const NOSQL_DIR = path.join('database', 'nosql');
+const MONGODB_DIR = path.join('database', 'mongodb');
 
 /* The trees a data file can ship in. Two of them were the whole world when this module was written.
- * The third, database/nosql, is the ingestion's own output and the copy the API serves when Mongo
+ * The third, database/mongodb, is the ingestion's own output and the copy the API serves when Mongo
  * is not there, and it was outside every pair check: a file could sit in it for a fortnight without
  * anything saying whether it was a copy of something or the only copy of anything.
- * database/nosql/courses-arabic.json was last written on 8 December and is 1,757 rows behind the
+ * database/mongodb/courses-arabic.json was last written on 8 December and is 1,757 rows behind the
  * shipped copy, and no guard mentioned it. */
 const TREES = [
   { key: 'shipped', dir: SHIPPED_DIR },
   { key: 'registry', dir: REGISTRY_DIR },
-  { key: 'nosql', dir: NOSQL_DIR },
+  { key: 'nosql', dir: MONGODB_DIR },
 ];
 const TREE_LABEL = Object.fromEntries(TREES.map((tree) => [tree.key, tree.dir]));
 

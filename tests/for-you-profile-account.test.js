@@ -166,7 +166,7 @@ test('a stored row reads back as the shape the page writes', () => {
 /* ------------------------------------------------------------ the migration */
 
 test('062 adds nullable columns, adds nothing else, and is the last entry in the manifest', () => {
-  const sql = fs.readFileSync(path.join(ROOT, 'database/sql/student/062_for_you_profile.sql'), 'utf8');
+  const sql = fs.readFileSync(path.join(ROOT, 'database/mysql/student/062_for_you_profile.sql'), 'utf8');
   const statements = sql.split('\n').filter((line) => !line.trim().startsWith('--')).join('\n');
   assert.doesNotMatch(statements, /\bDROP\b|\bRENAME\b|\bMODIFY\b|\bCHANGE\b|\bDELETE\b|\bUPDATE\b/i,
     'a migration that lands on live rows may only add');
@@ -184,11 +184,11 @@ test('062 adds nullable columns, adds nothing else, and is the last entry in the
      be the last one written: every migration in the tree is listed exactly once, the seqs ascend
      with no gap, and this file is in the list. Pinning "last" here turned a real ordering guard
      into a number the next migration had to edit. */
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'database/sql/manifest.json'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'database/mysql/manifest.json'), 'utf8'));
   const listed = manifest.migrations;
   assert.deepEqual(listed.map((m) => m.seq), listed.map((_, i) => i + 1), 'the seqs run 1..n with no gap and no repeat');
   assert.ok(listed.some((m) => m.file === '062_for_you_profile.sql' && m.folder === 'student'), 'this migration is in the run order');
   for (const m of listed) {
-    assert.ok(fs.existsSync(path.join(ROOT, 'database/sql', m.folder, m.file)), `${m.file} is a file in the tree`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'database/mysql', m.folder, m.file)), `${m.file} is a file in the tree`);
   }
 });

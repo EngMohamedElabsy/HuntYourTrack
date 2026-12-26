@@ -1239,7 +1239,7 @@ router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
   const s = loadState();
   if (!s.applications) s.applications = [];
   /* One application per student per target: the rule MySQL enforces with
-     uq_applications_user_target (database/sql/student/028_application_target_unique.sql). This layer
+     uq_applications_user_target (database/mysql/student/028_application_target_unique.sql). This layer
      has no keys, so the check lives here. Without it the same candidate appears twice in the
      employer's table. A second call answers with the row that already exists rather than an error,
      because the application is on the server and the dialog should say so. */
@@ -3916,7 +3916,7 @@ router.get('/admin/reports', adminOnly, adminScope('moderate_reports'), (req, re
   res.json({ success: true, count: rows.length, openCount: st.reports.filter((r) => (r.status || 'open') === 'open').length, reports: rows });
 });
 
-/* The four values reports.status carries in database/sql/core/001_schema.sql. This list used to
+/* The four values reports.status carries in database/mysql/core/001_schema.sql. This list used to
    say open/resolved/removed/dismissed, two of which the real table does not have; the page and
    this list agreed with each other and neither agreed with the API, which is how the split
    survived. Kept identical to the enum so a page that speaks the schema works on both. */

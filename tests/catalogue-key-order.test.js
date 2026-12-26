@@ -25,7 +25,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 /* Two copies, not three: 60c3d498 (#3181), "One catalogue, not two: the nosql copy goes", deleted
- * database/nosql/courses-catalog.json because it was 61 MB and byte-identical to the registry copy,
+ * database/mongodb/courses-catalog.json because it was 61 MB and byte-identical to the registry copy,
  * and moved every reader to the two that remain. This test was one of the readers left behind, so on
  * a plain checkout it threw ENOENT on a file that is deliberately not there - an assertion that
  * could not pass anywhere, for a copy that no longer exists. */

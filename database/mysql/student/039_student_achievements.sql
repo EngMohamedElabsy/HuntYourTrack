@@ -8,7 +8,7 @@
 -- from what is here, not stored as an opinion.
 --
 -- Why this is a core migration and not a numbered file: backend/db/migrate.js applies every
--- database/sql/*.sql before database/sql/core/*, and 016_accounts.sql renames app_users to
+-- database/mysql/*.sql before database/mysql/core/*, and 016_accounts.sql renames app_users to
 -- accounts, moves the legacy users rows in, then renames users to users_legacy and drops it.
 -- A numbered table that references `users` therefore keeps a foreign key on the table 016
 -- drops, and that key is what stops the drop: a from-scratch migrate cannot finish. 016

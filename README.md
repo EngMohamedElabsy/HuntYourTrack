@@ -165,8 +165,8 @@ the shipped JSON, which is how the site runs with no database. The contract is
 catalogue, providers, internships and postings, applications, saved items, follows, notifications,
 reports, moderation and verification runs. They are joined by foreign keys and written in a
 transaction, which is the work a document store would push back into the application. The schema is 67
-migrations in [database/sql/](database/sql/), ordered by
-[manifest.json](database/sql/manifest.json), the only place the order is written: `schema_migrations`
+migrations in [database/mysql/](database/mysql/), ordered by
+[manifest.json](database/mysql/manifest.json), the only place the order is written: `schema_migrations`
 records the file name, so a renamed migration would run twice. `tables.json` names the folder that owns
 each table and view.
 
@@ -192,7 +192,7 @@ providers were dropped because their terms forbid collection, and the clause is 
 
 **The CV and ATS engine.** Deterministic: the same text gives the same score and the same order. PDF
 through `pdf-parse`, DOCX through `mammoth`, scored against the catalogue's skill vocabulary and
-[database/nosql/ats_keywords.json](database/nosql/ats_keywords.json). One endpoint can call a model,
+[database/mongodb/ats_keywords.json](database/mongodb/ats_keywords.json). One endpoint can call a model,
 `POST /api/v1/cv/generate`, and only with a key configured.
 
 **Accounts, roles and permissions.** Four roles. A sign-in returns an opaque bearer token, its hash

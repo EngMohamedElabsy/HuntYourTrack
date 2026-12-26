@@ -14,7 +14,7 @@ elsewhere, the file set is what matters.
 | # | Item | Lane | Files |
 |---|------|------|-------|
 | 1 | Make the front door ask for what it draws | catalog data lane | `scripts/export/frontend-data.js`, a new `frontend/data/home.json`, `frontend/index.html`, `frontend/js/galaxy.js` |
-| 2 | Put the match profile on the account | student dashboard lane, with one migration | `frontend/js/for-you.js`, `database/sql/student/`, `backend/routes/` (one new pair of routes), `backend/lite/routes.js` |
+| 2 | Put the match profile on the account | student dashboard lane, with one migration | `frontend/js/for-you.js`, `database/mysql/student/`, `backend/routes/` (one new pair of routes), `backend/lite/routes.js` |
 | 3 | Give the provider its route | UI/shell lane | `frontend/js/dock-model.js`, `frontend/js/guard.js`, `frontend/pages/provider.html` |
 | 4 | One navigation list | UI/shell lane, after 3 | `frontend/js/mobile-nav.js`, `frontend/js/dock-model.js` |
 | 5 | Three catalog panels ask the mode first | admin/support lane, with the deployment lane | `frontend/pages/admin.html` (three renderers), `docs/reference/run-locally.md` |
