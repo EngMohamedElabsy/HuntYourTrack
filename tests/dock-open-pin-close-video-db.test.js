@@ -100,84 +100,149 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
   }));
   await signInContext.close();
 
-  /* The take itself: one context with recording on, the same session, the page at 1440. */
+  /* The takes. Two of them, from the same session and the same page, because the person judging this
+     asked for both by name: one at the shipped speed, so he sees what a person sees, and one slowed, so
+     he can see the curve itself. The slowed take is slowed by the browser's own animation playback
+     rate, which stretches the shipped transition instead of replacing it, and both the filename and
+     the log say which take is which. Neither take cuts between the steps: a cut hides exactly the
+     transition being asked about.
+
+     Light, not dark. He asked for light by name because it reads better for this, so the context asks
+     for light, the stored theme is set to light, and the case asserts the page really resolved to
+     light before it records a frame. A recording cannot then quietly be of the other theme. */
   const videoDir = path.join(SHOTS, 'video');
   fs.mkdirSync(videoDir, { recursive: true });
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-    recordVideo: { dir: videoDir, size: { width: 1440, height: 900 } }
-  });
-  await context.addCookies(cookies);
-  await context.addInitScript((s) => {
-    try {
-      if (s.session) localStorage.setItem('hyt_session_user', s.session);
-      if (s.token) localStorage.setItem('hyt_token', s.token);
-    } catch (e) { /* the page will ask for the card, and the case will fail loudly below */ }
-  }, storage);
 
-  const page = await context.newPage();
-  await page.goto(`${base}${PAGE}`);
-  await page.waitForSelector('#hyt-side-dock .hyt-dock-btn', { timeout: 25000 });
-
-  const state = () => page.evaluate(() => ({
-    panel: (() => { const p = document.getElementById('hyt-rail-panel'); return p ? p.getAttribute('data-state') : null; })(),
+  const state = (p) => p.evaluate(() => ({
+    panel: (() => { const el = document.getElementById('hyt-rail-panel'); return el ? el.getAttribute('data-state') : null; })(),
     dock: document.getElementById('hyt-side-dock') ? document.getElementById('hyt-side-dock').getAttribute('data-state') : null,
-    mode: document.documentElement.getAttribute('data-dock-mode')
+    mode: document.documentElement.getAttribute('data-dock-mode'),
+    theme: document.documentElement.getAttribute('data-theme'),
+    heading: (() => { const h = document.querySelector('.hyt-workspace-main h1'); return h ? Math.round(h.getBoundingClientRect().left) : null; })(),
+    panelRight: (() => { const el = document.getElementById('hyt-rail-panel'); return el ? Math.round(el.getBoundingClientRect().right) : null; })()
   }));
 
-  const settle = async (ms = 900) => page.waitForTimeout(ms);
-  const pressed = async (selector, label) => {
-    const control = page.locator(selector).first();
-    await control.waitFor({ state: 'visible', timeout: 15000 });
-    await control.click();
-    await settle();
-    console.log(`step ${label}: ${JSON.stringify(await state())}`);
-  };
+  /* What the recording itself shows, measured in the page's own frames rather than assumed from the
+     CSS: the first and last frame on which the panel's width or the page's step changed, so the log
+     states how long the motion actually took in each take. That number is also how the slowed take
+     proves it was slowed, instead of the file name claiming it. */
+  const startMotionRecorder = (p) => p.evaluate(() => {
+    window.__motion = [];
+    const panel = document.getElementById('hyt-rail-panel');
+    const main = document.querySelector('.hyt-workspace-main');
+    const t0 = performance.now();
+    const tick = () => {
+      window.__motion.push([
+        Math.round(performance.now() - t0),
+        panel ? Math.round(panel.getBoundingClientRect().width) : -1,
+        main ? Math.round(parseFloat(getComputedStyle(main).paddingInlineStart) || 0) : -1
+      ]);
+      if (window.__motion.length < 1200) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
 
-  /* 1. closed, as it is on load. Held for a beat so the recording starts on the resting state. */
-  await settle(1200);
-  console.log(`step closed at load: ${JSON.stringify(await state())}`);
+  const readMotion = (p) => p.evaluate(() => {
+    const s = window.__motion || [];
+    let start = null;
+    let end = null;
+    for (let i = 1; i < s.length; i++) {
+      if (s[i][1] !== s[i - 1][1] || s[i][2] !== s[i - 1][2]) {
+        if (start === null) start = s[i][0];
+        end = s[i][0];
+      }
+    }
+    return {
+      frames: s.length,
+      motionMs: start !== null ? end - start : null,
+      widthFrom: s.length ? s[0][1] : null,
+      widthTo: s.length ? s[s.length - 1][1] : null,
+      stepFrom: s.length ? s[0][2] : null,
+      stepTo: s.length ? s[s.length - 1][2] : null
+    };
+  });
 
-  /* 2. the arrow at the foot of the rail opens it. */
-  await pressed('.hyt-rail-mode', 'open');
-  await settle(600);
+  async function take({ label, file, playbackRate }) {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      colorScheme: 'light',
+      recordVideo: { dir: videoDir, size: { width: 1440, height: 900 } }
+    });
+    await context.addCookies(cookies);
+    await context.addInitScript((s) => {
+      try {
+        if (s.session) localStorage.setItem('hyt_session_user', s.session);
+        if (s.token) localStorage.setItem('hyt_token', s.token);
+        localStorage.setItem('hyt_theme', 'light');
+      } catch (e) { /* the page will ask for the card, and the case fails loudly below */ }
+    }, storage);
 
-  /* 3. pin it. */
-  await pressed('.hyt-rail-pin', 'pin');
-  await settle(600);
+    const page = await context.newPage();
+    await page.goto(`${base}${PAGE}`);
+    await page.waitForSelector('#hyt-side-dock .hyt-dock-btn', { timeout: 25000 });
 
-  /* 4. unpin it. The pin is one control in both directions - "pinned puts the list out and holds it,
-     unpinned puts it back" - and while it is pinned the arrow is behind the panel, which is the state
-     doing its job rather than a fault: there is nothing to close while the list is held open. The
-     first version of this case pressed the arrow here and timed out, with the panel intercepting the
-     press; that is the four-press cycle a person performs and the three-press one I wrote. */
-  await pressed('.hyt-rail-pin', 'unpin');
-  await settle(600);
+    const loaded = await state(page);
+    assert.strictEqual(loaded.theme, 'light', `the ${label} take is recorded in the light theme: ${JSON.stringify(loaded)}`);
+    console.log(`take ${label}: light confirmed, at load ${JSON.stringify(loaded)}`);
 
-  /* 5. and that IS the close: unpinning puts the list back, and the arrow only ever opens. The run
-     before this one pressed the arrow here and the log said so in the states - after unpin the dock
-     was closed/rail, and the arrow press took it to open/list, so the take ended on an open panel and
-     the settled assertion caught it. The cycle a person performs is three presses, ending closed. */
+    /* A slowed take needs the beats after each press stretched too, or the next press lands mid-motion. */
+    const scale = playbackRate ? 1 / playbackRate : 1;
+    if (playbackRate) {
+      const client = await context.newCDPSession(page);
+      await client.send('Animation.enable');
+      await client.send('Animation.setPlaybackRate', { playbackRate });
+      console.log(`take ${label}: animation playback rate ${playbackRate}, so every beat is ${scale}x longer`);
+    }
 
-  /* 6. the transition back to closed, all the way to settled. */
-  await settle(2000);
-  const settled = await state();
-  console.log(`step settled: ${JSON.stringify(settled)}`);
+    const settle = async (ms) => page.waitForTimeout(Math.round(ms * scale));
+    const press = async (selector, step) => {
+      const control = page.locator(selector).first();
+      await control.waitFor({ state: 'visible', timeout: 15000 });
+      await startMotionRecorder(page);
+      await control.click();
+      await settle(900);
+      console.log(`take ${label} step ${step}: ${JSON.stringify(await state(page))} motion=${JSON.stringify(await readMotion(page))}`);
+    };
 
-  const video = page.video();
-  await page.screenshot({ path: path.join(SHOTS, 'dock-open-close-1440.png'), fullPage: true });
-  await context.close();
+    /* closed, held a beat so the take opens on the resting state */
+    await settle(1400);
+    console.log(`take ${label} step closed at load: ${JSON.stringify(await state(page))}`);
 
-  const recorded = video ? await video.path() : null;
-  let kept = null;
-  if (recorded && fs.existsSync(recorded)) {
-    kept = path.join(SHOTS, 'dock-open-pin-close-1440.webm');
+    /* the press: the arrow at the foot of the rail, and the dock grows into the list */
+    await press('.hyt-rail-mode', 'press-and-grow');
+    await settle(700);
+
+    /* the pin: and the page steps aside */
+    await press('.hyt-rail-pin', 'pin-page-steps-aside');
+    await settle(900);
+
+    /* unpin: the page comes back, and that is the close */
+    await press('.hyt-rail-pin', 'unpin-page-returns');
+    await settle(2000);
+
+    const settled = await state(page);
+    console.log(`take ${label} step settled: ${JSON.stringify(settled)}`);
+
+    const video = page.video();
+    await page.screenshot({ path: path.join(SHOTS, `dock-${label}-1440.png`), fullPage: true });
+    await context.close();
+
+    const recorded = video ? await video.path() : null;
+    assert.ok(recorded && fs.existsSync(recorded), `the ${label} take was recorded`);
+    const kept = path.join(SHOTS, file);
     fs.copyFileSync(recorded, kept);
-    assert.ok(fs.statSync(kept).size > 20000, `the recording is a real file, not an empty one (${fs.statSync(kept).size} bytes)`);
+    const size = fs.statSync(kept).size;
+    assert.ok(size > 20000, `the ${label} recording is a real file, not an empty one (${size} bytes)`);
+    console.log(`take ${label}: ${kept} (${size} bytes)`);
+    return { label, kept, settled, size };
   }
-  assert.ok(kept, 'the take was recorded');
 
-  /* The closed state has to be closed when it settles, or the recording shows a panel left behind. */
-  assert.strictEqual(settled.dock, 'closed', `the dock is closed again when it settles: ${JSON.stringify(settled)}`);
-  console.log(`recording: ${kept}`);
+  const shipped = await take({ label: 'shipped', file: 'dock-open-pin-close-1440.webm' });
+  const slow = await take({ label: 'slowed-5x', file: 'dock-open-pin-close-1440-slowed-5x.webm', playbackRate: 0.2 });
+
+  for (const recorded of [shipped, slow]) {
+    /* The closed state has to be closed when it settles, or the recording shows a panel left behind. */
+    assert.strictEqual(recorded.settled.dock, 'closed', `the ${recorded.label} take ends closed, not on a panel left behind: ${JSON.stringify(recorded.settled)}`);
+  }
+  console.log(`recordings: ${shipped.kept} (shipped speed) and ${slow.kept} (slowed, labelled as such)`);
 });
