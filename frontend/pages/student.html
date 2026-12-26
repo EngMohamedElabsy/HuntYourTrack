@@ -1143,6 +1143,7 @@
   <script src="../js/roadmap-graph.js"></script>
   <script src="../js/roadmap-done.js"></script>
   <script src="../js/roadmap-map.js"></script>
+  <script src="../js/photo-prepare.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/mobile-shell.js"></script>
   <script src="../js/settings-folds.js"></script>
@@ -2913,7 +2914,7 @@
 
         document.getElementById('settings-avatar-file').addEventListener('change', async (e) => {
           const file = e.target.files && e.target.files[0];
-          if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
+          if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.prepareAvatar) return;
           const errBox = document.getElementById('settings-avatar-error');
           if (file.size > 2 * 1024 * 1024) {
             pendingAvatarUrl = '';
@@ -2922,7 +2923,7 @@
             return;
           }
           try {
-            pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+            pendingAvatarUrl = await window.HYT_WORKSPACE.prepareAvatar(file);
           } catch (error) {
             pendingAvatarUrl = '';
             if (errBox) { errBox.style.display = 'block'; errBox.textContent = String((error && error.message) || error); }

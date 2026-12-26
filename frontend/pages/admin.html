@@ -1695,7 +1695,8 @@
         }
       })();
     </script>
-    <script src="../js/workspace-dock.js"></script>
+    <script src="../js/photo-prepare.js"></script>
+  <script src="../js/workspace-dock.js"></script>
     <script src="../js/mobile-shell.js"></script>
     <script src="../js/settings-folds.js"></script>
 <script src="../js/shared-shell.js"></script>
@@ -3491,7 +3492,7 @@
             const st = document.getElementById('admin-settings-status');
             if (!file) return;
             try {
-                pendingAdminAvatar = await window.HYT_WORKSPACE.compressAvatarFile(file);
+                pendingAdminAvatar = await window.HYT_WORKSPACE.prepareAvatar(file);
                 document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${pendingAdminAvatar}" alt="Admin Avatar" />`;
                 if (st) { st.style.color = 'var(--brand-600)'; st.textContent = `${file.name} is ready: it is stored with the profile when you save.`; }
             } catch (err) {

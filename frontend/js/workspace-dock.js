@@ -60,46 +60,19 @@
        200,000 characters; this leaves headroom and keeps a normal save to a few KB. */
     const AVATAR_MAX_CHARS = 60000;
 
-    function compressAvatarFile(file) {
-        return new Promise((resolve, reject) => {
-            if (!file || !file.type.startsWith('image/')) {
-                return reject(new Error('Please select a valid image file (PNG, JPG, WebP).'));
-            }
-            const reader = new FileReader();
-            reader.onload = () => {
-                const img = new Image();
-                img.onload = () => {
-                    /* The avatar is stored with the account, so what goes to the server has to
-                     * fit what the server keeps: the page encodes, measures, and steps down
-                     * until the data URL is inside the budget, instead of handing over whatever
-                     * the canvas produced and finding out at the database. */
-                    const steps = [
-                        [160, 0.82], [160, 0.7], [128, 0.72], [128, 0.6], [96, 0.6], [64, 0.55],
-                    ];
-                    let best = '';
-                    for (const [maxDim, quality] of steps) {
-                        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-                        const w = Math.max(1, Math.round(img.width * scale));
-                        const h = Math.max(1, Math.round(img.height * scale));
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        best = canvas.toDataURL('image/jpeg', quality);
-                        if (best.length <= AVATAR_MAX_CHARS) break;
-                    }
-                    if (best.length > AVATAR_MAX_CHARS) {
-                        return reject(new Error('That image could not be reduced enough to save. Try a simpler picture, or paste a link to the logo instead.'));
-                    }
-                    resolve(best);
-                };
-                img.onerror = () => reject(new Error('Could not decode image file.'));
-                img.src = reader.result;
-            };
-            reader.onerror = () => reject(new Error('Failed to read image file.'));
-            reader.readAsDataURL(file);
-        });
+    /* The photo is shrunk by the one module that shrinks photos: frontend/js/photo-prepare.js.
+       It is loaded before this file on every page the dock runs on (layouts/assets.json, the dock
+       tail), and it answers the account-sized data URL this bar needs from the same decode that
+       makes the thumbnail. Nothing here draws to a canvas or encodes anything.
+
+       If the module is missing the promise rejects rather than falling back to a local copy: a
+       second implementation is the thing this fold removed, and a fallback would bring it back the
+       first time a page forgot the script tag. */
+    function prepareAvatar(file) {
+        if (!window.HYT_PHOTO || typeof window.HYT_PHOTO.prepare !== 'function') {
+            return Promise.reject(new Error('The photo module did not load, so this picture cannot be prepared.'));
+        }
+        return window.HYT_PHOTO.prepare(file).then((out) => out.account);
     }
 
     /* Every section announces itself the same way: its group above its own title, and one rule
@@ -341,7 +314,7 @@
         window.HYT_WORKSPACE = {
             select: selectSection,
             syncUserCluster,
-            compressAvatarFile,
+            prepareAvatar,
             signOut() {
                 if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
                     window.HYT_API.logout();
