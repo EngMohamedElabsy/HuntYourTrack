@@ -348,6 +348,13 @@ async function main() {
   for (const v of verdicts) {
     if (v.verdict.state === 'closed' || v.verdict.state === 'repointed') {
       console.log(`  ${v.verdict.state.toUpperCase()} ${v.row.id} | ${v.row.orgName || ''} | ${v.row.title} | ${v.verdict.why}`);
+      /* A closure is auditable from the log alone: both inventory answers and the page's answer, so
+         nobody has to re-fetch a board to see what closed a row. */
+      if (v.verdict.evidence) {
+        const inv = (v.verdict.evidence.inventories || []).map((i) => `${i.status}/${i.postings} postings/${i.complete ? 'complete' : 'partial'}`).join(' then ');
+        const page = v.verdict.evidence.page;
+        console.log(`    evidence: inventory ${inv} | page ${page ? `${page.status} ${page.showsPosting ? 'shows the posting' : 'does not show it'}` : 'not asked'}`);
+      }
     }
   }
 
@@ -484,7 +491,7 @@ function inventoryUrl(board) {
   }
 }
 
-module.exports = { classifyRow, confirmClosure, pageShowsPosting, boardOf, postingUrl, titleKey, inventoryFor };
+module.exports = { classifyRow, confirmClosure, pageShowsPosting, boardOf, postingUrl, titleKey, inventoryFor, getPage };
 
 if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });
