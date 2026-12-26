@@ -5483,7 +5483,13 @@ a.hyt-people-card:focus-visible {
    rule, so the hidden state is spelled out here. */
 .hyt-card-primary--provider[hidden] { display: none !important; }
 .hyt-card-actions .hyt-details-btn { flex: 0 0 auto; }
-.hyt-card-actions .hyt-fav-toggle { margin-left: 0; flex: 0 0 auto; }
+.hyt-card-actions .hyt-fav-toggle { flex: 0 0 auto; }
+/* The bookmark holds the right edge itself, on every card at every width. It used to sit there
+   because the wide button beside it grew and pushed it; a saved card has no wide button, so on
+   that card the two icons bunched at the left with half the bar empty. A control's place should
+   not depend on what else happens to be in the row - the same rule that keeps a card's height
+   the page's and not its row's. Four pixels on a courses card is what it costs. */
+.hyt-card-actions .hyt-fav-toggle { margin-left: auto; }
 
 /* The Flip pill is gone: pressing the card turns it. The control is still in the document for a
    keyboard reader, off screen, so the turn is reachable without a pointer. */
@@ -5935,7 +5941,11 @@ a.hyt-people-card:focus-visible {
 .hyt-card-headline .hyt-card-lead-mark.is-words { max-width: 60%; }
 .hyt-card-headline .hyt-card-lead-mark.is-words .hyt-card-issuer-name { font-size: .72rem; }
 .hyt-card-headline .hyt-card-title { display: block; min-width: 0; overflow: visible; }
-.hyt-card-headline .hyt-card-title a { display: inline; }
+/* The anchor is the clamped box. A later rule set it to `display: inline`, and an inline box cannot
+   be clamped at all - so a three-line title drew its third line into the row underneath, over the
+   provider row on a saved card and over the teacher line on a course card. Measured before the fix:
+   the box was 53px (two lines' worth) and the anchor inside it 60px (three), a 7px overlap. */
+.hyt-card-headline .hyt-card-title a { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .hyt-card-headline .hyt-follow-btn--head { display: inline-flex; vertical-align: baseline; margin-left: .45rem; }
 .hyt-platform-mark { width: .45rem; height: .45rem; border-radius: var(--radius-circle); background: var(--color-muted-foreground); flex: 0 0 auto; display: inline-block; margin-right: .35rem; }
 .hyt-platform-name { font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
@@ -7630,8 +7640,11 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
    title in it. The title keeps two lines on the card and the headline reserves both, so a row's
    height is the same whichever of its cards has the long title. A title longer than two lines is
    ellipsised on the card, as the description already is; the whole title is on the details page. */
-.hyt-card-headline { min-height: 2.625rem; }
-.hyt-card-headline .hyt-card-title a { -webkit-line-clamp: 2; }
+/* The box is three lines' worth, and it is written as three lines of the title's own line-height
+   rather than as a number that has to agree with the clamp by hand - the fault here was a clamp and
+   a height that were two separate numbers, and only one of them could ever be right. */
+.hyt-card-headline { min-height: calc(3 * 1.25em); }
+.hyt-card-headline .hyt-card-title a { -webkit-line-clamp: 3; }
 
 /* 23 December, his order: the language a course is taught in, on the front of the card, beside the
    level. A card that is never flipped never said it, and it is the first thing a reader needs to
