@@ -74,7 +74,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `constellation.json` | no writer found | authored content (export provenance map) |
 | `country-courses.json` | `scripts/export/frontend-data.js` |  |
 | `counts.json` | **MORE THAN ONE**: `scripts/build/write-counts.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
-| `course-instructors.json` | `scripts/ingestion/coursera-instructors.js` |  |
+| `course-instructors.json` | `scripts/ingestion/coursera-instructors.js` | the script is ready; what it waits on is the Coursera API answer, parked since 22 December 2026, and not anything about itself |
 | `course-shards/` | `scripts/build/course-shards.js` (candidate: write-call scan) |  |
 | `courses-arabic.json` | `scripts/export/frontend-data.js` |  |
 | `courses-catalog.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js` |  |
@@ -128,7 +128,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `closed-job-postings.json` | `scripts/ingestion/ats-jobs-ingestion.js` (candidate: write-call scan) |  |
 | `closed-postings.json` | no writer found | no script writes it; not established whether hand-authored |
 | `company-logo-sources.json` | `scripts/covers/harvest-company-logos.js` (candidate: write-call scan) |  |
-| `course-corrections.json` | `scripts/restore-collection-courses.js` (candidate: write-call scan) |  |
+| `course-corrections.json` | `scripts/restore-collection-courses.js` (candidate: write-call scan) | a repair tool a person runs when a collection loses its courses, not a pipeline step |
 | `course-enrichment.json` | `scripts/enrichment/build-course-enrichment.js` (candidate: write-call scan) |  |
 | `courses/` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/build/skill-courses.js`, `scripts/ci/coursera-linkcheck.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
 | `courses-catalog.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js` |  |
