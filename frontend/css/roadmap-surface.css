@@ -919,10 +919,17 @@
    the number comes from - in a strip one line shorter: label and value share a line, the sentence
    sits under them, and the padding is the card's own. Nothing is hidden and no number changes. */
 body.hyt-ws-body #sf-figures { gap: .5rem; }
+/* The areas are named icon / label / value / caption, the names css/student-frame.css gives the
+   same card and the same badge. This block used to name the first one "badge" while the badge
+   itself took its grid-area from the other file as "icon", and a grid-area with no matching area
+   in the template does not fall into the first cell: it creates an implicit one at the end of the
+   row. Every figure card therefore drew its label top-left, its number under the label and its
+   glyph alone in the bottom-right corner, on this page and on the student overview that shares
+   the row. One name, in both files, and the glyph sits beside the word it belongs to. */
 body.hyt-ws-body #sf-figures .hyt-kpi-card {
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-areas: "badge label" "value value" "caption caption";
+  grid-template-areas: "icon label" "value value" "caption caption";
   align-items: center;
   column-gap: .5rem;
   row-gap: .1rem;
@@ -933,7 +940,7 @@ body.hyt-ws-body #sf-figures .hyt-kpi-card {
   align-content: start;
   grid-auto-rows: min-content;
 }
-body.hyt-ws-body #sf-figures .hyt-kpi-icon-badge { grid-area: badge; width: 1.35rem; height: 1.35rem; }
+body.hyt-ws-body #sf-figures .hyt-kpi-icon-badge { grid-area: icon; width: 1.35rem; height: 1.35rem; }
 body.hyt-ws-body #sf-figures .hyt-kpi-label { grid-area: label; margin: 0; font-size: .68rem; letter-spacing: .04em; }
 /* A long value ends with an ellipsis instead of stopping mid-word. The card used to clip the
    "Next step" figure at "…com Python Pa" with no ellipsis, which reads as a typo rather than as a

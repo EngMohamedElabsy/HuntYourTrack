@@ -128,6 +128,23 @@ body.hyt-ws-body .hyt-ws-topbar nav a[aria-current="page"] {
   border-color: var(--sf-line);
 }
 
+/* One height across the bar. The site links are 38 square and the account chip is 38 tall (a
+   28px avatar inside 5px of padding and a border), but the theme switch and the bell kept
+   .nav-util-btn's 40px min-height, so one row carried three heights: 38 nav, 40 controls, 38
+   chip. Measured on 26 December at 1440: nav 38x38, theme and bell 44x40, chip 145x38. The
+   utility controls take the same 38 box, with the glyph centred in it. Below the dock's
+   breakpoint the cluster draws 44px round controls of its own and this rule stays out of it. */
+@media (min-width: 769px) {
+  body.hyt-ws-body .hyt-ws-topbar .hyt-ws-user-cluster .nav-util-btn {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
 /* the search pill */
 body.hyt-ws-body .hyt-ws-topbar .hyt-topbar-search,
 body.hyt-ws-body .hyt-ws-topbar #hyt-topbar-search,
@@ -1073,6 +1090,20 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
 body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > * {
   grid-column: 1 / -1 !important;
   grid-row: auto !important;
+  /* One rhythm down the page. The section is a grid with a 16px row gap, so a child's own bottom
+     margin was a second gap stacked on it: the CV panel sat 34px above the row under it while
+     every other pair of blocks was 16 apart. Measured on 26 December at 1440, before this: 32 to
+     the CV panel, 34 after it, 16 everywhere else. The margins are the gap's alone. */
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* The figures slot is a position, not a block: student-frame.js inserts #sf-figures against it.
+   As a grid item it was an empty row of its own, so the figures and the CV panel had two gaps
+   between them (32px) where every other pair had one. Out of the flow, the insertion point is
+   unchanged. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-student-figures-slot {
+  display: none;
 }
 
 body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures {
