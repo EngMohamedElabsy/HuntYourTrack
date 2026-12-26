@@ -685,6 +685,8 @@
                         <h3 style="margin:0;font-size:1.02rem;">Provider and connector picture</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
                             Every provider, how it is reached, whether a credential is registered (by name only), and what the last check said.
+                            This is the connector registry; the routes and the page sources in the ingestion panels are a
+                            different inventory - what the ingestion scripts read - so their counts do not add up to these.
                         </p>
                     </div>
                     <a class="btn btn-secondary btn-sm" href="../data/provider-connectors.csv" download="hyt-provider-connectors.csv">Download the CSV</a>
@@ -694,7 +696,7 @@
 
             <div class="panel-card" id="admin-catalog-subpanel-connectors" style="margin-top:1rem;">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;flex-wrap:wrap;">
-                    <h3 style="margin:0;font-size:1.02rem;">Data sources (live registry)</h3>
+                    <h3 style="margin:0;font-size:1.02rem;">Connector sources (live registry)</h3>
                     <span style="display:flex;align-items:center;gap:.75rem;">
                         <select data-hyt-menu id="admin-connector-type" class="form-control" style="min-width:210px;max-width:240px;" onchange="renderAdminConnectors()">
                             <option value="all">All sources</option>
@@ -4012,8 +4014,8 @@
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + check + '</td>' +
                             '</tr>';
                     }).join('');
-                    el.innerHTML = '<p style="margin:0 0 .5rem;font-size:.9rem;font-weight:600;">Sources and their terms</p>' +
-                        '<p class="text-muted" style="margin:0 0 .5rem;font-size:.86rem;">Sources and terms: ' +
+                    el.innerHTML = '<p style="margin:0 0 .5rem;font-size:.9rem;font-weight:600;">Source licences and terms</p>' +
+                        '<p class="text-muted" style="margin:0 0 .5rem;font-size:.86rem;">The sources the database records, and the terms we hold for each: ' +
                         (s.licensed || 0) + ' licensed, ' + (s.unlicensed || 0) + ' unlicensed, ' + (s.unknown || 0) + ' unknown of ' +
                         (s.sources || rows.length) + '. Unknown means nobody has read that source\'s terms and put them on file.</p>' +
                         '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.86rem;"><thead><tr>' +
@@ -6474,7 +6476,8 @@
                    row of the table behind it and provider_connector_runs holds nothing at all, so
                    the only date this page has is the day the file was written. The sentence says
                    that, and the word "checked" is kept for a line that reads an actual run. */
-                el.textContent = doc.rows.length.toLocaleString() + ' connector rows generated on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
+                el.textContent = doc.rows.length.toLocaleString() + ' connector rows generated on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.'
+                    + ' This line counts a file and says nothing about checks: the registry below counts the rows that have never been checked.';
             });
         /* The postings module reads this file too; one request serves both, and the cache keeps
            the no-cache read this panel wants on each page load. */
