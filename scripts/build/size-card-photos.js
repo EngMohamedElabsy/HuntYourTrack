@@ -51,12 +51,16 @@ const FILES = [
     'home.json'
 ];
 
-/* The catalogue ships in three copies: the pages read frontend/data, the seed reads
-   database/registry, and database/nosql is the document store's mirror. A photograph has to be asked
-   for at the same size in all three, and it was not: the rewrite ran over the shipped copy and the
-   shards only, while the two copies the harvest writes kept the full-size URL. A run then failed its
-   own count check with 26,453 rows differing in content - every photographed course, one string
-   apart - and the check was right. The size belongs to the catalogue, not to one of its copies. */
+/* The catalogue ships in two copies: the pages read frontend/data and the seed reads
+   database/registry. A photograph has to be asked for at the same size in both, and it was not: the
+   rewrite ran over the shipped copy and the shards only, while the copy the harvest writes kept the
+   full-size URL. A run then failed its own count check with 26,453 rows differing in content - every
+   photographed course, one string apart - and the check was right. The size belongs to the catalogue,
+   not to one of its copies.
+
+   The list held a third path, database/nosql/courses-catalog.json, for a year after 60c3d498 deleted
+   that file. A copy that does not exist cannot be held to anything, and a writer that keeps naming it
+   recreates it the first time someone runs the step on a tree where it has come back. */
 /* THE THIRD HAND ON THE RECORD. The harvest composes database/registry/courses-catalog.json and is
    its only writer; this step rewrites one field of it in place, for every photographed row, and is
    idempotent - a second run changes nothing. It is named here so nobody has to work it out again:
@@ -64,7 +68,6 @@ const FILES = [
    projection. */
 const CATALOGUE_COPIES = [
     path.join(ROOT, 'database', 'registry', 'courses-catalog.json'),
-    path.join(ROOT, 'database', 'nosql', 'courses-catalog.json'),
 ];
 
 /* The detail page's fast path ships the catalogue again as 128 shards, and the catalogue pages

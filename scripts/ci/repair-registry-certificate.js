@@ -23,10 +23,11 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHIPPED = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
+/* Two copies, not three: database/nosql/courses-catalog.json was deleted by 60c3d498 and a writer
+   that still lists it is a writer that puts 61 MB back the first time it runs. */
 const COPIES = [
     path.join(ROOT, 'frontend', 'data', 'courses-catalog.json'),
     path.join(ROOT, 'database', 'registry', 'courses-catalog.json'),
-    path.join(ROOT, 'database', 'nosql', 'courses-catalog.json'),
 ];
 
 function readRows(file) {

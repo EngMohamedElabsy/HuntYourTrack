@@ -30,7 +30,6 @@ const ROOT = path.join(__dirname, '..');
 const CORRECTIONS = path.join(ROOT, 'database', 'registry', 'course-corrections.json');
 const FRONTEND_CATALOGUE = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
 const REGISTRY_CATALOGUE = path.join(ROOT, 'database', 'registry', 'courses-catalog.json');
-const NOSQL_CATALOGUE = path.join(ROOT, 'database', 'nosql', 'courses-catalog.json');
 
 const { stripPlatformAnnouncements } = require('./ingestion/platform-announcements');
 const { stripSharedOpenings } = require('../backend/lib/card-openings');
@@ -302,7 +301,6 @@ function repairDescriptionShards() {
      23 December, and a writer that insists on it fails on a tree that is correct. */
   const copies = [
     { file: REGISTRY_CATALOGUE, shape: (row) => row },
-    { file: NOSQL_CATALOGUE, shape: (row) => row },
     { file: FRONTEND_CATALOGUE, shape: asExcerpt },
   ].filter((copy) => fs.existsSync(copy.file));
   const counts = [];
