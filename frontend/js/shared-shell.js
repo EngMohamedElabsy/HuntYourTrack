@@ -922,6 +922,12 @@
           options: [['comfortable', 'Full'], ['contained', 'Narrower']] },
         { key: 'radius', label: 'Corners', caption: '',
           options: [['soft', 'Soft'], ['sharp', 'Sharp']] },
+        /* The open navigation list has its own corners, and its own switch: he likes the curve, so
+           Rounded is the default, and Square turns it off for anyone who wants the list to sit on
+           the page as a rectangle. It flips one token the list reads for its panel and its rows
+           together, so the head, the rows and the foot cannot disagree. */
+        { key: 'dockCorners', label: 'List corners', caption: 'The open navigation list. Square drops its curve.',
+          options: [['on', 'Rounded'], ['off', 'Square']] },
         { key: 'cardEdge', label: 'Card edge', caption: '',
           options: [['hairline', 'Hairline'], ['strong', 'Strong'], ['none', 'None']] },
         { key: 'lineHeight', label: 'Line height', caption: '',
@@ -946,7 +952,8 @@
         focusRing: 'interface', selection: 'interface',
         theme: 'design', palette: 'design', accentColor: 'design', headingInk: 'design',
         transparency: 'design', glassTint: 'design', shadowDepth: 'design', cardEdge: 'design',
-        radius: 'design', density: 'design', contentWidth: 'design', avatarShape: 'design'
+        radius: 'design', density: 'design', contentWidth: 'design', avatarShape: 'design',
+        dockCorners: 'design'
     };
     /* [id, title, note]. The id is the slot the page carries: #hyt-fonts, #hyt-interface, #hyt-design. */
     var APPEARANCE_PANELS = [
@@ -960,7 +967,7 @@
         glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
         themeCustom: 'var(--neutral-50)', accentCustom: 'var(--brand-600)',
         focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', dockMode: 'rail', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
-        radius: 'soft', cardEdge: 'hairline', lineHeight: 'normal', headingScale: 'normal',
+        radius: 'soft', cardEdge: 'hairline', dockCorners: 'on', lineHeight: 'normal', headingScale: 'normal',
         headingInk: 'ink', readingBar: 'off', topbar: 'sticky'
     };
     /* body is the same family as display in all three: the row sets the reading face too, and the
@@ -1365,6 +1372,9 @@
         setRootAttr('data-density', prefs.density);
         setRootAttr('data-shadow', prefs.shadowDepth);
         setRootAttr('data-width', prefs.contentWidth);
+        /* One attribute, one token pair: the list's panel and its rows read --rail-corner and
+           --rail-row-corner, so this switch reaches the head, the rows and the foot in one move. */
+        setRootAttr('data-rail-corners', prefs.dockCorners === 'off' ? 'square' : 'round');
         applyDockLabelPref();
         /* The stored mode is applied here as well as at the dock's own boot, because this runs on
            every page that carries the panel and after every pick: choosing List in Settings folds
