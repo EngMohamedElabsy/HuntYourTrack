@@ -1338,28 +1338,14 @@
     /* ── the owner's side: send, photo, add ─────────────────────────────────── */
 
     function encodeImage(img, maxDim, quality) {
-        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        var w = Math.max(1, Math.round(img.width * scale));
-        var h2 = Math.max(1, Math.round(img.height * scale));
-        var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h2;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h2);
-        return canvas.toDataURL('image/jpeg', quality);
+        return window.HYT_PHOTO.encodeImage(img, maxDim, quality);
     }
 
-    /* An image, decoded. `cors` asks for the anonymous cross-origin mode, which is what makes a
-       canvas that has drawn it readable again: without it a photo hosted somewhere else taints the
-       canvas and toDataURL throws, so an account whose photo is a link could never be thumbnailed. */
+    /* An image, decoded, and a canvas encode: both come from js/photo-prepare.js, the one copy the
+       wizard uses too. This file had its own, and a third was about to be written for the wizard's
+       photo - three step-downs is three places for the account's budget to drift. */
     function loadImage(src, cors) {
-        return new Promise(function (resolve, reject) {
-            var img = new Image();
-            if (cors && /^https:\/\//i.test(String(src || ''))) img.crossOrigin = 'anonymous';
-            img.onload = function () { resolve(img); };
-            img.onerror = function () { reject(new Error('That image could not be read.')); };
-            img.src = src;
-        });
+        return window.HYT_PHOTO.loadImage(src, cors);
     }
 
     /* One decode, two sizes: the account keeps a 160px copy inside the budget Settings already
@@ -1367,22 +1353,7 @@
        js/workspace-dock.js compressAvatarFile, done here because that file is the workspace shell
        (it draws a rail and a bar this page does not have) and because a link needs the second size. */
     function preparePhoto(file) {
-        if (!file || !/^image\//.test(file.type)) return Promise.reject(new Error('Choose an image file (PNG, JPG or WebP).'));
-        return new Promise(function (resolve, reject) {
-            var reader = new FileReader();
-            reader.onload = function () { resolve(reader.result); };
-            reader.onerror = function () { reject(new Error('That file could not be read.')); };
-            reader.readAsDataURL(file);
-        }).then(loadImage).then(function (img) {
-            var steps = [[160, 0.82], [160, 0.7], [128, 0.72], [128, 0.6], [96, 0.6], [64, 0.55]];
-            var account = '';
-            for (var i = 0; i < steps.length; i++) {
-                account = encodeImage(img, steps[i][0], steps[i][1]);
-                if (account.length <= PHOTO_MAX) break;
-            }
-            if (account.length > PHOTO_MAX) throw new Error('That photo could not be made small enough to save. Try a simpler picture, or paste a link to one instead.');
-            return { account: account, thumb: encodeImage(img, THUMB_MAX, 0.7) };
-        });
+        return window.HYT_PHOTO.prepare(file);
     }
 
     /* The copy of the photo a link can carry.
