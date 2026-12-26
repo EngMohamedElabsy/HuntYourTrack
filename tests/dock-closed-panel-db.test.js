@@ -113,7 +113,7 @@ test('a signed-in dock shows its eight buttons, and the closed panel paints noth
   /* The dock is built after the session is read, so the buttons arrive a beat after the element. */
   try {
     await page.waitForFunction(
-      (expected) => document.querySelectorAll('#hyt-rail-panel .hyt-rail-row').length >= expected,
+      (expected) => document.querySelectorAll('#hyt-side-dock .hyt-dock-btn').length >= expected,
       DOCK_BUTTONS,
       { timeout: 25000 }
     );
@@ -121,8 +121,8 @@ test('a signed-in dock shows its eight buttons, and the closed panel paints noth
     const seen = await page.evaluate(() => ({
       url: location.pathname,
       dock: Boolean(document.getElementById('hyt-side-dock')),
-      tiles: document.querySelectorAll('#hyt-rail-panel .hyt-rail-row').length,
-      pillTiles: document.querySelectorAll('#hyt-side-dock .hyt-dock-tile').length,
+      tiles: document.querySelectorAll('#hyt-side-dock .hyt-dock-btn').length,
+      railRows: document.querySelectorAll('#hyt-rail-panel .hyt-rail-row').length,
       model: Boolean(window.HYT_DOCK_MODEL),
       dockItems: (window.HYT_DOCK_MODEL && typeof window.HYT_DOCK_MODEL.items === 'function')
         ? window.HYT_DOCK_MODEL.items('student').length
@@ -137,10 +137,10 @@ test('a signed-in dock shows its eight buttons, and the closed panel paints noth
   const reading = await page.evaluate(() => {
     const dock = document.getElementById('hyt-side-dock');
     const panel = document.getElementById('hyt-rail-panel');
-    /* The rail's destinations are rows inside the panel, not the phone dock's tiles: the pill's
-       .hyt-dock-tile is a different surface. A rail with eight rows and zero tiles is a working
-       dock, and the first version of this case read that as an empty one. */
-    const tiles = [...document.querySelectorAll('#hyt-rail-panel .hyt-rail-row')];
+    /* THE COLUMN'S OWN BUTTONS. The panel's rows are the same eight destinations, but the panel is
+       closed - opacity 0, pointer-events none - so a hit test against them correctly falls through
+       to the page and proves nothing. The icons a reader sees at rest are the column's buttons. */
+    const tiles = [...document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')];
     const style = panel ? getComputedStyle(panel) : null;
     return {
       mode: document.documentElement.getAttribute('data-dock-mode'),
