@@ -97,6 +97,12 @@ const writeLike = (file, value) => {
     });
   }
 
+  /* A row goes back into the catalogue as a row, not as a row that was closed: the closure belongs in
+     the archive's `restored` record, and a row carrying `closure.state: 'closed'` in the catalogue is
+     the one thing the catalogue must never hold (tests/opportunity-link-health.test.js fails on it). */
+  for (const r of restored) {
+    delete r.row.closure;
+  }
   for (const r of restored) {
     console.log(`RESTORE ${r.record.id} | ${r.record.org} | ${r.record.board} | board said ${JSON.stringify(r.record.boardSaid)} | page said ${JSON.stringify(r.record.pageSaid)}`);
   }
@@ -105,6 +111,20 @@ const writeLike = (file, value) => {
     console.log(`[restore] dry run: ${restored.length} would be restored, ${left.length} left`);
     return;
   }
+  /* A row this repair already put back may still carry the closure it was archived with - the first
+     version of this script left it there, and a catalogue row marked closed is exactly what the guard
+     test forbids. So every run also strips a closure from any row the archive says was restored. */
+  const wasRestored = new Set([...(archive.restored || []).map((r) => String(r.id)), ...restored.map((r) => String(r.row.id))]);
+  let stripped = 0;
+  for (const file of CATALOGUES) {
+    const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
+    let touched = false;
+    for (const row of rows) {
+      if (row && row.closure && wasRestored.has(String(row.id))) { delete row.closure; touched = true; stripped += 1; }
+    }
+    if (touched) writeLike(file, rows);
+  }
+  if (stripped) console.log(`[restore] stripped a stale closure from ${stripped} restored row(s), across the copies`);
   if (!restored.length) {
     /* the counts this file carries are derived from the two files beside it, so a run that restored
        nothing can still be asked to bring them back into line */

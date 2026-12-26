@@ -10459,15 +10459,7 @@
     "imageUrl": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200",
-    "closure": {
-      "state": "closed",
-      "verdict": "not_on_board",
-      "checkedAt": "2026-12-12",
-      "board": "smartrecruiters bsinternational",
-      "asked": "https://api.smartrecruiters.com/v1/companies/bsinternational/postings?limit=100",
-      "why": "the smartrecruiters board lists 64 postings and none has id 744000130210500"
-    }
+    "_vcode": "page_200"
   },
   {
     "id": "opp-bsinternational-744000159151",
@@ -10502,14 +10494,6 @@
       "page": "https://jobs.smartrecruiters.com/bsinternational/744000159151719",
       "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 351x160 measured, below the 1.6 banner ratio",
       "at": "2026-12-20"
-    },
-    "closure": {
-      "state": "closed",
-      "verdict": "not_on_board",
-      "checkedAt": "2026-12-23",
-      "board": "smartrecruiters bsinternational",
-      "asked": "https://api.smartrecruiters.com/v1/companies/bsinternational/postings?limit=100",
-      "why": "the smartrecruiters board lists 68 postings and none has id 744000159151719"
     }
   },
   {
@@ -10545,14 +10529,6 @@
       "page": "https://jobs.smartrecruiters.com/deltaelectronics/744000159797349",
       "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x92 measured, below the 1.6 banner ratio",
       "at": "2026-12-20"
-    },
-    "closure": {
-      "state": "closed",
-      "verdict": "not_on_board",
-      "checkedAt": "2026-12-23",
-      "board": "smartrecruiters deltaelectronics",
-      "asked": "https://api.smartrecruiters.com/v1/companies/deltaelectronics/postings?limit=100",
-      "why": "the smartrecruiters board lists 84 postings and none has id 744000159797349"
     }
   },
   {
@@ -10580,15 +10556,7 @@
     "imageUrl": "",
     "thumbnail": "",
     "verifiedAt": "",
-    "_vcode": "page_200",
-    "closure": {
-      "state": "closed",
-      "verdict": "not_on_board",
-      "checkedAt": "2026-12-15",
-      "board": "smartrecruiters deltaelectronics",
-      "asked": "https://api.smartrecruiters.com/v1/companies/deltaelectronics/postings?limit=100",
-      "why": "the smartrecruiters board lists 81 postings and none has id 744000160597329"
-    }
+    "_vcode": "page_200"
   },
   {
     "id": "opp-deltaelectronics-744000165048",
@@ -10623,14 +10591,6 @@
       "page": "https://jobs.smartrecruiters.com/deltaelectronics/744000165048547",
       "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x92 measured, below the 1.6 banner ratio",
       "at": "2026-12-20"
-    },
-    "closure": {
-      "state": "closed",
-      "verdict": "not_on_board",
-      "checkedAt": "2026-12-23",
-      "board": "smartrecruiters deltaelectronics",
-      "asked": "https://api.smartrecruiters.com/v1/companies/deltaelectronics/postings?limit=100",
-      "why": "the smartrecruiters board lists 84 postings and none has id 744000165048547"
     }
   }
 ]
