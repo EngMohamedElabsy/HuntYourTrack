@@ -52,19 +52,23 @@ function anchors(html) {
   return [...String(html).matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>/g)].map((m) => ({ href: m[1], tag: m[0] }));
 }
 
-test('the Arabic card opens the details page first, and the provider second', () => {
+test('the Arabic card opens the details page from its title, and the provider from its button', () => {
   const window = harness([arabicRow]);
   const html = window.HYT_CARDS.renderUnifiedCard(arabicRow, 'course');
   const list = anchors(html);
+  /* His instruction of 26 December settled what the two controls are: the wide button leaves for the
+     provider and names the kind, and the compact card's route to our record is its title - the button
+     that used to open the record is gone from a compact card. So this counts ONE details anchor, not
+     the two it used to count, and it checks that the primary control is the one that leaves. */
   const details = list.filter((a) => a.href.includes('details.html'));
-  assert.equal(details.length, 2, 'the title and the button both open the details page: ' + details.map((a) => a.tag).join(' | '));
-  for (const anchor of details) assert.match(anchor.href, /catalog=ar/, 'the details link says which list it came from: ' + anchor.href);
+  assert.equal(details.length, 1, 'the title is the compact card\'s route to the details page: ' + list.map((a) => a.tag).join(' | '));
+  assert.match(details[0].href, /catalog=ar/, 'the details link says which list it came from: ' + details[0].href);
   const primary = list.find((a) => /btn-primary/.test(a.tag));
-  assert.ok(primary && primary.href.includes('details.html'), 'the primary control is the details route: ' + (primary || {}).tag);
+  assert.ok(primary, 'the card still carries its primary control: ' + html.slice(0, 300));
+  assert.match(primary.href, /^https:\/\//, 'and it is the one that leaves for the provider: ' + primary.tag);
+  assert.match(primary.tag, /target="_blank"/, 'opening in a new tab: ' + primary.tag);
   const provider = list.find((a) => /^https:\/\//.test(a.href));
-  assert.ok(provider, 'the provider is still one press away: ' + html.slice(0, 300));
-  assert.ok(!/btn-primary/.test(provider.tag), 'the off-site route is not the primary control: ' + provider.tag);
-  assert.match(provider.tag, /target="_blank"/);
+  assert.ok(provider, 'the provider is one press away: ' + html.slice(0, 300));
 });
 
 test('one Arabic row can be read by id without swapping the list a page is reading', async () => {
