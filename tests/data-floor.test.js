@@ -260,3 +260,28 @@ test('a declaration that does not match what disappeared cannot explain a fall',
     assert.equal(out.status, 1);
     assert.match(out.stderr, /declared folded and are still in the catalogue|nothing declared them/);
 });
+
+
+/* THE OTHER DIRECTION. sync() is the nightly's floor step and it is the one place the record may move:
+   down by the rows a run explained, and UP to what a green run actually produced. The test above holds
+   the fall; nothing held the rise, so deleting the branch that raises would have left every test green
+   and the floor stuck at whatever a thin night left it. A floor that never rises is a guard that
+   forgets, and the next thin night passes against a number nobody earned. */
+test('the floor rises to a run that produced more than it', () => {
+    const t = tree();
+    const floor = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
+    const actual = JSON.parse(fs.readFileSync(path.join(t.data, 'courses-catalog.json'), 'utf-8')).length;
+    floor.counts.courses.floor = 1000;
+    fs.writeFileSync(t.floor, JSON.stringify(floor, null, 2));
+    const mergedFile = path.join(t.dir, 'merged.json');
+    fs.writeFileSync(mergedFile, JSON.stringify({ removed: 0 }));
+
+    const out = run(['--sync', '--merged-file', mergedFile], t.data, t.floor);
+    assert.strictEqual(out.status, 0, out.stderr);
+    assert.match(out.stdout, new RegExp(`floor synced: courses 1000 -> ${actual}`), 'the rise is printed, not silent');
+    const after = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
+    assert.strictEqual(after.counts.courses.floor, actual, 'the record now holds what the run produced');
+    /* and the count it did not move is left exactly as it was */
+    const untouched = Object.entries(floor.counts).filter(([name]) => name !== 'courses').map(([name, v]) => [name, v.floor]);
+    for (const [name, was] of untouched) assert.strictEqual(after.counts[name].floor, was, `${name} was not moved by a rise in courses`);
+});
