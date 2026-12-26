@@ -2583,6 +2583,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     transition-duration: var(--rail-dur-out);
   }
 
+
   .hyt-rail-head,
   .hyt-rail-rows,
   .hyt-rail-foot {
@@ -3525,8 +3526,7 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
 .hyt-rail-panel,
 .hyt-rail-panel[data-state="opening"],
 .hyt-rail-panel[data-state="open"],
-.hyt-rail-panel[data-state="pinned"],
-.hyt-rail-panel[data-state="closing"] {
+.hyt-rail-panel[data-state="pinned"] {
   /* Sized to its own words: the longest destination label, its icon and the panel's padding, not
      a fixed 288 that spent half its width on air. A width he drags still wins, and a label longer
      than the cap truncates with its own ellipsis instead of pushing the list off the page. */
@@ -3542,6 +3542,36 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
   inset-block-end: 0;
   margin-block: 0;
   border-radius: var(--rail-corner, var(--rail-radius));
+}
+
+/* Closing, the sheet is being drawn back into the column, so it is already on its way to the rail's
+   width while it is still the list's height, band and corner: the box collapses on the close's own
+   duration, its content stays at the width it had and the clip follows the box, so the edge sweeps
+   over the rows instead of squeezing them, and the fade waits until the sheet is nearly in the
+   column so the last thing the eye sees is the column arriving rather than a surface switching off
+   halfway across. It used to keep the list's full width for the whole closing state - the width
+   only moved after the state flipped to closed - so the close was a fade in place followed by a
+   snap. Nothing here lengthens the motion: --rail-dur-out and CLOSE_MS are the numbers they were. */
+.hyt-rail-panel[data-state="closing"] {
+  inline-size: var(--rail-w);
+  clip-path: inset(0 0 0 0 round var(--rail-radius));
+  max-inline-size: min(360px, calc(100vw - (var(--rail-inset) * 2)));
+  block-size: var(--rail-list-h, auto);
+  max-block-size: calc(100dvh - var(--rail-bar, 72px));
+  inset-block-start: var(--rail-bar, 72px);
+  inset-block-end: 0;
+  margin-block: 0;
+  border-radius: var(--rail-corner, var(--rail-radius));
+  transition:
+    inline-size var(--rail-dur-out) var(--rail-ease) 0s,
+    clip-path var(--rail-dur-out) var(--rail-ease) 0s,
+    opacity 90ms linear calc(var(--rail-dur-out) - 90ms);
+}
+.hyt-rail-panel[data-state="closing"] > .hyt-rail-head,
+.hyt-rail-panel[data-state="closing"] > .hyt-rail-rows,
+.hyt-rail-panel[data-state="closing"] > .hyt-rail-foot {
+  inline-size: calc(var(--rail-list-w, var(--rail-list-open-w, 191px)) - 2px);
+  flex: 0 0 auto;
 }
 
 /* The list's corners, from the one switch in Settings: Rounded is the default, and Square sets
