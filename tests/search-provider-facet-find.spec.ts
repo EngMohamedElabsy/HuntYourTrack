@@ -18,12 +18,25 @@ import { test, expect } from '@playwright/test';
 const providerRows = (page: any) => page.locator('[data-facet="provider"] .hyt-facet-check');
 
 /* At phone width the rail is shut until the Filters button opens it, which is the state a person
-   starts in there, so every test opens it the way they would. */
+   starts in there, so every test opens it the way they would.
+
+   Since the rail's sections became one row until they are opened, the provider list is a second
+   press: the row carries the section's name and a chevron, and the checkboxes live in the body it
+   opens. Both presses are what a student does on this page, so the helper makes both and every
+   assertion below is the one it was before - the reason this file exists did not change, only the
+   number of things standing between the page and the list. */
+const providerHead = (page: any) =>
+  page.locator('button.hyt-facet-head[aria-controls="search-facet-body-provider"]');
+
 async function openRail(page: any) {
   const rows = providerRows(page);
   if (await rows.first().isVisible().catch(() => false)) return;
   const toggle = page.getByRole('button', { name: 'Filters', exact: true });
   if (await toggle.isVisible().catch(() => false)) await toggle.click();
+  if (!(await rows.first().isVisible().catch(() => false))) {
+    await expect(providerHead(page), 'the provider section is a row that opens').toBeVisible({ timeout: 20000 });
+    await providerHead(page).click();
+  }
   await expect(rows.first()).toBeVisible({ timeout: 20000 });
 }
 /* Visibility, not the hidden attribute: the row draws itself with display:grid, which beats the
