@@ -485,7 +485,7 @@ jobs:
   # branch protection settings, and a required check that quietly renames itself blocks every merge
   # until somebody notices. The shards are named for their number, so a red one says where to look.
   browser-smoke-tests:
-    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 6
+    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 8
     # NO `needs:` HERE, AND THE REASON IS THE MEASUREMENT. These shards read no output from jobs 1
     # and 2: they check out the same commit and run the same suite. Waiting for the architecture and
     # security jobs put a measured 42 seconds of somebody else's work in front of the merge's
@@ -499,13 +499,19 @@ jobs:
     # fraction of a suite that finishes in ten minutes whole, so twenty minutes is far more than a
     # healthy shard needs, and a job that reaches it fails loudly instead of sitting in_progress
     # with nothing to read.
-    timeout-minutes: 20
+    #
+    # THIRTY, NOT TWENTY, BECAUSE A RED SHARD IS NOT A SLOW SHARD. A failing case pays its timeout
+    # before it reports anything, so a red shard runs four to eight times its prediction - on 26
+    # December the worst green shard was 221s and the worst red one reached 1214s and was cancelled
+    # at the ceiling with 33 cases unanswered. The ceiling costs nothing on a healthy run; on a red
+    # one it decides whether the shard reports its reds or vanishes.
+    timeout-minutes: 30
     strategy:
       # One shard's red must not cancel the other shards: a cancelled shard reports nothing, and the
       # point of splitting is to have every shard's answer from one run.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

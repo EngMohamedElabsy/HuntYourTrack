@@ -265,6 +265,10 @@ function build(args) {
             '`--check`, which fails if a spec file in the tree is in no shard, in two shards, or no',
             'longer exists. Regenerate from a run whose playwright-timings-shard-* artifacts are',
             'downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml.',
+            'One spec file in the tree is in no shard on purpose: tests/roadmap-plan-full-stack.spec.ts,',
+            'which drives the served app against the docker stack and is excluded from every project by',
+            'playwright.config.ts. tests/playwright-manual-specs.json carries it and its reason, and',
+            '--check refuses a manual entry that is not also excluded there.',
         ],
         shardCount: shards,
         weightsFrom: [
