@@ -2830,7 +2830,16 @@ html.hyt-reveal-fade::view-transition-new(root) {
      aside and the head starts at the panel's own edge. Folded with the list closed it does not:
      hiding it in both states left a 44px box with nothing in it and no control on the page that
      returned the column, so the arrow stays until the panel it belongs to is actually open. */
-  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-mode { display: none; }
+  /* The arrow stays mounted while the list is open. It used to be display:none the moment the
+     panel opened, which removed the one element that carries the chevron's rotation: the
+     transform was wired (is-list rotates the svg 180deg with a transition) and never seen,
+     because display is not transitionable. He asked for the same control changing state, so the
+     control stays in the layout and turns. It paints above the panel because it belongs to the
+     dock, which sits one step above the panel's layer. */
+  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-mode {
+    display: inline-flex;
+    z-index: var(--z-dock-toggle);
+  }
   html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-head { padding-inline-start: calc(var(--rail-row-gap-left) + var(--rail-list-inset)); }
   .hyt-rail-fold {
     margin-inline-start: auto;
