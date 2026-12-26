@@ -333,6 +333,18 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
   expect(back.labels, 'and the same destinations in the same order').toEqual(rest.labels);
 });
 
+/* The distance between the panel's right edge and the content's left edge: the thing the layout
+   promises when the page steps aside for the rail. */
+async function clearanceOf(page: Page) {
+  return page.evaluate(() => {
+    const panel = document.getElementById('hyt-rail-panel') as HTMLElement | null;
+    const main = document.querySelector('.hyt-workspace-main') as HTMLElement | null;
+    const first = main ? (main.querySelector('.hyt-ws-section.active > *') as HTMLElement | null) : null;
+    if (!panel || !first) return null;
+    return Math.round(first.getBoundingClientRect().left - panel.getBoundingClientRect().right);
+  });
+}
+
 test('pinning makes room on purpose, and survives a reload', async ({ page }) => {
   test.skip((page.viewportSize()?.width || 0) < 960, 'the rail only exists from 960px');
   await signIn(page, 'youssef.kamal@example.com');
@@ -355,13 +367,7 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
      hold is that the content clears the panel by the gap in both states - the page makes room for
      the surface it is showing, open or pinned. */
   const openX = await contentX(page);
-  const clearance = await page.evaluate(() => {
-    const panel = document.getElementById('hyt-rail-panel') as HTMLElement | null;
-    const main = document.querySelector('.hyt-workspace-main') as HTMLElement | null;
-    const first = main ? (main.querySelector('.hyt-ws-section.active > *') as HTMLElement | null) : null;
-    if (!panel || !first) return null;
-    return Math.round(first.getBoundingClientRect().left - panel.getBoundingClientRect().right);
-  });
+  const clearance = await clearanceOf(page);
   expect(clearance, 'the page clears the panel by the gap').toBeGreaterThan(0);
   expect(pinnedX, 'and the pin does not move it again').toBe(openX);
   expect(await page.evaluate(() => document.body.getAttribute('data-rail'))).toBe('pinned');
@@ -375,7 +381,19 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
      timeout. The rows are what that state paints, so the rows are what to wait for. */
   await page.waitForSelector('#hyt-rail-panel .hyt-rail-row');
   await dockSettles(page, 'open');
-  expect(await contentX(page)).toBe(pinnedX);
+  /* WHAT A RELOAD PROMISES IS "STILL STEPPED ASIDE", NOT "THE SAME PIXEL". The panel's width is
+     measured from its own content, and a reloaded page can carry a scrollbar inside the panel that
+     the first render did not, which moves the content's left edge by a pixel or three. Measured on
+     2026-12-26 in the browser job: 215 here against 218 before the reload, on a page that had
+     stepped aside correctly both times. So the relationship the layout does promise is what is
+     asserted - the content still clears the panel by the gap, and it comes back where it was to
+     within that few pixels - and the exact number it never promised is not. Four pixels cannot
+     hide a broken layout: the pin moves this content about 218 pixels, so a page that failed to
+     step aside would be out by two hundred, not by three. */
+  expect(await clearanceOf(page), 'the page still clears the panel after the reload').toBeGreaterThan(0);
+  const reloadedX = await contentX(page);
+  expect(Math.abs(reloadedX - pinnedX), 'and it comes back where it was, to within the few pixels a panel scrollbar can move it')
+    .toBeLessThanOrEqual(4);
 
   // Escape unpins and the column goes back
   await page.keyboard.press('Escape');

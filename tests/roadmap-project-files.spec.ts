@@ -286,6 +286,51 @@ test('the press decides which roadmap opens, whatever the strip does before the 
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(first);
 });
 
+test('a press is not thrown away by a read the page was still waiting on', async ({ page }) => {
+  /* THE FAILURE THIS CASE EXISTS FOR, MEASURED ON 2026-12-26. In a full run of the suite the two
+     cases above failed in the browser job: "the strip carries the open roadmap" polled for '' and
+     saw p18 until it timed out, and "the press decides which roadmap opens" never left the plan it
+     started on. Both passed alone, and both passed on a re-run of the same shard - the fault needed
+     the suite to be slower than one spec on its own.
+
+     What was actually wrong was not the picker's aim and not the shared lite store. The page keeps a
+     counter of its own writes so a read that answers late cannot land on top of the person's work,
+     and the press's answer was compared against that same counter. The boot finishes by saving the
+     plan it adopted - a derived write, the page positioning its own canvas - so when the boot's save
+     landed while the press's read was still out, the counter moved and the answer to the press was
+     dropped: asked at revision 0, answered at 1, and the page stayed on the plan it had been on, for
+     good. Alone the boot is finished before a person can press; in a shard, against one lite server
+     that rewrites its whole state document on every write, it is not.
+
+     So the read is delayed on purpose here: the press happens while the boot's own writes are still
+     landing, which is the state the suite was in when it failed. Nothing is relaxed - the same two
+     presses, the same assertions, with the page under the load that used to break them. */
+  const { token, track } = await freshStudent(page);
+  const alpha = await make(token, track, 'Alpha plan');
+  const beta = await make(token, track, 'Beta plan');
+
+  /* every read the page makes is answered 1.2 seconds late, which is the window the boot's save and
+     the person's press were sharing */
+  await page.route('**/api/v1/roadmap**', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    return route.continue();
+  });
+
+  await page.reload();
+  const pick = page.locator('#hyt-roadmap-pick');
+  await expect(pick).toBeVisible({ timeout: 30000 });
+
+  await choosePlan(page, alpha);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(alpha);
+
+  await choosePlan(page, beta);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(beta);
+
+  await chooseFirstRoadmap(page);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
+});
+
 test('a read that lands after the press does not put the page back on another roadmap', async ({ page }) => {
   const { token, track } = await freshStudent(page);
   const pressed = await make(token, track, 'Pressed plan');

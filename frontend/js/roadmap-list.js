@@ -279,6 +279,9 @@
   var pickTyped = false;
   var lastPickHtml = '';
   var lastPickOpen = false;
+  /* true between the press on a row and its release: see paintPick */
+  var pressDown = false;
+  var paintHeld = false;
 
   function pickList() { return document.getElementById('hyt-roadmap-pick-list'); }
   function pickCombo() { return document.getElementById('hyt-roadmap-combo'); }
@@ -362,11 +365,18 @@
     if (list) {
       /* The list is only rewritten when it would look different. A repaint that changes nothing
          leaves the rows as they are, so the element under a pointer is the same element a moment
-         later - which is what keeps a press landing on the row it was aimed at. */
-      if (html !== lastPickHtml || open !== lastPickOpen) {
+         later - which is what keeps a press landing on the row it was aimed at.
+         AND NOT AT ALL WHILE A PRESS IS DOWN. Rewriting the rows resets the list's scroll, so a
+         row that had been scrolled out of view lands under a pointer that is already pressing -
+         the press then lands on the wrong roadmap. A press is one gesture: the list it was aimed
+         at is the list it gets, and a repaint that arrived in the middle of it is drawn on
+         release. */
+      if ((html !== lastPickHtml || open !== lastPickOpen) && !pressDown) {
         list.innerHTML = html;
         lastPickHtml = html;
         lastPickOpen = open;
+      } else if ((html !== lastPickHtml || open !== lastPickOpen) && pressDown) {
+        paintHeld = true;
       }
       list.hidden = !open;
     }
@@ -422,9 +432,17 @@
   }
 
   /* Choosing a row: a roadmap opens into the plan, or the typed name is begun through the form
-     that already owns beginning one. */
-  function choosePickRow(n) {
-    var row = pickRows[n];
+     that already owns beginning one.
+
+     THE ROW IS THE ONE THE PERSON PRESSED, NOT WHATEVER SITS AT ITS INDEX NOW. The list is rebuilt
+     from a read that can land at any moment, and a press used to be resolved by reading an index
+     back out of the rebuilt array: when the list had been redrawn between the aim and the press,
+     the index named a different roadmap than the one under the pointer. Measured on 2026-12-26 in a
+     full run of the suite - press "Leave this plan" and a roadmap opens; press a roadmap and the
+     plan is left - and it was the same two failures the browser job had been re-running for. So a
+     pressed element answers for itself, out of its own data-pick/data-id/data-name, and the index
+     is only the keyboard's way in. */
+  function chooseRow(row) {
     if (!row) return;
     if (row.kind === 'first') {
       /* the select's empty value, kept: out of the document, tabs untouched */
@@ -456,6 +474,12 @@
     /* the form keeps the name it was given, so a person who then picks a track sees the same
        name rather than an empty box */
     if (!nameField.value) nameField.value = row.name;
+  }
+
+  /* The keyboard's way in: Enter takes the row it is on, by index, and that index is read from the
+     list the same event just painted. */
+  function choosePickRow(n) {
+    chooseRow(pickRows[n]);
   }
 
   /* ── moving the open roadmap into a folder ──────────────────────────────── */
@@ -784,17 +808,27 @@
          carries state across events is a picker that can be re-entered by a repaint, and a page
          that re-enters its own press path is a page that can stop answering. mousedown is stopped
          so the field keeps focus and the list does not close before the click arrives. */
+      var release = function () {
+        if (!pressDown) return;
+        pressDown = false;
+        if (paintHeld) { paintHeld = false; paintPick(); }
+      };
+      window.addEventListener('pointerup', release, true);
+      window.addEventListener('pointercancel', release, true);
       listHost.addEventListener('pointerdown', function (e) {
         var row = e.target && e.target.closest ? e.target.closest('[data-pick]') : null;
         if (!row) return;
         e.preventDefault();
-        var n = -1;
-        if (row.getAttribute('data-pick') === 'create') {
-          for (var i = 0; i < pickRows.length; i++) { if (pickRows[i].kind === 'create') { n = i; break; } }
-        } else {
-          n = Number(row.getAttribute('data-n'));
+        pressDown = true;
+        var kind = String(row.getAttribute('data-pick') || '');
+        var label = row.querySelector ? row.querySelector('.hyt-roadmap-pick-row-name') : null;
+        if (kind === 'doc') {
+          chooseRow({ kind: 'doc', id: String(row.getAttribute('data-id') || ''), name: String((label && label.textContent) || '') });
+        } else if (kind === 'first') {
+          chooseRow({ kind: 'first' });
+        } else if (kind === 'create') {
+          chooseRow({ kind: 'create', name: String(row.getAttribute('data-name') || '') });
         }
-        choosePickRow(n);
       });
     }
     pick.addEventListener('blur', function () { setTimeout(function () { if (pickOpen) closePick(); }, 120); });

@@ -70,14 +70,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      never put in place of the live plan. Seven sites used to do "state = incoming" with nothing
      asked in between, and each decided for itself what "later" meant. */
   var planRevision = 0;
+  /* THE PERSON'S OWN WRITES, COUNTED APART FROM THE PAGE'S.
+   *
+   * planRevision answers "has anything changed since this read was asked", and any write bumps it -
+   * a fit, a ladder, a seed, the person's own box. That is right for a read, which must not land on
+   * top of work. It is wrong for a press: a press is the person's, and the page's own bookkeeping
+   * finishing a moment later is not the person writing. Measured on 2026-12-26 in a full run of the
+   * suite: pressing a roadmap in the picker while the boot's own save was still to land left the
+   * answer to that press dropped (asked at revision 0, answered at 1) and the page stayed on the
+   * plan it had been on, for good - the strip said one plan and the canvas showed another. The
+   * press's answer is compared against this counter instead, so only the person's own work outranks
+   * the person's own press. */
+  var personRevision = 0;
   function revisionNow() { return planRevision; }
+  function personRevisionNow() { return personRevision; }
   /* Answers whether the answer was adopted. A stale one is dropped and the caller re-reads or keeps
      what the person wrote - the plan on the board is the newer of the two by construction. */
-  function adoptAnswer(incoming, askedAt, site) {
+  function adoptAnswer(incoming, askedAt, site, counter) {
     if (!incoming) return false;
-    if (askedAt !== undefined && askedAt !== planRevision) {
+    var now = counter === 'person' ? personRevision : planRevision;
+    if (askedAt !== undefined && askedAt !== now) {
       try {
-        window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: site || '', askedAt: askedAt, revision: planRevision } }));
+        window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: site || '', askedAt: askedAt, revision: now, counter: counter || 'plan' } }));
       } catch (e) { /* old browser */ }
       return false;
     }
@@ -531,8 +545,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        what it has; it just stops owning it once the account it was opened for has signed out. */
     if (stateOwner !== null && stateOwner !== userKey()) return;
     /* A save is the person's work leaving the page. Anything a read answers from here on was
-       requested before it and is older news; adoptAnswer checks that. */
+       requested before it and is older news; adoptAnswer checks that. A derived write - a fit, a
+       ladder, the numbers a plan arrived without - is the page positioning its own canvas, so it
+       is newer than a read but it is not newer than the person's press. */
+    var derived = !!(opts && opts.derived);
     planRevision += 1;
+    if (!derived) personRevision += 1;
     var snap = planSnapshot();
     if (snap === lastSavedSnap) return;
     lastSavedSnap = snap;
@@ -1359,6 +1377,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      own plan for the track. Closing is not deleting, and nothing is reloaded, so nothing a person
      arranged moves. */
   function clearProject() {
+    /* THE PRESS DECIDES, INCLUDING WHEN THERE IS NOTHING TO CLEAR. A read that was already on the
+       wire is older news than this press, and a read issued after it must not put the person back
+       into a roadmap: measured on 2026-12-26 in a full run of the suite, "Leave this plan" pressed
+       while the boot's read was still out ended with the page on the newest plan, and the strip
+       claimed the person was in a roadmap they had just left. Marking the choice here is what the
+       open press already does; leaving is the same kind of choice. */
+    personPickedProject = true;
+    planRevision += 1;
+    personRevision += 1;
     if (!state.projectId) return false;
     state.projectId = '';
     state.draft = false;
@@ -1380,7 +1407,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var base = apiBase();
     var wanted = String(id == null ? '' : id).trim();
     if (!base || !window.fetch || !hasToken() || !wanted) return Promise.resolve(false);
-    var askedAt = revisionNow();
+    /* the person's own counter: the page's derived writes cannot outrank a press */
+    var askedAt = personRevisionNow();
     return window.fetch(base + API_PATH + '/projects/' + encodeURIComponent(wanted), {
       headers: apiHeaders(), cache: 'no-store'
     }).then(function (res) { return res.ok ? res.json() : null; }).then(function (body) {
@@ -1400,7 +1428,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          this answer in place of it would delete work they can see. The answer is dropped, the plan
          they are working on stays, and the open is offered again rather than repeated behind their
          back. Measured: without this, a box added after pressing a project went 1 -> 0. */
-      if (!adoptAnswer(incoming, askedAt, 'openProject')) {
+      if (!adoptAnswer(incoming, askedAt, 'openProject', 'person')) {
         announce('Your change was saved first. Open that roadmap again when you are ready and it will come up as it is.');
         return false;
       }
@@ -1420,7 +1448,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       lastSavedSnap = planSnapshot();
       planSource = 'account';
       setSaveState('server');
-      save({ localOnly: true });
+      /* the open laid its own canvas out; that is not the person writing */
+      save({ localOnly: true, derived: true });
       document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
       return true;
     }).catch(function () { return false; });
@@ -5085,7 +5114,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     applyView();
     /* a fit is derived: the page positioned the canvas, the person did not. It is kept on this
        device and not pushed to the account - a fit on every load was one write per view. */
-    save({ localOnly: true });
+    save({ localOnly: true, derived: true });
   }
 
   /* ── from an ordered board to the free canvas ───────────────────────────────
@@ -6660,7 +6689,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!host) return;
     /* every box has its own number before it is drawn, and a plan that arrived without one
        is given it here once and saved, so the same plan reads the same on the next visit */
-    if (ensureNums()) save({ localOnly: true });
+    if (ensureNums()) save({ localOnly: true, derived: true });
     stepSkillCache = {};
     skillDisplay = {};
     syncJoin();
@@ -6887,13 +6916,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          promises, and the empty state invites the first box. */
       state.ids = [];
       state.layers = 1;
-      save({ localOnly: true });
+      save({ localOnly: true, derived: true });
       return;
     }
     /* One box per node, and the arrows down the path: both come from frontend/js/roadmap-seed.js,
        the same rule the questions page writes a new account's plan with. */
     var seeded = window.HYT_ROADMAP_SEED ? window.HYT_ROADMAP_SEED.planFor(L, track) : null;
-    if (!seeded) { state.ids = []; state.layers = 1; save({ localOnly: true }); return; }
+    if (!seeded) { state.ids = []; state.layers = 1; save({ localOnly: true, derived: true }); return; }
     state.ids = seeded.ids.slice();
     state.layers = seeded.layers;
     seeded.edges.forEach(function (e) {
@@ -8281,7 +8310,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* a close is not an edit: anything the person changed saved when they changed it, and this
        handler only has to keep the derived positions of the last draw. It pushed a plan on every
        page leave, which is the same "a load is a change" mistake in the other direction. */
-    window.addEventListener('beforeunload', function () { save({ localOnly: true }); });
+    window.addEventListener('beforeunload', function () { save({ localOnly: true, derived: true }); });
 
     /* A resize re-measures the canvas and keeps the scale and offset the person is looking at.
        It used to re-fit here, which is the same defect as the one on load: the number changed
@@ -8459,7 +8488,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     items().filter(function (c) { return !c.ach; }).forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
-    save({ localOnly: opts && opts.localOnly ? true : false });
+    save({ localOnly: opts && opts.localOnly ? true : false, derived: true });
   }
 
   /* the canvas takes the height that is left in the window, so a seeded graph
@@ -8532,7 +8561,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* a phone's opening view is derived the same way a fit is: the page positioned the canvas,
        the person did not, so it is kept on this device and not pushed. It was the one derived
        write that still pushed, and a plain dashboard visit wrote the plan back for it. */
-    save({ localOnly: true });
+    save({ localOnly: true, derived: true });
   }
 
   /* a box that just opened its course list covers whatever sat under it: move
@@ -8950,7 +8979,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              so it is kept on this device and not written back to the account on a plain visit */
           else if (ladderForTrack(latest.track)) { stackChain({ localOnly: true }); freshView(); }
           else fitView();
-          save({ localOnly: true });
+          /* the boot laid out the plan it just adopted: derived, so it cannot outrank a press */
+          save({ localOnly: true, derived: true });
           planSource = 'account';
           setSaveState('server');
       }).then(function () { settleGate(lastReadDoc); });
