@@ -2811,7 +2811,29 @@ html.hyt-reveal-fade::view-transition-new(root) {
      behind a 440px column, so the pill the reader sees above the first icon is the panel's cap
      stretched into an oval, not the dock. Hiding it leaves one pill, the dock's, and the panel
      only ever appears as the thing that grows out of it. */
-  .hyt-rail-panel[data-state="closed"] { opacity: 0; pointer-events: none; }
+  /* Closed it is the rail's own width and paints nothing; opening, its width grows from that to
+     the list's measured width, so what the reader sees is the dock becoming the list rather than a
+     panel appearing inside a box that was always the full size. The page's step runs on the same
+     curve, so the space is distributed as the panel takes it. */
+  /* In every mode, closed is the rail's width: the panel was already at its full width while
+     invisible in rail mode, so opening it had no width to animate and only the wipe was seen.
+     Now both modes start from the column's own width. */
+  .hyt-rail-panel[data-state="closed"] {
+    opacity: 0;
+    pointer-events: none;
+    inline-size: var(--rail-w);
+  }
+  .hyt-rail-panel[data-state="opening"],
+  .hyt-rail-panel[data-state="open"],
+  .hyt-rail-panel[data-state="pinned"] {
+    opacity: 1;
+    inline-size: var(--rail-list-w, var(--rail-list-open-w, max-content));
+  }
+  html[data-dock-mode="list"] .hyt-rail-panel {
+    transition: inline-size var(--rail-dur-in) var(--rail-ease),
+                opacity var(--rail-dur-in) var(--rail-ease),
+                clip-path var(--rail-dur-in) var(--rail-ease);
+  }
   html[data-dock-mode="list"] .hyt-rail-mode {
     /* centred in the strip, both ways: the dock folds to 44 wide and --rail-head tall (40 at
        1440), and the chevron is 22 square, so 11 across and 9 down puts it in the middle of the

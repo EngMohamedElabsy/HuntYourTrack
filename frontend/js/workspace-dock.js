@@ -870,6 +870,20 @@
     return h;
   }
 
+  /* The list's own width in pixels, measured from its content once and kept, because a width has
+     to be a number to be animated: max-content cannot interpolate, which is why the reveal used to
+     be a clip-path wipe inside a box that was already full width. Written to --rail-list-open-w. */
+  function measureListWidth() {
+    if (!panel) return;
+    var root = document.documentElement;
+    if (storedPx(SIZE_W_KEY)) return;              /* a width he dragged wins, and is already px */
+    var prev = panel.style.inlineSize;
+    panel.style.inlineSize = 'max-content';
+    var w = Math.round(panel.getBoundingClientRect().width);
+    panel.style.inlineSize = prev;
+    if (w > 0) root.style.setProperty('--rail-list-open-w', w + 'px');
+  }
+
   function applyListSize(w, h) {
     var root = document.documentElement;
     var width = w || storedPx(SIZE_W_KEY) || 0;
@@ -1006,6 +1020,7 @@
   function openNow() {
     ensureUser();
     syncRailBar();
+    measureListWidth();
     clearTimeout(openTimer);
     if (Date.now() < suppressOpenUntil) return;
     clearTimeout(closeTimer);
@@ -1651,6 +1666,7 @@
     if (lastUser) setUser(lastUser); else ensureUser();
     applyListSize();
     syncRailBar();
+    measureListWidth();
     applyListSize();
     wireGrips();
     /* a window that changes size changes the band the list may fill */
