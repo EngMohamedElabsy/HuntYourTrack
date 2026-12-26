@@ -260,7 +260,12 @@ test('the card is one keyboard stop, named by its title, and Enter opens it', as
    the thing that keeps "one control leaves the site" true is that the face turned away is inert
    (catalog-store.js syncCardFaces sets HTMLElement.inert on it, at birth and on every flip). A
    mouse never notices the difference, so this walks the keyboard, in both directions, and asks
-   which off-site control is actually reachable after each turn. */
+   which off-site control is actually reachable after each turn.
+
+   THE ADDRESS IS THE SAME ON BOTH FACES, SO THIS ASSERTS THE FACE AND NOT THE TARGET. Both faces
+   link to the same posting, and a comparison of hrefs would pass while the back was unreachable -
+   which is exactly what happened before 26 December. Do not simplify the face reads below into an
+   address comparison; it is the one edit that would make this case pass without holding anything. */
 test('only the face on show is reachable: one off-site control at a time, both directions, by keyboard', async ({ page }) => {
   const state = (locator: Locator) => locator.evaluate((el) => {
     const offsite = [...el.querySelectorAll('a[href^="http"]')] as HTMLElement[];
