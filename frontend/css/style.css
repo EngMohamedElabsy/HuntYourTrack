@@ -107,6 +107,23 @@
   /* the phone control that opens the dock: a control that opens a surface must not sit under it,
      and it must sit under anything that covers the page */
   --z-dock-toggle: 160;
+  /* A scroll-progress indicator fixed to the window's top edge must be visible over the bar it
+     sits on. It is not chrome: chrome is what the page puts at its edges, and this is a reading
+     position drawn across them. Moving it into the chrome intent hides it behind the top bar. */
+  --z-reading-bar: 2000;
+  /* A tip the pointer summoned must be above the indicator it may cover. At the reading bar's own
+     value it was above only because the roadmap script appends it to the body later. */
+  --z-float-5: 2100;
+  /* A full-screen table takeover: it covers the page, so it covers the bar with it. */
+  --z-overlay-3: 9500;
+  /* The guard overlay and the permission modal: both cover the page and everything on it. */
+  --z-overlay-4: 9999;
+  /* Toasts sit above every modal: a message about what just happened must not be hidden by the
+     thing that happened. */
+  --z-toast-2: 10000;
+  /* The boot loader covers the app until the app is ready. This is the one place where the biggest
+     number is the honest answer rather than a guess at being first. */
+  --z-boot: 2147483000;
 }
 
 [data-theme="dark"] {
@@ -778,7 +795,7 @@ select.form-control option {
     position: fixed;
     bottom: 1.5rem;
     right: 1.5rem;
-    z-index: 10000;
+    z-index: var(--z-toast-2);
     display: flex;
     flex-direction: column;
     gap: 0.75rem;

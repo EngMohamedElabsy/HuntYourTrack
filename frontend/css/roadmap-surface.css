@@ -811,7 +811,7 @@
 /* The tooltip: one line, the product's own type, above the control, gone as soon as the pointer is.
    Drawn by the page rather than by the browser because the bar scrolls sideways and a title
    tooltip is clipped by the scroll container, arrives after a delay and cannot be styled. */
-.hyt-tip { position: fixed; z-index: 2000; max-width: 260px; padding: .3rem .5rem; border-radius: var(--radius-sm); background: var(--color-foreground); color: var(--color-background); font-family: var(--font-sans); font-size: .72rem; font-weight: 600; line-height: 1.35; box-shadow: var(--shadow-sm); pointer-events: none; }
+.hyt-tip { position: fixed; z-index: var(--z-float-5); max-width: 260px; padding: .3rem .5rem; border-radius: var(--radius-sm); background: var(--color-foreground); color: var(--color-background); font-family: var(--font-sans); font-size: .72rem; font-weight: 600; line-height: 1.35; box-shadow: var(--shadow-sm); pointer-events: none; }
 .hyt-tip[hidden] { display: none; }
 
 /* The kinds of box you can add, as a row of icons in the bar's own language: one kind at a time,

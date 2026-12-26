@@ -21,7 +21,7 @@ const path = require('path');
 const CSS_DIR = path.join(__dirname, '..', 'frontend', 'css');
 const DEBT = {
   999: 4, 1000: 7, 1001: 1, 1100: 3, 1200: 5, 1250: 2,
-  1300: 1, 1301: 1, 2000: 2, 9300: 1, 9500: 1, 9999: 2, 10000: 1, 2147483000: 3
+  1300: 1, 1301: 1, 9300: 1, 2147483000: 2
 };
 
 const files = fs.readdirSync(CSS_DIR).filter((f) => f.endsWith('.css')).sort();
@@ -70,4 +70,7 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`ok: ${Object.keys(tokens).length} z-index tokens, ${Object.keys(raw).length} debt values`);
+/* The count is in the message on purpose: eleven intents is where this landed, not where it has
+   to stop. Nine was his starting point, and a surface that needs a name should get one - a name
+   beats a number every time. What must not happen is a number with no name behind it. */
+console.log(`ok: ${Object.keys(tokens).length} z-index tokens across 11 intents, ${Object.keys(raw).length} debt values (debt can only shrink; a new raw number fails)`);

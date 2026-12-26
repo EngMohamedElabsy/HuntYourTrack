@@ -3391,7 +3391,7 @@ html[data-card-lift="lift"] .hyt-kpi-card:hover {
   width: 0;
   background: var(--color-primary);
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 55%, transparent);
-  z-index: 2000;
+  z-index: var(--z-reading-bar);
   pointer-events: none;
   transition: width 90ms linear;
 }

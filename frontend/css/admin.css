@@ -651,7 +651,7 @@
 .admin-guard-overlay {
     position: fixed;
     inset: 0;
-    z-index: 9999;
+    z-index: var(--z-overlay-4);
     background: color-mix(in srgb, var(--neutral-900) 82.0%, transparent);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -914,7 +914,7 @@
 .hyt-perm-denied-who { margin-top:.65rem !important; font-size:.8rem !important; }
 
 .hyt-perm-modal {
-    position: fixed; inset:0; z-index: 9999;
+    position: fixed; inset:0; z-index: var(--z-overlay-4);
     display:flex; align-items:center; justify-content:center;
     background: var(--scrim); backdrop-filter: blur(3px);
 }
@@ -2131,7 +2131,7 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
 .hyt-table-full .hyt-table-full-target {
   position: fixed;
   inset: 0;
-  z-index: 9500;
+  z-index: var(--z-overlay-3);
   margin: 0;
   border-radius: 0;
   border: 0;
