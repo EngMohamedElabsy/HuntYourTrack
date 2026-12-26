@@ -869,7 +869,17 @@
     var r = panel.getBoundingClientRect();
     if (!r.width) return;
     var gap = railToken('--rail-pair-gap', 12);
-    document.documentElement.style.setProperty('--rail-pin-pad', Math.round(r.right + gap) + 'px');
+    /* The number the page reserves is the list's width, not the panel's box at the moment this
+       runs. Measured from the live rect while the width is still animating, the panel is the
+       rail's 44 and the page reserved 62 - the rail's width plus the gap - for a list that was
+       arriving at 191: the same press reserved 204 on one run and 62 on another, decided by
+       whichever rule ran while the box was mid-flight, and the open list then sat over the
+       heading until the pin pressed the number to 210. The width the list will have is the number
+       the open rule reads, so that is the one reserved, and the pin and the open press now
+       reserve the same space by construction. */
+    var open = railToken('--rail-list-w', 0) || railToken('--rail-list-open-w', 0) || r.width;
+    var right = Math.max(r.right, r.left + open);
+    document.documentElement.style.setProperty('--rail-pin-pad', Math.round(right + gap) + 'px');
   }
 
   function storedPx(key) {
