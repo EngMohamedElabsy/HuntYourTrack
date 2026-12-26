@@ -127,6 +127,89 @@ async function foldLegacyInto(legacyId, keepId) {
  * thread's count did not know about, or a thread with a message and a count of zero - a state that
  * half-happened with nothing telling the page. It is the same transaction for the ordinary reply and
  * for the reuse path below, so both are equally safe. */
+/* The bell, told in the same breath as the message.
+ *
+ * Until now nothing wrote a notification when a message was appended: the bell read the
+ * notifications table, and that table was only ever written by an admin ping and the trust routes.
+ * So a message could land and the bell could not know, which is what the owner reported as "the bell
+ * does not alert when a message actually arrives".
+ *
+ * The row is written inside appendToThread's transaction, so the two cannot disagree: no
+ * notification for a message that did not land, and no landed message the bell was not told about.
+ * The recipient is the other account on the thread. A thread with no second account is a
+ * conversation with the platform, and the platform is every admin except the sender - the same
+ * reading 033's platform:<id> key takes.
+ */
+/* Where a person reads their messages, per role. The section anchor is part of it because the three
+   surfaces do not name that section the same thing: a student's messages live in #support, an
+   employer's and an admin's in #messages. An admin used to fall through this map to the student page,
+   so a support message from a student linked an admin to a page an admin cannot use. */
+const SURFACE_FOR_ROLE = {
+  student: { page: 'student.html', section: 'support' },
+  employer: { page: 'employer.html', section: 'messages' },
+  admin: { page: 'admin.html', section: 'messages' },
+  /* a provider's page carries no workspace sections; the page itself is the destination */
+  provider: { page: 'provider.html', section: '' }
+};
+
+/* The destination is the surface, the conversation and the section: the query names the thread the
+   panel should open, and the hash opens the section it lives in. The hash stays the section because
+   that is what the workspace already routes on - a hash carrying the thread id would land on a page
+   whose section never opened. */
+function linkToThread(role, threadId) {
+  const surface = SURFACE_FOR_ROLE[role] || SURFACE_FOR_ROLE.student;
+  const hash = surface.section ? '#' + surface.section : '';
+  return surface.page + '?thread=' + encodeURIComponent(String(threadId)) + hash;
+}
+
+async function notifyThreadRecipients(conn, threadId, sender, text) {
+  const [rows] = await conn.execute(
+    'SELECT subject, participant_a, participant_b FROM message_threads WHERE id = ?',
+    [threadId]
+  );
+  const thread = rows[0];
+  if (!thread) return;
+  const body = String(text || '').slice(0, 500);
+  const fromStaff = String(sender.role) === 'admin';
+  const title = fromStaff ? 'New message from the HuntYourTrack team' : `New message: ${String(thread.subject || 'a conversation').slice(0, 80)}`;
+
+  let recipients = [];
+  if (thread.participant_b) {
+    /* a conversation between two accounts: the other one, and never the sender */
+    const other = String(thread.participant_a) === String(sender.id) ? thread.participant_b : thread.participant_a;
+    if (other && String(other) !== String(sender.id)) recipients = [other];
+  } else {
+    /* A platform thread: the other side is the platform itself, and who that is depends on the
+       thread rather than on who is typing. The person who raised it decides:
+         - a student or an employer raised it: they are the one waiting, so a staff answer goes to
+           them, and a message from them goes to the desk;
+         - a member of staff raised it: the desk is the other side, so every other admin is told -
+           staff asking staff still needs a bell, because the other admins are the ones who answer. */
+    const customer = thread.participant_a;
+    const [custRows] = await conn.execute('SELECT role FROM app_users WHERE id = ?', [customer]);
+    const customerIsStaff = String((custRows[0] || {}).role || '') === 'admin';
+    if (fromStaff && !customerIsStaff) {
+      if (customer && String(customer) !== String(sender.id)) recipients = [customer];
+    } else {
+      const [admins] = await conn.execute("SELECT id FROM app_users WHERE role = 'admin' AND id <> ?", [sender.id]);
+      recipients = admins.map((a) => a.id);
+    }
+  }
+  if (!recipients.length) return;
+
+  const [people] = await conn.execute(
+    `SELECT id, role FROM app_users WHERE id IN (${recipients.map(() => '?').join(',')})`,
+    recipients
+  );
+  for (const person of people) {
+    await conn.execute(
+      'INSERT INTO notifications (user_id, kind, title, body, link, read_at) VALUES (?, ?, ?, ?, ?, NULL)',
+      [person.id, 'message', title.slice(0, 255), body, linkToThread(person.role, threadId)]
+    );
+  }
+}
+
+
 async function appendToThread(threadId, user, text, replyToId) {
   return transaction(async (conn) => {
     const [result] = await conn.execute(
@@ -137,6 +220,7 @@ async function appendToThread(threadId, user, text, replyToId) {
       'UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW(), status = ? WHERE id = ?',
       ['open', threadId]
     );
+    await notifyThreadRecipients(conn, threadId, user, text);
     return result.insertId;
   });
 }
@@ -170,6 +254,11 @@ async function readThreadMessages(threadId, viewerId) {
        these with new Date() and prints them in the reader's own zone */
     created_at: isoAt(m.created_at),
     read_at: isoAt(m.read_at),
+    /* Which messages are the reader's own. The panel cannot work it out: on a conversation between
+       two students every row is sender_role 'student', so "from the admin" - the rule that decides
+       what is unread on a platform thread - matches nothing there and the thread was never marked
+       read. The reader's id is known here, so it is answered here. */
+    mine: viewerId !== undefined && viewerId !== null && String(m.sender_id) === String(viewerId),
     reply_to: m.reply_to_id
       ? { id: m.reply_to_id, sender_name: m.reply_sender_name || null, body: m.reply_to_body || null }
       : null,
@@ -273,6 +362,10 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
           [threadId, req.user.id, req.user.role, text.slice(0, 8000)]
         );
         await conn.execute('UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW() WHERE id = ?', [threadId]);
+        /* The first message of a conversation rings the bell too. This path inserts its own row
+           rather than going through appendToThread, so it has to say so here: the one message every
+           conversation starts with was the one message no notification was written for. */
+        await notifyThreadRecipients(conn, threadId, req.user, text);
       }
     });
   } catch (err) {

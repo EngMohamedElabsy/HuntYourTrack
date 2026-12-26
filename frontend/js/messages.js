@@ -422,6 +422,9 @@
     return {
       id: String(row.id),
       from: row.sender_role === 'admin' ? 'admin' : 'user',
+      /* whether this one is the reader's own: the server answers it, because on a conversation
+         between two accounts every row carries the same role */
+      mine: row.mine === true,
       name: row.sender_name || (row.sender_role === 'admin' ? 'HuntYourTrack Admin' : 'Account'),
       role: row.sender_role || 'student',
       text: row.body || '',
@@ -816,8 +819,23 @@
      on a phone with more than one it starts on the list instead, the way a phone chat starts, and
      opens one when it is tapped. Back puts the panel back on the list and keeps it there across
      polls, so a reader who is choosing is not thrown back into a conversation by a new message. */
+  /* The conversation a bell's link names, when the page was opened from one.
+     *
+     * A notification carries the thread it is about, in the query string, beside the hash that opens
+     * the messages section. Without reading it the reader lands on a page that lists the
+     * conversation and has to find it again - which is the fault the link exists to fix. It is read
+     * once per page load: after that the reader's own choice of conversation wins, so a poll or a
+     * redraw cannot drag them back to the thread a link once named. */
+  var askedThread = (function () {
+    try {
+      var id = new URLSearchParams(window.location.search).get('thread');
+      return id ? String(id).trim() : '';
+    } catch (e) { return ''; }
+  })();
+
   function resolveOpen(host, threads) {
     var has = function (id) { return threads.some(function (t) { return String(t.id) === String(id); }); };
+    if (askedThread && has(askedThread) && typeof host.__hytOpen !== 'string') return askedThread;
     if (typeof host.__hytOpen === 'string') {
       if (!host.__hytOpen) return '';
       if (has(host.__hytOpen)) return host.__hytOpen;
@@ -919,16 +937,24 @@
   /* Opening a conversation is reading it, so it is marked read - once per message that arrived,
      not once per poll. */
   function noteRead(host, thread, viewer) {
+    /* "Incoming" is every message that is not the reader's own, on every kind of thread. The old
+       rule asked for a message from the admin unless the reader was one, which was written for the
+       platform conversation: on a thread between two accounts every row carries the same role, so
+       nothing counted, nothing was marked read, and a bell rang for a thread the page never
+       cleared. The server says which rows are the reader's, so this asks that. */
+    /* Whose message is whose: the server answers it (mine), and a message this browser wrote
+       before there was a server to ask carries no answer, so its own side decides - the rule the
+       local store has always used. */
+    var ownSide = viewer === 'admin' ? 'admin' : 'user';
+    var isMine = function (m) { return m.mine === true ? true : (m.mine === false ? false : m.from === ownSide); };
     var incoming = thread.messages.filter(function (m) {
-      return typeof m.read === 'boolean' && !m.read && (viewer === 'admin' ? m.from !== 'admin' : m.from === 'admin');
+      return typeof m.read === 'boolean' && !m.read && !isMine(m);
     }).length;
     if (!incoming) return;
     var key = String(thread.id) + ':' + incoming;
     if (host.__hytRead === key) return;
     host.__hytRead = key;
-    thread.messages.forEach(function (m) {
-      if (viewer === 'admin' ? m.from !== 'admin' : m.from === 'admin') m.read = true;
-    });
+    thread.messages.forEach(function (m) { if (!isMine(m)) m.read = true; });
     thread.readByAdmin = true;
     thread.readByUser = true;
     if (!serverOn()) { markRead(thread.id, viewer); return; }
