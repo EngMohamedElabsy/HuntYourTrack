@@ -2852,6 +2852,11 @@ html.hyt-reveal-fade::view-transition-new(root) {
        reader gave it - the strip's 44px was reserved for a panel that used to float over the
        content, and the list is a surface now, so the content has to clear it. */
     padding-inline-start: var(--rail-pin-pad, calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 12px));
+    /* The 8 is the whole gap, not the start of it: the page's own margin sat on top of the
+       reserved padding, so the heading and the first card began 20 past the number the panel had
+       asked for. Pinned, the margin goes and the padding is the gap, so painted content lands 8
+       from the panel's right edge. */
+    margin-inline-start: 0;
   }
 
   .hyt-rail-rows {
