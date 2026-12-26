@@ -27,6 +27,7 @@ const { jobExternalId } = require('../lib/job-identity');
 const catalogueFiles = require('../lib/catalogue-files');
 const verification = require('../lib/completion-verification');
 const devices = require('../lib/devices');
+const linkPreview = require('../lib/link-preview');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
 const { modeInfo } = require('../mode');
@@ -5655,6 +5656,25 @@ function hiddenCatalogueIds(name) {
   return new Set(Object.keys(st.jobVisibility || {})
     .filter((id) => st.jobVisibility[id] && st.jobVisibility[id].visibility === 'hidden'));
 }
+
+/* A link preview in lite mode: the same route, the same guard, the same cache.
+ *
+ * The full mode's route is backend/routes/link-preview.api.routes.js and this is its twin, not a stub:
+ * nothing about reading a page needs a database, so answering 501 here would be a mode that refuses
+ * work it can do. Both call the same module, so the two modes cannot disagree about which addresses
+ * may be fetched. */
+router.get('/link-preview', requireAuth, asyncHandler(async (req, res) => {
+  const raw = String(req.query.url || '').trim();
+  if (!raw) throw new http.ApiError(400, 'A link preview needs a URL.', { code: 'URL_REQUIRED' });
+  const hit = linkPreview.cached(raw);
+  if (hit) return res.json({ card: hit });
+  const out = await linkPreview.fetchPreview(raw);
+  if (out.card) {
+    linkPreview.remember(raw, out.card);
+    return res.json({ card: out.card });
+  }
+  return res.status(200).json({ card: null, reason: out.failure || 'NOTHING_TO_SHOW' });
+}));
 
 /* The filtered file itself, for this router's own /data/:file answer. */
 function shippedCatalogueFile(name) {
