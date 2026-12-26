@@ -809,6 +809,121 @@
     b.removeAttribute('aria-pressed');
   }
 
+  var SIZE_W_KEY = 'hyt_rail_list_w', SIZE_H_KEY = 'hyt_rail_list_h';
+
+  /* The list's footprint. The dock is a pill of a known width that sits in a band between the
+     topbar and the floor; the list is the same object opened out, so it takes that band and a
+     height built from the column's own geometry - head, one row per destination, foot, plus the
+     pill's padding - rather than growing to whatever its rows add up to. Sized by the reader, the
+     stored size wins; double-clicking the grip goes back to the dock's own footprint. */
+  function railToken(name, dflt) {
+    var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+    return isFinite(v) ? v : dflt;
+  }
+  function storedPx(key) {
+    try {
+      var v = parseInt(localStorage.getItem(key), 10);
+      return isFinite(v) && v > 0 ? v : 0;
+    } catch (e) { return 0; }
+  }
+  function listBand() {
+    return Math.max(240, Math.round(window.innerHeight - railToken('--rail-top', 88) - railToken('--rail-inset', 20)));
+  }
+  function naturalListHeight() {
+    /* Measured from the parts, not from the tokens: a row is not one --rail-item (the group bars
+       and the two-line rows are their own heights), and a footprint guessed from the tokens left
+       the list a scrollbar's worth short of its own contents. The rows container reports the
+       height it would have unconstrained, which is the column's height for the same list. */
+    var rowsEl = panel && panel.querySelector('.hyt-rail-rows');
+    var headEl = panel && panel.querySelector('.hyt-rail-head');
+    var footEl = panel && panel.querySelector('.hyt-rail-foot');
+    if (!rowsEl) return 0;
+    var pad = railToken('--rail-pill-pad', 8);
+    var h = (headEl ? headEl.offsetHeight : 0) + rowsEl.scrollHeight + (footEl ? footEl.offsetHeight : 0) + pad * 2;
+    h = Math.max(240, Math.min(Math.round(h), listBand()));
+    /* The parts do not include what only the layout knows: the panel's own gap between its three
+       blocks and the rows' leading pad. Rather than add three more tokens to the sum and keep them
+       in step by hand, the height is set once and the shortfall the rows report is added back. */
+    document.documentElement.style.setProperty('--rail-list-h', h + 'px');
+    var short = rowsEl.scrollHeight - rowsEl.clientHeight;
+    if (short > 0) h = Math.min(listBand(), h + short);
+    return h;
+  }
+  function applyListSize(w, h) {
+    var root = document.documentElement;
+    var width = w || storedPx(SIZE_W_KEY) || 0;
+    var height = h || storedPx(SIZE_H_KEY) || 0;
+    if (width) root.style.setProperty('--rail-list-w', Math.round(width) + 'px');
+    else root.style.removeProperty('--rail-list-w');
+    if (height) root.style.setProperty('--rail-list-h', Math.round(height) + 'px');
+    else root.style.removeProperty('--rail-list-h');
+    /* nothing stored: the height is the dock's own geometry for this many rows, so the two states
+       are the same size and a longer list scrolls inside the footprint instead of running down
+       the page */
+    if (!height) root.style.setProperty('--rail-list-h', naturalListHeight() + 'px');
+  }
+  function resetListSize() {
+    try { localStorage.removeItem(SIZE_W_KEY); localStorage.removeItem(SIZE_H_KEY); } catch (e) {}
+    var root = document.documentElement;
+    root.style.removeProperty('--rail-list-w');
+    root.style.removeProperty('--rail-list-h');
+    applyListSize();
+    if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
+  }
+  function wireGrip() {
+    var grip = panel && panel.querySelector('.hyt-rail-grip');
+    if (!grip || grip.__hytGrip) return;
+    grip.__hytGrip = true;
+    var dragging = false, startX = 0, startY = 0, startW = 0, startH = 0;
+    grip.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      var r = panel.getBoundingClientRect();
+      startX = e.clientX; startY = e.clientY; startW = r.width; startH = r.height;
+      document.body.classList.add('hyt-rail-resizing');
+      if (grip.setPointerCapture) { try { grip.setPointerCapture(e.pointerId); } catch (err) {} }
+    });
+    grip.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      e.preventDefault();
+      var w = Math.max(232, Math.min(420, Math.round(startW + (e.clientX - startX))));
+      var h = Math.max(240, Math.min(listBand(), Math.round(startH + (e.clientY - startY))));
+      applyListSize(w, h);
+    });
+    var end = function () {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('hyt-rail-resizing');
+      var r = panel.getBoundingClientRect();
+      try {
+        localStorage.setItem(SIZE_W_KEY, String(Math.round(r.width)));
+        localStorage.setItem(SIZE_H_KEY, String(Math.round(r.height)));
+      } catch (e) {}
+      if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
+    };
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+    grip.addEventListener('dblclick', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      resetListSize();
+    });
+    /* the grip is a pointer affordance, but a keyboard can size the list too: the same two
+       arrows the other resizable edges use, in the same 8px step */
+    grip.addEventListener('keydown', function (e) {
+      var r = panel.getBoundingClientRect();
+      var step = e.shiftKey ? 24 : 8;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        applyListSize(Math.max(232, Math.min(420, Math.round(r.width + (e.key === 'ArrowRight' ? step : -step)))), Math.round(r.height));
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        applyListSize(Math.round(r.width), Math.max(240, Math.min(listBand(), Math.round(r.height + (e.key === 'ArrowDown' ? step : -step)))));
+      }
+    });
+  }
+
   function storedPin() {
     try {
       var v = localStorage.getItem(PIN_KEY);
@@ -905,7 +1020,12 @@
        'list', this line read `pinned ? 'list' : 'rail'` and meant "pinned keeps the list out" -
        after the rename the same words folded the dock instead, so the pin became a control that
        reserved the circle's 90px and showed nobody anything. */
-    if (mode !== 'rail') setMode('rail', { keepPin: true });
+    /* The pin means "keep this out", so it holds the surface the reader is in. In the folded list
+       that is the list: unfolding the column as well drew the icon strip beside the list, on top
+       of its own head, which is two navigation surfaces where the reader asked for one. In the
+       column mode there is nothing to hold - the column is always there - so a pin pressed there
+       opens the list, which is the surface that needs it. */
+    if (pinned && mode === 'rail') setMode('list', { keepPin: true, open: true });
     if (pinned) { if (modePolicy().pinOpensPanel) openNow(); }
     else closeNow();
   }
@@ -978,6 +1098,9 @@
       rowEls[rowEls.length - 2].classList.add('is-pair-start');
       if (btnEls.length === rowEls.length) btnEls[btnEls.length - 2].classList.add('is-pair-start');
     }
+    /* the footprint follows the rows: a role with ten destinations gets a taller list than one
+       with eight, and both match the column they replace */
+    applyListSize();
   }
 
   function setHover(id) {
@@ -1056,7 +1179,10 @@
         '<button type="button" class="hyt-rail-pin" aria-label="Pin the rail open" aria-pressed="false" aria-expanded="false" aria-controls="hyt-rail-panel" title="Pin the rail open">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>' +
         '</button>' +
-      '</div>';
+      '</div>' +
+      /* The corner grip: the list is a surface with a size, so it says so where a surface
+         usually does. Dragged with a pointer, reset with a double-click. */
+      '<button type="button" class="hyt-rail-grip" aria-label="Resize the list" title="Drag to resize. Double-click to fit the dock again."></button>';
     dock.parentNode.insertBefore(p, dock.nextSibling);
     return p;
   }
@@ -1328,6 +1454,13 @@
     panel = buildPanel(dock);
     syncRows();
     wire();
+    applyListSize();
+    wireGrip();
+    /* a window that changes size changes the band the list may fill */
+    if (!window.__hytListResizeBound) {
+      window.__hytListResizeBound = true;
+      window.addEventListener('resize', function () { applyListSize(); });
+    }
     setState('closed');
     setMode(storedMode(), { silent: true });
     if (storedPin()) setPinned(true);

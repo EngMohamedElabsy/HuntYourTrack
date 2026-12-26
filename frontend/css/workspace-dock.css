@@ -2819,7 +2819,10 @@ html.hyt-reveal-fade::view-transition-new(root) {
   html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-id { margin-inline-start: 20px; }
   /* pinned, the collapsed dock reserves only its own width, so the page gets the rest back */
   html[data-dock-mode="list"] body[data-rail="pinned"] .hyt-workspace-main {
-    padding-inline-start: calc(var(--rail-inset) + var(--rail-w) + 12px);
+    /* pinned in the folded mode, the page steps aside by the list it is showing, at the width the
+       reader gave it - the strip's 44px was reserved for a panel that used to float over the
+       content, and the list is a surface now, so the content has to clear it. */
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 12px);
   }
 
   .hyt-rail-rows {
@@ -2989,7 +2992,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
   html[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
-    padding-inline-start: calc(var(--rail-inset) + var(--rail-w-expanded) + 16px);
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 16px);
   }
 
   /* the old "expanded sidebar" is now the pinned rail: same 64px column, labels in the panel */
@@ -3235,7 +3238,9 @@ html.hyt-reveal-fade::view-transition-new(root) {
   html[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
-    padding-inline-start: calc(var(--rail-inset) + var(--rail-w-expanded) + 24px);
+    /* the pinned surface is the list, and the list has a size of its own: the page steps aside by
+       the width the reader chose, not by the width it would have had */
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 24px);
   }
 
   /* the collapsed circle mode is a small pill, and it needs its children unclipped */
@@ -3378,3 +3383,66 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
     max-inline-size: none;
   }
 }
+
+/* ── The list is the dock's footprint, opened out ────────────────────────────────────────
+   Turning the column into a list used to trade a 64px pill for a column as tall as its rows:
+   eight destinations drew a 288x486 slab that ran down the page, taller than the dock it
+   replaced and with a different corner, so the two shapes read as two objects rather than one
+   object in two states. The list now keeps the dock's band - the same top, the same floor, the
+   same inset from the window edge, the same corner - and takes its height from the column's
+   own geometry (head + a row per destination + foot, in the rail's own tokens), so the two
+   states occupy the same footprint. It is sized from its corner and the size is remembered,
+   the pin in its foot keeps it out across pages, and the rows scroll inside the footprint
+   instead of stretching it. */
+.hyt-rail-panel,
+.hyt-rail-panel[data-state="opening"],
+.hyt-rail-panel[data-state="open"],
+.hyt-rail-panel[data-state="pinned"],
+.hyt-rail-panel[data-state="closing"] {
+  inline-size: var(--rail-list-w, var(--rail-w-expanded));
+  block-size: var(--rail-list-h, auto);
+  max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
+  inset-block: var(--rail-top) var(--rail-inset);
+  margin-block: auto;
+  border-radius: var(--rail-radius);
+}
+.hyt-rail-panel .hyt-rail-rows {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-block-size: 0;
+}
+.hyt-rail-panel .hyt-rail-foot { margin-block-start: auto; }
+
+/* The corner grip. It is the one place the list is sized, drawn as the small diagonal the rest
+   of the app uses for a draggable edge rather than a control with its own chrome. Only while the
+   list is out: a closed panel has nothing to size. */
+.hyt-rail-grip {
+  position: absolute;
+  inset-block-end: 3px;
+  inset-inline-end: 3px;
+  inline-size: 18px;
+  block-size: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity .15s ease, color .15s ease;
+  touch-action: none;
+}
+.hyt-rail-panel[data-state="opening"] .hyt-rail-grip,
+.hyt-rail-panel[data-state="open"] .hyt-rail-grip,
+.hyt-rail-panel[data-state="pinned"] .hyt-rail-grip { opacity: .7; }
+.hyt-rail-grip:hover,
+.hyt-rail-grip:focus-visible { opacity: 1; color: var(--color-primary); }
+.hyt-rail-grip::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  border-end-end-radius: 3px;
+}
+body.hyt-rail-resizing,
+body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !important; }
