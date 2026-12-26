@@ -35,7 +35,7 @@ const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
 const { writeCatalogueCopies } = require('../../backend/lib/catalogue-copies');
 const { excerptOf } = require('../../backend/lib/course-text');
-const { mergeArabicCatalogue, withoutMovedToArabic } = require('../../backend/lib/arabic-catalogue');
+const { mergeArabicCatalogue, withoutMovedToArabic, writeMovedToArabic } = require('../../backend/lib/arabic-catalogue');
 const { providerNameIndex, providerHeldNames, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
 const { getMongoDb } = require('../../backend/config/db');
@@ -1952,17 +1952,30 @@ async function runIngestionPipeline(options = {}) {
            Arabic count rises by exactly the rows the catalogue falls by, and both files are written
            here so the seed reads one answer. */
         const arabicIds = new Set(arabicMerged.rows.map((row) => String((row && row.id) || '')).filter(Boolean));
+        const movedThisRun = new Set();
         for (const file of [FRONTEND_CATALOG_FILE, REGISTRY_CATALOG_FILE]) {
             try {
                 const current = readJsonArray(file);
                 const { rows: kept, moved } = withoutMovedToArabic(current, arabicIds);
                 if (moved.length === 0) continue;
                 fs.writeFileSync(file, JSON.stringify(kept), 'utf-8');
+                moved.forEach((id) => movedThisRun.add(String(id)));
                 console.log(`[Arabic] ${moved.length} row(s) left ${path.relative(ROOT_DIR, file)} because the Arabic catalogue holds them now: ${moved.slice(0, 5).join(', ')}${moved.length > 5 ? ', ...' : ''}`);
             } catch (err) {
                 console.warn(`[Arabic] ${path.relative(ROOT_DIR, file)} could not be read, so no row was moved out of it (${err.message})`);
             }
         }
+        /* THE MOVE IS DECLARED WHERE IT HAPPENS. The floor's declaration check reads this record: without
+           it a legitimate move out of the English catalogue reads exactly like a row an accident dropped,
+           which is what stopped the nightly on 26 December on the same two rows the rule was written for.
+           Regenerated every run that reaches here, not appended to: what a run declares is what it moved. */
+        const declared = writeMovedToArabic({
+            root: ROOT_DIR,
+            moved: [...movedThisRun],
+            day: new Date().toISOString().slice(0, 10),
+            into: path.relative(ROOT_DIR, ARABIC_CATALOG_FILE).split(path.sep).join('/'),
+        });
+        console.log(`[Arabic] declared ${declared.added} moved row(s) in ${path.relative(ROOT_DIR, declared.file)}`);
     }
 
     const fetchedLogos = await fetchMissingOfficialLogos([...merged, ...VERIFIED_INTERNSHIP_SOURCES], partnerLogoMap);

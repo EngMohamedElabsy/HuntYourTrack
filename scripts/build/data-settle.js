@@ -48,11 +48,32 @@ const STEPS = [
   { name: 'README counts', command: 'node', args: ['scripts/ci/render-readme-counts.js'] },
 ];
 
-/** the files git says the tree has changed, relative to ROOT */
-function changedFiles() {
-  const run = spawnSync('git', ['status', '--porcelain'], { cwd: ROOT, encoding: 'utf8' });
+/** the files git says the tree has changed, relative to `root` (the repository, unless a test says otherwise) */
+function changedFiles(root = ROOT) {
+  const run = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' });
   if (run.status !== 0) return null;
   return run.stdout.split('\n').map((line) => line.slice(3).trim()).filter(Boolean);
+}
+
+/**
+ * Undo what the steps just wrote, and nothing else.
+ *
+ * The files to put back are the ones the run changed that were clean before it started: a file the
+ * person had already changed is theirs, and a check has no business touching it. A tracked file goes
+ * back to its committed content; a file the run created is removed. Returns what it put back, so the
+ * caller can say so.
+ */
+function restoreOnly({ root, before, after }) {
+  const already = new Set(before);
+  const mine = (after || []).filter((file) => !already.has(file));
+  const tracked = [];
+  for (const file of mine) {
+    const known = spawnSync('git', ['ls-files', '--error-unmatch', '--', file], { cwd: root, stdio: 'ignore' });
+    if (known.status === 0) { tracked.push(file); continue; }
+    try { require('fs').rmSync(path.join(root, file), { force: true }); } catch (err) { /* already gone */ }
+  }
+  if (tracked.length) spawnSync('git', ['checkout', '--', ...tracked], { cwd: root, stdio: 'ignore' });
+  return mine;
 }
 
 function runStep(step) {
@@ -80,15 +101,25 @@ function main(argv) {
     process.exit(1);
   }
   if (dryRun || check) {
-    // Nothing is written, so the only honest answer is what a settle would touch: run the steps
-    // against a clean tree and report the diff, then put it back.
+    /* Nothing is written, so the only honest answer is what a settle would touch: run the steps,
+       report the files they changed, then put those files back. ONLY THOSE FILES. This used to end
+       in `git checkout -- .` at the repository root, which threw away every uncommitted change in
+       the tree - a check meant to be run while working destroyed the work it was run beside
+       (measured 26 December 2026, on the five restored postings). And on a tree that was already
+       dirty it reported the user's own changes as unsettled, which is a second lie: the answer is
+       the files the settle itself would move. */
     STEPS.forEach(runStep);
     const after = changedFiles() || [];
-    if (after.length) {
-      console.log(`[settle] ${check ? 'unsettled' : 'would rewrite'}: ${after.length} file(s)`);
-      after.forEach((file) => console.log(`  ${file}`));
-      spawnSync('git', ['checkout', '--', '.'], { cwd: ROOT, stdio: 'ignore' });
-      spawnSync('git', ['clean', '-fd', '--', 'frontend/data', 'docs'], { cwd: ROOT, stdio: 'ignore' });
+    const already = new Set(before);
+    const mine = after.filter((file) => !already.has(file));
+    if (before.length) {
+      console.log(`[settle] ${before.length} file(s) were already changed and were left alone: ${before.slice(0, 3).join(', ')}`);
+    }
+    if (mine.length) {
+      console.log(`[settle] ${check ? 'unsettled' : 'would rewrite'}: ${mine.length} file(s)`);
+      mine.forEach((file) => console.log(`  ${file}`));
+      const putBack = restoreOnly({ root: ROOT, before, after });
+      if (putBack.length) console.log(`[settle] put back ${putBack.length} file(s) this run had rewritten`);
       if (check) process.exit(1);
       return;
     }
@@ -108,4 +139,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { STEPS };
+module.exports = { restoreOnly, changedFiles, STEPS };

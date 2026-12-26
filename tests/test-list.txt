@@ -1,9 +1,11 @@
 tests/a-5xx-on-the-legacy-surface-keeps-no-driver-text.test.js
+tests/a-check-puts-back-only-what-it-wrote.test.js
 tests/a-correction-reaches-every-copy.test.js
 tests/a-course-belongs-to-one-list.test.js
 tests/a-course-is-one-card.test.js
 tests/a-guard-answers-a-missing-credential.test.js
 tests/a-merge-line-names-its-caller.test.js
+tests/a-move-is-declared-not-a-loss.test.js
 tests/a-posting-is-one-card.test.js
 tests/a-prune-names-the-rows-it-takes.test.js
 tests/a-recorded-prune-is-not-a-loss.test.js

@@ -395,6 +395,15 @@ jobs:
       - name: Settle every file derived from the data
         run: node scripts/build/data-settle.js --allow-dirty
 
+      # The settle ran a moment ago, so a second pass must move nothing. This is the real invocation
+      # of the check, and it runs alone here rather than inside the test suite, where it would rewrite
+      # the data files every other test is reading. The tree is dirty by design at this point - the
+      # night's fetch and settle are uncommitted - and the check now says how many files it left alone
+      # instead of counting them as unsettled; what it fails on is a file the settle's own steps would
+      # still move, which means the settle above did not settle.
+      - name: The settle left nothing unsettled
+        run: node scripts/build/data-settle.js --check
+
       # The internships copies have their own writer, and the harvest runs the course one and not
       # this: the first run to reach the repository's own tests (25 December) found two copies that
       # were not what their writer would write, and the suite failed on it. The step belongs here

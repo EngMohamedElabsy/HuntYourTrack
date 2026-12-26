@@ -14,7 +14,7 @@ The inventory asked for on 24 December: every file in `frontend/data` and `datab
 | `frontend/data/catalogue-index.json` | `scripts/build/catalogue-index.js` (119) | one writer |
 | `frontend/data/check-status.json` | `scripts/ci/write-check-status.js` (270) | one writer |
 | `frontend/data/closed-job-postings.json` | `scripts/ingestion/ats-jobs-ingestion.js` (655) | one writer |
-| `frontend/data/closed-postings.json` | - | no direct writer found by this scan - the name also appears in 3 files that write something; candidates to check: `backend/lib/export-mirrors.js`, `scripts/ci/opportunity-link-health.js`, `scripts/ci/run-report.js` |
+| `frontend/data/closed-postings.json` | `scripts/ci/opportunity-link-health.js` (458)<br>`scripts/ci/restore-closed-postings.js` | two writers: the pass archives a closed row, the repair puts one back and records it under `restored` |
 | `frontend/data/company-logos.json` | `scripts/covers/harvest-company-logos.js` (170, 171, 177, 178) | one writer |
 | `frontend/data/constellation.json` | - | no direct writer found by this scan - the name also appears in 4 files that write something; candidates to check: `backend/lib/data-pipeline.js`, `backend/routes/data.api.routes.js`, `scripts/export/frontend-data.js` |
 | `frontend/data/country-courses.json` | - | no direct writer found by this scan - the name also appears in 7 files that write something; candidates to check: `backend/lib/data-pipeline.js`, `frontend/js/egypt-note.js`, `frontend/js/hero-galaxy.js` |
@@ -37,7 +37,7 @@ The inventory asked for on 24 December: every file in `frontend/data` and `datab
 | `frontend/data/manual-postings.json` | `scripts/ci/manual-link-health.js` (412) | one writer |
 | `frontend/data/mark-ink.json` | `scripts/ci/mark-ink.js` (322) | one writer |
 | `frontend/data/mark-source.json` | `scripts/ci/mark-source.js` (142) | one writer |
-| `frontend/data/opportunities.json` | `scripts/ingestion/reverse-api-ingestion.js` (1571, 1572, 1573) | one writer |
+| `frontend/data/opportunities.json` | `scripts/ingestion/reverse-api-ingestion.js` (1571, 1572, 1573)<br>`scripts/ci/restore-closed-postings.js` | the fetch writes it; the repair adds back a row the pass removed while its page still served it |
 | `frontend/data/provider-connectors.csv` | `scripts/admin/provider-csv.js` (65) | one writer |
 | `frontend/data/provider-connectors.json` | `scripts/admin/build-provider-connectors.js` (401, 404) | one writer |
 | `frontend/data/provider-courses.json` | - | no direct writer found by this scan - the name also appears in 16 files that write something; candidates to check: `backend/lib/counts-from-files.js`, `backend/lib/data-pipeline.js`, `backend/lib/dataset-files.js` |
@@ -65,7 +65,7 @@ The inventory asked for on 24 December: every file in `frontend/data` and `datab
 | `database/registry/catalogue-generation.json` | - | no direct writer found by this scan - the name also appears in 2 files that write something; candidates to check: `backend/lib/catalogue-copies.js`, `scripts/build/write-counts.js` |
 | `database/registry/catalogue-written.json` | `scripts/export/frontend-data.js` (763) | one writer |
 | `database/registry/closed-job-postings.json` | `scripts/ingestion/ats-jobs-ingestion.js` (655) | one writer |
-| `database/registry/closed-postings.json` | - | no direct writer found by this scan - the name also appears in 3 files that write something; candidates to check: `backend/lib/export-mirrors.js`, `scripts/ci/opportunity-link-health.js`, `scripts/ci/run-report.js` |
+| `database/registry/closed-postings.json` | `scripts/ci/opportunity-link-health.js` (458)<br>`scripts/ci/restore-closed-postings.js` | two writers: the pass archives, the repair restores; the shipped copy follows this one |
 | `database/registry/company-logo-sources.json` | `scripts/covers/harvest-company-logos.js` (170, 177) | one writer |
 | `database/registry/course-corrections.json` | `scripts/restore-collection-courses.js` (286) | one writer |
 | `database/registry/course-enrichment.json` | `scripts/enrichment/build-course-enrichment.js` (244) | one writer |
@@ -84,7 +84,7 @@ The inventory asked for on 24 December: every file in `frontend/data` and `datab
 | `database/registry/known-duplicate-courses.json` | - | no direct writer found by this scan - the name also appears in 2 files that write something; candidates to check: `scripts/ci/course-merges.js`, `scripts/ci/verify-course-duplicates.js` |
 | `database/registry/manual-link-health.json` | `scripts/ci/manual-link-health.js` (332, 412, 413) | one writer |
 | `database/registry/merged-course-ids.json` | - | no direct writer found by this scan - the name also appears in 2 files that write something; candidates to check: `scripts/ci/course-merges.js`, `scripts/ci/verify-client-map.js` |
-| `database/registry/opportunities.json` | `scripts/ingestion/reverse-api-ingestion.js` (1571, 1572, 1573) | one writer |
+| `database/registry/opportunities.json` | `scripts/ingestion/reverse-api-ingestion.js` (1571, 1572, 1573)<br>`scripts/ci/restore-closed-postings.js` | the fetch writes it; the repair adds back a row the pass removed while its page still served it |
 | `database/registry/page-reads/` | `scripts/enrichment/read-course-pages.js` (56, 57)<br>`scripts/enrichment/apply-provider-skills.js` (110)<br>`scripts/ingestion/read-pages.js` (60)<br>`scripts/ingestion/read-postings.js` (149) | **ambiguous - 4 scripts write it** |
 | `database/registry/posting-images.json` | `scripts/ingestion/harvest-posting-images.js` (154) | one writer |
 | `database/registry/provider-countries.json` | - | no direct writer found by this scan |

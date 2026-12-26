@@ -14,7 +14,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { classifyRow, boardOf, titleKey } = require('../scripts/ci/opportunity-link-health.js');
+const { classifyRow, confirmClosure, pageShowsPosting, boardOf, titleKey } = require('../scripts/ci/opportunity-link-health.js');
 
 const ROOT = path.join(__dirname, '..');
 const inventory = (postings, extra) => ({ status: 200, postings, complete: true, ...(extra || {}) });
@@ -110,4 +110,64 @@ test('a saved card for a closed posting gets the reason, not "not found"', () =>
     const details = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'details.html'), 'utf8');
     assert.ok(details.includes("closed-postings.json"), 'the details page reads the archive');
     assert.ok(/closedRow/.test(details) && /Posting closed/.test(details), 'and says the posting closed instead of nothing matches the id');
+});
+
+
+/* TWO CONFIRMATIONS CLOSE A ROW. Removal is the one verdict in this pass that it cannot undo, so the
+   inventory is read twice and the posting's own page is asked as well. These four tests are the rule
+   the owner set on 26 December 2026: the second read is not a retry, and the page is a veto. */
+const board = { kind: 'greenhouse', org: 'figma', id: '6178851004' };
+const row = { id: 'opp-figma-6178851004', title: 'Software Engineer Intern (2027)', applyUrl: 'https://job-boards.greenhouse.io/figma/jobs/6178851004' };
+const others = [{ id: '9000000001', title: 'Product Design Intern' }];
+const absentPage = { status: 200, showsPosting: false };
+
+test('two reads that agree, and a page that does not show the posting, close the row', () => {
+    const verdict = confirmClosure({ row, board, first: inventory(others), second: inventory(others), page: absentPage });
+    assert.strictEqual(verdict.state, 'closed');
+    assert.match(verdict.why, /lists 1 postings and none has id 6178851004/);
+    assert.match(verdict.why, /the posting's own page answered 200 without it/);
+    assert.deepStrictEqual(verdict.evidence.inventories.map((i) => [i.status, i.postings, i.complete]), [[200, 1, true], [200, 1, true]],
+        'both answers are recorded, not just the one that agreed');
+    assert.deepStrictEqual(verdict.evidence.page, { status: 200, showsPosting: false });
+});
+
+test('two reads that disagree leave the row unproven, and the pass does not ask a third time', () => {
+    const verdict = confirmClosure({ row, board, first: inventory(others), second: inventory([{ id: '6178851004', title: row.title }]), page: absentPage });
+    assert.strictEqual(verdict.state, 'unproven');
+    assert.match(verdict.why, /two answers disagree \(closed, then open\)/);
+    assert.strictEqual(verdict.evidence.page, null, 'the page is not asked about a row the boards have not both stopped listing');
+});
+
+test('a page that still shows the posting stops the closure', () => {
+    const verdict = confirmClosure({ row, board, first: inventory(others), second: inventory(others), page: { status: 200, showsPosting: true } });
+    assert.strictEqual(verdict.state, 'unproven', 'the page is a veto, never a vote');
+    assert.match(verdict.why, /still shows it/);
+    assert.deepStrictEqual(verdict.evidence.page, { status: 200, showsPosting: true });
+});
+
+test('a page that refuses or does not answer stops the closure too', () => {
+    for (const page of [{ status: 403, showsPosting: false }, { status: 0, showsPosting: false }, null]) {
+        const verdict = confirmClosure({ row, board, first: inventory(others), second: inventory(others), page });
+        assert.strictEqual(verdict.state, 'unproven', `a page answering ${page ? page.status : 'nothing'} is not a closure`);
+        assert.match(verdict.why, /a refusal is not a closure/);
+    }
+});
+
+test('a redirect away and a 404 are the address no longer serving the posting, and they confirm', () => {
+    for (const status of [302, 301, 404]) {
+        const verdict = confirmClosure({ row, board, first: inventory(others), second: inventory(others), page: { status, showsPosting: false } });
+        assert.strictEqual(verdict.state, 'closed', `a page answering ${status} without the posting is absence, not a refusal`);
+        assert.match(verdict.why, new RegExp(`answered ${status} without it`));
+        assert.deepStrictEqual(verdict.evidence.page, { status, showsPosting: false });
+    }
+    const refused = confirmClosure({ row, board, first: inventory(others), second: inventory(others), page: { status: 429, showsPosting: false } });
+    assert.strictEqual(refused.state, 'unproven', 'a rate limit is a board that would not answer');
+});
+
+test('a page shows the posting by its id or by its title, and a board root shows neither', () => {
+    assert.strictEqual(pageShowsPosting('<html><head><title>Software Engineer Intern (2027)</title></head></html>', row, board), true);
+    assert.strictEqual(pageShowsPosting('<script>{"id": 6178851004}</script>', row, board), true);
+    assert.strictEqual(pageShowsPosting('<html><head><title>Jobs at Figma</title></head><body>Open roles</body></html>', row, board), false,
+        'the board root a closed posting redirects to carries neither the id nor the title');
+    assert.strictEqual(pageShowsPosting('', row, board), false);
 });

@@ -209,7 +209,7 @@ images and links, and commits.
 <!-- counts:start -->
 More than 33,000 courses, each card linked to the page it came from.
 
-33,102 courses in the catalogue, 5,476 providers in the directory, 301 internships & programs, 2,264 live postings, across 31 track families, with 1,757 rows in the separate Arabic-language catalogue.
+33,102 courses in the catalogue, 5,476 providers in the directory, 306 internships & programs, 2,264 live postings, across 31 track families, with 1,757 rows in the separate Arabic-language catalogue.
 
 [counts.json](frontend/data/counts.json) holds these figures and dates them (`generated`: 2026-12-25). `scripts/ci/verify-data-counts.js` recomputes every one from the file it names, and this paragraph is rendered from that file by `scripts/ci/render-readme-counts.js`, so it cannot drift from it: `tests/readme-counts.test.js` fails when the two disagree.
 <!-- counts:end -->
