@@ -2076,6 +2076,11 @@
                 const row = record ? poolRow(id) : null;
                 if (row && !row.thumbnail && record.thumbnail) row.thumbnail = record.thumbnail;
                 if (words && typeof window.hytFitDescriptionWords === 'function') window.hytFitDescriptionWords();
+                /* The card has just finished drawing, so it is measured now, and only now: the
+                   height and the guard are decided against the face the reader will see, not the
+                   waiting box it had a moment ago. Coalesced by the pass's own sizing/pending
+                   flags, so ten records landing together cost one pass, not ten. */
+                try { if (typeof sizeCardsToBacks === 'function') sizeCardsToBacks(); } catch (e) {}
             }).catch(function () { desc.removeAttribute('aria-busy'); });
         });
         return asked;
@@ -4498,6 +4503,18 @@ function langAttrFor(item) {
         if (!front) return;
         const desc = front.querySelector('.hyt-card-desc');
         if (!desc) return;
+        /* A CARD THAT IS STILL WAITING FOR ITS ABOUT IS NOT A FINISHED CARD, AND IT IS NOT MEASURED.
+           The prose arrives from the shard record after the card is drawn, so for as long as this
+           box is empty the face is shorter than the card the reader will actually get. Two passes
+           ran on that half-drawn face in whatever order the frame happened to give them: the row
+           pass wrote a height from the empty box, and the guard below then decided about the time
+           row on a card that had not finished drawing. Measured on the Saved page at 375 across
+           five renders, the same saved card came out three ways - 379px with no about box at all,
+           444px with an about box still waiting, and the full face with the time row hidden by the
+           guard - because nothing ordered the fill against the measure. The order is a fact now:
+           the fill lands, the card is measured, and the guard measures a card that has finished
+           drawing. fillCardRecords asks for the measure again the moment the words land. */
+        if (front.querySelector('.hyt-card-desc--waiting')) return;
         const over = () => front.scrollHeight - card.clientHeight;
         if (over() <= 1) return;
         const cs = getComputedStyle(desc);
