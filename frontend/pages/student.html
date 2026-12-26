@@ -2051,6 +2051,7 @@
         if (savedGrid) {
           const cards = matched.length ? groupedHtml(groupOf(matched)) : '';
           if (cards) savedGrid.innerHTML = cards;
+          if (window.HYT_ROWS_IN) window.HYT_ROWS_IN.play(savedGrid, !!cards);
           else if (otherSaves.length) savedGrid.innerHTML = '<p class="text-muted">No courses or internships saved yet.</p>';
           /* A count above zero with no card drawn is a grid that has not been given its rows
              yet, not an empty account. The retry above is what draws them; until it does, this

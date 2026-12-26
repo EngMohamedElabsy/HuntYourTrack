@@ -3775,3 +3775,23 @@ body.hyt-has-session #what-fits-you { display: none; }
     border-radius: var(--radius-sm);
   }
 }
+
+/* Rows arrive in the order they were read: a grid drawn for the first time lifts its cards in, 70ms
+   apart, and a grid redrawn from a filter or a page change does not. The rule is one keyframe and a
+   delay read from a variable the script sets; which grids play, and when, is js/student-frame.js
+   (HYT_ROWS_IN), because that decision needs to know whether the grid was empty before the draw.
+   Nothing here changes a card's size, colour or shape at rest - it is a transform and an opacity
+   that end where the card already was. */
+@keyframes hyt-row-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-rows-in] > * {
+  animation: hyt-row-in .3s var(--motion-ease-out, cubic-bezier(.23, 1, .32, 1)) both;
+  animation-delay: calc(var(--row-i, 0) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rows-in] > * { animation: none; }
+}
