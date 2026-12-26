@@ -2771,7 +2771,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
   html[data-dock-mode="list"] .hyt-rail-handle { opacity: 1; pointer-events: auto; }
   /* closed, the panel must not paint its fold sliver: in rail mode the column covers it, and
      with no column here it read as a 90px white strip standing on the page */
-  html[data-dock-mode="list"] .hyt-rail-panel[data-state="closed"] { opacity: 0; }
+  /* closed, the panel paints nothing in either mode. In rail mode it used to keep its opacity and
+     paint its own background over the pill it is clipped into: the eight buttons became an empty
+     pill with two stray arcs, which is the site's primary navigation. The rule is backported from
+     the dock series (73e61a1f1, "Dock: the list is as wide as its words, the closed dock is one
+     pill"), where it is written unscoped; it lands here alone so main's navigation works tonight,
+     and the rest of that series lands later. */
+  .hyt-rail-panel[data-state="closed"] { opacity: 0; pointer-events: none; }
   html[data-dock-mode="list"] .hyt-rail-mode {
     /* centred in the strip, both ways: the dock folds to 44 wide and --rail-head tall (40 at
        1440), and the chevron is 22 square, so 11 across and 9 down puts it in the middle of the
