@@ -363,84 +363,6 @@
       }
     },
     {
-      "id": "opp-bsinternational-744000130210",
-      "title": "IT Graduation Internship",
-      "orgName": "BS International",
-      "orgLogoText": "BI",
-      "type": "internship",
-      "discipline": "computing",
-      "facultyTrack": "computing",
-      "targetFaculty": "Computers & Information / Engineering",
-      "desc": "",
-      "deadline": "",
-      "applyUrl": "https://jobs.smartrecruiters.com/bsinternational/744000130210500",
-      "stipend": "",
-      "term": "",
-      "location": "Farmsum, nl",
-      "skills": [],
-      "verified": true,
-      "region": "",
-      "language": "English",
-      "startDate": "",
-      "endDate": "",
-      "applicantsCount": "",
-      "imageUrl": "",
-      "thumbnail": "",
-      "verifiedAt": "",
-      "_vcode": "page_200",
-      "closure": {
-        "state": "closed",
-        "verdict": "not_on_board",
-        "checkedAt": "2026-12-12",
-        "board": "smartrecruiters bsinternational",
-        "asked": "https://api.smartrecruiters.com/v1/companies/bsinternational/postings?limit=100",
-        "why": "the smartrecruiters board lists 64 postings and none has id 744000130210500"
-      }
-    },
-    {
-      "id": "opp-bsinternational-744000159151",
-      "title": "Marketing Creative Design Internship - Beauty",
-      "orgName": "BS International",
-      "orgLogoText": "BI",
-      "type": "internship",
-      "discipline": "design",
-      "facultyTrack": "design",
-      "targetFaculty": "Design & Creative Arts",
-      "desc": "",
-      "deadline": "",
-      "applyUrl": "https://jobs.smartrecruiters.com/bsinternational/744000159151719",
-      "stipend": "",
-      "term": "",
-      "location": "Dordrecht, nl",
-      "skills": [],
-      "verified": true,
-      "region": "",
-      "language": "English",
-      "startDate": "",
-      "endDate": "",
-      "applicantsCount": "",
-      "imageUrl": "",
-      "thumbnail": "https://c.smartrecruiters.com/sr-company-logo-prod-aws-dc5/664608d3da470a7b78b00e7b/huge?r=s3-eu-central-1&_1716475559041",
-      "verifiedAt": "",
-      "_vcode": "page_200",
-      "image": {
-        "kind": "logo",
-        "width": 351,
-        "height": 160,
-        "page": "https://jobs.smartrecruiters.com/bsinternational/744000159151719",
-        "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 351x160 measured, below the 1.6 banner ratio",
-        "at": "2026-12-20"
-      },
-      "closure": {
-        "state": "closed",
-        "verdict": "not_on_board",
-        "checkedAt": "2026-12-23",
-        "board": "smartrecruiters bsinternational",
-        "asked": "https://api.smartrecruiters.com/v1/companies/bsinternational/postings?limit=100",
-        "why": "the smartrecruiters board lists 68 postings and none has id 744000159151719"
-      }
-    },
-    {
       "id": "opp-cohere-36d1f52f-827",
       "title": "Machine Learning Intern/Co-op  (Winter 2027)",
       "orgName": "Cohere",
@@ -624,127 +546,6 @@
         "board": "ashby dandy",
         "asked": "https://api.ashbyhq.com/posting-api/job-board/dandy",
         "why": "the ashby board lists 70 postings and none has id d43558e9-8e51-4980-b00d-39275063f099"
-      }
-    },
-    {
-      "id": "opp-deltaelectronics-744000159797",
-      "title": "Electrical Engineering & Technical Documentation Internship",
-      "orgName": "Delta Electronics",
-      "orgLogoText": "DE",
-      "type": "internship",
-      "discipline": "engineering",
-      "facultyTrack": "engineering",
-      "targetFaculty": "Engineering",
-      "desc": "",
-      "deadline": "",
-      "applyUrl": "https://jobs.smartrecruiters.com/deltaelectronics/744000159797349",
-      "stipend": "",
-      "term": "",
-      "location": "Hoofddorp, nl",
-      "skills": [],
-      "verified": true,
-      "region": "",
-      "language": "English",
-      "startDate": "",
-      "endDate": "",
-      "applicantsCount": "",
-      "imageUrl": "",
-      "thumbnail": "https://c.smartrecruiters.com/sr-company-images-prod-aws-dc5/5abc1e36e4b048f3bdecd1ea/default_social_logo/300x300?r=s3-eu-central-1&_1611157172694",
-      "verifiedAt": "",
-      "_vcode": "page_200",
-      "image": {
-        "kind": "logo",
-        "width": 300,
-        "height": 92,
-        "page": "https://jobs.smartrecruiters.com/deltaelectronics/744000159797349",
-        "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x92 measured, below the 1.6 banner ratio",
-        "at": "2026-12-20"
-      },
-      "closure": {
-        "state": "closed",
-        "verdict": "not_on_board",
-        "checkedAt": "2026-12-23",
-        "board": "smartrecruiters deltaelectronics",
-        "asked": "https://api.smartrecruiters.com/v1/companies/deltaelectronics/postings?limit=100",
-        "why": "the smartrecruiters board lists 84 postings and none has id 744000159797349"
-      }
-    },
-    {
-      "id": "opp-deltaelectronics-744000160597",
-      "title": "Accountant Intern (on-site)",
-      "orgName": "Delta Electronics",
-      "orgLogoText": "DE",
-      "type": "internship",
-      "discipline": "business",
-      "facultyTrack": "business",
-      "targetFaculty": "Business & Management",
-      "desc": "",
-      "deadline": "",
-      "applyUrl": "https://jobs.smartrecruiters.com/deltaelectronics/744000160597329",
-      "stipend": "",
-      "term": "",
-      "location": "Hoofddorp, nl",
-      "skills": [],
-      "verified": true,
-      "region": "",
-      "language": "English",
-      "startDate": "",
-      "endDate": "",
-      "applicantsCount": "",
-      "imageUrl": "",
-      "thumbnail": "",
-      "verifiedAt": "",
-      "_vcode": "page_200",
-      "closure": {
-        "state": "closed",
-        "verdict": "not_on_board",
-        "checkedAt": "2026-12-15",
-        "board": "smartrecruiters deltaelectronics",
-        "asked": "https://api.smartrecruiters.com/v1/companies/deltaelectronics/postings?limit=100",
-        "why": "the smartrecruiters board lists 81 postings and none has id 744000160597329"
-      }
-    },
-    {
-      "id": "opp-deltaelectronics-744000165048",
-      "title": "Market Intern",
-      "orgName": "Delta Electronics",
-      "orgLogoText": "DE",
-      "type": "internship",
-      "discipline": "computing",
-      "facultyTrack": "computing",
-      "targetFaculty": "Computers & Information / Engineering",
-      "desc": "",
-      "deadline": "",
-      "applyUrl": "https://jobs.smartrecruiters.com/deltaelectronics/744000165048547",
-      "stipend": "",
-      "term": "",
-      "location": "Soest, de",
-      "skills": [],
-      "verified": true,
-      "region": "",
-      "language": "English",
-      "startDate": "",
-      "endDate": "",
-      "applicantsCount": "",
-      "imageUrl": "",
-      "thumbnail": "https://c.smartrecruiters.com/sr-company-images-prod-aws-dc5/5abc1e36e4b048f3bdecd1ea/default_social_logo/300x300?r=s3-eu-central-1&_1611157172694",
-      "verifiedAt": "",
-      "_vcode": "page_200",
-      "image": {
-        "kind": "logo",
-        "width": 300,
-        "height": 92,
-        "page": "https://jobs.smartrecruiters.com/deltaelectronics/744000165048547",
-        "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x92 measured, below the 1.6 banner ratio",
-        "at": "2026-12-20"
-      },
-      "closure": {
-        "state": "closed",
-        "verdict": "not_on_board",
-        "checkedAt": "2026-12-23",
-        "board": "smartrecruiters deltaelectronics",
-        "asked": "https://api.smartrecruiters.com/v1/companies/deltaelectronics/postings?limit=100",
-        "why": "the smartrecruiters board lists 84 postings and none has id 744000165048547"
       }
     },
     {
@@ -1422,9 +1223,132 @@
     }
   ],
   "counts": {
-    "archived": 37,
+    "archived": 32,
     "repointed": 1,
-    "catalogue": 307
+    "catalogue": 306,
+    "restored": 5
   },
-  "note": "Postings removed from the internships catalogue because the employer's own board no longer lists them. The verdict comes from the board's inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a single page returned: Greenhouse answers 200 with its own \"job not found\" page for a posting it has closed. Each row is kept whole beside the answer that closed it, so a card that disappears from the site has a reason on file. Written by scripts/ci/opportunity-link-health.js; a later pass restores a row the board lists again."
+  "note": "Postings removed from the internships catalogue because the employer's own board no longer lists them. The verdict comes from the board's inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a single page returned: Greenhouse answers 200 with its own \"job not found\" page for a posting it has closed. Each row is kept whole beside the answer that closed it, so a card that disappears from the site has a reason on file. Written by scripts/ci/opportunity-link-health.js; a later pass restores a row the board lists again.",
+  "restored": [
+    {
+      "id": "opp-bsinternational-744000130210",
+      "title": "IT Graduation Internship",
+      "org": "BS International",
+      "board": "smartrecruiters bsinternational",
+      "restoredAt": "2026-12-26",
+      "why": "the board's list did not carry the posting while the posting's own page still served it: the list was wrong about its own posting",
+      "boardSaid": [
+        {
+          "status": 200,
+          "postings": 70,
+          "complete": true
+        },
+        {
+          "status": 200,
+          "postings": 70,
+          "complete": true
+        }
+      ],
+      "pageSaid": {
+        "status": 200,
+        "showsPosting": true
+      }
+    },
+    {
+      "id": "opp-bsinternational-744000159151",
+      "title": "Marketing Creative Design Internship - Beauty",
+      "org": "BS International",
+      "board": "smartrecruiters bsinternational",
+      "restoredAt": "2026-12-26",
+      "why": "the board's list did not carry the posting while the posting's own page still served it: the list was wrong about its own posting",
+      "boardSaid": [
+        {
+          "status": 200,
+          "postings": 70,
+          "complete": true
+        },
+        {
+          "status": 200,
+          "postings": 70,
+          "complete": true
+        }
+      ],
+      "pageSaid": {
+        "status": 200,
+        "showsPosting": true
+      }
+    },
+    {
+      "id": "opp-deltaelectronics-744000159797",
+      "title": "Electrical Engineering & Technical Documentation Internship",
+      "org": "Delta Electronics",
+      "board": "smartrecruiters deltaelectronics",
+      "restoredAt": "2026-12-26",
+      "why": "the board's list did not carry the posting while the posting's own page still served it: the list was wrong about its own posting",
+      "boardSaid": [
+        {
+          "status": 200,
+          "postings": 83,
+          "complete": true
+        },
+        {
+          "status": 200,
+          "postings": 83,
+          "complete": true
+        }
+      ],
+      "pageSaid": {
+        "status": 200,
+        "showsPosting": true
+      }
+    },
+    {
+      "id": "opp-deltaelectronics-744000160597",
+      "title": "Accountant Intern (on-site)",
+      "org": "Delta Electronics",
+      "board": "smartrecruiters deltaelectronics",
+      "restoredAt": "2026-12-26",
+      "why": "the board's list did not carry the posting while the posting's own page still served it: the list was wrong about its own posting",
+      "boardSaid": [
+        {
+          "status": 200,
+          "postings": 83,
+          "complete": true
+        },
+        {
+          "status": 200,
+          "postings": 83,
+          "complete": true
+        }
+      ],
+      "pageSaid": {
+        "status": 200,
+        "showsPosting": true
+      }
+    },
+    {
+      "id": "opp-deltaelectronics-744000165048",
+      "title": "Market Intern",
+      "org": "Delta Electronics",
+      "board": "smartrecruiters deltaelectronics",
+      "restoredAt": "2026-12-26",
+      "why": "the board's list did not carry the posting while the posting's own page still served it: the list was wrong about its own posting",
+      "boardSaid": [
+        {
+          "status": 200,
+          "postings": 83,
+          "complete": true
+        },
+        {
+          "status": 200,
+          "postings": 83,
+          "complete": true
+        }
+      ],
+      "pageSaid": {
+        "status": 200,
+        "showsPosting": true
+      }
+    }
+  ]
 }
