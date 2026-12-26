@@ -2,6 +2,14 @@
 
 Read this, then merge. Each line is here because it went wrong at least once, and the cost was a red pipeline or a wrong page, not a style review.
 
+- **The merge button is not the door to main.** `scripts/ci/push-main.sh` is, and it lands a branch
+  fast-forwarded with the noreply identity. A squash or merge commit made on github.com is authored
+  with the account's own address and committed by `GitHub <noreply@github.com>`, and the commit
+  identity guard rejects it after the fact - `AUTHOR_IDENTITY_REJECTED` on 4af3f6b82, 26 December
+  2026, which stands on main because rewriting main is worse. When a branch lands that way, the PR
+  is closed unmerged: comment on it with the sha that carries its work and one line saying it
+  landed by fast-forward, so the PR still says where its change went.
+
 - **A change that moves the data runs `npm run data:settle` before the merge.** One command, one
   order: the derived rebuild, the jobs meta, the run report and the README paragraph. It settles
   files derived from data that already exists, so on a tree whose data has not moved it changes
