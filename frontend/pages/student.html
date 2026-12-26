@@ -4109,5 +4109,23 @@
 <script src="../js/student-frame.js" defer></script>
 <!-- /@@body -->
 
+    <script src="../js/site-tour.js"></script>
+    <script>
+      /* The first-visit tour: three steps on the workspace, once per browser. Each step names the
+         thing it points at; a step whose target is not on this page is skipped by the tour itself,
+         and a person who skips or presses Escape never sees it again. */
+      (function () {
+        var start = function () {
+          if (!window.HYT_TOUR) return;
+          window.HYT_TOUR.start([
+            { sel: 'nav.hyt-dock, .hyt-ws-bottomnav, .hyt-side-dock', title: 'Your workspace', body: 'Everything you use is on this rail: your track, your roadmap, saved items and messages.' },
+            { sel: 'a[href*="roadmap"], [data-nav="roadmap"]', title: 'The roadmap', body: 'Your plan lives here: the steps, in order, and what is done.' },
+            { sel: 'input[type="search"], .hyt-search input', title: 'Search', body: 'Courses, tracks and roles, from anywhere in the workspace.' }
+          ]);
+        };
+        if (document.readyState === 'complete') setTimeout(start, 1200);
+        else window.addEventListener('load', function () { setTimeout(start, 1200); });
+      })();
+    </script>
 </body>
 </html>

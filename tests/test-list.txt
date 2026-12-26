@@ -11,6 +11,7 @@ tests/a-profile-says-what-is-missing.test.js
 tests/a-prune-names-the-rows-it-takes.test.js
 tests/a-recorded-prune-is-not-a-loss.test.js
 tests/a-tag-is-a-tag-and-a-header-name-is-not.test.js
+tests/a-tour-that-happens-once.test.js
 tests/account-delete.test.js
 tests/account-deletion.test.js
 tests/account-menu-one-word.test.js

@@ -3862,3 +3862,25 @@ body.hyt-has-session #what-fits-you { display: none; }
     border-radius: var(--radius-sm);
   }
 }
+
+/* ---------------------------------------------------------------- the first-visit tour
+   A card beside whatever it is pointing at, not a scrim over the page: the page behind it stays
+   readable and pressable, and Escape or Skip ends it for good. */
+.hyt-tour {
+  position: fixed;
+  z-index: 90;
+  width: 300px;
+  padding: .8rem .9rem .75rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  box-shadow: var(--shadow-action);
+}
+
+.hyt-tour-count { margin: 0; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
+.hyt-tour-title { margin: .15rem 0 .25rem; font-size: .9rem; font-weight: 700; color: var(--color-foreground); }
+.hyt-tour-body { margin: 0; font-size: .82rem; line-height: 1.35; color: var(--color-muted-foreground, var(--neutral-500)); }
+.hyt-tour-foot { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: .6rem; }
+.hyt-tour-skip { border: 0; background: none; padding: .2rem .3rem; color: var(--color-muted-foreground, var(--neutral-500)); font: inherit; font-size: .8rem; cursor: pointer; }
+.hyt-tour-skip:hover { text-decoration: underline; }
+.hyt-tour-next { border: 0; border-radius: var(--radius-pill); padding: .3rem .8rem; background: var(--color-primary); color: var(--color-primary-foreground, var(--neutral-0)); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
