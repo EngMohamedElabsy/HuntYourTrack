@@ -1480,10 +1480,12 @@
              1,156 of the 5,346 have a course row. The word the hint already uses is tracked. */
           '<span><a class="hyt-gx-figure" href="' + page + 'providers.html" title="Opens the provider directory.">' + num(c.providers) + ' providers tracked</a></span>' +
           /* The band above prints the list the site holds - the catalogue's rows plus a posting an
-             employer submitted - and names those parts. This strip counts opportunities.json, so it
-             says which file it counted rather than leaving "internships" to stand for both numbers
-             on one screen. */
-          '<span><a class="hyt-gx-figure" href="' + page + 'internships.html" title="Opens the internships board, internships and programs only.">' + num(c.opps) + ' internships from the catalogue</a></span>' +
+             employer submitted - and names those parts. This strip counts the list this map loaded,
+             and that list is the same one: with three approved employer postings in the database it
+             held 304 rows while opportunities.json held 301, so "from the catalogue" was false in
+             exactly the state the band above it exists to describe. The words are the internships
+             page's own, and they are true whether or not an employer has posted. */
+          '<span><a class="hyt-gx-figure" href="' + page + 'internships.html" title="Opens the internships board, internships and programs only.">' + num(c.opps) + ' internships and programs</a></span>' +
           '<span><a class="hyt-gx-figure" href="' + page + 'jobs.html" title="Opens the jobs board, postings only.">' + num(c.jobs) + ' jobs</a></span>';
       }
       /* His words of 23 December: the figures stay, the sentences about them go. The line under

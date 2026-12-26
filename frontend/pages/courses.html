@@ -1064,7 +1064,14 @@
                             })
                             .catch(function () { window.__hytJobsPending = null; });
                     }
-                    const nCourses = site.courses || catalogueTotal;
+                    /* THE CATALOGUE'S OWN COUNT, because that is what this label says. counts.courses
+                       is the catalogue plus the hand-added rows (33,102), and printing it under
+                       "courses from the catalogue" put a number above a list that the list does not
+                       hold: the page's own filter said All 33,087 while the line above it said 33,102
+                       from the catalogue, and the catalogue holds 32,645. The hand-added rows are
+                       printed beside it as their own figure, so nothing is lost and the two now add
+                       up to the list beneath them. */
+                    const nCourses = site.catalogueCourses != null ? site.catalogueCourses : (site.courses || catalogueTotal);
                     const nInternships = site.internships;
                     const nJobs = window.__hytJobsListed;
                     /* His words of 23 December, extended to this page: a figure that names a list is
