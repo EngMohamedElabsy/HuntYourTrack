@@ -141,7 +141,10 @@ test('a step whose target is not on the page is skipped, not shown pointing at n
 });
 
 test('the workspace page loads it and starts it once the page is up', () => {
-  assert.match(PAGE, /<script src="\.\.\/js\/site-tour\.js"><\/script>/);
-  assert.match(PAGE, /window\.HYT_TOUR\.start\(\[/);
+  /* Asked of the page as a substring rather than handed to assert.match: a whole page given to an
+     assertion is what hangs a node 20 job when the assertion fails, which is the rule
+     tests/page-assert-hang.test.js holds and this file broke for two lines. */
+  assert.ok(PAGE.includes('<script src="../js/site-tour.js"></script>'), 'the page loads the tour');
+  assert.ok(PAGE.includes('window.HYT_TOUR.start(['), 'and starts it');
   assert.equal((PAGE.match(/HYT_TOUR\.start\(/g) || []).length, 1, 'one call, not one per section');
 });
