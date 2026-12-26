@@ -25,6 +25,40 @@ The workflow itself is `.github/workflows/daily-catalog-sync.yml`; the steps tha
 four named in the table, in that order, and every one of them writes through the same catalogue
 writer.
 
+## Nightly, on demand, or not at all
+
+Three of the scripts in this folder read other people's pages. Reading a page is not free and it is
+not ours: it costs the site a request and it costs us the site's patience. So a script that reads
+pages says here how often it is meant to run, and what it does when a site refuses.
+
+| script | what it is | how often | why |
+| :--- | :--- | :--- | :--- |
+| `harvest-posting-images.js` | producer: the picture each posting's own page publishes, written to `database/registry/posting-images.json` and onto the rows | on demand, bounded, after a job-board ingest that added postings | a page is read once and the answer is kept, so the work is the delta and never the file |
+| `read-postings.js` | probe: what a posting's page says about itself, written to `database/registry/page-reads/<source>.json` | a person runs it, per source, with `--limit` | nothing ships from its output; it is evidence a person reads |
+
+**The harvest is not a nightly crawl.** On 26 December 2026 the registry answered all 2,266 postings
+in `frontend/data/jobs-live.json` - 0 never read, 2,226 with a picture, 572 with a settled "this page
+publishes none" - so a nightly run would fetch 2,266 pages of other people's sites to learn nothing.
+What it does nightly-shaped work for is the postings a board ingest added since: `--plan` prints how
+many are left, and a bounded run reads only those (`--minutes 8 --chunk 200`). It is polite by
+construction rather than by intention: pages through the pipeline's own reader at 90 requests a
+minute, files at three a second to any one host, a host that answers 401, 403, 429, 451 or 503 is
+dropped for the rest of the run instead of retried, and the registry is written after every chunk so
+a run that is stopped keeps what it read. A picture the board publishes for every employer it lists
+is refused, at the one place a picture is chosen, so a later run cannot bring it back.
+
+**The probe is not a pipeline step.** `read-postings.js` reads the same pages to answer a different
+question - does the page still show the role and the company the row claims - and writes it where a
+person can read it, not where a build can. Two reasons it stays on demand: its output feeds nothing,
+and the nightly already refuses a page that does not show the posting, so the harvest cannot mistake
+a dead posting for one without a picture. Run it per source when the question is "are these postings
+still live": `node scripts/ingestion/read-postings.js --source=lever --limit=50`.
+
+The cards do not wait for either. `scripts/build/card-images.js` reads the registry as the record of
+what each posting's page published, so an answered posting draws its picture whether or not the row
+was ever stamped with it, and a posting the registry says publishes none draws its plate - which is
+the true thing to draw, because it was looked at.
+
 ## Provider connectors (`providers/`)
 
 One module per provider, each answering the same contract, so a new provider is a file plus a line in
