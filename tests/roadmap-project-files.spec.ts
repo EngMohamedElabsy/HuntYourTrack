@@ -281,9 +281,38 @@ test('the press decides which roadmap opens, whatever the strip does before the 
   const firstChip = page.locator('#hyt-open-docs [data-open="' + first + '"]');
   const secondChip = page.locator('#hyt-open-docs [data-open="' + second + '"]');
   await expect(chips).toHaveCount(2);
+  /* WHAT THE STRIP HEARD, AND WHETHER THE NODE WAS STILL THERE WHEN IT WAS PRESSED. Two different
+     faults end on the same assertion here and the log could not tell them apart: a press that never
+     reached the strip (the chip was replaced by a repaint between resolving it and dispatching on it,
+     so the host never heard it and the click's own id wins) and a press the page heard and then
+     undid (a read still out from the previous open landing after it). This records both facts at the
+     moment of the press, so the next red says which side failed instead of naming a number. */
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__hytPressHeard = null;
+    const host = document.getElementById('hyt-open-docs');
+    if (host && !w.__hytPressWired) {
+      w.__hytPressWired = true;
+      host.addEventListener('pointerdown', (e) => {
+        const chip = (e.target as HTMLElement)?.closest?.('[data-open]');
+        w.__hytPressHeard = chip ? String(chip.getAttribute('data-open') || '') : '';
+      }, true);
+    }
+  });
+  const chipWasConnected = await firstChip.evaluate((n) => n.isConnected);
   await firstChip.dispatchEvent('pointerdown', { bubbles: true });
+  const heard = await page.evaluate(() => (window as any).__hytPressHeard);
   await secondChip.dispatchEvent('click', { bubbles: true });
-  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(first);
+  let opened = '';
+  try {
+    await expect.poll(async () => {
+      opened = await page.evaluate(() => (window as any).HYT_ROADMAP.projectId());
+      return opened;
+    }, { timeout: 30000 }).toBe(first);
+  } catch (err) {
+    throw new Error(`the press opened ${opened} instead of ${first}; the strip's host heard press=${String(heard)} `
+      + `and the chip was connected when it was dispatched: ${chipWasConnected}`);
+  }
 });
 
 test('a press is not thrown away by a read the page was still waiting on', async ({ page }) => {

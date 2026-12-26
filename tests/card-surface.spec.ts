@@ -157,7 +157,16 @@ test('a click on the card title or its details button opens that card', async ({
     let card = await firstCard(page, list);
     let { id } = await cardRecord(page, card, list);
     await clickCentre(page, card.locator(list.title).first());
-    await onDetails(page, list.kind, id);
+    /* THE RED SAYS WHERE THE PAGE ACTUALLY IS. This assertion is a five second poll, and when it
+       failed on a loaded mobile shard the log carried only "should be open" - not whether the press
+       reached the card, not whether the card was replaced under it, not where the page went. The
+       URL is the fact that separates a press that did nothing from a press that went somewhere
+       else. */
+    try {
+      await onDetails(page, list.kind, id);
+    } catch (err) {
+      throw new Error(`${list.name}: the press on ${id}'s title did not open its details page; the page is at ${page.url()}`);
+    }
 
     // the details control: the labelled icon beside Save, which is the only button that says
     // where it goes now that the "View details" button is gone
