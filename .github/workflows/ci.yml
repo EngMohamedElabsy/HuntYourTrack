@@ -1153,6 +1153,22 @@ jobs:
           mysql -h127.0.0.1 -uroot -pci-root-password \
             -e "ALTER USER 'hyt_app'@'%' IDENTIFIED WITH mysql_native_password BY 'ci-app-password'; FLUSH PRIVILEGES;"
 
+      # The dock's recording case writes an mp4, because the person who judges the motion cannot open
+      # the webm Playwright records, and this job runs that case too. Playwright's bundled ffmpeg
+      # decodes h264 but encodes only png and vp9, so it cannot make the file; asked for here for the
+      # same reason and in the same shape as the smoke job's step.
+      - name: ffmpeg, for the dock recording's mp4
+        run: |
+          set -euo pipefail
+          if command -v ffmpeg >/dev/null 2>&1 && ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libx264; then
+            echo "ffmpeg with libx264 is already here: $(command -v ffmpeg)"
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libx264
+          echo "installed: $(command -v ffmpeg)"
+
       # Covers what the steps above cannot: that a reset runs twice on a schema containing views,
       # that the API reads the Mongo database the seed writes, and the request-level flows (auth,
       # messages, follows, saves, reports, connectors, sources, verification) against real data.
