@@ -2130,7 +2130,53 @@ img {
 
 .hyt-msg-bubble { padding: .55rem .75rem 1.6rem; border-radius: var(--radius-xl); background: var(--color-background); border: 1px solid var(--color-border); font-size: .88rem; max-width: 92%; position: relative; }
 .hyt-msg-bubble.is-own { align-self: flex-end; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card)); border-color: color-mix(in srgb, var(--color-primary) 25%, var(--color-border)); }
-.hyt-msg-bubble-head { font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground, var(--neutral-500)); margin-bottom: .2rem; }
+/* Who wrote a message, and when. The head is the identity line: a circle, then the name with the
+   time under it. The word "Account" used to stand here as a fallback name - a field label in the
+   place a person's name belongs - and the owner named it the first time he looked at the chat. */
+.hyt-msg-bubble-head {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--color-muted-foreground, var(--neutral-500));
+  margin-bottom: .25rem;
+}
+
+.hyt-msg-id { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.hyt-msg-who { font-size: .78rem; font-weight: 700; color: var(--color-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-msg-when { font-size: .7rem; font-weight: 600; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* the same treatment the dock's avatar chip uses: a filled circle with initials, and the product's
+   own mark for the product's messages */
+.hyt-msg-ava {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.hyt-msg-ava.is-product { background: color-mix(in srgb, var(--color-foreground) 8%, transparent); }
+.hyt-msg-ava img { width: 16px; height: 16px; display: block; }
+
+/* the day, once: at the top of a thread and where the date changes. WhatsApp's shape, which is the
+   app he named - a date under every bubble would not be it. */
+.hyt-msg-day { display: flex; justify-content: center; margin: .55rem 0 .35rem; }
+.hyt-msg-day span {
+  padding: .18rem .6rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+  color: var(--color-muted-foreground);
+  font-size: .7rem;
+  font-weight: 700;
+}
 /* ── Support chat: the message is the control ──────────────────────────────────
    One composer per conversation at its foot, with the quoted message inside it; the reaction
    picker floats over the panel; the reply arrow appears only under a pointer or on keyboard
