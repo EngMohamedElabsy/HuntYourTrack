@@ -254,9 +254,24 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     }
 
     const settle = async (ms) => page.waitForTimeout(Math.round(ms * scale));
+    /* What the dock itself says at the moment of the press, because the same press behaves differently
+       depending on the state the page arrived with: pinned true skips openNow while the mode still flips
+       to list, and a press inside the fold path's 300ms suppression does the same. Without these values a
+       failed press is a guess; with them it is a line in the log. */
+    const presses = [];
+    const beforePress = () => page.evaluate(() => ({
+      rail: document.body.getAttribute('data-rail'),
+      pinned: (window.HYT_RAIL && typeof window.HYT_RAIL.pinned === 'function') ? window.HYT_RAIL.pinned() : null,
+      suppressOpenUntil: (window.HYT_RAIL && typeof window.HYT_RAIL.suppressOpenUntil !== 'undefined') ? window.HYT_RAIL.suppressOpenUntil : null,
+      now: Math.round(performance.now()),
+      mode: document.documentElement.getAttribute('data-dock-mode')
+    }));
+
     const press = async (selector, step, options = {}) => {
       const control = page.locator(selector).first();
       await control.waitFor({ state: 'visible', timeout: options.timeout || 15000 });
+      console.log(`take ${label} step ${step} before press: ${JSON.stringify(await beforePress())} pressed-so-far=${JSON.stringify(presses)}`);
+      presses.push(selector);
       await startMotionRecorder(page);
       await control.click({ timeout: options.timeout });
       await settle(900);
@@ -267,24 +282,36 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     await settle(1400);
     console.log(`take ${label} step closed at load: ${JSON.stringify(await state(page))}`);
 
-    /* the press: the arrow at the foot of the rail, and the panel's width grows out of it */
-    await press('.hyt-rail-mode', 'press-and-grow');
-    await settle(900);
+    /* A step that cannot be pressed still leaves a take: the video is only written when the context
+       closes, so failing out of this function would throw away the only evidence of what the frames
+       looked like. The error is re-thrown once the file is finalised. */
+    const runSequence = async () => {
+      /* the press: the arrow at the foot of the rail, and the panel's width grows out of it */
+      await press('.hyt-rail-mode', 'press-and-grow');
+      await settle(900);
 
-    /* the pin: the page steps aside and holds */
-    await press('.hyt-rail-pin', 'pin-page-steps-aside');
-    await settle(900);
+      /* the pin: the page steps aside and holds */
+      await press('.hyt-rail-pin', 'pin-page-steps-aside');
+      await settle(900);
 
-    /* the arrow back. It is the control the take is asked to show, so it is tried first and its
-       failure is loud: if the panel is over it, the take says so in the log and falls back to the pin,
-       which is the other control that returns the list, rather than pretending the arrow worked. */
+      /* the arrow back. It is the control the take is asked to show, so it is tried first and its
+         failure is loud: if the panel is over it, the take says so in the log and falls back to the pin,
+         which is the other control that returns the list, rather than pretending the arrow worked. */
+      try {
+        await press('.hyt-rail-mode', 'arrow-back', { timeout: 3000 });
+      } catch (error) {
+        console.log(`take ${label} step arrow-back: the arrow was not pressable (${String(error.message).split('\n')[0]}), so the pin returned the list instead`);
+        await press('.hyt-rail-pin', 'pin-back');
+      }
+      await settle(2200);
+    };
+    let stepError = null;
     try {
-      await press('.hyt-rail-mode', 'arrow-back', { timeout: 3000 });
+      await runSequence();
     } catch (error) {
-      console.log(`take ${label} step arrow-back: the arrow was not pressable (${String(error.message).split('\n')[0]}), so the pin returned the list instead`);
-      await press('.hyt-rail-pin', 'pin-back');
+      stepError = error;
+      console.log(`take ${label}: the sequence stopped: ${String(error.message).split('\n')[0]}`);
     }
-    await settle(2200);
 
     const settled = await state(page);
     console.log(`take ${label} step settled: ${JSON.stringify(settled)}`);
@@ -310,6 +337,7 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
     const mp4Size = fs.existsSync(mp4) ? fs.statSync(mp4).size : 0;
     assert.ok(mp4Size > 20000, `the ${label} mp4 was written and is a real file (${mp4Size} bytes)`);
     console.log(`take ${label}: ${mp4} (${mp4Size} bytes, converted from the take's own frames)`);
+    if (stepError) throw stepError;
     return { label, kept, mp4, settled, size, mp4Size };
   }
 
