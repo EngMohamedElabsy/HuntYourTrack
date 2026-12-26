@@ -1137,6 +1137,19 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
   }
 }
 
+/* The bar on the saved chart is a bar, not a block. Seven columns across the overview's first
+   column give each one about a hundred pixels, so a single save drew a solid blue block that
+   wide, and on a quiet account that block is the only thing on the card. 40px is a cap and not a
+   size: a column narrower than that still fills its own column, so a full week still reads as a
+   week, and a single save reads as a bar with air around it. The axis label stays centred in the
+   column, which is what centres the bar over it. Scoped to this chart: every other page's columns
+   are the shape they were. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #student-charts .hyt-col > i {
+  max-width: 40px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 /* --------------------------------------------------------- the rail at 375
    Below the dock's breakpoint the page draws its own phone bar, so the rail is not
    pinned to the side; and the four figures fold to two so a number is never cut. */
