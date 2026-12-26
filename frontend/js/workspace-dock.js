@@ -820,6 +820,18 @@
     var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
     return isFinite(v) ? v : dflt;
   }
+  /* What the pin reserves and what the list draws are the same number, measured from the panel
+     itself: the page steps aside by the panel's right edge plus one gap, whatever size the reader
+     gave it. A fixed 320 beside a panel that could be 232 or 420 wide is how the reserved space
+     and the drawn surface came apart. */
+  function syncPinnedPad() {
+    if (!panel) return;
+    var r = panel.getBoundingClientRect();
+    if (!r.width) return;
+    var gap = railToken('--rail-pair-gap', 12);
+    document.documentElement.style.setProperty('--rail-pin-pad', Math.round(r.right + gap) + 'px');
+  }
+
   function storedPx(key) {
     try {
       var v = parseInt(localStorage.getItem(key), 10);
@@ -830,25 +842,21 @@
     return Math.max(240, Math.round(window.innerHeight - railToken('--rail-top', 88) - railToken('--rail-inset', 20)));
   }
   function naturalListHeight() {
-    /* Measured from the parts, not from the tokens: a row is not one --rail-item (the group bars
-       and the two-line rows are their own heights), and a footprint guessed from the tokens left
-       the list a scrollbar's worth short of its own contents. The rows container reports the
-       height it would have unconstrained, which is the column's height for the same list. */
-    var rowsEl = panel && panel.querySelector('.hyt-rail-rows');
-    var headEl = panel && panel.querySelector('.hyt-rail-head');
-    var footEl = panel && panel.querySelector('.hyt-rail-foot');
-    if (!rowsEl) return 0;
-    var pad = railToken('--rail-pill-pad', 8);
-    var h = (headEl ? headEl.offsetHeight : 0) + rowsEl.scrollHeight + (footEl ? footEl.offsetHeight : 0) + pad * 2;
-    h = Math.max(240, Math.min(Math.round(h), listBand()));
-    /* The parts do not include what only the layout knows: the panel's own gap between its three
-       blocks and the rows' leading pad. Rather than add three more tokens to the sum and keep them
-       in step by hand, the height is set once and the shortfall the rows report is added back. */
-    document.documentElement.style.setProperty('--rail-list-h', h + 'px');
-    var short = rowsEl.scrollHeight - rowsEl.clientHeight;
-    if (short > 0) h = Math.min(listBand(), h + short);
+    /* Measured by letting the panel be its own height for one frame: a flex column with a fixed
+       height gives its rows the leftover space, so asking the rows how tall they are answers a
+       question about the panel, not about the content. Removed, measured, clamped, put back. */
+    if (!panel) return 0;
+    var root = document.documentElement;
+    /* 'auto' is not the content height here: the panel is fixed with both insets set, and an auto
+       height fills the space between them. max-content is the content height, which is the number
+       this needs. */
+    root.style.setProperty('--rail-list-h', 'max-content');
+    var h = Math.round(panel.getBoundingClientRect().height);
+    h = Math.max(240, Math.min(h || 0, listBand()));
+    root.style.setProperty('--rail-list-h', h + 'px');
     return h;
   }
+
   function applyListSize(w, h) {
     var root = document.documentElement;
     var width = w || storedPx(SIZE_W_KEY) || 0;
@@ -861,6 +869,7 @@
        are the same size and a longer list scrolls inside the footprint instead of running down
        the page */
     if (!height) root.style.setProperty('--rail-list-h', naturalListHeight() + 'px');
+    syncPinnedPad();
   }
   function resetListSize() {
     try { localStorage.removeItem(SIZE_W_KEY); localStorage.removeItem(SIZE_H_KEY); } catch (e) {}
@@ -942,6 +951,7 @@
 
   function setState(next) {
     state = next;
+    if (next === 'open' || next === 'opening') syncPinnedPad();
     if (rail) rail.setAttribute('data-state', next);
     if (!panel) return;
     panel.setAttribute('data-state', next);
@@ -969,6 +979,7 @@
   function suppressOpen(ms) { suppressOpenUntil = Date.now() + (ms || 700); }
 
   function openNow() {
+    ensureUser();
     clearTimeout(openTimer);
     if (Date.now() < suppressOpenUntil) return;
     clearTimeout(closeTimer);
@@ -1026,8 +1037,21 @@
        column mode there is nothing to hold - the column is always there - so a pin pressed there
        opens the list, which is the surface that needs it. */
     if (pinned && mode === 'rail') setMode('list', { keepPin: true, open: true });
+    syncPinnedPad();
     if (pinned) { if (modePolicy().pinOpensPanel) openNow(); }
     else closeNow();
+  }
+
+  /* Selecting a destination goes through the workspace controller, the same door a row click
+     uses, so a branch row and a row cannot take two different routes to the same section. */
+  function goSection(id) {
+    if (!id) return;
+    if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+      window.HYT_WORKSPACE.select(id);
+      return;
+    }
+    var btn = rail && rail.querySelector('.hyt-dock-btn[data-section="' + id + '"]');
+    if (btn) btn.click();
   }
 
   /* The mark a destination already draws in the column, handed to its row. Read, not rebuilt:
@@ -1035,6 +1059,42 @@
   function iconOf(btn) {
     var svg = btn && btn.querySelector ? btn.querySelector('svg') : null;
     return svg ? svg.outerHTML : '';
+  }
+
+  /* ── Branches ────────────────────────────────────────────────────────────────
+     A destination that holds sub-sections says so in the list: the sub-items sit under it and
+     open from it, instead of the reader having to remember that Profile Settings has three tabs
+     and the catalogue has three tables. The children are read from the page's own sub-bar - the
+     settings tabs, the achievements tabs, the catalogue tables - so the list can never invent a
+     branch the page does not have, and a page that gains a tab gains a branch without this file
+     changing. */
+  var BRANCH_SELECTOR = '.hyt-subtab-btn[data-settings-view], .hyt-subtab-btn[data-ach-view], [data-cat-table]';
+  var openBranches = {};
+
+  function branchButtons(sectionId) {
+    var sec = document.querySelector('[data-ws-section="' + sectionId + '"]');
+    if (!sec) return [];
+    return Array.prototype.slice.call(sec.querySelectorAll(BRANCH_SELECTOR)).filter(function (b) {
+      var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      return t && t.length <= 30;
+    });
+  }
+  function branchLabel(b) {
+    return (b.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function toggleBranch(sectionId, force) {
+    var want = typeof force === 'boolean' ? force : !openBranches[sectionId];
+    openBranches[sectionId] = want;
+    if (!panel) return;
+    var wrap = panel.querySelector('.hyt-rail-branch[data-branch="' + sectionId + '"]');
+    var row = panel.querySelector('.hyt-rail-row[data-section="' + sectionId + '"]');
+    if (wrap) wrap.hidden = !want;
+    if (row) {
+      var t = row.querySelector('.hyt-rail-branch-toggle');
+      if (t) t.setAttribute('aria-expanded', want ? 'true' : 'false');
+      row.classList.toggle('is-branch-open', want);
+    }
+    applyListSize();
   }
 
   function syncRows() {
@@ -1070,6 +1130,8 @@
       var label = (labelEl && labelEl.textContent) || b.getAttribute('aria-label') || id;
       /* a page destination keeps its address in the row too, so the row can leave the workspace */
       var page = b.getAttribute('data-href') || '';
+      /* the sub-sections this destination holds, read from the page's own sub-bar */
+      var kids = (page ? [] : branchButtons(id)).map(function (k) { return { label: branchLabel(k) }; });
       html += '<div class="hyt-rail-row' + (b.classList.contains('active') ? ' is-active' : '') +
         (startsGroup ? ' is-group-start' : '') +
         '" data-section="' + esc(id) + '" data-group="' + esc(group) + '"' +
@@ -1081,7 +1143,20 @@
            the stylesheet hides this copy and the column keeps drawing the icon, so the mark is
            never printed twice. */
         '<span class="hyt-rail-row-icon" aria-hidden="true">' + iconOf(b) + '</span>' +
-        '<span class="hyt-rail-row-label">' + esc(label) + '</span></div>';
+        '<span class="hyt-rail-row-label">' + esc(label) + '</span>' +
+        (kids.length
+          ? '<button type="button" class="hyt-rail-branch-toggle" aria-expanded="' +
+            (openBranches[id] ? 'true' : 'false') + '" aria-label="' + esc('Show ' + label + ' sections') + '" title="' +
+            esc('Show ' + label + ' sections') + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
+          : '') +
+        '</div>' +
+        (kids.length
+          ? '<div class="hyt-rail-branch" data-branch="' + esc(id) + '"' + (openBranches[id] ? '' : ' hidden') + '>' +
+            kids.map(function (k, ki) {
+              return '<button type="button" class="hyt-rail-branch-row" data-branch-section="' + esc(id) +
+                '" data-branch-index="' + ki + '">' + esc(k.label) + '</button>';
+            }).join('') + '</div>'
+          : '');
     });
     rows.innerHTML = html;
 
@@ -1129,8 +1204,15 @@
     return t ? t.charAt(0).toUpperCase() : '';
   }
 
+  /* The seat arrives once, when the page resolves it, and the panel may not exist yet. Remembering
+     it here is what lets a panel built afterwards show who is signed in; without it the account
+     row at the foot was blank on every page, because the one call had already gone by. */
+  var lastUser = null;
+
   function setUser(user) {
-    if (!panel || !user) return;
+    if (!user) return;
+    lastUser = user;
+    if (!panel) return;
     var name = user.name || user.email || 'Workspace User';
     var nameEl = panel.querySelector('.hyt-rail-name');
     var avEl = panel.querySelector('.hyt-rail-avatar');
@@ -1141,6 +1223,15 @@
        because the head says who is signed in and what they are looking at in one line */
     if (roleEl) roleEl.textContent = String((rail && rail.getAttribute('aria-label')) || '')
       .replace(/\s*Workspace Dock\s*$/i, '').trim();
+  }
+
+  /* The identity is written when the page hands the seat over, which can happen before the panel
+     exists; a mount that came first left the account row blank. This fills it from the bar the
+     page has already painted, and does nothing once it is filled. */
+  function ensureUser() {
+    if (!panel) return;
+    var n = panel.querySelector('.hyt-rail-name');
+    if (n && !String(n.textContent || '').trim()) setUser({ name: currentUserName() });
   }
 
   function buildPanel(dock) {
@@ -1160,24 +1251,33 @@
        it. One element, and the arrow has the slot the stylesheet reserved for it. */
     p.innerHTML =
       '<div class="hyt-rail-head">' +
-        '<span class="hyt-rail-avatar" aria-hidden="true"></span>' +
-        '<span class="hyt-rail-id">' +
-          '<span class="hyt-rail-name"></span>' +
-          '<span class="hyt-rail-role"></span>' +
-        '</span>' +
-        /* The way back, in the head, for the mode where the column is folded. The dock's own
-           arrow is the same control in rail mode, but folded the dock's box is only the head
+        '<span class="hyt-rail-title">Navigation</span>' +
+        /* The way back, in the head, for the mode where the column is folded. The dock\'s own
+           arrow is the same control in rail mode, but folded the dock\'s box is only the head
            slot and it is centred on the viewport while the open list is taller, so that arrow
            landed halfway down the list on top of a row. Folded, the control belongs to the list
            it closes. */
         '<button type="button" class="hyt-rail-fold" aria-label="Fold the list back into the dock" title="Fold the list back into the dock">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>' +
         '</button>' +
+        '<button type="button" class="hyt-rail-pin" aria-label="Pin the list open" aria-pressed="false" aria-expanded="false" aria-controls="hyt-rail-panel" title="Pin the list open">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>' +
+        '</button>' +
       '</div>' +
       '<div class="hyt-rail-rows" role="presentation"></div>' +
+      /* The account and the way out, at the bottom of the list where a side list keeps them: the
+         head says what this surface is, the foot says who you are and how to leave. */
       '<div class="hyt-rail-foot">' +
-        '<button type="button" class="hyt-rail-pin" aria-label="Pin the rail open" aria-pressed="false" aria-expanded="false" aria-controls="hyt-rail-panel" title="Pin the rail open">' +
-          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>' +
+        '<button type="button" class="hyt-rail-account" data-rail-account>' +
+          '<span class="hyt-rail-avatar" aria-hidden="true"></span>' +
+          '<span class="hyt-rail-id">' +
+            '<span class="hyt-rail-name"></span>' +
+            '<span class="hyt-rail-role"></span>' +
+          '</span>' +
+        '</button>' +
+        '<button type="button" class="hyt-rail-signout" data-rail-signout>' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>' +
+          '<span>Sign out</span>' +
         '</button>' +
       '</div>' +
       /* The corner grip: the list is a surface with a size, so it says so where a surface
@@ -1190,14 +1290,67 @@
   function wire() {
     /* the head's fold control: the same switch the dock's arrow makes, in the surface it closes */
     panel.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest && e.target.closest('.hyt-rail-fold');
-      if (!b) return;
-      e.preventDefault();
-      e.stopPropagation();
-      suppressOpen(300);
-      setMode('rail', { keepPin: true });
-      setPinned(false);
-      closeNow();
+      var fold = e.target && e.target.closest && e.target.closest('.hyt-rail-fold');
+      if (fold) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressOpen(300);
+        setMode('rail', { keepPin: true });
+        setPinned(false);
+        closeNow();
+        return;
+      }
+      /* a branch opens under its destination without leaving the list */
+      var toggle = e.target.closest && e.target.closest('.hyt-rail-branch-toggle');
+      if (toggle) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        var row = toggle.closest('.hyt-rail-row');
+        if (row) toggleBranch(row.getAttribute('data-section'));
+        return;
+      }
+      /* a branch row selects its destination first, then presses the page's own tab: the list
+         drives the page's control rather than a second copy of its state */
+      var leaf = e.target.closest && e.target.closest('.hyt-rail-branch-row');
+      if (leaf) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        var sec = leaf.getAttribute('data-branch-section');
+        var idx = parseInt(leaf.getAttribute('data-branch-index'), 10) || 0;
+        if (sec) goSection(sec);
+        var btns = branchButtons(sec);
+        if (btns[idx]) btns[idx].click();
+        if (!pinned) { suppressOpen(260); closeNow(); }
+        return;
+      }
+      var acct = e.target.closest && e.target.closest('[data-rail-account]');
+      if (acct) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        /* the account entry is the settings destination: the same section the row above opens,
+           because the account IS the profile page in this product */
+        goSection('settings');
+        if (!pinned) { suppressOpen(260); closeNow(); }
+        return;
+      }
+      var out = e.target.closest && e.target.closest('[data-rail-signout]');
+      if (out) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        /* one sign-out path, the top bar's own: the list presses the control that already exists
+           rather than keeping a second copy of what leaving means */
+        var real = document.getElementById('hyt-account-menu-signout');
+        if (real) { real.click(); return; }
+        if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
+          try { window.HYT_API.logout(); } catch (err) {}
+        }
+        location.href = 'auth.html';
+        return;
+      }
     });
     rail.addEventListener('pointerenter', function (e) {
       if (e.pointerType === 'touch') return;
@@ -1316,7 +1469,12 @@
 
     panel.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.hyt-rail-pin')) {
-        setPinned(!pinned);
+        /* one control, both directions: pinned puts the list out and holds it, unpinned puts it
+           away again. Before this, unpinning only cleared the flag and the list stayed on screen
+           with nothing holding it, so the pin looked like it could open but not close. */
+        var on = !pinned;
+        setPinned(on);
+        if (!on) { suppressOpen(300); closeNow(); }
         return;
       }
       var row = e.target.closest && e.target.closest('.hyt-rail-row');
@@ -1454,6 +1612,7 @@
     panel = buildPanel(dock);
     syncRows();
     wire();
+    if (lastUser) setUser(lastUser); else ensureUser();
     applyListSize();
     wireGrip();
     /* a window that changes size changes the band the list may fill */

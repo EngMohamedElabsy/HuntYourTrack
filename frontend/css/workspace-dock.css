@@ -2822,7 +2822,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     /* pinned in the folded mode, the page steps aside by the list it is showing, at the width the
        reader gave it - the strip's 44px was reserved for a panel that used to float over the
        content, and the list is a surface now, so the content has to clear it. */
-    padding-inline-start: calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 12px);
+    padding-inline-start: var(--rail-pin-pad, calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 12px));
   }
 
   .hyt-rail-rows {
@@ -2992,7 +2992,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
   html[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
-    padding-inline-start: calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 16px);
+    padding-inline-start: var(--rail-pin-pad, calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 16px));
   }
 
   /* the old "expanded sidebar" is now the pinned rail: same 64px column, labels in the panel */
@@ -3240,7 +3240,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
   body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
     /* the pinned surface is the list, and the list has a size of its own: the page steps aside by
        the width the reader chose, not by the width it would have had */
-    padding-inline-start: calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 24px);
+    padding-inline-start: var(--rail-pin-pad, calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 24px));
   }
 
   /* the collapsed circle mode is a small pill, and it needs its children unclipped */
@@ -3446,3 +3446,151 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
 }
 body.hyt-rail-resizing,
 body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !important; }
+
+/* ── The list, organised: title, branches, account, way out ─────────────────────────────
+   The head used to carry the avatar, the name and the role, which made the top of the list a
+   second copy of the account chip in the top bar. The head is now what the surface is - the
+   word Navigation and its two controls - and the account sits at the bottom where a side list
+   keeps it, with the way out under it. */
+.hyt-rail-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 14px 10px;
+  /* the head and the foot keep their own height; only the rows give way. Without this the foot
+     was the flex item that shrank, so the account row and Sign out were pushed out of the
+     footprint the list had measured for them. */
+  flex: 0 0 auto;
+}
+.hyt-rail-rows { flex: 1 1 auto; }
+.hyt-rail-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-rail-head .hyt-rail-pin { margin-inline-start: 0; }
+
+/* a destination that holds sub-sections: the chevron turns, the branch opens under it */
+.hyt-rail-row { position: relative; }
+.hyt-rail-branch-toggle {
+  margin-inline-start: auto;
+  inline-size: 24px;
+  block-size: 24px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.hyt-rail-branch-toggle:hover { background: color-mix(in srgb, var(--color-primary) 14%, transparent); color: var(--color-primary); }
+.hyt-rail-branch-toggle svg { transition: transform .18s var(--rail-ease); }
+.hyt-rail-row.is-branch-open .hyt-rail-branch-toggle svg { transform: rotate(180deg); }
+.hyt-rail-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 6px 6px 34px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--color-muted-foreground) 24%, transparent);
+}
+.hyt-rail-branch[hidden] { display: none; }
+.hyt-rail-branch-row {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: .84rem;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.hyt-rail-branch-row:hover,
+.hyt-rail-branch-row:focus-visible {
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-foreground);
+}
+
+/* the foot: who you are, and the way out */
+.hyt-rail-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 auto;
+  /* the old foot was a fixed 24px strip holding one pin; it now holds the account and the way
+     out, so it takes its own height instead of the strip's */
+  block-size: auto;
+  max-block-size: none;
+  margin-block-start: auto;
+  padding: 6px 6px 2px;
+  border-block-start: 1px solid color-mix(in srgb, var(--color-muted-foreground) 16%, transparent);
+}
+.hyt-rail-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+  transition: background .14s ease;
+}
+.hyt-rail-account:hover,
+.hyt-rail-account:focus-visible { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.hyt-rail-account .hyt-rail-avatar {
+  inline-size: 30px;
+  block-size: 30px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
+  color: var(--action-on-fill);
+  font-size: .78rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, .10);
+}
+.hyt-rail-account .hyt-rail-id { display: flex; flex-direction: column; min-inline-size: 0; }
+.hyt-rail-account .hyt-rail-name {
+  font-size: .86rem; font-weight: 700; color: var(--color-foreground);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hyt-rail-account .hyt-rail-role {
+  font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground);
+}
+.hyt-rail-signout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-size: .84rem;
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.hyt-rail-signout:hover,
+.hyt-rail-signout:focus-visible {
+  background: color-mix(in srgb, var(--color-destructive, #be123c) 12%, transparent);
+  color: var(--color-destructive, #be123c);
+}
