@@ -31,7 +31,7 @@ const { uniqueUsername } = require('../backend/lib/accounts');
 
 const PASSWORD = 'TestPass123!';
 const SHOTS = process.env.HYT_SHOT_DIR || '/tmp/hyt-shots';
-const DOCK_PAGE = '/pages/roadmap.html';
+const DOCK_PAGE = '/pages/student.html';
 const DOCK_BUTTONS = 8;
 
 let server;
@@ -111,11 +111,27 @@ test('a signed-in dock shows its eight buttons, and the closed panel paints noth
   await page.waitForSelector('#hyt-side-dock', { state: 'attached', timeout: 25000 });
 
   /* The dock is built after the session is read, so the buttons arrive a beat after the element. */
-  await page.waitForFunction(
-    (expected) => document.querySelectorAll('#hyt-side-dock .hyt-dock-tile').length >= expected,
-    DOCK_BUTTONS,
-    { timeout: 25000 }
-  );
+  try {
+    await page.waitForFunction(
+      (expected) => document.querySelectorAll('#hyt-side-dock .hyt-dock-tile').length >= expected,
+      DOCK_BUTTONS,
+      { timeout: 25000 }
+    );
+  } catch (err) {
+    const seen = await page.evaluate(() => ({
+      url: location.pathname,
+      dock: Boolean(document.getElementById('hyt-side-dock')),
+      tiles: document.querySelectorAll('#hyt-side-dock .hyt-dock-tile').length,
+      model: Boolean(window.HYT_DOCK_MODEL),
+      dockItems: (window.HYT_DOCK_MODEL && typeof window.HYT_DOCK_MODEL.items === 'function')
+        ? window.HYT_DOCK_MODEL.items('student').length
+        : null,
+      role: (() => { try { return JSON.parse(localStorage.getItem('hyt_session_user') || '{}').role || null; } catch (e) { return null; } })()
+    }));
+    const shot = path.join(SHOTS, 'dock-signed-in-missing.png');
+    await page.screenshot({ path: shot }).catch(() => {});
+    throw new Error(`the dock did not reach ${DOCK_BUTTONS} buttons on ${DOCK_PAGE}: ${JSON.stringify(seen)} console=${JSON.stringify(consoleLines)} screenshot=${shot}`);
+  }
 
   const reading = await page.evaluate(() => {
     const dock = document.getElementById('hyt-side-dock');
