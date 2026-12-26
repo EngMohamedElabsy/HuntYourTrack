@@ -2064,6 +2064,16 @@
         const rowForCourse = (id) => courseRows.find((r) => String(r.course_external || '') === String(resolveCourseId(id))
           || String(r.target_key || '') === 'course:' + String(id));
         const cardFromSaveRow = (id, row) => {
+          /* A card that has already finished drawing is drawn again from what it finished as, not
+             from the save's row. The panel redraws when the catalogue lands, and a redraw used to put
+             the stub back on a card that already held its about, its duration, its level and its
+             star - measured at 1440: the prose emptied on all four saved cards at 4.7s and came back
+             270ms later, which the reader sees as the card changing its mind. */
+          const held = window.HYT_CARDS && typeof window.HYT_CARDS.drawnCardItem === 'function'
+            ? window.HYT_CARDS.drawnCardItem('course', resolveCourseId(id)) : null;
+          if (held) {
+            try { return window.HYT_CARDS.renderUnifiedCard(held, 'course', { inPages: true }); } catch (e) {}
+          }
           const stub = {
             id: resolveCourseId(id),
             title: row.course_title || 'A course you saved',

@@ -6801,6 +6801,15 @@ function langAttrFor(item) {
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
+        /* The item a card was last drawn from, by kind and id. The Saved page draws its cards from
+           the save's own row when the catalogue has not answered for the id, and a panel redraw then
+           put the stub back on a card that already held its record: measured at 1440, the about went
+           empty on all four saved cards at 4.7s and came back 270ms later. A redraw asks here first,
+           so a card that has finished drawing is drawn again from what it finished as. */
+        drawnCardItem(kind, id) {
+            const held = DRAWN.get(String(kind) + ':' + String(id));
+            return held && held.item ? held.item : null;
+        },
         repaintCardCovers,
         opportunityImage,
         recordedRegion,
