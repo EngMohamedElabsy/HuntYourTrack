@@ -5369,7 +5369,10 @@
                    the accent and the rest of the ring is the quiet ramp, in size order. No figure
                    line here — the ring prints the registry total in its own middle, and a second
                    total above it would be a card that answers twice. */
-                body: V.donut(V.subject(typeSegs), { big: n(providers.length), small: 'providers' }),
+                /* Empty, the ring said "Nothing to split yet", which names the state and not the
+                   way out. It now says what fills it: the catalogue sync this page already runs. */
+                body: V.donut(V.subject(typeSegs), { big: n(providers.length), small: 'providers',
+                    emptyText: 'No provider data yet. Run the catalogue sync and this fills.' }),
                 source: 'the type each of the ' + n(providers.length) + ' provider records carries, counted from ' + countedOn + '. The centre is the registry total.'
             }));
 
@@ -5716,7 +5719,7 @@
                     span: 6, id: 'admin-v-arabic', cls: 'is-fam-catalogue', title: 'Where the Arabic-language catalogue comes from',
                     sub: 'The ' + n(arabic.length) + ' Arabic-language courses, split by the platform that carries them',
                     figure: { value: V.share(segs[0].value, arabic.length) + '%', label: 'of the ' + n(arabic.length) + ' Arabic-language courses come from ' + segs[0].label },
-                    body: V.stack(V.subject(segs), {}),
+                    body: V.stack(V.subject(segs), { emptyText: 'No Arabic-language data yet. Run the catalogue sync and this fills.' }),
                     source: 'the platform carrying each Arabic-language course, counted over all ' + n(arabic.length) + ' rows, from ' + countedOn + '.'
                 }));
             }
