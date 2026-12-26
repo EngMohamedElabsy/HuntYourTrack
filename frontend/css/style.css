@@ -2177,6 +2177,43 @@ img {
    reach the panel instead of being swallowed as a pan. pan-y keeps the thread scrolling. */
 .hyt-msg-bubble { touch-action: pan-y; }
 .hyt-msg-bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A link in a message, as a card under the words: the site and the path, in one block that is
+   pressed as a whole. It carries the address the message already holds and nothing fetched from
+   the linked site, so reading a conversation does not tell a stranger's server who is reading it. */
+.hyt-msg-linkcard {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin-top: .45rem;
+  padding: .45rem .6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+
+.hyt-msg-linkcard:hover { border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); }
+.hyt-msg-linkcard:focus-visible { outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent); outline-offset: 2px; }
+
+.hyt-msg-linkcard-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+}
+
+.hyt-msg-linkcard-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.hyt-msg-linkcard-text strong { font-size: .82rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-msg-linkcard-text span { font-size: .74rem; color: var(--color-muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .hyt-msg-arrow {
   position: absolute; top: -11px; right: 6px; width: 26px; height: 26px; border-radius: var(--radius-circle); padding: 0;
   border: 1px solid var(--color-border); background: var(--color-card);

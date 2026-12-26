@@ -682,6 +682,56 @@
     });
   }
 
+  /* The first address in a message, drawn as a card under the words: the site it goes to and the
+     path on it, as one pressable block instead of a line of blue text.
+
+     The card says what the message already carries and makes no request of its own. A title would
+     have to be fetched from the linked site, which would tell a stranger's server who is reading
+     this conversation and when, for every message holding a link - the reader's own browser would
+     be doing the telling. So the card shows the address and nothing it would have to go and ask
+     for.
+
+     One card per message, the first address: five addresses in one message is a list, and five
+     cards under it would bury the words that carry them. */
+  function linkCardHtml(text) {
+    var found = String(text || '').match(/https?:\/\/[^\s<]+/);
+    if (!found) return '';
+    var raw = found[0].replace(/[)\].,;:!?'"]+$/, '');
+    var url;
+    try { url = new URL(raw); } catch (e) { return ''; }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    var host = url.hostname.replace(/^www\./, '');
+    if (!host) return '';
+    /* The card shows where the link goes, not the campaign that carried it: utm_*, fbclid, gclid and
+       a bare ref are the sender's tracking, not the page a reader is about to open. Only the words on
+       the card change. The href above stays byte-for-byte what the sender wrote, because the link has
+       to land exactly where it landed. */
+    var shown = null;
+    try { shown = new URLSearchParams(url.search); } catch (e) { shown = null; }
+    if (shown) {
+      var drop = [];
+      shown.forEach(function (value, key) {
+        if (/^utm_/i.test(key) || /^(fbclid|gclid|msclkid|yclid|igshid|mc_cid|mc_eid)$/i.test(key) || /^ref$/i.test(key)) drop.push(key);
+      });
+      drop.forEach(function (key) { shown.delete(key); });
+    }
+    var query = (shown && shown.toString()) ? '?' + shown.toString() : '';
+    /* A bare domain keeps a path rather than a blank: a card with a site and no line under it reads
+       as a card that failed to fill in. */
+    var path = (url.pathname || '/') + query;
+    if (!path) path = '/';
+    if (path.length > 68) path = path.slice(0, 67) + '\u2026';
+    return '<a class="hyt-msg-linkcard" href="' + esc(url.href) + '" target="_blank" rel="noopener noreferrer">'
+      + '<span class="hyt-msg-linkcard-glyph" aria-hidden="true">'
+      + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1L11 5"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1L13 19"/></svg>'
+      + '</span>'
+      + '<span class="hyt-msg-linkcard-text">'
+      + '<strong>' + esc(host) + '</strong>'
+      + (path ? '<span>' + esc(path) + '</span>' : '')
+      + '</span>'
+      + '</a>';
+  }
+
   function bubbleHtml(m, viewer, who) {
     var isAdmin = m.from === 'admin';
     var own = viewer === 'admin' ? isAdmin : !isAdmin;
@@ -695,6 +745,7 @@
       + quote
       + '<div class="hyt-msg-bubble-head">' + esc(m.name || (isAdmin ? 'HuntYourTrack Admin' : 'Account')) + ' · ' + when(m.at) + '</div>'
       + '<div class="hyt-msg-bubble-text">' + linkify(m.text) + '</div>'
+      + linkCardHtml(m.text)
       + chipsHtml(m, who)
       + '<button type="button" class="hyt-msg-arrow" data-reply-arrow aria-label="Reply to this message" title="Reply">' + ARROW_SVG + '</button>'
       + '</div>';
