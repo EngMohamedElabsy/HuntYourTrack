@@ -166,29 +166,38 @@
        navigation now: three links on one row, a divider between them, no boxes, and the panel
        itself carries no card frame, so the page ends on navigation rather than on three empty
        cards that look like a list that failed to load. */
-    #student-recommended-grid { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.1rem; }
+    /* Three rows that carry the weight of what they do: an icon on a plate, the name and the line
+       under it, and the arrow at the far edge of the row. They were three lines of small text with
+       a divider between them, which read as a footnote under a large page. */
+    #student-recommended-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
     .hyt-rec-link {
-      display: inline-flex;
-      align-items: baseline;
-      gap: .4rem;
-      padding: 0;
-      border: 0;
-      background: none;
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      padding: .8rem .95rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-card);
       color: inherit;
       text-decoration: none;
-      white-space: nowrap;
+      transition: border-color .15s ease, background .15s ease;
     }
-    .hyt-rec-link strong { font-size: .92rem; font-weight: 650; }
-    .hyt-rec-link span { font-size: .82rem; color: var(--color-muted-foreground); }
-    .hyt-rec-link:hover strong, .hyt-rec-link:focus-visible strong { text-decoration: underline; }
-    .hyt-rec-link + .hyt-rec-link::before {
-      content: "";
-      width: 1px;
-      height: 1em;
-      background: var(--color-border);
-      margin-right: 1.1rem;
-      align-self: center;
+    .hyt-rec-link:hover, .hyt-rec-link:focus-visible {
+      border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+      background: color-mix(in srgb, var(--color-primary) 4%, var(--color-card));
     }
+    .hyt-rec-icon {
+      width: 38px; height: 38px; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      color: var(--color-primary);
+    }
+    .hyt-rec-text { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+    .hyt-rec-text strong { font-size: .95rem; font-weight: 650; }
+    .hyt-rec-text span { font-size: .82rem; color: var(--color-muted-foreground); }
+    .hyt-rec-go { margin-left: auto; color: var(--color-muted-foreground); font-size: 1rem; }
+    .hyt-rec-link:hover .hyt-rec-go, .hyt-rec-link:focus-visible .hyt-rec-go { color: var(--color-primary); }
     /* On a phone the recommended and saved cards are one row that moves, like the home
        rows: the cards keep their gap and the next one peeks past the right edge, instead of
        stacking in a single column that gave no sign more were waiting. */
@@ -1497,6 +1506,16 @@
            This panel draws no cards, reads no catalogue and loads no postings of its own, and it
            carries no standing sentence explaining itself: the one sentence it keeps is the reason
            it is empty, written above and hidden again as soon as there is something to show. */
+        /* His note of 26 December: three lines of small text with an arrow, floating under a large
+           empty area, were the weakest thing on the page - and they are doing a card's job, because
+           they take the reader somewhere. They keep the job and get the weight of it: an icon, the
+           label, the line that says what is inside, and the arrow at the far edge, as three rows
+           that look deliberate. Not a fourth row, and not the blocks that were removed. */
+        const ICON = {
+          courses: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>',
+          internships: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3 12.5h18"/></svg>',
+          jobs: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6.5L12 3l8 3.5V21"/><path d="M9.5 21v-6h5v6"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>'
+        };
         const LINK_ROWS = [
           { tab: 'courses', label: 'My Courses', note: 'the courses that fit you' },
           { tab: 'internships', label: 'My Internships', note: 'the internships that fit you' },
@@ -1504,8 +1523,10 @@
         ];
         grid.innerHTML = LINK_ROWS.map((row) =>
           '<a class="hyt-rec-link" href="#for-you" data-fy-open="' + row.tab + '">' +
-            '<strong>' + escRec(row.label) + '</strong>' +
-            '<span>' + escRec(row.note) + ' →</span>' +
+            '<span class="hyt-rec-icon" aria-hidden="true">' + (ICON[row.tab] || '') + '</span>' +
+            '<span class="hyt-rec-text"><strong>' + escRec(row.label) + '</strong>' +
+              '<span>' + escRec(row.note) + '</span></span>' +
+            '<span class="hyt-rec-go" aria-hidden="true">→</span>' +
           '</a>'
         ).join('');
         say('');
@@ -1746,32 +1767,45 @@
            board is For you becoming a dashboard, not a catalogue card under a student heading. */
 
         const saves = serverLists.saves;
-        if (saves && saves.length) {
-          const kinds = { course: 'courses', internship: 'internships', job: 'jobs', provider: 'providers' };
-          const segs = Object.keys(kinds).map((k, i) => ({ label: kinds[k], value: saves.filter((r) => (r.item_type || r.itemType) === k).length, color: kpiHue(i) })).filter((x) => x.value > 0);
-          cards.push(C.card({ title: 'What you saved',
-            body: '<p style="margin:0 0 .6rem;"><b style="font-size:1.8rem;">' + saves.length + '</b> <span class="text-muted">saved</span></p>' + C.stack(segs) + C.legend(segs) }));
-          // last 14 calendar days, local time; a day with no saves is a real zero
-          const days = [];
-          const today = new Date(); today.setHours(0, 0, 0, 0);
-          for (let i = 13; i >= 0; i--) { const dt = new Date(today); dt.setDate(today.getDate() - i); days.push(dt); }
-          const key = (dt) => dt.getFullYear() + '-' + dt.getMonth() + '-' + dt.getDate();
-          const per = {};
-          let dated = 0;
-          saves.forEach((r) => {
-            /* the same reader the rest of the student pages use: a value with no zone is the
-               endpoint's bug and is not grouped into a day that might be the wrong one */
-            const k = window.HYT_TIME ? window.HYT_TIME.dayKey(r.created_at, 'saves created_at') : '';
-            if (!k) return;
-            dated += 1;
-            per[k] = (per[k] || 0) + 1;
-          });
-          if (dated) {
-            const rows = days.map((dt, i) => ({ axis: i % 3 === 0 ? String(dt.getDate()) : '', value: per[key(dt)] || 0,
-              tip: dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ': ' + (per[key(dt)] || 0) + ' saved' }));
-            cards.push(C.card({ title: 'Saved per day',
-              body: C.columns(rows) }));
+        /* His report of 26 December: the figure card said four saves and the chart said "Nothing to
+           plot yet", on the same page, from the same account. Two reads and two day-key round trips
+           were the cause - the rows were grouped under one key and the axis looked them up under
+           another, and a key built by string concatenation is a key that can differ by a separator.
+           One list of instants now: the days are derived from the saves themselves, grouped by their
+           local day, and the axis is built from the same numbers. There is nothing left to disagree.
+           The range comes from the data - first save to last, a week as the shortest span it will
+           draw, ending on the newest save - so four saves on one day draw a week, not a fortnight. */
+        const dayMs = 86400000;
+        const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+        const saveInstants = (saves || [])
+          .map((r) => (window.HYT_TIME && typeof window.HYT_TIME.instant === 'function'
+            ? window.HYT_TIME.instant(r.created_at, 'saves created_at')
+            : new Date(r.created_at)))
+          .filter((d) => d instanceof Date && !isNaN(d.getTime()));
+        const perDay = new Map();
+        saveInstants.forEach((d) => { const t = startOfDay(d); perDay.set(t, (perDay.get(t) || 0) + 1); });
+        const dayTimes = Array.from(perDay.keys()).sort((a, b) => a - b);
+        if (dayTimes.length) {
+          const firstT = dayTimes[0];
+          const lastT = dayTimes[dayTimes.length - 1];
+          const spanDays = Math.max(7, Math.round((lastT - firstT) / dayMs) + 1);
+          const startT = lastT - (spanDays - 1) * dayMs;
+          const step = Math.max(1, Math.round(spanDays / 7));
+          const rows = [];
+          for (let t = startT; t <= lastT; t += dayMs) {
+            const n = perDay.get(t) || 0;
+            const dt = new Date(t);
+            const i = rows.length;
+            const labelled = i === 0 || t === lastT || i % step === 0;
+            rows.push({ axis: labelled ? String(dt.getDate()) : '', value: n,
+              tip: dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ': ' + n + (n === 1 ? ' saved' : ' saved') });
           }
+          cards.push(C.card({ title: 'Saved per day', body: C.columns(rows) }));
+        } else if (saves) {
+          /* An account with nothing saved still gets the card, saying so. A missing card reads as a
+             broken page; a card that says nothing has been saved yet reads as a product. */
+          cards.push(C.card({ title: 'Saved per day',
+            body: '<p class="text-muted" style="margin:0;">Nothing saved yet. Save a course and the days you save on appear here.</p>' }));
         }
         const apps = serverLists.applications;
         if (apps && apps.length) {
@@ -1818,7 +1852,12 @@
          * are named rather than summed into one number, because "12 follows" reads the same whether
          * it is twelve providers or twelve tracks, and those are not the same thing. */
         const follows = followState.rows;
-        if (follows.length) {
+        /* The split: "Who you follow" and the Following list are the same thing twice on one page,
+           and the card said so itself - "See them, and leave one, below" - pointing at the list
+           directly under it. The list stays, because it is what a person acts on: the names, the
+           Unfollow buttons and Browse Providers. The count this card drew is the same count the
+           list's own heading carries. */
+        if (false && follows.length) {
           const KIND = { provider: 'providers', employer: 'employers', company: 'employers', person: 'people', track: 'tracks' };
           const byKind = {};
           follows.forEach((f) => {

@@ -382,28 +382,42 @@
       || document.getElementById('hyt-kpi-grid')
       || document.getElementById('sf-figures');
     if (!anchor || !anchor.parentNode) return;
-    anchor.parentNode.insertBefore(cv, anchor);
+    /* The split: the five-step strip is the CV page's, not the overview's. It is built here because
+       this is where its state is read, and it is placed under the CV page's own title. On the
+       overview the same fact is the "CV overlap" tile, which opens that page. */
+    var cvSection = document.querySelector('[data-ws-section="cv"]');
+    if (cvSection) {
+      var cvHead = cvSection.querySelector('.hyt-section-head');
+      cvSection.insertBefore(cv, cvHead ? cvHead.nextSibling : cvSection.firstChild);
+    }
 
-    /* Two columns, both of them carrying content: the plan, what was saved and the applications
-       down the left; the badge set down the right, at whatever height its entries need. The row
-       used to be one grid row holding the plan beside the badges, so its height was the badges'
-       height and the plan's short card left four hundred pixels of empty page under it. */
-    var row = el('div', 'sf-overview-row');
-    row.id = 'sf-overview-extras';
-    row.innerHTML =
-      '<div class="sf-overview-left" id="sf-overview-left">'
-        + '<section class="hyt-panel-card"><h2>Your roadmaps<span class="sf-pill sf-pill--muted">' + roadmapHeading(state) + '</span></h2>'
-        + roadmapRows(state) + '</section>'
-      + '</div>'
-      + '<div class="sf-overview-right">'
-        /* No count in the head. The figure strip above this row already says "Badges 2 of 10
-           earned", and the same number twice on one screen is the defect this page keeps growing:
-           the card is the record, the figure is the count. */
-        + '<section class="hyt-panel-card" id="sf-dashboard-badges"><h2>Badges</h2>'
-        + '<div class="sf-plaques">' + badgePlaques(state) + '</div></section>'
-      + '</div>';
-    cv.parentNode.insertBefore(row, cv.nextSibling);
-    try { overviewColumnCards(); } catch (e) {}
+    /* The split, as drawn at 14:28: the overview keeps the KPI band, the saved chart beside the
+       Following list and the three link rows. The roadmaps block and its row go - the Roadmaps
+       figure on the band opens the page that owns them - and the badge grid leaves for
+       Achievements, where a person goes to see what they have earned. The count stays on the band
+       as a tile, which is the summary this page is for. */
+    var badges = el('div', 'sf-overview-right');
+    badges.innerHTML =
+        '<section class="hyt-panel-card" id="sf-dashboard-badges"><h2>Badges</h2>'
+        + '<div class="sf-plaques">' + badgePlaques(state) + '</div></section>';
+    var ach = document.querySelector('[data-ws-section="achievements"]');
+    if (ach) {
+      var tabs = ach.querySelector('.sf-secbar') || ach.querySelector('[role="tablist"]');
+      if (tabs && tabs.parentNode) tabs.parentNode.insertBefore(badges, tabs);
+      else ach.appendChild(badges);
+    }
+    try { overviewChartOnly(); } catch (e) {}
+    /* The board is drawn after this pass runs, and it is redrawn whenever a save lands. Watching
+       the board itself means the shape is the same after a repaint as it was at first paint. */
+    var board = document.getElementById('student-charts');
+    if (board && !board.dataset.sfShape) {
+      board.dataset.sfShape = '1';
+      var pending = null;
+      new MutationObserver(function () {
+        if (pending) return;
+        pending = setTimeout(function () { pending = null; try { overviewChartOnly(); } catch (e) {} }, 60);
+      }).observe(board, { childList: true });
+    }
   }
 
   /* The two chart cards that belong under the plan: what was saved, and the applications by
@@ -413,6 +427,23 @@
    * The page can redraw that grid after a save, which would leave a stale copy in this column and
    * a fresh one back in the grid. So the move is written to be repeatable: it is run again when the
    * grid's children change, and the fresh card replaces the copy that was here. */
+  /* The overview draws one chart, and the two cards that used to sit beside it said the same thing
+     as two tiles on the band above them: "What you saved" repeated the Saved figure and
+     "Applications" repeated the Applications figure. The split's shape is the band, the saved chart
+     beside who the reader follows, then the three link rows, so those two cards go with the row
+     they were moved into, and their counts stay on the band where every count on this page lives. */
+  function overviewChartOnly() {
+    var charts = document.getElementById('student-charts');
+    if (!charts) return;
+    [].slice.call(charts.children).forEach(function (card) {
+      var title = (card.querySelector('h2, h3, .hyt-chart-title') || {}).textContent || '';
+      if (/^\s*(What you saved|Applications)\b/i.test(title)) card.remove();
+    });
+    /* The Following list is not moved into this board: the page rewrites the board's children on
+       every save, which would take the list with it. It keeps its own place beside the board, and
+       the overview's grid puts the two side by side. */
+  }
+
   function overviewColumnCards() {
     var charts = document.getElementById('student-charts');
     var left = document.getElementById('sf-overview-left');

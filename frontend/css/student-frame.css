@@ -1113,6 +1113,30 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
   margin: 0;
 }
 
+/* 26 December, the split: the overview is the figure card, the saved chart beside the list of who
+   the reader follows, then the three link rows, and it ends there. This sits after the slot and the
+   figure card on purpose - the slot is out of the flow and the figure card is the band that spans
+   both columns, so the two cells this rule names (the board and the rail) are decided after the
+   band they sit under, not before it. Only above 1000px: the single-column stacking above is what
+   keeps two panels from landing in one row on an empty account, and it still holds below this. */
+@media (min-width: 1000px) {
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) !important;
+  }
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures {
+    grid-column: 1 / -1 !important;
+  }
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #student-charts {
+    grid-column: 1 !important;
+    align-self: start;
+  }
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail {
+    grid-column: 2 !important;
+    align-self: start;
+    position: static;
+  }
+}
+
 /* --------------------------------------------------------- the rail at 375
    Below the dock's breakpoint the page draws its own phone bar, so the rail is not
    pinned to the side; and the four figures fold to two so a number is never cut. */
