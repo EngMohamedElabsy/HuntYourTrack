@@ -29,12 +29,16 @@ test('a fact fills an empty field', () => {
   assert.deepStrictEqual(applied, ['description']);
 });
 
-test('a fact never overwrites what the row already states', () => {
+test('a fact never overwrites what the row already states, except the description the page publishes', () => {
   const row = { id: 'c1', description: 'the catalogue had this', duration: '4 weeks' };
   const { row: out, applied } = applyEnrichment(row, { id: 'c1', fields: { description: fact('something else'), duration: fact('3 years') } });
-  assert.strictEqual(out.description, 'the catalogue had this');
-  assert.strictEqual(out.duration, '4 weeks');
-  assert.deepStrictEqual(applied, []);
+  /* THE DESCRIPTION IS THE ONE FIELD THE PAGE MAY OVERWRITE, and the decision is recorded in
+     tests/the-page-text-wins-over-a-curated-summary.test.js: a curated summary is our words and the
+     page is the course's, so the page wins unless a correction has decided the row. Every other field
+     still fills only what the row leaves empty. */
+  assert.strictEqual(out.description, 'something else', 'the page text wins for a description');
+  assert.strictEqual(out.duration, '4 weeks', 'and nothing else is overwritten');
+  assert.deepStrictEqual(applied, ['description']);
 });
 
 test('an entry with no value, or a field it does not carry, changes nothing', () => {

@@ -324,7 +324,9 @@ async function seedCourses(providers) {
   // the same place, for the same reason: facts read off the course's own page fill the fields the
   // row leaves empty, and a re-seed must never lose what a page read established
   const enrichment = readEnrichment();
-  applyToRows(courses, enrichment);
+  /* A correction has already decided these rows (applyCorrections, above), and a decision outranks a
+     page read the way a page read outranks a curated summary: correction, then page, then the row. */
+  applyToRows(courses, enrichment, { decided: new Set(corrections.map.keys()) });
   const enrichmentById = indexById(enrichment);
   // the key list of the row the site ships: the registry copy carries more keys than
   // the file published, and the export reproduces the file's own keys, so the shipped
