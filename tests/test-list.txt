@@ -3,6 +3,7 @@ tests/a-correction-reaches-every-copy.test.js
 tests/a-course-belongs-to-one-list.test.js
 tests/a-course-is-one-card.test.js
 tests/a-guard-answers-a-missing-credential.test.js
+tests/a-link-arrives-as-a-card.test.js
 tests/a-merge-line-names-its-caller.test.js
 tests/a-posting-is-one-card.test.js
 tests/a-prune-names-the-rows-it-takes.test.js
