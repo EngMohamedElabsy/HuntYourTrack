@@ -13,12 +13,20 @@
  * course", "Visit internship", "Visit job". So the record's page became the labelled icon
  * (`.hyt-details-btn`, the ⓘ beside Save) and the primary button was the off-site visit.
  *
- * The owner's instruction of 22 Dec (#2939) reversed that second half, and this file follows the
- * current rule, not the 13 Dec one: the card's foot opens the record again and says "View details
- * →", and the provider's own page is offered inside the record ("View the course →" for a
- * course, "Apply on partner site →" for a job). Nothing off-site is on the card face, so a
- * reader cannot leave the site before seeing what they are looking at. The title, the ⓘ and the
- * primary all open the record; only the primary is counted as the face's details control.
+ * The owner's instruction of 22 Dec (#2939) put the record back on the card's foot, with the
+ * provider's page one press further on inside the record.
+ *
+ * The owner's correction of 26 Dec reversed that half again, and this file follows the 26 Dec rule,
+ * not the 22 Dec one: the wide blue button is the control that leaves the site and it says what the
+ * card is - "Visit the course", "Visit the internship", "Visit the job" - with no arrow, because he
+ * asked for one and then took it out himself. The square beside it is the control that stays, the ⓘ
+ * that opens our own record, and it is deliberately a second route to the record the title already
+ * opens: he has asked for it twice, so it is not a duplication to be removed. A record with no
+ * provider address draws no wide button at all, and a record the collector marked stale goes to our
+ * record rather than to the address that answered 404.
+ *
+ * So each face has one control that leaves the site at most, and the record is reachable on the face
+ * without it: the title link, the ⓘ, and on the back face the primary that says "View details →".
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -53,7 +61,7 @@ function anchors(html) {
   return [...String(html).matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>/g)].map((m) => ({ href: m[1], tag: m[0] }));
 }
 
-test('a course card opens the record, and the provider is offered inside the record', () => {
+test('a course card offers the provider\'s page, and the record is still one press away on the face', () => {
   const window = harness();
   /* A record that carries detail: the card draws its controls only when the page behind them holds
      something the card does not, so a bare fixture would test the gate rather than the control. */
@@ -64,21 +72,25 @@ test('a course card opens the record, and the provider is offered inside the rec
   }, 'course');
   const list = anchors(html);
   const decode = (v) => String(v).replace(/&amp;/g, '&');
-  /* The rule since 22 Dec (#2939): the primary control opens the record and says so, and the
-     provider's page is one press further on, inside the record. This is the fault the owner hit on
-     12 Dec put the other way round - a reader who left for the provider had never seen the record. */
-  const primary = list.find((a) => /hyt-card-primary/.test(a.tag));
-  assert.ok(primary, 'the card carries a primary control: ' + html.slice(0, 400));
-  assert.match(primary.tag, /btn-primary/, primary.tag);
-  /* 23 December, later the same day: the owner settled the words by destination. A control whose
-     href is the record says "View details →"; one that leaves the site says "Visit the course /
-     internship / job ↗". The earlier shape named the kind on the record's own button, which is how
-     the label came to name a destination it did not go to. The assertion keeps its grip on the
-     fact that matters: the words describe where the press goes. */
-  assert.match(primary.tag, /View details/, 'and it says what it does: ' + primary.tag);
-  assert.match(decode(primary.href), /details\.html\?type=course&id=course-1$/, 'the primary names the record it opens: ' + primary.href);
-  assert.ok(!list.some((a) => /^https?:/i.test(a.href)), 'nothing off-site is on the card: ' + list.map((a) => a.href).join(' | '));
-  /* The provider visit is inside the record, and it is the record's own enrollment address. */
+  /* His 26 Dec correction: the wide blue button is the control that leaves the site, it names the
+     card's kind rather than a destination, and the address is the record's own provider field. This
+     replaces the 22 Dec rule this test used to assert, where the foot opened our record and the
+     provider was only reachable inside it. */
+  const provider = list.filter((a) => /hyt-card-primary--provider/.test(a.tag));
+  assert.equal(provider.length, 1, 'one control leaves the site, on the front face: ' + provider.map((a) => a.tag).join(' | '));
+  assert.equal(decode(provider[0].href), 'https://www.netacad.com/courses/networking/ccna-introduction-networks',
+    'it goes to the record\'s own enrollment address: ' + provider[0].href);
+  assert.match(provider[0].tag, /Visit the course/, 'and it says what the card is: ' + provider[0].tag);
+  assert.match(provider[0].tag, /target="_blank"/, 'it opens in a new tab');
+  assert.match(provider[0].tag, /rel="noopener noreferrer"/, 'and it cannot reach back into the page');
+  /* The record is still reachable on the face, which is what the 12 Dec fault was about: a reader
+     must not have to leave the site to see what they are looking at. */
+  assert.ok(list.some((a) => decode(a.href) === 'pages/details.html?type=course&id=course-1'),
+    'the face still opens our record: ' + list.map((a) => a.href).join(' | '));
+  const icons = list.filter((a) => /hyt-card-info--icon/.test(a.tag));
+  assert.equal(icons.length, 1, 'and the square beside Save is the deliberate second route to it: ' + icons.map((a) => a.tag).join(' | '));
+  assert.equal(decode(icons[0].href), 'pages/details.html?type=course&id=course-1', 'both go to the same record');
+  /* The provider visit is inside the record too, and it is the record's own enrollment address. */
   const detailsPage = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/details.html'), 'utf8');
   assert.ok(/View the course/.test(detailsPage), 'the record offers the provider visit: View the course');
   assert.ok(/item\.enrollmentUrl/.test(detailsPage), 'and the address it opens is the record\'s own enrollment address');
@@ -97,7 +109,7 @@ test('a record with nothing beyond its title offers no details control, and its 
   assert.ok(list.some((a) => a.href.includes('details.html?type=course&id=course-bare')), 'the title still opens the record page');
 });
 
-test('a job card opens the record, and the employer is offered inside the record', () => {
+test('a job card offers the posting, and the record is still one press away on the face', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'job-1', title: 'Junior Data Analyst', company: 'Microsoft',
@@ -106,14 +118,20 @@ test('a job card opens the record, and the employer is offered inside the record
   }, 'job');
   const list = anchors(html);
   const decode = (v) => String(v).replace(/&amp;/g, '&');
-  const primary = list.find((a) => /hyt-card-primary/.test(a.tag));
-  assert.ok(primary, 'the card carries a primary control: ' + html.slice(0, 400));
-  /* the same rule as the course card: the record's own control says "View details →" (23 Dec) */
-  assert.match(primary.tag, /View details/, 'the primary says what it does: ' + primary.tag);
+  /* His 26 Dec correction, the same rule as the course card: the wide blue button leaves the site,
+     names the card's kind, and carries the record's own posting address. It used to say "View
+     details →" and open our record; that is the 22 Dec shape this test used to assert. */
+  const provider = list.filter((a) => /hyt-card-primary--provider/.test(a.tag));
+  assert.equal(provider.length, 1, 'one control leaves the site, on the front face: ' + provider.map((a) => a.tag).join(' | '));
+  assert.equal(decode(provider[0].href), 'https://jobs.example.test/apply/1', 'it goes to the posting: ' + provider[0].href);
+  assert.match(provider[0].tag, /Visit the job/, 'and it says what the card is: ' + provider[0].tag);
+  assert.match(provider[0].tag, /target="_blank"/, 'it opens in a new tab');
+  assert.match(provider[0].tag, /rel="noopener noreferrer"/, 'and it cannot reach back into the page');
   /* A job's record id is its posting address, so the record page can find the row the card is about. */
-  assert.match(decode(primary.href), /details\.html\?type=job&id=https%3A%2F%2Fjobs\.example\.test%2Fapply%2F1$/, 'the primary names the posting it opens: ' + primary.href);
-  assert.ok(!list.some((a) => /^https?:/i.test(a.href)), 'nothing off-site is on the card: ' + list.map((a) => a.href).join(' | '));
-  /* The employer's page is inside the record, which is where the card sends the reader. */
+  const record = 'pages/details.html?type=job&id=https%3A%2F%2Fjobs.example.test%2Fapply%2F1';
+  assert.ok(list.some((a) => decode(a.href) === record), 'the face still opens our record for that posting: ' + list.map((a) => a.href).join(' | '));
+  assert.equal(list.filter((a) => /^https?:/i.test(a.href)).length, 1, 'and only one anchor leaves the site: ' + list.map((a) => a.href).join(' | '));
+  /* The employer's page is inside the record too. */
   const detailsPage = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/details.html'), 'utf8');
   assert.ok(/Apply on partner site/.test(detailsPage), 'the record offers the employer\'s page: Apply on partner site');
   assert.ok(/item\.applyUrl/.test(detailsPage), 'and it opens the posting\'s own apply address');
@@ -142,24 +160,34 @@ test('a posting with no apply address offers the details page alone', () => {
 /* One details control per card face. The action row carries three things - the details button, the
    employer's page, and Save - and no second details button hiding among them. The picture and the
    title stay links, as they are on every card on the site; they are not a third control. */
-test('each card face offers exactly one details control', () => {
+test('each card face offers exactly one control, and only one of them leaves the site', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'job-4', title: 'Backend Engineer', company: 'Acme',
     description: 'Build the services behind the product, in a team of six.',
     apply_url: 'https://jobs.example.test/apply/4',
   }, 'job');
-  /* One details control per face, and since 22 Dec (#2939) that control is the primary button that
-     says "View details →" and opens the record. Since 23 Dec the ⓘ beside Save is gone as well: it
-     was a third route to a page the title and that button already open, one icon apart from the
-     control that leaves the site, and the owner's audit removed it on every card in the product. */
-  const primaries = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /hyt-card-primary/.test(a.tag));
-  assert.equal(primaries.length, 2, 'one details control on the front face and one on the back: ' + primaries.map((a) => a.tag).join(' | '));
-  assert.ok(primaries.every((a) => /View details/.test(a.tag)), 'both say what they do: ' + primaries.map((a) => a.tag).join(' | '));
-  const offsite = anchors(html).filter((a) => /^https?:/i.test(a.href));
-  assert.equal(offsite.length, 0, 'no face sends the reader off-site: ' + offsite.map((a) => a.href).join(' | '));
-  const icons = anchors(html).filter((a) => /hyt-card-info--icon/.test(a.tag));
-  assert.equal(icons.length, 0, 'no second route to the record page: ' + icons.map((a) => a.tag).join(' | '));
+  const list = anchors(html);
+  const decode = (v) => String(v).replace(/&amp;/g, '&');
+  /* The shape his 26 Dec instruction settled, stated as the two primaries a card carries: the front
+     face's leaves the site and names the kind, the back face's opens our record and says "View
+     details →". The test used to count two record primaries, which is the 22 Dec shape. */
+  const primaries = list.filter((a) => /hyt-card-primary/.test(a.tag));
+  assert.equal(primaries.length, 2, 'one primary per face: ' + primaries.map((a) => a.tag).join(' | '));
+  const leaves = primaries.filter((a) => /^https?:/i.test(a.href));
+  assert.equal(leaves.length, 1, 'exactly one of them leaves the site: ' + primaries.map((a) => a.href).join(' | '));
+  assert.match(leaves[0].tag, /Visit the job/, 'and it names the kind: ' + leaves[0].tag);
+  assert.match(leaves[0].tag, /target="_blank"/, 'opening in a new tab');
+  const stays = primaries.filter((a) => !/^https?:/i.test(a.href));
+  assert.equal(stays.length, 1, 'and exactly one of them stays: ' + stays.map((a) => a.href).join(' | '));
+  assert.match(decode(stays[0].href), /details\.html\?type=job&id=/, 'the one that stays opens our record: ' + stays[0].href);
+  assert.match(stays[0].tag, /View details/, 'and says what it does: ' + stays[0].tag);
+  /* The ⓘ beside Save is the deliberate second route to our record - he has asked for it twice - so
+     it is asserted present and pointing at the same record, not absent as it was under 23 Dec. */
+  const icons = list.filter((a) => /hyt-card-info--icon/.test(a.tag));
+  assert.equal(icons.length, 1, 'the square beside Save opens our record: ' + icons.map((a) => a.tag).join(' | '));
+  assert.match(decode(icons[0].href), /details\.html\?type=job&id=/, 'and it is the same record: ' + icons[0].href);
+  assert.equal(list.filter((a) => /^https?:/i.test(a.href)).length, 1, 'no face sends the reader off-site twice: ' + list.map((a) => a.href).join(' | '));
 });
 
 /* The turn-over control is no longer a visible pill. Pressing the card body turns it, which the
