@@ -269,6 +269,7 @@ tests/posting-image.test.js
 tests/postings-normalize.test.js
 tests/profile-photo-sync.test.js
 tests/profile-public-achievements.test.js
+tests/profile-public-fields.test.js
 tests/profile-publish.test.js
 tests/profile-radar-catalogue.test.js
 tests/profile-share.test.js
