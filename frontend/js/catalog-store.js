@@ -4423,7 +4423,14 @@ function langAttrFor(item) {
             if (card.classList.contains('is-showing-all')) return;
             need = Math.max(need, cardContentNeed(card));
         });
-        if (need > base + 0.5) root.style.setProperty('--hyt-row-h', `${need}px`);
+        /* The number is this page's own tallest card, in both directions. It was only ever raised,
+           so a page whose cards need less than the stylesheet's 578 kept 578 and every card carried
+           the difference as a band between its last line and its action bar, where nothing claimed
+           it - the body is the flexible child, and its auto margin took the leftover. Deriving it
+           the other way is the same rule the number already followed: one value for the page, taken
+           from the tallest real content on it. The stylesheet's per-breakpoint number stays as the
+           value the first paint uses, before the covers have a height. */
+        if (need && Math.abs(need - base) > 0.5) root.style.setProperty('--hyt-row-h', `${need}px`);
     }
     if (typeof window !== 'undefined') window.hytRaiseRowHeight = raiseRowHeight;
     /* A narrower window changes which breakpoint's number applies, and an inline raise from the
