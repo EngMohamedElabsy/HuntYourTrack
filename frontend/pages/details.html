@@ -1003,8 +1003,12 @@
                It sits here, after ctaUrl and signedIn, because reading a const before its own line
                throws and this render's try/catch turned that into "this record could not be loaded"
                for every posting on the site. */
+            /* Asked of the component, not of the store directly: this page is public, and a page that
+               names an account endpoint has to carry the guard and a role list (tests/guards.test.js).
+               A record page opened from a search result is not an account page, so the question is
+               asked through the one helper that knows the answer. */
             const recordsOnPrimary = signedIn && !isCourse && !!ctaUrl
-                && !!(window.HYT_SERVER && window.HYT_SERVER.applications && typeof window.HYT_SERVER.applications.add === 'function');
+                && typeof window.hytCanRecordOnPrimary === 'function' && window.hytCanRecordOnPrimary();
 
             document.title = `${title} · HuntYourTrack`;
             const bc = document.getElementById('details-breadcrumb');

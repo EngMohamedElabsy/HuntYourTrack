@@ -425,6 +425,19 @@ window.hytApplyInApp = function (id, detailsUrl) {
  *
  * Returns true, always: the anchor's own navigation is the promise this control makes.
  */
+/**
+ * Whether this page can record an application from the primary control: the store is loaded and it
+ * knows how to add one. A page asks this instead of reaching for the store itself, because a public
+ * record page that names an account endpoint has to carry the sign-in guard and a role list, and a
+ * record opened from a search result is not an account page.
+ */
+window.hytCanRecordOnPrimary = function () {
+    try {
+        const server = window.HYT_SERVER;
+        return !!(server && server.applications && typeof server.applications.add === 'function');
+    } catch (e) { return false; }
+};
+
 window.hytRecordOnPrimary = function (event, type, id) {
     try {
         const server = window.HYT_SERVER;
