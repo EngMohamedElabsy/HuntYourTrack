@@ -1303,11 +1303,16 @@
         });
       }
 
+      /* ONE BOUND, THE SAME ONE EVERY OTHER READ HAS. js/server-mode.js bounds every request on every
+         page - fifteen seconds, and an error whose code is 'timeout' - and this read went around it
+         with a bare fetch, so a request the server never answered left the row saying "Loading..."
+         for as long as the tab stayed open and nothing but a spec would ever have noticed. It asks
+         the same sender now, so a timeout here is the same timeout, with the same name, as the saves
+         and applications reads one panel over. */
       async function readFollowData(path) {
-        const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
-        const res = await fetch(base + path, { credentials: 'omit', headers: { Accept: 'application/json' } });
-        if (!res.ok) throw Object.assign(new Error('Follow courses unavailable'), { status: res.status });
-        return res.json();
+        const server = window.HYT_SERVER;
+        if (!server || typeof server.request !== 'function') throw new Error('Follow courses unavailable');
+        return server.request('GET', path);
       }
 
       // The public profile is the audience gate. Only its Courses section flows into Follows.

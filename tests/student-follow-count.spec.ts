@@ -334,3 +334,46 @@ test('a row that could not read its courses offers a way back without a reload',
   await expect(body).toHaveAttribute('data-state', 'ready', { timeout: 20000 });
   await expect(body.getByRole('link', { name: 'A course worth retrying for' })).toHaveAttribute('href', 'https://example.com/retry');
 });
+
+test('a read that never answers ends, instead of leaving the row reading for ever', async ({ page }) => {
+  /* THE BOUND IS ASSERTED, NOT TRUSTED. This read went around js/server-mode.js - the one sender that
+     bounds every request on every page - with a bare fetch, so a request the server never answered
+     left the row saying "Loading..." for as long as the tab stayed open, and nothing but a spec would
+     ever have noticed. Here the person's public read never answers at all: the row has to reach failed
+     on the page's own deadline, not on a clock this case would otherwise be asserting. */
+  const origin = 'http://127.0.0.1:4322';
+  const api = origin + '/api/v1';
+  const password = 'LocalFixtureFollow2026!';
+  const name = 'Silent Fixture ' + randomUUID().slice(0, 8);
+  async function register(displayName: string) {
+    const email = `silent-${randomUUID()}@example.com`;
+    const r = await page.request.post(api + '/auth/register', { data: { email, password, name: displayName } });
+    expect(r.status()).toBe(201);
+    const { token, user } = await r.json();
+    return { email, headers: { Authorization: `Bearer ${token}` }, id: user.id };
+  }
+  const publisher = await register(name);
+  const reader = await register('Silent Reader');
+  const payload = Buffer.from(JSON.stringify({ v: 1, name,
+    courses: [{ title: 'A course nobody can read', from: 'Course publisher', url: 'https://example.com/silent' }] })).toString('base64url');
+  expect((await page.request.post(api + '/profile/publish', { headers: publisher.headers, data: { payload } })).status()).toBe(201);
+  expect((await page.request.post(api + '/follows', { headers: reader.headers, data: { targetId: publisher.id, targetType: 'person' } })).status()).toBe(201);
+
+  /* a route that neither continues nor fulfils: the request is held open, which is the fault */
+  await page.route('**/api/v1/people/*/public', () => { /* never answers */ });
+
+  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
+  await page.locator('#login-email').fill(reader.email);
+  await page.locator('#login-password').fill(password);
+  await page.locator('#login-submit-btn').click();
+  await page.waitForURL('**/student.html*');
+  await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
+
+  const row = page.locator('#student-followed-updates-list .hyt-follow-row')
+    .filter({ has: page.getByRole('link', { name, exact: true }) });
+  await row.getByText('Courses shared on profile').click();
+  const body = row.locator('.hyt-follow-courses');
+  /* the page's own deadline is 15 seconds; this waits past it and no longer */
+  await expect(body).toHaveAttribute('data-state', 'failed', { timeout: 25000 });
+  await expect(body.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
