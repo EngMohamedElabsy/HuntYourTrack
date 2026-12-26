@@ -28,6 +28,21 @@
  * student browses, and a card that opens a dead posting is the one harm a reader actually
  * experiences; the archive is what a person reads when they want to know why the card is gone.
  *
+ * TWO CONFIRMATIONS CLOSE A ROW, AND NEITHER CAN DO IT ALONE (owner's ruling, 26 December 2026).
+ * Removal is the one verdict here that cannot be undone by this pass, so the board's inventory is
+ * asked twice and the posting's own page is asked as well:
+ *
+ *   - the two inventory answers must agree. They are two requests, not a retry: if they disagree the
+ *     row is `unproven`, and the pass does not ask a third time until they agree, because a
+ *     confirmation that loops until it is satisfied is not a confirmation.
+ *   - the posting's own page may only veto. Asked last, it can stop a closure (a page that still
+ *     shows the posting, or one that refuses to answer at all, is not evidence of absence) and it can
+ *     never close a row by itself: Greenhouse answers 200 with its own job-not-found page for a
+ *     posting it has closed, so the page alone proves nothing either way.
+ *
+ * Both answers are written into the archive entry, so a closure says what closed it rather than that
+ * something did.
+ *
  *   node scripts/ci/opportunity-link-health.js            # check and rewrite
  *   node scripts/ci/opportunity-link-health.js --check    # exit 1 if a shipped row is closed
  *   node scripts/ci/opportunity-link-health.js --dry-run  # print the verdicts, write nothing
@@ -154,6 +169,81 @@ function getJson(url) {
   });
 }
 
+/* The posting's own page, asked as the last word on a closure. It redirects a closed Greenhouse
+   posting to the board root or the company's careers page (measured 26 December 2026 on agoda and
+   andurilindustries: 302 and 301, then 200 with neither the posting's id nor its title in the page),
+   and it keeps a live posting's id and title in its head. So the page can say "this is still the
+   posting" and cannot say "this posting is gone": a WAF, a login wall and a job-not-found page all
+   answer 200 with something. */
+function pageShowsPosting(html, row, board) {
+  const text = String(html || '');
+  if (!text) return false;
+  const id = board && board.id ? String(board.id) : '';
+  if (id && text.includes(id)) return true;
+  const key = titleKey(row && row.title);
+  if (key.length >= 8 && titleKey(text).includes(key)) return true;
+  return false;
+}
+
+function getPage(url) {
+  return new Promise((resolve) => {
+    const req = https.get(url, { headers: { 'User-Agent': UA, Accept: 'text/html' } }, (res) => {
+      const chunks = [];
+      let size = 0;
+      res.on('data', (c) => { if (size < 4000000) { chunks.push(c); size += c.length; } });
+      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    req.on('error', () => resolve({ status: 0, body: '' }));
+    req.setTimeout(20000, () => { req.destroy(); resolve({ status: 0, body: '' }); });
+  });
+}
+
+/* Two confirmations, and what each one can and cannot establish. `page` is null when the two
+   inventory answers did not already agree on a closure, because the page is only ever asked about a
+   row the boards have both stopped listing. */
+function confirmClosure({ row, board, first, second, page }) {
+  const a = classifyRow(row, board, first);
+  const b = classifyRow(row, board, second);
+  if (a.state !== b.state) {
+    return {
+      state: 'unproven',
+      why: `the ${board.kind} board's two answers disagree (${a.state}, then ${b.state}): ${a.why}; ${b.why}`,
+      evidence: { inventories: [summary(first), summary(second)], page: null },
+    };
+  }
+  if (a.state !== 'closed') return a;
+  const evidence = { inventories: [summary(first), summary(second)], page: null };
+  const status = page ? Number(page.status) : 0;
+  /* What the page answered decides what its silence is worth. A redirect away, a 404 and a 200 that
+     does not carry the posting are the posting's address no longer serving the posting - measured on
+     greenhouse, which redirects a closed posting to the board root (302) and on ashby, which answers
+     404. A refusal or no answer is not that: a WAF, a rate limit and a datacentre block answer 403,
+     429 or 503, and this pass has never read those as evidence about a posting. */
+  const absent = status >= 200 && status < 400 || status === 404;
+  if (!absent) {
+    return {
+      state: 'unproven',
+      why: `${a.why}, and the posting's own page answered ${status || 'nothing'}: a refusal is not a closure`,
+      evidence,
+    };
+  }
+  evidence.page = { status, showsPosting: Boolean(page && page.showsPosting) };
+  if (page && page.showsPosting) {
+    return {
+      state: 'unproven',
+      why: `${a.why}, but the posting's own page still shows it: the board's list and the posting disagree`,
+      evidence,
+    };
+  }
+  return { state: 'closed', why: `${a.why}; the posting's own page answered ${status} without it`, evidence };
+}
+
+const summary = (inventory) => ({
+  status: inventory ? Number(inventory.status) : 0,
+  postings: inventory && Array.isArray(inventory.postings) ? inventory.postings.length : 0,
+  complete: Boolean(inventory && inventory.complete),
+});
+
 /* The board's own inventory: the postings the employer is offering now, as the employer's ATS
    serves them to every aggregator. One request per board, not one per row. */
 async function inventoryFor(board) {
@@ -205,6 +295,15 @@ function writeLike(file, value) {
   fs.writeFileSync(file, JSON.stringify(value, null, indent) + trailing);
 }
 
+/* The board asked twice, one request after the other rather than at the same moment: two answers
+   that arrive together can be one cached answer counted twice. They are two reads, not a retry. */
+async function readBoardTwice(board) {
+  const first = await inventoryFor(board);
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  const second = await inventoryFor(board);
+  return [first, second];
+}
+
 async function main() {
   const check = process.argv.includes('--check');
   const dry = process.argv.includes('--dry-run');
@@ -221,17 +320,31 @@ async function main() {
 
   const boards = new Map();
   const verdicts = [];
+  let askedPages = 0;
   for (const row of rows) {
     const board = boardOf(row.applyUrl);
     if (!board) { verdicts.push({ row, board: null, verdict: { state: 'unproven', why: 'the link is not on a board this pass reads' } }); continue; }
     const key = `${board.kind}|${board.org}`;
-    if (!boards.has(key)) boards.set(key, inventoryFor(board));
-    const inventory = await boards.get(key);
-    verdicts.push({ row, board, inventory, verdict: classifyRow(row, board, inventory) });
+    if (!boards.has(key)) boards.set(key, readBoardTwice(board));
+    const [first, second] = await boards.get(key);
+    /* the page is asked only about a row both answers have already stopped listing, so the pass
+       fetches one page per candidate closure and none for the rows it is not about to remove */
+    let page = null;
+    const agreedClosed = classifyRow(row, board, first).state === 'closed'
+      && classifyRow(row, board, second).state === 'closed';
+    if (agreedClosed) {
+      const url = String(row.applyUrl || '');
+      const res = await getPage(url);
+      askedPages += 1;
+      page = { status: res.status, showsPosting: pageShowsPosting(res.body, row, board) };
+    }
+    const verdict = confirmClosure({ row, board, first, second, page });
+    verdicts.push({ row, board, inventory: first, verdict });
   }
 
   const tally = verdicts.reduce((acc, v) => { acc[v.verdict.state] = (acc[v.verdict.state] || 0) + 1; return acc; }, {});
-  console.log('opportunity link health: ' + JSON.stringify(tally) + ' of ' + rows.length + ' rows, ' + boards.size + ' board(s) asked');
+  console.log('opportunity link health: ' + JSON.stringify(tally) + ' of ' + rows.length + ' rows, '
+    + boards.size + ' board(s) asked twice, ' + askedPages + ' posting page(s) asked');
   for (const v of verdicts) {
     if (v.verdict.state === 'closed' || v.verdict.state === 'repointed') {
       console.log(`  ${v.verdict.state.toUpperCase()} ${v.row.id} | ${v.row.orgName || ''} | ${v.row.title} | ${v.verdict.why}`);
@@ -292,6 +405,9 @@ async function main() {
           board: v.board ? `${v.board.kind} ${v.board.org}` : '',
           asked: v.board ? inventoryUrl(v.board) : '',
           why: v.verdict.why,
+          /* what closed it: both inventory answers and the posting's own page, so a later reader can
+             see that two reads agreed and the page did not contradict them */
+          evidence: v.verdict.evidence || null,
         },
       });
       continue;
@@ -368,7 +484,7 @@ function inventoryUrl(board) {
   }
 }
 
-module.exports = { classifyRow, boardOf, postingUrl, titleKey, inventoryFor };
+module.exports = { classifyRow, confirmClosure, pageShowsPosting, boardOf, postingUrl, titleKey, inventoryFor };
 
 if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });
