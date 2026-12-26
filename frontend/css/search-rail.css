@@ -209,3 +209,88 @@ main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip
     line-height: 1.35;
     color: var(--color-muted-foreground);
 }
+
+/* ── a section is a row until it is opened ───────────────────────────────── */
+/* He said it twice: the rail "takes a lot of space and is not tight", and he does not see the
+   marker that says a list opens. So each section is one line - its name, the number of its values
+   that are ticked, and a chevron - and the list and the find box are inside the body, which is not
+   in the layout until the row is pressed. Measured 26 Dec 2026 at 1440: the rail's content goes
+   from 1,559px to 452px with every section closed, inside the same 834px box, so the panel no
+   longer scrolls to reach its own last section. */
+#search-facets .hyt-filter-item {
+    gap: 0;
+}
+
+.hyt-facet-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.34rem 0.15rem;
+    border: 0;
+    border-radius: var(--radius-md, 0.5rem);
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.hyt-facet-head:hover {
+    background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+}
+
+.hyt-facet-head:focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 1px;
+}
+
+.hyt-facet-head .hyt-filter-item-label {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+/* the same tabular grey the option counts use, so a number beside a row is the same kind of number
+   as a number beside an option */
+.hyt-facet-count {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    color: var(--color-muted-foreground);
+}
+
+.hyt-facet-chevron {
+    flex: 0 0 auto;
+    color: var(--color-muted-foreground);
+    transition: transform 160ms ease;
+}
+
+.hyt-filter-item.is-open .hyt-facet-chevron {
+    transform: rotate(180deg);
+}
+
+.hyt-facet-body {
+    padding: 0.15rem 0 0.45rem;
+}
+
+.hyt-facet-body[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hyt-facet-chevron {
+        transition: none;
+    }
+}
+
+/* ── the panel is as tall as what is open in it ──────────────────────────── */
+/* filter-rail.css reserves dock room under the open phone panel
+   (56px + 12px + 4rem = 132px) so the pinned Reset is never covered. That room is needed when a
+   section is open and the panel is long; with every section closed there is nothing to scroll and
+   nothing to clear, and the reservation was 132px of empty card under Reset - measured 375 closed:
+   645px of box around 495px of content. Closed, the panel ends at its content. */
+@media (max-width: 768px) {
+    .hyt-filter-toolbar.is-open:not(.has-open-section) {
+        padding-bottom: 1rem;
+    }
+}

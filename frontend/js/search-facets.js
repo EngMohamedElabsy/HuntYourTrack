@@ -69,6 +69,104 @@
     if (!rail) return;
 
     const lists = Object.fromEntries(multiKeys.map(key => [key, rail.querySelector(`[data-facet="${key}"]`)]));
+
+    /* ── a section is a row until it is opened ────────────────────────────────
+       The rail drew every list open at once: five lists, 1,559px of them inside an 834px box, and
+       the reader met a wall of ticks before he had asked for one. He described the shape he wants
+       in his own words - a row you press, a search inside it, your ticks counted beside it - so
+       each section with a list of options is one row: its name, how many of its values are ticked,
+       and a chevron that says it opens. The list and the find box live inside the body and are
+       only in the page's layout while the section is open.
+       Closed is the state on every load and it is not remembered: a remembered open section is a
+       wall the reader did not ask for on the next visit. Several sections may be open at once,
+       because choosing a discipline and then a region is one act of filtering, not two.
+       "Results from" is not a list of options - it is two switches that decide what kind of result
+       is being looked at - and "Sort by" is a menu, so neither gets a row or a count. */
+    const sections = {};
+    function section(key) {
+        if (sections[key]) return sections[key];
+        const list = lists[key];
+        if (!list) return null;
+        const item = list.closest('.hyt-filter-item');
+        if (!item) return null;
+        const label = item.querySelector('.hyt-filter-item-label');
+        if (!label) return null;
+
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'hyt-facet-head';
+        head.setAttribute('aria-expanded', 'false');
+        head.setAttribute('aria-controls', 'search-facet-body-' + key);
+        const name = document.createElement('span');
+        name.className = 'hyt-filter-item-label';
+        name.textContent = text(label.textContent);
+        const count = document.createElement('span');
+        count.className = 'hyt-facet-count';
+        count.hidden = true;
+        const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chevron.setAttribute('class', 'hyt-facet-chevron');
+        chevron.setAttribute('width', '12');
+        chevron.setAttribute('height', '12');
+        chevron.setAttribute('viewBox', '0 0 24 24');
+        chevron.setAttribute('fill', 'none');
+        chevron.setAttribute('stroke', 'currentColor');
+        chevron.setAttribute('stroke-width', '2');
+        chevron.setAttribute('stroke-linecap', 'round');
+        chevron.setAttribute('stroke-linejoin', 'round');
+        chevron.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'm6 9 6 6 6-6');
+        chevron.appendChild(path);
+        head.append(name, count, chevron);
+
+        const body = document.createElement('div');
+        body.className = 'hyt-facet-body';
+        body.id = 'search-facet-body-' + key;
+        body.hidden = true;
+
+        label.replaceWith(head);
+        list.parentNode.insertBefore(body, list);
+        body.appendChild(list);
+
+        head.addEventListener('click', () => {
+            const open = head.getAttribute('aria-expanded') === 'true';
+            head.setAttribute('aria-expanded', open ? 'false' : 'true');
+            body.hidden = open;
+            item.classList.toggle('is-open', !open);
+            /* the panel is only as tall as what is open inside it: with every section closed there
+               is nothing to scroll and nothing to clear, so the room the dock needs is not reserved
+               (see .hyt-facet-open-room in css/search-rail.css). Without this the closed panel on a
+               phone kept 132px of empty card under Reset - the dead space he called "not tight". */
+            syncRoom();
+        });
+
+        sections[key] = { head, body, count, item };
+        return sections[key];
+    }
+
+    /* The room the dock and the pinned Reset need is reserved only when the open panel is actually
+       taller than the window. Reserved unconditionally it was 132px of empty card under Reset even
+       with every section closed; reserved never, the pinned Reset lands under the dock on a long
+       panel. So the panel asks the window: is what is open taller than what is on screen? */
+    function syncRoom() {
+        const anyOpen = !!rail.querySelector('.hyt-facet-head[aria-expanded="true"]');
+        rail.classList.remove('has-open-section');
+        if (!anyOpen) return;
+        const room = window.innerHeight - 96;
+        if (rail.getBoundingClientRect().height > room) rail.classList.add('has-open-section');
+    }
+    window.addEventListener('resize', syncRoom);
+
+    /* The number beside a closed row is the number of values ticked inside it, and it is absent
+       when nothing is ticked: a zero beside a section says "this filter is doing nothing", which is
+       what the empty list under it already says. */
+    function paintCount(key) {
+        const s = sections[key];
+        if (!s) return;
+        const n = Array.isArray(state[key]) ? state[key].length : 0;
+        s.count.textContent = n ? String(n) : '';
+        s.count.hidden = !n;
+    }
     /* The control is not always inside the rail: filter-rail.js lifts the sort out of it into the
        tabs row at desktop width (.hyt-filter-item-moved), so a listener on the rail never saw the
        sort change - the select moved, the state did not, and the choice was gone on the next load.
@@ -154,8 +252,11 @@
             });
             wrap.setAttribute('for', box.id);
             wrap.append(hidden, box);
-            const label = item.querySelector('.hyt-filter-item-label');
-            if (label && label.nextSibling) item.insertBefore(wrap, label.nextSibling);
+            /* inside the open body, above the rows: the field is part of the list it narrows and
+               is not in the page at all while the section is closed */
+            const body = item.querySelector('.hyt-facet-body');
+            if (body) body.insertBefore(wrap, body.firstChild);
+            else if (list && list.parentNode) list.parentNode.insertBefore(wrap, list);
             else item.appendChild(wrap);
         }
         return wrap;
@@ -205,6 +306,8 @@
         for (const key of multiKeys) {
             const list = lists[key];
             if (!list || key === 'skills') continue;
+            section(key);
+            paintCount(key);
             const counts = new Map();
             for (const row of rows) {
                 if (!passes(row, key)) continue;
@@ -253,9 +356,12 @@
                 empty.remove();
             }
 
-            /* the provider list is the one long enough to need a way in, and the input is drawn
-               once and then kept, so a rebuild after a tick does not lose what was typed */
-            if (key === 'provider' && counts.size > 12) {
+            /* Every section that holds a list of options carries the field, drawn once and then
+               kept, so a rebuild after a tick does not lose what was typed. It used to be the
+               provider list alone, past twelve options; he asked for a search inside each section
+               and named the provider one as the shape he wanted, not as the only place it belongs.
+               It sits inside the open body, so a closed section carries no field at all. */
+            if (counts.size) {
                 findInput(list, key);
                 narrow(list, key);
             }
