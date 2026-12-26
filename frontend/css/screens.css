@@ -7714,8 +7714,16 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
    pill was taking is part of what the instructor needed: the line was ellipsised on 11 of 24 course
    cards, and with the pill gone it is cut on 7 - the four that fit are the ones where the pill was
    the whole of the overflow. The other seven carry a long list of teachers and stay cut; that is
-   the credit-line question, still open. */
-.hyt-unified-card:has(.hyt-issuer-mark) .hyt-card-prov .hyt-prov-pill { display: none; }
+   the credit-line question, still open.
+
+   The decision is the markup's, not this stylesheet's. The rule that stood here hid the pill
+   whenever the card had a mark at all, and a mark is not always a word: on a saved course whose
+   provider draws a symbol, the card showed the platform's name, the provider as a shape, and the
+   provider's name nowhere - a reader could not say what they had saved. The card now writes the
+   pill unless the registry classifies the drawn file as a wordmark (catalog-store.js, where the
+   pill is built from cardPair.drawnKind), which is the same classification the mark's own slot
+   uses, so the name and the mark cannot disagree about what a mark is. */
+
 
 /* 26 December, his report: a card with no Follow on it. The button was a float inside the title,
    and the title is a clamped box - so a long title pushed the float past the box's edge and the
