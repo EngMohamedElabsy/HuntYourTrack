@@ -385,11 +385,43 @@
     html.hyt-auth-pending body.hyt-ws-body { visibility: visible !important; }
     html.hyt-auth-pending #hyt-kpi-grid,
     html.hyt-auth-pending #hyt-student-empty,
-    .hyt-follow-row { padding:.5rem .75rem; border-radius:var(--radius-lg); border:1px solid var(--color-border); background:var(--color-background); }
-    .hyt-follow-row-head { display:flex; justify-content:space-between; align-items:center; gap:.6rem; }
-    .hyt-follow-row details { margin-top:.35rem; }
-    .hyt-follow-row summary { cursor:pointer; }
-    .hyt-follow-courses { margin-top:.25rem; }
+    /* One line a row: the provider's own mark, the name, what it is, and the way into its courses.
+       The "Published courses" line under every row was a second line of small print that said only
+       that the row had courses; the chevron says the same thing and takes no line, so the row is
+       the height of its mark and the panel reads as a list rather than a stack. */
+    .hyt-follow-row { display:flex; align-items:center; gap:.55rem; padding:.4rem .55rem; border-radius:var(--radius-lg); border:1px solid var(--color-border); background:var(--color-background); }
+    .hyt-follow-row > details { flex:1 1 auto; min-width:0; }
+    /* An open row is taller than its controls: the way out of the follow stays on the name's line
+       instead of floating to the middle of the courses it just opened. */
+    .hyt-follow-row:has(details[open]) { align-items:flex-start; }
+    .hyt-follow-row > .hyt-follow-flat { flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:.55rem; }
+    .hyt-follow-row summary { display:flex; align-items:center; gap:.55rem; min-width:0; cursor:pointer; list-style:none; }
+    .hyt-follow-row summary::-webkit-details-marker { display:none; }
+    .hyt-follow-row summary::marker { content:''; }
+    .hyt-follow-row summary:focus-visible { outline:2px solid var(--ring); outline-offset:3px; border-radius:var(--radius-md); }
+    .hyt-follow-mark { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:32px; height:32px; }
+    .hyt-follow-mark .hyt-logo-box { width:32px; height:32px; border-radius:var(--radius-sm); }
+    .hyt-follow-mark .hyt-logo-box[data-shape="wide"]:has(> img) { width:44px !important; height:30px !important; }
+    /* The mark is held to the slot whatever the file is: a vector has no natural size to hold it
+       back, and style.css lets a wide mark keep its own width, so the slot states the size and
+       every image in it is contained - a wordmark inside 44x30, a symbol inside 32x32. */
+    .hyt-follow-mark .hyt-logo-box img,
+    .hyt-follow-mark .hyt-logo-box img.is-as-is,
+    .hyt-follow-mark .hyt-logo-box img.is-mark {
+      width:100% !important; height:100% !important;
+      max-width:100% !important; max-height:100% !important;
+      object-fit:contain !important; object-position:center !important;
+    }
+    .hyt-follow-who { display:flex; flex-direction:column; gap:1px; min-width:0; }
+    .hyt-follow-who strong { font-size:.9rem; line-height:1.2; }
+    .hyt-follow-type { font-size:.72rem; line-height:1.2; color:var(--color-muted-foreground); }
+    /* The control is the height of the mark it sits beside, not the height of a form button: at
+       the standard small button this row was 59px tall for a line of text, and three of them
+       stacked made the panel read as a form rather than a list. */
+    .hyt-follow-row .btn { height:32px; min-height:32px; padding:0 .7rem; font-size:.78rem; line-height:1; }
+    .hyt-follow-chev { width:16px; height:16px; flex:0 0 auto; margin-left:auto; color:var(--color-muted-foreground); transition:transform .18s ease; }
+    .hyt-follow-row details[open] .hyt-follow-chev { transform:rotate(180deg); }
+    .hyt-follow-row .hyt-follow-courses { margin:.35rem 0 0; padding-left:calc(32px + .55rem); }
     .hyt-follow-courses ul { margin:.25rem 0; padding-inline-start:1.15rem; }
     html.hyt-auth-pending #student-followed-updates-card,
     html.hyt-auth-pending #student-recommended-grid,
@@ -1254,6 +1286,16 @@
 
       let followRowsSig = '';
 
+      /* A row's mark is drawn from the registry, and the registry arrives after the first paint:
+         until it does, a provider's slot is drawn from the name alone and the file it settles on
+         can be the other half of the pair - a wordmark where a symbol was measured, in a slot cut
+         for a symbol. The rows are drawn again once the classification is known, so what a reader
+         sees is the mark the registry describes and not the one the first paint guessed. */
+      document.addEventListener('hyt:logo-kinds', () => {
+        followRowsSig = '';
+        try { renderFollowedUpdates(); } catch (error) { console.error('follow marks:', error); }
+      });
+
       function renderFollowedUpdates() {
         const listEl = document.getElementById('student-followed-updates-list');
         if (!listEl) return;
@@ -1287,16 +1329,33 @@
           const label = person ? 'Person' : company ? 'Employer' : r.type === 'provider' ? 'Provider' : 'Track';
           const href = person && r.available !== false ? 'person.html?id=' + encodeURIComponent(r.targetId)
             : r.type === 'provider' && r.providerSlug ? 'provider.html?id=' + encodeURIComponent(r.providerSlug) : '';
-          const name = href ? `<a href="${escFollow(href)}"><strong>${escFollow(r.name)}</strong></a>`
-            : `<strong>${escFollow(r.name)}</strong>`;
-          const coursesLabel = person ? 'Courses shared on profile' : 'Published courses';
           const canReadCourses = person ? r.available !== false && r.targetId : company || r.type === 'provider';
+          /* The provider's own mark, from the registry every other surface draws from - a wordmark
+             where that is the file, a symbol where there is one - and the initials that slot already
+             carries when there is no file at all, so a row with no mark is a row with letters in it
+             rather than a hole. The name is printed beside it either way: this is a list to scan. */
+          const mark = (window.HYT_LOGOS && typeof window.HYT_LOGOS.renderLogoBox === 'function')
+            ? `<span class="hyt-follow-mark">${window.HYT_LOGOS.renderLogoBox(r.name, '', 32)}</span>` : '';
+          /* A name is a name, not a link, when the row opens its courses underneath: two things to
+             press in one line, one of which is the whole line, is a line that does two things by
+             accident. A row with nothing to open keeps its name as the way through to the page. */
+          const name = canReadCourses ? `<strong>${escFollow(r.name)}</strong>`
+            : href ? `<a href="${escFollow(href)}"><strong>${escFollow(r.name)}</strong></a>`
+            : `<strong>${escFollow(r.name)}</strong>`;
+          const who = `<span class="hyt-follow-who">${name}<span class="hyt-follow-type">${label}</span></span>`;
+          const chev = '<svg class="hyt-follow-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            + 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+          const unfollow = `<button type="button" class="btn btn-outline btn-sm" data-unfollow="${i}" `
+            + `aria-label="Unfollow ${escFollow(r.name)}">Unfollow</button>`;
+          if (!canReadCourses) {
+            return `<div class="hyt-follow-row"><span class="hyt-follow-flat">${mark}${who}</span>${unfollow}</div>`;
+          }
           return `<div class="hyt-follow-row">
-            <div class="hyt-follow-row-head">
-              <span>${name} · <span class="text-muted">${label}</span></span>
-              <button type="button" class="btn btn-outline btn-sm" data-unfollow="${i}" aria-label="Unfollow ${escFollow(r.name)}">Unfollow</button>
-            </div>
-            ${canReadCourses ? `<details data-follow-courses="${i}"><summary>${coursesLabel}</summary><div class="hyt-follow-courses"></div></details>` : ''}
+            <details data-follow-courses="${i}">
+              <summary aria-label="Courses from ${escFollow(r.name)}">${mark}${who}${chev}</summary>
+              <div class="hyt-follow-courses"></div>
+            </details>
+            ${unfollow}
           </div>`;
         }).join('');
         Object.keys(opened).forEach((key) => {

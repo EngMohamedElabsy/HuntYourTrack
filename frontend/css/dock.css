@@ -174,6 +174,28 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
 }
 .hyt-dock-tile .hyt-dock-ico svg { width: 18px; height: 18px; }
 
+/* The unread count on the Messages tile: the same number the bell prints, read from the same
+   store, drawn as the same small pill so the two read as one fact in two places. It sits on the
+   tile's corner rather than in the row, so it takes no width from the destinations beside it. */
+.hyt-dock-count {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--danger-500);
+  color: var(--action-on-fill, #fff);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.hyt-dock-count[hidden] { display: none; }
+
 .hyt-dock-name {
   max-width: 64px;
   overflow: hidden;

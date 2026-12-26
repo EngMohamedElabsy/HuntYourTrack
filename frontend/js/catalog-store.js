@@ -7342,6 +7342,30 @@ function langAttrFor(item) {
             // An unread brings the bell out into the bar by itself. syncBell writes the pin and
             // renders; it does not call back here, so this cannot loop.
             if (window.HYT_BAR && typeof window.HYT_BAR.syncBell === 'function') window.HYT_BAR.syncBell();
+            // The dock's Messages destination prints this same number, painted here on the same
+            // beat as the badge. It counts nothing of its own: unreadVisible above is the only
+            // answer either surface prints, which is what stops the two from disagreeing.
+            this.paintDock();
+        },
+        /* The dock's Messages destination carries the count the bell carries. There is one number
+           and two places to read it: the bell in the bar, and the Messages tile in the dock. A
+           student who sits in the workspace reads the dock, so an unread that only the bell knew
+           about was a message they never saw. Every surface marks its own element with
+           data-dock-unread, and this paints all of them from unreadVisible() - so a tile cannot
+           hold a number of its own, and a page cannot draw the two from different moments. */
+        paintDock() {
+            const unread = this.unreadVisible();
+            document.querySelectorAll('[data-dock-unread]').forEach((el) => {
+                const mark = el.querySelector('.hyt-dock-count');
+                if (mark) {
+                    mark.textContent = unread > 9 ? '9+' : String(unread);
+                    if (unread > 0) mark.removeAttribute('hidden'); else mark.setAttribute('hidden', '');
+                }
+                /* A red pill is not a fact a screen reader can read, so the tile's own name says
+                   the count too, and goes back to the plain name when nothing is waiting. */
+                const base = el.getAttribute('data-dock-label') || el.getAttribute('aria-label') || 'Messages';
+                el.setAttribute('aria-label', unread > 0 ? base + ', ' + unread + ' unread' : base);
+            });
         },
         // The panel is not a child of the top bar. The bar itself carries a backdrop-filter, and an
         // element with a backdrop-filter becomes the backdrop root for everything inside it, so a

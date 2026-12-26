@@ -210,6 +210,18 @@
             }
         });
 
+        /* Messages is the one destination in this column that carries a count: an unread message
+           is the only thing here that can be waiting for the reader. The mark is drawn empty and
+           filled by the notifications store (js/catalog-store.js, paintDock), which owns the
+           number and paints the bell from the same call - so this column and the bell cannot show
+           two different counts. */
+        /* The destination that opens the reader's messages: Support Chat on a student's rail,
+           Messages on an employer's or an administrator's. A page carries one of them, never
+           both, so the count is printed once. */
+        const UNREAD_ITEMS = ['messages', 'support'];
+        const isUnreadItem = (item) => UNREAD_ITEMS.indexOf(item.id) !== -1;
+        const countMark = (item) => (isUnreadItem(item) ? '<span class="hyt-dock-count" hidden></span>' : '');
+
         if (dockEl && items.length > 0) {
             /* The dock model names every destination from the site root ("pages/jobs.html"),
                because that is where the pages live. A dock drawn on a /pages/ page resolves that
@@ -228,6 +240,7 @@
                     ${item.icon}
                     <span class="hyt-dock-label">${escapeHtml(item.label)}</span>
                     <span class="hyt-dock-tooltip">${escapeHtml(item.label)}</span>
+                    ${countMark(item)}
                 </a>
             ` : `
                 <a class="hyt-dock-btn ${item.id === activeId ? 'active' : ''}"
@@ -236,12 +249,19 @@
                         data-group="${escapeHtml(item.group || '')}"
                         aria-label="${escapeHtml(item.label)}"
                         ${item.id === activeId ? 'aria-current="true"' : ''}
-                        onclick="window.HYT_WORKSPACE.select('${escapeHtml(item.id)}')">
+                        onclick="window.HYT_WORKSPACE.select('${escapeHtml(item.id)}')"
+                        ${isUnreadItem(item) ? `data-dock-unread="1" data-dock-label="${escapeHtml(item.label)}"` : ''}>
                     ${item.icon}
                     <span class="hyt-dock-label">${escapeHtml(item.label)}</span>
                     <span class="hyt-dock-tooltip">${escapeHtml(item.label)}</span>
+                    ${countMark(item)}
                 </a>
             `).join('');
+        }
+
+        if (dockEl && typeof window.HYT_NOTIFICATIONS !== 'undefined'
+            && window.HYT_NOTIFICATIONS && typeof window.HYT_NOTIFICATIONS.paintDock === 'function') {
+            window.HYT_NOTIFICATIONS.paintDock();
         }
 
         /* A page mark keeps the base as well: the anchor alone would drop ?api= on the hop, and

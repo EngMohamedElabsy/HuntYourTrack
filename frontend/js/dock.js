@@ -33,6 +33,17 @@
   var REMOVED_FIELD = 'dockRemoved';
   var ROLE_FALLBACK_MS = 1400;   /* a stored session can land after first paint */
 
+  /* The one destination that carries the unread count. The count itself is painted by the
+     notifications store (catalog-store.js, paintDock), which owns the number and paints every
+     surface that asks for it; this only asks again after drawing a tile. */
+  var UNREAD_ITEMS = ['messages', 'support'];
+  function isUnreadItem(item) { return UNREAD_ITEMS.indexOf(item.id) !== -1; }
+
+  function paintUnread() {
+    var N = window.HYT_NOTIFICATIONS;
+    if (N && typeof N.paintDock === 'function') N.paintDock();
+  }
+
   var PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg>';
 
   /* the pinned badge on a dock tile. Inline, so the dock's stylesheet stays with its own lane */
@@ -306,12 +317,21 @@
       ? '<span class="hyt-dock-pin-badge" role="button" tabindex="0" data-pin-key="' + entry.key + '" aria-pressed="true"' +
         ' aria-label="Unpin ' + label + '" title="Pinned - press to unpin"' + BADGE_STYLE + '>' + PIN_ICON + '</span>'
       : '';
+    /* Messages carries the same count the bell carries. The bell read two and this tile read
+       nothing, so an unread message was invisible to anyone who did not happen to look up at the
+       bar - two surfaces over one number, which is the fault that lets them disagree. The number
+       comes from the notifications store, which is the only place that counts it; this tile prints
+       it and paints no answer of its own. */
+    var isMessages = isUnreadItem(item);
+    var count = isMessages ? '<span class="hyt-dock-count" hidden></span>' : '';
     return '<' + tag + ' class="hyt-dock-tile sys-press' + (active ? ' is-active' : '') + (entry.pinned ? ' is-pinned' : '') + '"' + ' data-key="' + entry.key + '"' +
       ' ' + attrs +
-      (entry.pinned ? ' style="position:relative;"' : '') +
+      (isMessages ? ' data-dock-unread="1" data-label="' + label + '"' : '') +
+      ' style="position:relative;"' +
       ' aria-label="' + label + '">' +
       '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
       '<span class="hyt-dock-name">' + (m && m.shortOf ? m.shortOf(item.label) : item.label) + '</span>' +
+      count +
       badge +
       '</' + tag + '>';
   }
@@ -479,6 +499,7 @@
     renderSheet(r);
     fitRow();
     revealPinned(track);
+    paintUnread();
     if (!animate) return;
     /* FLIP: each tile that survived slides from where it was, each new one arrives
        scaled down and settles. Staggered, so the row reads as a set rearranging
@@ -899,6 +920,7 @@
     state.track = nav.querySelector('.hyt-dock-track');
     nav.querySelectorAll('svg').forEach(fitIcon);
     revealPinned(state.track);
+    paintUnread();
     wireDrag(state.track);
     state.track.addEventListener('scroll', syncEdges, { passive: true });
 
@@ -1059,6 +1081,7 @@
   else boot();
 
   window.HYT_DOCK = {
+    paintUnread: paintUnread,
     fit: fitRow,
     rerender: rerender,
     open: openSheet,
