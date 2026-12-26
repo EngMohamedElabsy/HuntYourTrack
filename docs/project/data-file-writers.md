@@ -69,7 +69,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `catalogue-index.json` | `scripts/build/catalogue-index.js` (candidate: write-call scan) |  |
 | `check-status.json` | `scripts/ci/write-check-status.js` (candidate: write-call scan) |  |
 | `closed-job-postings.json` | `scripts/ingestion/ats-jobs-ingestion.js` (candidate: write-call scan) |  |
-| `closed-postings.json` | no writer found | no script writes it; not established whether hand-authored |
+| `closed-postings.json` | `scripts/ci/opportunity-link-health.js`, `scripts/ci/restore-closed-postings.js` | the pass archives a closed row, the repair restores one and records it under `restored` |
 | `company-logos.json` | `scripts/covers/harvest-company-logos.js` (candidate: write-call scan) |  |
 | `constellation.json` | no writer found | authored content (export provenance map) |
 | `country-courses.json` | `scripts/export/frontend-data.js` |  |
@@ -92,7 +92,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `manual-postings.json` | `scripts/ci/manual-link-health.js` (candidate: write-call scan) | edited by hand in the admin tool (export provenance map) |
 | `mark-ink.json` | `scripts/ci/mark-ink.js` (candidate: write-call scan) |  |
 | `mark-source.json` | `scripts/ci/mark-source.js` (candidate: write-call scan) |  |
-| `opportunities.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
+| `opportunities.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js`, `scripts/ci/restore-closed-postings.js` | the repair restores a row the pass removed while its page still served it |
 | `provider-connectors.csv` | `scripts/admin/provider-csv.js` (candidate: write-call scan) |  |
 | `provider-connectors.json` | `scripts/admin/build-provider-connectors.js` (candidate: write-call scan) |  |
 | `provider-courses.json` | `scripts/export/frontend-data.js` |  |
@@ -126,7 +126,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `catalogue-generation.json` | no writer found | written by backend/lib/catalogue-copies.js (its own constant) |
 | `catalogue-written.json` | **MORE THAN ONE**: `backend/lib/catalogue-copies.js`, `scripts/export/frontend-data.js` |  |
 | `closed-job-postings.json` | `scripts/ingestion/ats-jobs-ingestion.js` (candidate: write-call scan) |  |
-| `closed-postings.json` | no writer found | no script writes it; not established whether hand-authored |
+| `closed-postings.json` | `scripts/ci/opportunity-link-health.js`, `scripts/ci/restore-closed-postings.js` | the pass archives a closed row, the repair restores one and records it under `restored` |
 | `company-logo-sources.json` | `scripts/covers/harvest-company-logos.js` (candidate: write-call scan) |  |
 | `course-corrections.json` | `scripts/restore-collection-courses.js` (candidate: write-call scan) |  |
 | `course-enrichment.json` | `scripts/enrichment/build-course-enrichment.js` (candidate: write-call scan) |  |
@@ -145,7 +145,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `known-duplicate-courses.json` | no writer found | no script writes it; not established whether hand-authored |
 | `manual-link-health.json` | `scripts/ci/manual-link-health.js` (candidate: write-call scan) |  |
 | `merged-course-ids.json` | no writer found | no script writes it; not established whether hand-authored |
-| `opportunities.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
+| `opportunities.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js`, `scripts/ci/restore-closed-postings.js` | the repair restores a row the pass removed while its page still served it |
 | `page-reads/` | **MORE THAN ONE**: `scripts/enrichment/read-course-pages.js`, `scripts/ingestion/read-pages.js`, `scripts/ingestion/read-postings.js` |  |
 | `posting-images.json` | `scripts/ingestion/harvest-posting-images.js` (candidate: write-call scan) |  |
 | `provider-countries.json` | no writer found | no script writes it; not established whether hand-authored |
@@ -190,8 +190,8 @@ Four verdicts, and they mean different things:
 
 | File | Verdict | Evidence |
 | --- | --- | --- |
-| `frontend/data/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` | `SHIPPED_ARCHIVE` at :48, written at :205 |
-| `database/registry/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` | `ARCHIVE` at :45, same writer |
+| `frontend/data/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` and `scripts/ci/restore-closed-postings.js` | `SHIPPED_ARCHIVE` at :48, written at :205; the repair writes it with the registry copy so the pair stays in step |
+| `database/registry/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` and `scripts/ci/restore-closed-postings.js` | `ARCHIVE` at :45, same writer |
 | `frontend/data/descriptions/` | PRODUCED BY `scripts/export/frontend-data.js` | the export writes it from the database, :747; declared the same in `data-pipeline.js` |
 | `database/registry/catalogue-generation.json` | PRODUCED BY `backend/lib/catalogue-copies.js` | `GENERATION_RECORD` :67, written :511-521 |
 | `database/registry/removed-rows-dropped.json` | PRODUCED BY `backend/lib/catalogue-copies.js` | `DROPPED_RECORD` :66, written :424-500 |
