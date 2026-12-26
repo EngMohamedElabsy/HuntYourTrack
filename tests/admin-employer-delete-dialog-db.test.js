@@ -220,6 +220,21 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
          element target is the page moving under the menu; the focused element says whether the page
          moved the page - toggleKebabMenu focuses the first item in the menu it just lifted onto the
          body, and a focus can scroll the document - or whether the harness did it. */
+      /* The geometry beside the event, because two different faults produce the same message: a page
+         that scrolled (the wrapper's scrollTop moves) and a page that reflowed (the button's rect or
+         its row's height moves while the scroll stays put). Recording both tells them apart without
+         another run. */
+      const geo = () => {
+        const btn = document.querySelector('#admin-users-tbody .hyt-kebab-btn');
+        const row = btn && btn.closest('tr');
+        const wrap = btn && btn.closest('.hyt-table-wrap, .table-responsive, .hyt-tbl-wrap');
+        return {
+          btnTop: btn ? Math.round(btn.getBoundingClientRect().top) : null,
+          rowH: row ? Math.round(row.getBoundingClientRect().height) : null,
+          wrapTop: wrap ? Math.round(wrap.scrollTop) : null,
+        };
+      };
+      w.__geo = geo;
       const note = (kind) => (e) => {
         const a = document.activeElement;
         w.__menuClosers.push({
@@ -228,6 +243,7 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
           target: (e.target && e.target.tagName) || '',
           y: Math.round(window.scrollY || 0),
           active: a ? ((a.tagName || '') + (a.className ? '.' + String(a.className).split(' ')[0] : '')) : '',
+          ...geo(),
         });
       };
       window.addEventListener('scroll', note('scroll'), true);
@@ -267,7 +283,7 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
       const closers = await page.evaluate(() => window.__menuClosers || []);
       const opened = closers.findIndex((c) => c.kind === 'scroll' || c.kind === 'resize' || c.kind === 'escape');
       const seen = closers.slice(-6)
-        .map((c) => `${c.kind}@${c.t}${c.target ? '(' + c.target + ')' : ''} y=${c.y}${c.active ? ' focus=' + c.active : ''}`)
+        .map((c) => `${c.kind}@${c.t}${c.target ? '(' + c.target + ')' : ''} y=${c.y}${c.active ? ' focus=' + c.active : ''} btnTop=${c.btnTop} rowH=${c.rowH} wrapTop=${c.wrapTop}`)
         .join(', ') || 'nothing recorded';
       const cause = !menuOpen
         ? `the row menu closed under the press, so the table redrew between opening it and pressing the item; events recorded since the case started listening: ${seen}`
