@@ -7682,6 +7682,13 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
 @media (max-width: 900px) { :root { --hyt-row-h: 552px; } }
 @media (max-width: 480px) { :root { --hyt-row-h: 560px; } }
 
+/* The `:not(.is-showing-all)` on every selector here is a class the saved page does not put on its
+   cards, so it is not why a saved card was ever short: measured at 375, the saved card's class list
+   is `hyt-unified-card hyt-3d-card cc-card course-card` and it matches this rule. When the saved page
+   was 379px against the catalogue's 554, the number this rule reads had been rewritten under it by
+   `raiseRowHeight()`, which derives the page's one height from the page's own tallest card - and the
+   tallest card there was a stub that had not finished drawing. Adding a selector to this list will
+   not fix a page whose named number is wrong; fix the number. */
 #courses-results-grid .hyt-unified-card:not(.is-showing-all),
 #opp-results-grid .hyt-unified-card:not(.is-showing-all),
 .hyt-unified-grid .hyt-unified-card:not(.is-showing-all),
@@ -7755,7 +7762,23 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
    44px minimum for buttons - both right for a page of text and for thumb targets - and the card
    inherited them, so the same card measured 23px of chips and a 56px action bar on the saved page
    and 21px and 48px on Courses. His rule is that a saved card is the card he saved, identical, so
-   the card states its own typography and its own control size and no surface can resize it. */
+   the card states its own typography and its own control size and no surface can resize it.
+
+   THE TWO VALUES BEING DEFENDED, named so the next person does not remove the rule as noise.
+   Measured on the saved page at 375: the workspace body is 16px type on a 24px line, and a card pill
+   inherits it - the card's own pill measures 23px tall on a 17.28px line, so the surface's line is
+   5.7px more than the type needs and every pill on the card carries it. And the workspace's `.btn`
+   carries a 44px `min-height`, which is the right thumb target on a page of text and a 12px band of
+   empty blue under the 32px control the card draws. Neither value is wrong where it is written; both
+   are wrong on a card, and a card cannot ask the surface to change. So the card answers them itself,
+   and it must keep doing so on every surface it is drawn on - the saved page, the catalogue, the
+   recommendations and the lists - or the same card measures two ways again.
+
+   HOW THE TWO PAGES ARE COMPARED, because a comparison harness that lands on the wrong tab produces
+   confident wrong numbers: at 375, `student.html?q=SPSS` lands on `#overview` with no visible card
+   at all, so a measurement taken there is a measurement of nothing. The catalogue's card is measured
+   on `courses.html?q=SPSS`; the saved card is measured on `student.html#saved`. Both at the same
+   viewport, on a fresh page, after every waiting about box has cleared. */
 .hyt-3d-front .hyt-card-tags { line-height: normal; }
 .hyt-3d-front .hyt-card-tags .hyt-tag-pill { line-height: 11.5px; }
 .hyt-3d-front .hyt-card-actions .btn { min-height: 32px; height: 32px; font-size: 13px; padding: 0 12px; }
