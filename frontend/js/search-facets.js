@@ -154,14 +154,8 @@
             });
             wrap.setAttribute('for', box.id);
             wrap.append(hidden, box);
-            /* The field belongs under the facet's heading, whatever shape that heading has. The rail
-               wraps the label in a button of its own (filter-rail.js) so the facet can be collapsed,
-               and once it does, `label.nextSibling` is a node inside that button - insertBefore then
-               throws, and the page's first search never runs. The anchor is the heading the label
-               sits in, or the label itself on a rail that does not wrap it. */
             const label = item.querySelector('.hyt-filter-item-label');
-            const anchor = (label && (label.closest('.hyt-facet-head') || label)) || null;
-            if (anchor && anchor.nextSibling) item.insertBefore(wrap, anchor.nextSibling);
+            if (label && label.nextSibling) item.insertBefore(wrap, label.nextSibling);
             else item.appendChild(wrap);
         }
         return wrap;

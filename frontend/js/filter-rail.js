@@ -412,14 +412,11 @@
        move. His instruction of 26 December, after that number: one scroll box for the rail, facets
        collapsed to their headings, a field inside a facet whose options run long, and a count on a
        closed facet so a collapse can never hide an active filter.
-       The field inside a long facet already existed before this - search-facets.js draws its own
-       .hyt-facet-filter over any facet with more than twelve options - so this module draws none.
-       Two fields over one list was a second thing to keep in step, and it broke the page: see the
-       anchor note where search-facets inserts it.
        The look does not move: the heading keeps its own type, the count is the muted small type the
        rail already uses for numbers, the field is the rail's own input, and no colour or radius is
        introduced. The open state is remembered per reader, the way the rail's own state is. */
     var FACET_OPEN_KEY = 'hyt.facet.open';
+    var FACET_SEARCH_MIN = 24;
 
     function facetOpenMap() {
         try { return JSON.parse(window.localStorage.getItem(FACET_OPEN_KEY) || '{}') || {}; }
@@ -468,8 +465,7 @@
         count.hidden = true;
         head.appendChild(count);
 
-        /* The count is read from the facet's own controls, so it cannot disagree with what the facet
-           is filtering: tick two options, close the heading, and the heading says two. */
+        var search = null;
         function paintCount() {
             var n = selectedCount(list);
             if (n > 0) { count.textContent = String(n); count.hidden = false; }
@@ -479,9 +475,32 @@
         function setOpen(open) {
             item.classList.toggle('is-collapsed', !open);
             head.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) ensureSearch();
             facetRemember(name, open);
         }
-
+        /* A facet whose options run long gets the field; a short one does not, because a search box
+           over six options is furniture. The threshold is a count of options, measured on the list
+           itself rather than guessed from the facet's name. */
+        function ensureSearch() {
+            var options = optionsOf(list);
+            if (options.length < FACET_SEARCH_MIN) return;
+            if (!search) {
+                search = document.createElement('input');
+                search.type = 'search';
+                search.className = 'hyt-facet-search';
+                search.placeholder = 'Filter ' + label.textContent.trim().toLowerCase();
+                search.setAttribute('aria-label', 'Filter ' + label.textContent.trim().toLowerCase());
+                list.parentNode.insertBefore(search, list);
+                list.classList.add('is-searchable');
+                search.addEventListener('input', function () {
+                    var q = String(search.value || '').trim().toLowerCase();
+                    optionsOf(list).forEach(function (el) {
+                        var text = (el.textContent || '').toLowerCase();
+                        el.hidden = !!q && text.indexOf(q) === -1;
+                    });
+                });
+            }
+        }
         head.addEventListener('click', function () {
             setOpen(item.classList.contains('is-collapsed'));
         });
@@ -490,10 +509,14 @@
         /* The options arrive after this runs - the page fills the lists from its own data - so the
            count and the decision about the field are re-read when the list changes. */
         if (typeof MutationObserver === 'function') {
-            new MutationObserver(paintCount).observe(list, { childList: true });
+            new MutationObserver(function () {
+                paintCount();
+                if (!item.classList.contains('is-collapsed')) ensureSearch();
+            }).observe(list, { childList: true });
         }
         item.classList.toggle('is-collapsed', !saved);
         paintCount();
+        if (saved) ensureSearch();
     }
 
     function buildFacets() {
