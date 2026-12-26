@@ -214,6 +214,10 @@ test(`[${LANE}] the plan's fingerprint follows every field the plan carries`, as
  * plan as it is stored. A proof that only checks the canvas misses the plan, and the other way
  * round misses the canvas, and tonight's whole history is those two disagreeing. */
 
+/* When one of these cases goes red, read the failure before the assertion: a case that TIMED OUT
+   on a press is a question about whether the thing could be reached - it was off the window, under
+   something, or disabled - and not about the state it was going to assert. Two of tonight's reds
+   were exactly that, and one of them was a real fault the assertion could never have named. */
 /** the plan as this browser has it stored, whichever key holds it */
 const stored = (page: any) => page.evaluate(() => {
   for (let i = 0; i < localStorage.length; i += 1) {
