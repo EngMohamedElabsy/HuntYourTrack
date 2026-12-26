@@ -3331,6 +3331,11 @@ function langAttrFor(item) {
                             const manual = window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : '';
                             return `<div class="hyt-card-tags hyt-card-tags--foot">${manual}</div>`;
                         })()}
+                        <!-- WHETHER A CARD CARRIES A WIDE BUTTON IS A QUESTION ABOUT THIS BAR, NOT ABOUT THE
+                             CARD. The back face draws its own wide control, and it is in the DOM with a real
+                             width even while the face is turned away, so a rule that asks the card will find
+                             one on every card and draw a front bar with nothing in it. Ask the front's own
+                             action bar, as the wide button above is built inside it. -->
                         <div class="hyt-card-actions opp-footer-actions">
                             <!-- His report of 22 December, on the live catalogue: the button at the foot of the
                                  card did not take him to the record, while the title above it did. It did not,
