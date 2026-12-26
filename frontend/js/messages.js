@@ -86,7 +86,7 @@
           return {
             id: 'msg-' + Math.random().toString(36).slice(2, 9),
             from: m.sender === 'admin' ? 'admin' : 'user',
-            name: m.sender === 'admin' ? 'HuntYourTrack Admin' : (m.senderName || c.userName || 'Account'),
+            name: m.sender === 'admin' ? 'HuntYourTrack' : (m.senderName || c.userName || ''),
             role: m.sender === 'admin' ? 'admin' : 'student',
             text: m.text || '', at: m.at || c.createdAt || new Date().toISOString()
           };
@@ -145,7 +145,7 @@
     list.unshift({
       id: id('thr-welcome'), welcome: true,
       subject: 'Welcome to HuntYourTrack',
-      role: viewer, name: (who && who.name) || 'Account', email: who.email, org: '',
+      role: viewer, name: (who && who.name) || '', phone: (who && who.phone) || '', email: who.email, org: '',
       courseTitle: '', createdAt: now, updatedAt: now,
       /* already read: a greeting is not work waiting on the reader, and the local store keeps no
          per-message receipt, so an unread dot here would never clear */
@@ -179,6 +179,69 @@
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
     });
   }
+  /* WHO A MESSAGE IS FROM, IN ONE PLACE.
+
+     The word "Account" was a fallback in eight of them: the bubble head, the quote inside a reply,
+     the reply's own record, a reaction's reactor, the thread row's title, the thread's title in the
+     admin view, the welcome thread's sender, and the message record itself. A fallback is not a
+     name and it should never have reached the screen: the owner looked at the chat and the first
+     thing he named was a message that read "Account - just now".
+
+     So every place that prints a name asks this function. A person is their name, then the number
+     they signed up with, then their address - something a reader can act on - and the product's own
+     messages are the product. The initials beside a bubble come from the same answer, so a name and
+     its circle can never disagree. */
+  function personLabel(o, isAdmin) {
+    if (isAdmin) return 'HuntYourTrack';
+    var name = String((o && (o.name || o.senderName)) || '').trim();
+    if (name && name !== 'Account' && name !== 'HuntYourTrack Admin') return name;
+    var phone = String((o && o.phone) || '').trim();
+    if (phone) return phone;
+    var email = String((o && o.email) || '').trim();
+    if (email) return email;
+    return 'Student';
+  }
+
+  function initialsOf(label) {
+    var words = String(label || '').replace(/[^\p{L}\p{N} ]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return '?';
+    var first = words[0].charAt(0);
+    var second = words.length > 1 ? words[words.length - 1].charAt(0) : '';
+    return (first + second).toUpperCase();
+  }
+
+  function clockOf(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  /* The day a message belongs to, as a line of its own. WhatsApp's shape, which is what he asked for:
+     the time on every message, and the date once, between the last message of one day and the first
+     of the next. A date under every bubble is not the app he named. */
+  function dayOf(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toDateString();
+  }
+
+  function dayLabel(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var today = new Date();
+    var yest = new Date();
+    yest.setDate(yest.getDate() - 1);
+    if (d.toDateString() === today.toDateString()) return 'Today';
+    if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  /* The product's mark, taken from the site's own favicon rather than a second copy of the logo: one
+     file, and the chat cannot drift from the mark the tab shows. */
+  function markHtml() {
+    return '<span class="hyt-msg-ava is-product" aria-hidden="true"><img src="../assets/favicon.svg" alt=""></span>';
+  }
+
   function when(iso) {
     if (!iso) return '';
     var d = new Date(iso);
@@ -241,7 +304,7 @@
       id: id('thr'),
       subject: String(p.subject || '').trim().slice(0, 120) || 'Message to the HuntYourTrack team',
       role: p.role || 'student',
-      name: p.name || 'Account',
+      name: p.name || '',
       email: p.email || '',
       org: p.org || '',
       courseTitle: p.courseTitle || '',
@@ -249,7 +312,7 @@
       updatedAt: now,
       readByAdmin: false,
       readByUser: true,
-      messages: [{ id: id('msg'), from: 'user', name: p.name || 'Account', role: p.role || 'student', text: String(p.body || '').trim(), at: now }]
+      messages: [{ id: id('msg'), from: 'user', name: p.name || '', role: p.role || 'student', text: String(p.body || '').trim(), at: now }]
     };
     list.unshift(thread);
     save(list);
@@ -302,7 +365,7 @@
       var target = p.replyToId ? quotedIn(list[i], p.replyToId) : null;
       list[i].messages.push({
         id: id('msg'), from: p.from === 'admin' ? 'admin' : 'user',
-        name: p.name || (p.from === 'admin' ? 'HuntYourTrack Admin' : 'Account'),
+        name: p.name || (p.from === 'admin' ? 'HuntYourTrack' : ''),
         role: p.from === 'admin' ? 'admin' : (list[i].role || 'student'),
         text: String(p.text || '').trim(), at: now,
         replyTo: target, reactions: []
@@ -321,7 +384,7 @@
     var msgs = (thread && thread.messages) || [];
     for (var i = 0; i < msgs.length; i++) {
       if (msgs[i].id === messageId) {
-        return { id: msgs[i].id, name: msgs[i].name || 'Account', text: msgs[i].text || '' };
+        return { id: msgs[i].id, name: msgs[i].name || '', text: msgs[i].text || '' };
       }
     }
     return null;
@@ -338,7 +401,7 @@
       for (var j = 0; j < msgs.length; j++) {
         if (msgs[j].id !== messageId) continue;
         var reactions = msgs[j].reactions || (msgs[j].reactions = []);
-        var name = (who && who.name) || 'Account';
+        var name = personLabel(who, false);
         var at = -1;
         for (var k = 0; k < reactions.length; k++) if (reactions[k].by === name) { at = k; break; }
         if (!emoji) { if (at >= 0) reactions.splice(at, 1); }
@@ -422,18 +485,18 @@
     return {
       id: String(row.id),
       from: row.sender_role === 'admin' ? 'admin' : 'user',
-      name: row.sender_name || (row.sender_role === 'admin' ? 'HuntYourTrack Admin' : 'Account'),
+      name: row.sender_name || (row.sender_role === 'admin' ? 'HuntYourTrack' : ''),
       role: row.sender_role || 'student',
       text: row.body || '',
       at: row.created_at,
       read: !!row.read_at,
       replyTo: reply && reply.id != null
-        ? { id: String(reply.id), name: reply.sender_name || reply.name || 'Account', text: reply.body != null ? reply.body : (reply.text || '') }
+        ? { id: String(reply.id), name: reply.sender_name || reply.name || '', text: reply.body != null ? reply.body : (reply.text || '') }
         : null,
       /* one entry per person: {by, emoji, mine}. The server says which one is the reader's,
          because the panel does not know the reader's account id. */
       reactions: (row.reactions || []).map(function (r) {
-        return { by: r.reactor_name || 'Account', emoji: r.emoji, mine: !!r.mine };
+        return { by: r.reactor_name || '', emoji: r.emoji, mine: !!r.mine };
       })
     };
   }
@@ -492,7 +555,7 @@
       /* The other account in a conversation between two people, or '' when the other side is the
          platform. rowSub says which of the two this row is. */
       peer: peerOf(row, myEmail),
-      name: row.participant_a_name || row.participant_b_name || 'Account',
+      name: row.participant_a_name || row.participant_b_name || '',
       email: row.participant_a_email || row.participant_b_email || '',
       org: '',
       courseTitle: '',
@@ -687,13 +750,23 @@
     var own = viewer === 'admin' ? isAdmin : !isAdmin;
     var quote = m.replyTo
       ? '<button type="button" class="hyt-msg-quoted" data-goto-msg="' + esc(m.replyTo.id) + '" aria-label="Go to the message this answers">'
-        + '<span class="hyt-msg-quoted-name">' + esc(m.replyTo.name || 'Account') + '</span>'
+        + '<span class="hyt-msg-quoted-name">' + esc(personLabel({ name: m.replyTo.name }, m.replyTo.name === 'HuntYourTrack Admin')) + '</span>'
         + '<span class="hyt-msg-quoted-text">' + esc(clip(m.replyTo.text, 140)) + '</span>'
         + '</button>'
       : '';
+    var label = personLabel(m, isAdmin);
+    var ava = isAdmin
+      ? markHtml()
+      : '<span class="hyt-msg-ava" aria-hidden="true">' + esc(initialsOf(label)) + '</span>';
     return '<div class="hyt-msg-bubble' + (own ? ' is-own' : '') + '" data-msg="' + esc(m.id) + '" data-mine="' + esc(myReaction(m, who)) + '" tabindex="0">'
       + quote
-      + '<div class="hyt-msg-bubble-head">' + esc(m.name || (isAdmin ? 'HuntYourTrack Admin' : 'Account')) + ' · ' + when(m.at) + '</div>'
+      + '<div class="hyt-msg-bubble-head">'
+      + ava
+      + '<span class="hyt-msg-id">'
+      + '<span class="hyt-msg-who">' + esc(label) + '</span>'
+      + '<span class="hyt-msg-when">' + esc(clockOf(m.at)) + '</span>'
+      + '</span>'
+      + '</div>'
       + '<div class="hyt-msg-bubble-text">' + linkify(m.text) + '</div>'
       + chipsHtml(m, who)
       + '<button type="button" class="hyt-msg-arrow" data-reply-arrow aria-label="Reply to this message" title="Reply">' + ARROW_SVG + '</button>'
@@ -757,7 +830,7 @@
      the subject sits under it; a student has one counterpart (the platform), so there the subject
      names the row and the counterpart is the line under it. */
   function rowTitle(t, viewer) {
-    return viewer === 'admin' ? (t.name || 'Account') : t.subject;
+    return viewer === 'admin' ? personLabel(t, false) : t.subject;
   }
   function rowSub(t, viewer) {
     if (viewer === 'admin') return t.subject;
@@ -806,7 +879,15 @@
       + '</div>'
       + '</header>'
       + '<div class="hyt-chat-scroll" data-chat-scroll>'
-      + t.messages.map(function (m) { return bubbleHtml(m, viewer, who); }).join('')
+      + t.messages.map(function (m, i) {
+          var prev = i ? t.messages[i - 1] : null;
+          /* the day, once: at the top of the thread and wherever the date changes. The time stays on
+             every message, which is the app he named. */
+          var sep = (!prev || dayOf(prev.at) !== dayOf(m.at))
+            ? '<div class="hyt-msg-day"><span>' + esc(dayLabel(m.at)) + '</span></div>'
+            : '';
+          return sep + bubbleHtml(m, viewer, who);
+        }).join('')
       + '</div>'
       + composerHtml(t, viewer)
       + '</section>';
@@ -1433,7 +1514,7 @@
         }
         var payload = {
           from: viewer === 'admin' ? 'admin' : 'user',
-          name: viewer === 'admin' ? 'HuntYourTrack Admin' : (who.name || 'Account'),
+          name: viewer === 'admin' ? 'HuntYourTrack' : personLabel(who, false),
           text: text,
           replyToId: form.getAttribute('data-reply-to') || null
         };
@@ -1601,7 +1682,8 @@
     if (!threadId || !msgId) return;
     var textEl = bubble.querySelector('.hyt-msg-bubble-text');
     var headEl = bubble.querySelector('.hyt-msg-bubble-head');
-    var name = headEl ? String(headEl.textContent || '').split('·')[0].replace(/\s+$/, '') : 'Account';
+    var whoEl = bubble.querySelector('.hyt-msg-who');
+    var name = whoEl ? String(whoEl.textContent || '').trim() : 'Student';
     var text = textEl ? textEl.textContent : '';
     pendingQuote[String(threadId)] = { id: msgId, name: name, text: text };
     var form = host.querySelector('[data-composer="' + threadId + '"]');
