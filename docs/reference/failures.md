@@ -46,6 +46,7 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
 | 400 | `VALIDATION_FAILED` | A field did not pass validation |
 | 400 | `BODY_NOT_JSON` | The body is not JSON |
 | 400 | `PARAM_NOT_SUPPORTED` | A query parameter this endpoint does not implement |
+| 400 | `PROFILE_FIELD_NOT_PUBLIC` | A published profile carried a field a reader is not shown |
 | 401 | `AUTH_REQUIRED` | No credential on the request |
 | 401 | `AUTH_SESSION_EXPIRED` | The session token has expired |
 | 401 | `AUTH_SESSION_REVOKED` | The session was ended |
@@ -139,6 +140,28 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
   "fix": "Page the list with ?page= and ?limit= (1-200, default 20) and read totalPages from the answer. If a client really needs every row of another list, add it to ALL_SUPPORTED in backend/app.js and give the route a reasoned size.",
   "source": "backend/app.js",
   "path": "/api/v1/jobs?all=1"
+}
+```
+
+### `PROFILE_FIELD_NOT_PUBLIC` — 400
+
+**A published profile carried a field a reader is not shown.** The payload being published names a field outside the list a published profile carries.
+
+- **Caused by.** The payload was built by a browser or by hand rather than from the fields the share page shows. The server decides what a published profile exposes, so a field outside that list is refused instead of being dropped: dropping it would tell the student their profile carries something it does not.
+- **Raised by.** backend/routes/profiles.api.routes.js (accepted()), reading the raw payload before the decoder, which would have dropped the field and hidden the fault
+- **Fix.** Publish only the fields the share page shows. The list is PUBLIC_FIELDS in backend/routes/profiles.api.routes.js; remove the field the message names and publish again.
+- **The sentence a caller sees.** "That published profile carries a field a reader is never shown. Remove it and publish again."
+
+```json
+{
+  "success": false,
+  "status": 400,
+  "code": "PROFILE_FIELD_NOT_PUBLIC",
+  "error": "That published profile carries a field a reader is never shown. Remove it and publish again.",
+  "message": "That published profile carries a field a reader is never shown. Remove it and publish again.",
+  "fix": "Publish only the fields the share page shows. The list is PUBLIC_FIELDS in backend/routes/profiles.api.routes.js; remove the field the message names and publish again.",
+  "source": "backend/routes/profiles.api.routes.js",
+  "path": "/api/v1/profiles/me/share"
 }
 ```
 

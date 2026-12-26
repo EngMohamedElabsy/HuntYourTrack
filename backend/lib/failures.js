@@ -66,6 +66,17 @@ const CODES = {
     example: 'GET /api/v1/jobs?all=1',
   },
 
+  PROFILE_FIELD_NOT_PUBLIC: {
+    status: 400,
+    title: 'A published profile carried a field a reader is not shown',
+    means: 'The payload being published names a field outside the list a published profile carries.',
+    cause: 'The payload was built by a browser or by hand rather than from the fields the share page shows. The server decides what a published profile exposes, so a field outside that list is refused instead of being dropped: dropping it would tell the student their profile carries something it does not.',
+    raisedBy: 'backend/routes/profiles.api.routes.js (accepted()), reading the raw payload before the decoder, which would have dropped the field and hidden the fault',
+    fix: 'Publish only the fields the share page shows. The list is PUBLIC_FIELDS in backend/routes/profiles.api.routes.js; remove the field the message names and publish again.',
+    message: 'That published profile carries a field a reader is never shown. Remove it and publish again.',
+    example: 'PUT /api/v1/profiles/me/share with a payload carrying "email"',
+  },
+
   /* ---------------------------------------------------------------- 401 - who is asking */
   AUTH_REQUIRED: {
     status: 401,
