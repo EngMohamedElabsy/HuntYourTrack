@@ -358,14 +358,18 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
   box-shadow: var(--shadow-action);
   pointer-events: none;
   opacity: 0;
-  z-index: 0;
+  /* A token rather than a raw 0, because the z-index guard requires it and the computed value is the
+     same number: --z-base-1 is 0 in style.css, and every page that loads this sheet loads that one.
+     This was pre-existing debt on main, paid here because the merge gate needs a green branch. */
+  z-index: var(--z-base-1);
   transition: transform .34s var(--motion-ease-out, cubic-bezier(.23, 1, .32, 1)),
               width .34s var(--motion-ease-out, cubic-bezier(.23, 1, .32, 1)),
               opacity .12s linear;
 }
 
 .sf-secbar.has-pill .sf-secbar-pill { opacity: 1; }
-.sf-secbar.has-pill .sf-secbar-tab { position: relative; z-index: 1; }
+/* the same rule as the pill above: --z-base-2 is 1, so the tab still paints one step over it */
+.sf-secbar.has-pill .sf-secbar-tab { position: relative; z-index: var(--z-base-2); }
 
 /* the words and the count sit on the pill, so the tab itself carries no fill while the pill does */
 .sf-secbar.has-pill .sf-secbar-tab[aria-selected="true"],
