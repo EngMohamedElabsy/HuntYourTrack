@@ -139,6 +139,7 @@ tests/employer-post-payload.test.js
 tests/employer-postings-card.test.js
 tests/employer-read-stamp.test.js
 tests/erd-generator.test.js
+tests/every-shipped-file-has-a-producer.test.js
 tests/evidence-rule.test.js
 tests/export-drift-message.test.js
 tests/export-floor-merge.test.js
