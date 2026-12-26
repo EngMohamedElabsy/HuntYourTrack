@@ -81,10 +81,19 @@ const EXCLUDED = {
   'admin-employer-delete-dialog-db.test.js': 'needs MySQL and MongoDB and a browser: it creates an employer holding one posting and one waiting application, signs in to the console, deletes the employer through the People table, answers the console\'s own second question once with Keep the account and once with Delete and take them with it, and reads the rows back to prove the cancel changed nothing and the confirm took the postings and closed the application; tests/run-api-if-databases.js runs it when both databases answer',
 };
 
-const everything = fs.readdirSync(path.join(ROOT, 'tests')).sort();
+/* The suites live in three places and this guard reads all three: tests/node for the ones that run
+   under node --test with no database, tests/db for the ones that need MySQL or MongoDB, and tests/
+   itself for this file and the browser suites. The list names the folder, so the name in the list is
+   the path in the tree. */
+const TEST_DIR = path.join(ROOT, 'tests');
+const everything = ['', 'node', 'db']
+  .flatMap((dir) => fs.readdirSync(path.join(TEST_DIR, dir), { withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => entry.name))
+  .sort();
 const onDisk = everything.filter((f) => f.endsWith('.test.js'));
 
-const listedSegment = listLines.map((line) => line.replace(/^tests\//, ''));
+const listedSegment = listLines.map((line) => line.replace(/^tests\/(?:node\/|db\/)?/, ''));
 
 const listed = new Set(listedSegment);
 
@@ -93,7 +102,7 @@ test('the suite runs from the list file, and this guard reads the same list', ()
   assert.match(runner, /test-list\.txt/, 'the runner reads tests/test-list.txt');
   assert.ok(listLines.length > 100, `the list still names the suite (${listLines.length} entries)`);
   for (const line of listLines) {
-    assert.match(line, /^tests\/[a-z0-9-]+\.test\.js$/, `the list holds bare test paths, one per line: ${line}`);
+    assert.match(line, /^tests\/(?:node\/|db\/)?[a-z0-9-]+\.test\.js$/, `the list names a path under tests/node, tests/db or tests/: ${line}`);
   }
 });
 
