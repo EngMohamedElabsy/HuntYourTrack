@@ -1273,6 +1273,41 @@
         } catch (err) { /* a field that cannot take focus still holds its value */ }
     }
 
+    /* What the profile is still missing, in the student's own words and in one card.
+     *
+     * Every row is something this page can fix, and the row goes to the control that fixes it: a
+     * checklist that names things a person cannot act on from here is a list of their faults. A row
+     * that is already done is not drawn at all - a page of ticks says nothing a reader did not
+     * already know - and a profile with nothing missing draws no card.
+     *
+     * It reads the model the page has just drawn, so a photo added, a row added or a track chosen
+     * takes its own line off the card in the same paint.
+     */
+    function checklistCard(model) {
+        var rows = [];
+        if (!model.photo) rows.push({ what: 'Add a photo', where: '#pf-photo-form', hint: 'so a reader knows who they are reading' });
+        if (!(model.courses || []).length && !(model.achievements || []).length && !(model.certificates || []).length) {
+            rows.push({ what: 'Add something you finished', where: '#pf-add-form', hint: 'a course, a certificate or an award' });
+        }
+        if (!(model.links || []).length) rows.push({ what: 'Add a link', where: '#pf-add-form', hint: 'your GitHub, your portfolio, a project' });
+        if (!model.track) rows.push({ what: 'Choose a track', where: 'roadmap.html', hint: 'the path the rest of the profile follows' });
+        if (!rows.length) return null;
+
+        var card = h('section', 'sys-card pf-checklist');
+        card.appendChild(h('h2', 'sys-card__title', rows.length === 1 ? 'One thing left on your profile' : rows.length + ' things left on your profile'));
+        var list = h('ul', 'pf-checklist-list');
+        rows.forEach(function (row) {
+            var li = h('li', 'pf-checklist-row');
+            var link = h('a', 'pf-checklist-link', row.what);
+            link.href = row.where;
+            li.appendChild(link);
+            li.appendChild(h('span', 'pf-checklist-hint', row.hint));
+            list.appendChild(li);
+        });
+        card.appendChild(list);
+        return card;
+    }
+
     function renderMain() {
         var host = document.getElementById('pf-col-main');
         var identity = document.getElementById('pf-identity');
@@ -1295,6 +1330,14 @@
            own host, which sits above the figures in the page. */
         if (identity) {
             if (state.mode === 'self') identity.appendChild(selfBar());
+            /* The checklist is the first thing on the owner's own profile: it is what to do next,
+               and everything under it - the photo card, the add form - is one of the things it
+               points at. Below them it read as an afterthought and repeated what the empty states
+               had already said. */
+            if (state.mode === 'owner') {
+                var checklist = checklistCard(state.model);
+                if (checklist) identity.appendChild(checklist);
+            }
             identity.appendChild(profileCard(state.model));
             /* The snapshot line belongs at the foot of the header, under the card, not as a caption
                between the name and the person: what a reader opens is who this is, and when the link
