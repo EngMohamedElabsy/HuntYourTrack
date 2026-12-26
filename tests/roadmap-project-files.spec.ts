@@ -381,3 +381,55 @@ test('a read that lands after the press does not put the page back on another ro
   await page.waitForTimeout(2500);
   expect(await page.evaluate(() => (window as any).HYT_ROADMAP.projectId())).toBe(pressed);
 });
+
+test('an answer that arrives after a newer press does not put the page back', async ({ page }) => {
+  /* THE WINDOW THE REVISION CHECK ADMITS IT CANNOT SEE. An open issued before a press is still out
+     when the press lands, and when its answer arrives its revision is current - so the page adopted
+     it and went back to the roadmap the person had just left. Measured on a loaded mobile shard:
+     roadmap-projects:125 expected an empty track and got the other project's.
+
+     The read is held by replacing window.fetch for one project id, not by page.route: a route handler
+     that waits deadlocks this case, and the hold has to be released from inside the test at a moment
+     of its choosing. */
+  const { token, track } = await freshStudent(page);
+  const standing = await make(token, track, 'Standing plan');
+  const held = await make(token, track, 'Held plan');
+  const pressed = await make(token, track, 'Pressed plan');
+  await page.reload();
+  const pick = page.locator('#hyt-roadmap-pick');
+  await expect(pick).toBeVisible({ timeout: 30000 });
+  await choosePlan(page, standing);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(standing);
+
+  await page.evaluate((heldId) => {
+    const w = window as any;
+    const real = w.fetch.bind(window);
+    w.__heldAsked = false;
+    w.__heldRelease = null;
+    w.fetch = function (url: any, opts: any) {
+      if (String(url).indexOf('/projects/' + heldId) !== -1) {
+        w.__heldAsked = true;
+        return new Promise((resolve, reject) => {
+          w.__heldRelease = function () { real(url, opts).then(resolve, reject); };
+        });
+      }
+      return real(url, opts);
+    };
+  }, held);
+
+  /* The two opens are issued through the page's own function, not by clicking the strip: a held
+     open also holds the strip's repaint, so a click on the next chip waits for an element that keeps
+     being replaced - the case would be measuring the strip, not the guard. */
+  /* not awaited: the held open does not resolve until the test lets it, and awaiting it here
+     would hold the case at this line for ever */
+  await page.evaluate((id) => { (window as any).HYT_ROADMAP.openProject(id); }, held);
+  await expect.poll(async () => page.evaluate(() => (window as any).__heldAsked), { timeout: 20000 }).toBe(true);
+  /* the newer open, while the older read is still held */
+  await page.evaluate((id) => { (window as any).HYT_ROADMAP.openProject(id); }, pressed);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 20000 }).toBe(pressed);
+  /* let the older answer land, and it must not take the page back */
+  await page.evaluate(() => (window as any).__heldRelease());
+  await page.waitForTimeout(2000);
+  const after = await page.evaluate(() => (window as any).HYT_ROADMAP.projectId());
+  expect(after, `the held answer for ${held} landed on top of the newer press for ${pressed}`).toBe(pressed);
+});

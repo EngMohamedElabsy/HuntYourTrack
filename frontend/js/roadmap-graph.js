@@ -1398,6 +1398,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* Open a saved project from the list: its own row, read by id, so a track that holds two of
      them opens the one that was pressed. */
+  /* Every open is numbered when it is issued, and an answer that comes back after a newer open was
+     issued is dropped on arrival. The revision check below cannot see this one, and its own comment
+     says so: the older open was issued before the press, so by the time it lands its revision is
+     current and its answer counts as newer. Measured on a loaded mobile shard: a press opened one
+     roadmap and the page went back to the one before it. The guard is taken here, where the open is
+     issued, because adopting the answer is the write that used to move the page. */
+  var openIssue = 0;
   function openProject(id) {
     /* The person's choice outranks a read that was already in flight: the boot read adopts the
        account's newest plan for the track, and at a phone width it lands late enough that it used
@@ -1409,11 +1416,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!base || !window.fetch || !hasToken() || !wanted) return Promise.resolve(false);
     /* the person's own counter: the page's derived writes cannot outrank a press */
     var askedAt = personRevisionNow();
+    var mine = (openIssue += 1);
     return window.fetch(base + API_PATH + '/projects/' + encodeURIComponent(wanted), {
       headers: apiHeaders(), cache: 'no-store'
     }).then(function (res) { return res.ok ? res.json() : null; }).then(function (body) {
       var project = body && body.project ? body.project : null;
       if (!project) return false;
+      /* A NEWER OPEN WAS ISSUED WHILE THIS ONE WAS OUT: the person's last press decides, and this
+         answer is not allowed to set the page. Checked before the adoption below, because adopting
+         it is the write that used to put the page back on the roadmap they had just left. */
+      if (mine !== openIssue) {
+        try {
+          window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: 'openProject-superseded', issued: mine, current: openIssue } }));
+        } catch (e) { /* old browser */ }
+        return false;
+      }
       /* WHAT THE PAGE IS ON, BEFORE THIS ANSWER REPLACES IT. The track a person has just chosen is
          theirs, and an open of the project they are already on must not put the row's older track
          back over it: measured under load, the track was chosen while the boot's open was out, the
