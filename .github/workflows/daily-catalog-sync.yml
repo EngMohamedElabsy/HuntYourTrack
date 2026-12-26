@@ -505,8 +505,11 @@ jobs:
           REGENERATED="database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md"
           SKIP=":(exclude)frontend/data/catalogue-index.json"
           if [ -n "$(git status --porcelain $REGENERATED)" ]; then
-            git config user.name "EngMohamedElabsy"
-            git config user.email "251619937+EngMohamedElabsy@users.noreply.github.com"
+            # The nightly commits as the bot, so its work is visible as the bot's: the owner asked
+            # to see what the automation does. His own commits stay under his name; this is the one
+            # commit per night that the pipeline makes on its own.
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add $REGENERATED "$SKIP"
             # The commit that ships the data is the commit that says why a record moved with it.
             MESSAGE="chore(catalog): automated daily courses & internships sync"
