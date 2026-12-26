@@ -3775,8 +3775,14 @@ function langAttrFor(item) {
     function syncCardFaces(card) {
         if (!card || !card.querySelector) return;
         const flipped = card.classList.contains('is-flipped');
-        const front = card.querySelector('.hyt-3d-front');
-        const back = card.querySelector('.hyt-3d-back');
+        /* A job card draws its faces under their own names - .hyt-job-face--front and
+           .hyt-job-face--back, written by js/jobs.js and js/for-you.js - so the catalogue card's
+           two classes found nothing on one and neither face was ever made inert. A keyboard or a
+           screen reader then reached both faces' controls at once: two links to the same posting,
+           one of them on a face turned away and invisible. Measured on 26 December at 1440, before
+           this: frontInert false, backInert false, two reachable off-site controls on one card. */
+        const front = card.querySelector('.hyt-3d-front') || card.querySelector('.hyt-job-face--front');
+        const back = card.querySelector('.hyt-3d-back') || card.querySelector('.hyt-job-face--back');
         if (front) front.inert = flipped;
         if (back) back.inert = !flipped;
     }
@@ -3791,7 +3797,10 @@ function langAttrFor(item) {
        syncLogoShapes below never had, because only one copy of it exists. */
     function syncAllCardFaces(root = document) {
         const scope = root && root.querySelectorAll ? root : document;
-        scope.querySelectorAll('.hyt-3d-card').forEach(syncCardFaces);
+        /* A job card is a .hyt-job-card, not a .hyt-3d-card, so selecting only the catalogue's class
+           left every job card's two faces reachable at once - the same fault as the face classes
+           above, one level out. */
+        scope.querySelectorAll('.hyt-3d-card, .hyt-job-card').forEach(syncCardFaces);
     }
     // Cached images never fire their inline onload, so the wide/skinny decision is made
     // again here for anything that is already decoded when the card hits the page.

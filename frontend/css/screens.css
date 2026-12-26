@@ -7012,7 +7012,9 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
    control: hiding it globally took a working control off a card whose spec presses it. */
 .hyt-unified-card .hyt-flip-trigger:not(.hyt-flip-trigger--sr),
 .hyt-job-card .hyt-flip-trigger:not(.hyt-flip-trigger--sr),
-.hyt-job-flip-row { display: none !important; }
+/* The off-screen row is the job card's keyboard route to its back face, so it is not one of the
+   things hidden here; only the labelled pill is. */
+.hyt-job-flip-row:not(.hyt-flip-only) { display: none !important; }
 /* 26 December: the box is one class for both controls, so the details icon and the save control
    cannot drift apart the next time somebody changes one of them. He looked at the pair and said the
    circle was not the same as the save button's - measured, he was right: the details control had no

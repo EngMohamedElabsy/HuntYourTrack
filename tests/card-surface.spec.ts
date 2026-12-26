@@ -255,6 +255,72 @@ test('the card is one keyboard stop, named by its title, and Enter opens it', as
   }
 });
 
+/* A card draws BOTH faces, so both faces carry the wide control that leaves for the provider. That
+   is deliberate - a card that loses its button when you flip it is a card with a hole in it - and
+   the thing that keeps "one control leaves the site" true is that the face turned away is inert
+   (catalog-store.js syncCardFaces sets HTMLElement.inert on it, at birth and on every flip). A
+   mouse never notices the difference, so this walks the keyboard, in both directions, and asks
+   which off-site control is actually reachable after each turn. */
+test('only the face on show is reachable: one off-site control at a time, both directions, by keyboard', async ({ page }) => {
+  const state = (locator: Locator) => locator.evaluate((el) => {
+    const offsite = [...el.querySelectorAll('a[href^="http"]')] as HTMLElement[];
+    const reachable = offsite.filter((a) => !a.closest('[inert]') && a.offsetParent !== null);
+    const front = el.querySelector('.hyt-3d-front, .hyt-job-face--front');
+    const back = el.querySelector('.hyt-3d-back, .hyt-job-face--back');
+    return {
+      offsite: offsite.length,
+      reachable: reachable.length,
+      reachableHrefs: reachable.map((a) => a.getAttribute('href') || ''),
+      /* which FACE the reachable control belongs to - both faces link to the same posting, so the
+         address cannot tell them apart and the face is the thing being asserted */
+      reachableInFront: reachable.filter((a) => !!a.closest('.hyt-3d-front, .hyt-job-face--front')).length,
+      reachableInBack: reachable.filter((a) => !!a.closest('.hyt-3d-back, .hyt-job-face--back')).length,
+      frontInert: !!front && (front as HTMLElement).inert,
+      backInert: !!back && (back as HTMLElement).inert,
+      flipped: el.classList.contains('is-flipped'),
+    };
+  });
+
+  for (const list of LISTS) {
+    if (list.name !== 'jobs') continue;
+    const card = await firstCard(page, list);
+    await expect(card, `${list.name}: a card is drawn`).toBeVisible();
+
+    const atRest = await state(card);
+    expect(atRest.offsite, `${list.name}: both faces draw the control that leaves: ${JSON.stringify(atRest)}`).toBeGreaterThan(1);
+    expect(atRest.reachable, `${list.name}: exactly one of them is reachable: ${JSON.stringify(atRest)}`).toBe(1);
+    expect(atRest.reachableInFront, `${list.name}: and it is the front's: ${JSON.stringify(atRest)}`).toBe(1);
+    expect(atRest.frontInert, `${list.name}: the front is the face on show: ${JSON.stringify(atRest)}`).toBe(false);
+    expect(atRest.backInert, `${list.name}: the back is the face turned away, and it is inert: ${JSON.stringify(atRest)}`).toBe(true);
+
+    // turn it over with the keyboard: the trigger on the face on show, not a mouse press
+    await card.locator('.hyt-3d-front .hyt-flip-trigger, .hyt-job-face--front .hyt-flip-trigger').first().focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => (await state(card)).flipped, { timeout: 5000 }).toBe(true);
+
+    const turned = await state(card);
+    expect(turned.reachable, `${list.name}: still exactly one reachable after the turn: ${JSON.stringify(turned)}`).toBe(1);
+    expect(turned.reachableInBack, `${list.name}: and the reachable control is now the back's: ${JSON.stringify(turned)}`).toBe(1);
+    expect(turned.reachableInFront, `${list.name}: the front's is out of reach: ${JSON.stringify(turned)}`).toBe(0);
+    expect(turned.frontInert, `${list.name}: the front is now the face turned away: ${JSON.stringify(turned)}`).toBe(true);
+    expect(turned.backInert, `${list.name}: and the back is the face on show: ${JSON.stringify(turned)}`).toBe(false);
+
+    // and back again, by keyboard, so the rule is not one-directional
+    /* The way back is the info control in the back's action row - the visible flip pills are gone on
+       purpose (20 December) and the back's own pill is hidden with them, so this is the control a
+       reader actually has. Focusing the hidden one would prove nothing. */
+    await card.locator('.hyt-3d-back .hyt-card-info--icon, .hyt-job-face--back .hyt-card-info--icon').first().focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => (await state(card)).flipped, { timeout: 5000 }).toBe(false);
+
+    const returned = await state(card);
+    expect(returned.reachable, `${list.name}: one reachable control after turning back: ${JSON.stringify(returned)}`).toBe(1);
+    expect(returned.reachableInFront, `${list.name}: and the reachable control is the front's again: ${JSON.stringify(returned)}`).toBe(1);
+    expect(returned.reachableInBack, `${list.name}: with the back's out of reach: ${JSON.stringify(returned)}`).toBe(0);
+    expect(returned.backInert, `${list.name}: the back is inert again: ${JSON.stringify(returned)}`).toBe(true);
+  }
+});
+
 test('dragging across the card\'s own text does not open the card', async ({ page }) => {
   for (const list of LISTS) {
     const card = await firstCard(page, list);

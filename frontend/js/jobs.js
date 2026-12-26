@@ -915,7 +915,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<button type="button" class="hyt-card-icon-btn hyt-icon-sq-btn hyt-job-save sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div>'
-      + (backHtml ? '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger hyt-flip-trigger--labeled" title="Turn the card back to the front" aria-label="Turn the card back to the front" onclick="window.HYT_JOB_FLIP(this)">'
+      /* The front's turn control is the off-screen one the catalogue card uses: a job card's visible
+         flip pill is gone (20 December), and until 26 December nothing replaced it for a keyboard, so
+         the back face could only be reached with a pointer. It is a real button in a .hyt-flip-only
+         box - clipped to a pixel, revealed by :focus-within - not a display:none one, because a
+         hidden button is not a keyboard route at all. */
+      + (backHtml ? '<div class="hyt-job-flip-row hyt-flip-only"><button type="button" class="hyt-flip-trigger hyt-flip-trigger--sr" title="Turn the card over for the rest of its facts" aria-label="Turn the card over for the rest of its facts" onclick="window.HYT_JOB_FLIP(this)">'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>'
       + '<span class="hyt-flip-label">Flip</span>'
       + '</button></div>' : '')

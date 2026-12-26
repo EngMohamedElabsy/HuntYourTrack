@@ -130,7 +130,14 @@ test('a job card offers the posting, and the record is still one press away on t
   /* A job's record id is its posting address, so the record page can find the row the card is about. */
   const record = 'pages/details.html?type=job&id=https%3A%2F%2Fjobs.example.test%2Fapply%2F1';
   assert.ok(list.some((a) => decode(a.href) === record), 'the face still opens our record for that posting: ' + list.map((a) => a.href).join(' | '));
-  assert.equal(list.filter((a) => /^https?:/i.test(a.href)).length, 1, 'and only one anchor leaves the site: ' + list.map((a) => a.href).join(' | '));
+  /* Both faces draw the wide control now, so the markup carries one anchor that leaves the site
+     per face. Which of them a reader can reach is decided at runtime: syncCardFaces sets the
+     hidden face inert, so only the face on show is in the tab order and in the accessibility tree.
+     Reachability is asserted where there is a DOM to ask - tests/card-surface.spec.ts - because a
+     count of anchors here counts the template rather than what the card offers. */
+  const offsite = list.filter((a) => /^https?:/i.test(a.href));
+  assert.equal(offsite.length, 2, 'one anchor that leaves the site per face: ' + list.map((a) => a.href).join(' | '));
+  assert.ok(offsite.every((a) => decode(a.href) === 'https://jobs.example.test/apply/1'), 'both go to the posting: ' + offsite.map((a) => a.href).join(' | '));
   /* The employer's page is inside the record too. */
   const detailsPage = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/details.html'), 'utf8');
   assert.ok(/Apply on partner site/.test(detailsPage), 'the record offers the employer\'s page: Apply on partner site');
@@ -169,25 +176,30 @@ test('each card face offers exactly one control, and only one of them leaves the
   }, 'job');
   const list = anchors(html);
   const decode = (v) => String(v).replace(/&amp;/g, '&');
-  /* The shape his 26 Dec instruction settled, stated as the two primaries a card carries: the front
-     face's leaves the site and names the kind, the back face's opens our record and says "View
-     details →". The test used to count two record primaries, which is the 22 Dec shape. */
+  /* The shape his 26 Dec instruction settled, stated as the two primaries a card carries: one per
+     face, and both of them leave the site and name the kind. "View details" is gone - the 22 Dec
+     shape this test used to assert was one face leaving and one staying. A reader sees one face at
+     a time and syncCardFaces makes the other inert, so the card still offers exactly one control
+     that leaves the site; that is asserted in tests/card-surface.spec.ts, where the DOM can be
+     asked which control is reachable rather than counted. */
   const primaries = list.filter((a) => /hyt-card-primary/.test(a.tag));
   assert.equal(primaries.length, 2, 'one primary per face: ' + primaries.map((a) => a.tag).join(' | '));
   const leaves = primaries.filter((a) => /^https?:/i.test(a.href));
-  assert.equal(leaves.length, 1, 'exactly one of them leaves the site: ' + primaries.map((a) => a.href).join(' | '));
-  assert.match(leaves[0].tag, /Visit the job/, 'and it names the kind: ' + leaves[0].tag);
-  assert.match(leaves[0].tag, /target="_blank"/, 'opening in a new tab');
+  assert.equal(leaves.length, 2, 'both of them leave the site, one per face: ' + primaries.map((a) => a.href).join(' | '));
+  for (const leaf of leaves) {
+    assert.match(leaf.tag, /Visit the job/, 'and each names the kind: ' + leaf.tag);
+    assert.match(leaf.tag, /target="_blank"/, 'opening in a new tab: ' + leaf.tag);
+  }
   const stays = primaries.filter((a) => !/^https?:/i.test(a.href));
-  assert.equal(stays.length, 1, 'and exactly one of them stays: ' + stays.map((a) => a.href).join(' | '));
-  assert.match(decode(stays[0].href), /details\.html\?type=job&id=/, 'the one that stays opens our record: ' + stays[0].href);
-  assert.match(stays[0].tag, /View details/, 'and says what it does: ' + stays[0].tag);
+  assert.equal(stays.length, 0, 'and none of them stays on the site: ' + stays.map((a) => a.href).join(' | '));
   /* The ⓘ beside Save is the deliberate second route to our record - he has asked for it twice - so
      it is asserted present and pointing at the same record, not absent as it was under 23 Dec. */
   const icons = list.filter((a) => /hyt-card-info--icon/.test(a.tag));
   assert.equal(icons.length, 1, 'the square beside Save opens our record: ' + icons.map((a) => a.tag).join(' | '));
   assert.match(decode(icons[0].href), /details\.html\?type=job&id=/, 'and it is the same record: ' + icons[0].href);
-  assert.equal(list.filter((a) => /^https?:/i.test(a.href)).length, 1, 'no face sends the reader off-site twice: ' + list.map((a) => a.href).join(' | '));
+  /* Two anchors leave the site because each face draws one, and the face a reader is not looking at
+     is inert - so no reader is ever offered two. Reachability is asserted in card-surface.spec.ts. */
+  assert.equal(list.filter((a) => /^https?:/i.test(a.href)).length, 2, 'one off-site control per face: ' + list.map((a) => a.href).join(' | '));
 });
 
 /* The turn-over control is no longer a visible pill. Pressing the card body turns it, which the
