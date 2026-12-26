@@ -51,6 +51,43 @@ async function signUpFreshStudent(page: import('@playwright/test').Page): Promis
   return email;
 }
 
+/* A posting with no application address, published and approved through the product's own routes.
+ *
+ * Two tokens, because publishing and deciding are two different seats: the demo employer writes the
+ * row and the demo administrator makes it live, exactly as the Hiring Hub and the console do it.
+ * The row is checked for the property this case is about (no address) before the page is asked for
+ * it, so a publish path that started filling one in fails here, naming that, rather than later on a
+ * control count.
+ */
+async function publishPostingWithNoApplyUrl(request: import('@playwright/test').APIRequestContext) {
+  const token = async (email: string) => {
+    const res = await request.post(`${LITE}/api/v1/auth/login`, { data: { email, password: DEMO_PASSWORD } });
+    expect(res.ok(), `signing in as ${email}`).toBe(true);
+    return String((await res.json()).token);
+  };
+  const employer = await token('employer@huntyourtrack.local');
+  const made = await request.post(`${LITE}/api/v1/opportunities`, {
+    headers: { Authorization: `Bearer ${employer}` },
+    data: {
+      title: `No-address posting ${Date.now()}`,
+      org: 'Link Label Fixtures',
+      kind: 'internship',
+      location: 'Cairo, Egypt',
+      description: 'Published by its own test so this case runs where the suite runs. It carries no application address anywhere on it, which is the property under test.',
+    },
+  });
+  expect(made.status(), 'the employer publishes the posting').toBe(201);
+  const posting = (await made.json()).posting;
+  const admin = await token('admin@huntyourtrack.local');
+  const approved = await request.patch(`${LITE}/api/v1/approvals/${encodeURIComponent(posting.id)}`, {
+    headers: { Authorization: `Bearer ${admin}` },
+    data: { decision: 'approved_permanent' },
+  });
+  expect(approved.ok(), 'the administrator approves it, which is what puts it on the site').toBe(true);
+  expect(posting.url, 'the published posting carries no application address').toBeNull();
+  return posting as { id: string; title: string };
+}
+
 test('the label rule still says where a link goes, in all three directions', async ({ page }) => {
   await page.goto('/pages/internships.html');
   await expect(page.locator('.hyt-unified-card').first()).toBeAttached({ timeout: 20000 });
@@ -265,17 +302,30 @@ test('signed out, the posting sends the visitor to sign in and brings them back'
   expect(resolved, 'signing in returns to the posting, not the dashboard').toContain('details.html?type=internship&id=opp-microsoft-2027');
 });
 
-test('a posting with no apply URL offers no off-site control at all', async ({ page }) => {
+test('a posting with no apply URL offers no off-site control at all', async ({ page, request }) => {
+  /* THE POSTING IS PUBLISHED BY THIS CASE, NOT LOOKED FOR IN A SEED.
+   *
+   * It used to open post-demo-data-analyst and skip when the page did not resolve it, on the theory
+   * that the posting exists where the database was seeded. That id is written by
+   * backend/seed/seed.js, which fills a real MySQL database, and every browser shard runs the lite
+   * server - so on CI the case skipped every time, and the file's "12 passed, 2 skipped" read as
+   * coverage of a rule it never reached. A skip is not a pass.
+   *
+   * The row it needs is a posting with no application address at all, and the product's own publish
+   * path makes one: an employer publishes (POST /opportunities, which lite answers with the same
+   * row shape and the same 'pending' decision as the MySQL route) and an administrator approves it
+   * (PATCH /approvals/:id). Doing it here is also the only place lite's publish path is driven from
+   * the browser; a seeded row in lite would have changed what every lite visitor is served in order
+   * to satisfy this case. */
+  const posting = await publishPostingWithNoApplyUrl(request);
   /* Same isolation as above: this test also needs the in-app apply to be offered, and an account
      that has already applied to this posting would not be offered it. */
   await signUpFreshStudent(page);
 
-  await page.goto(`${LITE}/pages/details.html?type=internship&id=post-demo-data-analyst&api=${LITE}`);
-  await page.waitForTimeout(2000);
-  const resolved = await page.evaluate(() => !/not in the catalog/i.test(document.title + ' ' + (document.querySelector('h1') || {}).textContent));
-  // the seeded posting only exists where the database was seeded; the assertion runs there and
-  // is skipped on a bare lite server, so CI stays honest instead of quietly passing
-  test.skip(!resolved, 'the seeded demo posting is not in this database');
+  await page.goto(`${LITE}/pages/details.html?type=internship&id=${encodeURIComponent(posting.id)}&api=${LITE}`);
+  /* the page holding the in-app apply is the page having resolved this posting: if the row were not
+     there the details page would say so and this would fail on the attach, by name */
+  await expect(page.locator('#details-apply-in-app')).toBeAttached({ timeout: 20000 });
 
   const controls = await page.$$eval('aside a, aside button', (els) => els
     .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href'), cls: el.className }))
