@@ -307,6 +307,7 @@ tests/reset-link-origin.test.js
 tests/roadmap-body-keys.test.js
 tests/roadmap-chain-layout.test.js
 tests/roadmap-file.test.js
+tests/roadmap-fold-ids-resolve.test.js
 tests/roadmap-layers.test.js
 tests/roadmap-proof.test.js
 tests/roadmap-read-wins.test.js

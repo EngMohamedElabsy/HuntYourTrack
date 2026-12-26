@@ -162,16 +162,14 @@ PINS = {
  ('design-practice', 'Design thinking'): ['coursera-iu3upbaBEe-JHhL4HU-TUQ'],
  ('design-practice', 'Creative practice'): ['course-massachusetts-institute--5259c2'],
  ('design-practice', 'Research for design'): ['course-design-school-kolding-6d4f39'],
- ('design-practice', 'Drawing and composition'): ['course-california-institute-of--eaf4de'],
- ('design-practice', 'Image and illustration'): ['course-adobe-a6132b', 'course-skillshare-a3bed5'],
- ('design-practice', '3D and Blender'): ['course-educba-30e355'],
+ ('design-practice', 'Drawing and composition'): ['coursera-i7DCEerTEe6FNA7nQoA3-Q'],
+ ('design-practice', 'Image and illustration'): ['coursera-gxvEDGuGEfCzFQ5PsF3Gsw', 'coursera-MCxsdGxLEfCg9wr_w-3how'],
  ('design-practice', 'Games and interactive'): ['course-massachusetts-institute--fc5b32'],
  ('design-practice', 'Video and motion'): ['coursera-QR_fci2ZEfGupBJtSfxncQ'],
  ('design-practice', 'Architecture'): ['course-massachusetts-institute--302ddd'],
  ('design-practice', 'Urban and landscape'): ['course-massachusetts-institute--a294a7'],
- ('design-practice', 'Interiors and exhibition'): ['course-coursera-8b3ac3'],
  ('design-practice', 'Project studio'): ['course-massachusetts-institute--4262d9'],
- ('design-practice', 'Documentation'): ['course-adobe-ee2a41'],
+ ('design-practice', 'Documentation'): ['coursera-2CmrnoalEe-Prw4pgRltBQ'],
  ('design-practice', 'Portfolio'): ['coursera-e7Q_luaOEfCd-xKyx35L5Q'],
  # Data science and AI: the SQL-and-storage step was taking a big-data ethics course and a Spark
  # course because both titles carry the word "data". Pinned to the two rows that teach SQL and
@@ -181,14 +179,14 @@ PINS = {
  ('data-science', 'Data literacy'): ['edx-davidson-college-the-essentials-of-data-literacy-online-course', 'coursera-S5Z3XP6bEeucKgqtjqzixw'],
  ('data-ai', 'SQL and storage'): ['coursera-z2hE2VfwEfCekhJDthqyWw', 'coursera-wBYtMroaEfCh_g7IcfE8GQ'],
  # Web: the CSS step was taking a JavaScript course because its title carried both words.
- ('web', 'CSS'): ['course-the-odin-project-8f7ea9', 'course-scrimba-e9e524'],
+ ('web', 'CSS'): ['course-the-odin-project-8f7ea9', 'coursera-9nyQVz7REe-9Ig7qA4dB5w'],
  # Software engineering: three steps the pool could not tell apart. "Complexity and performance"
  # took a SQL performance course, "Architecture" took a quantum-computer architecture course, and
  # "Build something real" took an intro-programming course and a scrum course. Each pinned to rows
  # that teach the thing the step names.
- ('software-engineering', 'Complexity and performance'): ['course-university-of-california-e43e28', 'course-massachusetts-institute--ead922'],
+ ('software-engineering', 'Complexity and performance'): ['coursera-w7FFV3l0EeW53BJEfL52qQ', 'course-massachusetts-institute--ead922'],
  ('software-engineering', 'Architecture'): ['coursera-PKMFvwkmEfGRuRI3dERAEQ', 'edx-the-linux-foundation-introduction-to-cloud-foundry-and-cloud-native-software-architecture'],
- ('software-engineering', 'Build something real'): ['course-meta-c79e55', 'coursera-qnjhdI7-Ee6xzArT8MnIvQ'],
+ ('software-engineering', 'Build something real'): ['coursera-XmExpcxfEey9hQ7rZxGi2w', 'coursera-qnjhdI7-Ee6xzArT8MnIvQ'],
  ('business', 'What leadership is'): ['futurelearn-deakin-university-what-is-leadership'],
  ('cybersecurity', 'Security basics'): ['course-sec-02'],
  ('humanities', 'Literary theory'): ['course-massachusetts-institute--a86589'],
@@ -206,7 +204,7 @@ PINS = {
  ('cloud-devops', 'Scripting'): ['coursera-TsULrmmiEfCNmBLKjrx-sw'],
  ('mobile', 'Android and Compose'): ['coursera-XsJx2AxYEe2inQ7Ty0HBww'],
  ('science', 'Statistics'): ['coursera-2kbz9luhEe--cA6V9nAp5Q'],
- ('engineering', 'CAD and modelling'): ['course-national-taiwan-universi-cf7e52'],
+ ('engineering', 'CAD and modelling'): ['coursera-Zhydwp6QEeeD8w6Puv0EuA'],
  ('mechanical-engineering', 'Simulation and FEA'): ['course-massachusetts-institute--19cc82'],
  ('electrical-engineering', 'Hardware description'): ['coursera--nHVR6XDEeiCoxKpzipawg'],
  ('design', 'Layout and typography'): ['coursera-fSXblNYMEfCe_RJCPtJsIQ'],
@@ -223,6 +221,25 @@ PINS = {
  # is not answered here.
  ('agriculture', 'Farm economics'): ['coursera-QsvQ7GGwEeWPRw7SkrQ7NQ'],
  ('civil-engineering', 'Design project'): ['coursera-OmP4nwi9EeajCxI_63r-IQ'],
+ # The same loss, step by step, for the thirty steps the fold cost that no neighbour list covers.
+ # Each entry is the course the step held before the fold, named by the row that course ships under
+ # now: the fold merged the row this step used into the newer session's row, and the surviving row
+ # is filed under the provider's own category, which is not this family's track, so the family's
+ # pool can no longer see it. The title on both rows is the same course - that is the fold's own
+ # claim and the reason it merged them - and the gate still resolves every id against the step's
+ # own pattern. Nothing here widens a match: these are ids, not rules, and they restore the steps
+ # the ladders held before the fold rather than re-picking courses.
+ ('agriculture', 'Plant and crop science'): ['coursera-2E2BMkv2Ee6pFg5BQAqraQ'],
+ ('agriculture', 'Food systems'): ['coursera-_tMkMR1CEeyZ9BL8TB78QQ'],
+ ('corporate-law', 'Commercial agreements'): ['coursera-Gjz1aNrOEeew_BLWWJGXIA'],
+ ('design-practice', '3D and Blender'): ['coursera-KSxrkYoyEfCzXg645FlT5Q', 'coursera-VxWqrvjcEeaRvRLVBNP8Xg'],
+ ('design-practice', 'Interiors and exhibition'): ['coursera-JVhTlTkQEe-9Ig7qA4dB5w', 'coursera-I52U4ZqgEfCozQ6GZcbqBQ'],
+ ('engineering', 'Mathematics and physics'): ['coursera-MK3erx7hEe6N8A6QFj8dsw'],
+ ('general', 'Reading the numbers'): ['coursera-j1ETJb-7EfCpygr_zlsddw'],
+ ('global-languages', 'Pronunciation'): ['coursera-VuI5cTZjEeqJSA7hOwjM2w'],
+ ('health', 'Anatomy'): ['coursera-vn8qL-n8Ee-mrRK-FPQYAw', 'coursera-NXcHSUH1Ee6xgBLkbK2sIw'],
+ ('health', 'Psychology'): ['coursera-1cNkxqEuEeieCw6u0CYq5g'],
+ ('mobile', 'SwiftUI and iOS'): ['coursera-SqFXVM96EeyIXQ7d-KWeWQ'],
 }
 
 seen_titles_global = set()

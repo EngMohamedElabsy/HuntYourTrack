@@ -12,41 +12,41 @@ resolve, so nothing on this page is a course that does not exist.
 The path is HuntYourTrack's own recommendation. It is not a requirement or a stated
 prerequisite of any provider or university, and it is not drawn from a provider syllabus.
 
-31 families · 152 layers · 407 steps · 724 courses
+31 families · 152 layers · 429 steps · 757 courses
 
 | # | Family | Layers | Steps | Courses | Where a step has no course |
 |---|---|---|---|---|---|
-| 1 | General Studies | 5 | 15 | 29 | — |
+| 1 | General Studies | 5 | 15 | 30 | — |
 | 2 | Business and Management | 5 | 15 | 30 | — |
 | 3 | Software Engineering | 5 | 15 | 30 | — |
-| 4 | Health and Healthcare | 5 | 14 | 26 | 1 named below |
+| 4 | Health and Healthcare | 5 | 15 | 29 | — |
 | 5 | Data Science | 5 | 15 | 30 | — |
 | 6 | Data Science and AI | 5 | 15 | 30 | — |
 | 7 | DevOps and Cloud | 5 | 15 | 30 | — |
 | 8 | Cybersecurity | 5 | 15 | 30 | — |
-| 9 | Web Development | 5 | 11 | 11 | 4 named below |
-| 10 | Mobile Development | 4 | 5 | 5 | 7 named below |
+| 9 | Web Development | 5 | 14 | 15 | 1 named below |
+| 10 | Mobile Development | 4 | 9 | 9 | 3 named below |
 | 11 | UI/UX and Product Design | 5 | 15 | 29 | — |
-| 12 | Design, Art and Creative Practice | 5 | 9 | 17 | 6 named below |
+| 12 | Design, Art and Creative Practice | 5 | 14 | 25 | 1 named below |
 | 13 | Fintech and Finance | 5 | 15 | 30 | — |
 | 14 | Science | 5 | 15 | 30 | — |
-| 15 | Engineering | 5 | 13 | 23 | 2 named below |
-| 16 | Languages and Culture | 5 | 14 | 20 | 1 named below |
-| 17 | Humanities | 5 | 14 | 26 | 1 named below |
+| 15 | Engineering | 5 | 15 | 25 | — |
+| 16 | Languages and Culture | 5 | 14 | 21 | 1 named below |
+| 17 | Humanities | 5 | 15 | 28 | — |
 | 18 | Digital Marketing | 5 | 15 | 30 | — |
 | 19 | Web Development | 5 | 15 | 28 | — |
 | 20 | Education and Teaching | 5 | 15 | 26 | — |
-| 21 | Law and Regulation | 5 | 14 | 26 | 1 named below |
+| 21 | Law and Regulation | 5 | 14 | 27 | 1 named below |
 | 22 | Networking | 5 | 15 | 28 | — |
 | 23 | Mechanical Engineering | 5 | 15 | 25 | — |
 | 24 | Public Health | 5 | 14 | 27 | 1 named below |
 | 25 | Electrical Engineering | 5 | 13 | 13 | 2 named below |
-| 26 | Medicine and Clinical Care | 5 | 15 | 24 | — |
+| 26 | Medicine and Clinical Care | 5 | 15 | 25 | — |
 | 27 | Entrepreneurship | 5 | 14 | 24 | 1 named below |
-| 28 | Agriculture and Food Systems | 4 | 4 | 4 | 8 named below |
+| 28 | Agriculture and Food Systems | 4 | 6 | 6 | 6 named below |
 | 29 | English and Communication | 5 | 15 | 30 | — |
 | 30 | Sustainable Agriculture | 4 | 8 | 8 | 4 named below |
-| 31 | Civil Engineering | 5 | 5 | 5 | 10 named below |
+| 31 | Civil Engineering | 5 | 9 | 9 | 6 named below |
 
 ## 1. General Studies
 
@@ -89,7 +89,7 @@ Read a source properly and know what it can carry.
 | Step | Courses |
 |---|---|
 | **Finding sources** | Doctoral Seminar in Research Methods I — Massachusetts Institute of Technology `course-massachusetts-institute--2c6e5a`<br>Academic Research Types and Methods — University of California, Davis `coursera-faJf_fX1Ee6g9w7H2zB4Lw` |
-| **Reading the numbers** | Empathic AI Communication and Analysis — Coursera `coursera-oItbXfUOEfCkURJ26JwNHQ` |
+| **Reading the numbers** | Audit Evidence & Document Control — Coursera `coursera-j1ETJb-7EfCpygr_zlsddw`<br>Empathic AI Communication and Analysis — Coursera `coursera-oItbXfUOEfCkURJ26JwNHQ` |
 | **Citing and reporting** | Effective Business Writing — Logical Operations `coursera-fg5Q9dqIEfCilA75SlTASQ`<br>Resume Writing: Create Job-Winning Resumes — EDUCBA `coursera-jZVnTiwVEfGn5wr_1_-lUQ` |
 
 ### Layer 5 — Ship a project
@@ -178,7 +178,7 @@ The part that decides whether a program survives real input.
 |---|---|
 | **Data structures** | Apply C# Fundamentals and Data Structures — EDUCBA `coursera-yBVYC42DEfGYQQr__EfTsQ`<br>Data Structures Fundamentals and Implementation — The Skill Valley `coursera-d_yBhuJKEfGaOgr_82m2ww` |
 | **Algorithms** | Introduction to Algorithms (SMA 5503) — Massachusetts Institute of Technology `course-massachusetts-institute--f85bbb`<br>Foundations of Data Structures & Algorithms — Packt `coursera-mD91fxlbEfGIrxJz6x1RaQ` |
-| **Complexity and performance** | Automata, Computability, and Complexity — Massachusetts Institute of Technology `course-massachusetts-institute--ead922`<br>Algorithms and Complexity — University of London `coursera-F9U644l-EfCTCQ7va5w3pQ` |
+| **Complexity and performance** | Advanced Algorithms and Complexity — University of California, San Diego `coursera-w7FFV3l0EeW53BJEfL52qQ`<br>Automata, Computability, and Complexity — Massachusetts Institute of Technology `course-massachusetts-institute--ead922` |
 
 ### Layer 3 — Software design
 
@@ -208,7 +208,7 @@ Tests, releases and the change that does not break the product.
 |---|---|
 | **Testing** | Beginner's Guide to Unit Testing — Scrimba `coursera-HCwtGmwtEe-CUA7-5BJkaw`<br>Cloud-Based Testing Platforms Getting Started — Coursera `coursera-03Mj26UVEfClWRLI78aa3Q` |
 | **CI/CD and DevOps** | CI/CD for Software Developers — Codio `coursera-ev-L_Fk1Ee2BpgoPo9s9Xw`<br>Python Test Automation with Pytest and GitHub Actions CI/CD — Packt `coursera-NPYwxdlLEfGBwhL_8uJ1tQ` |
-| **Build something real** | JavaScript Full Stack Capstone Project — IBM `coursera-qnjhdI7-Ee6xzArT8MnIvQ`<br>Application Programming Fundamentals — LearnQuest `coursera-X-rCCAmgEeuICA5G5305fQ` |
+| **Build something real** | Back-End Developer Capstone — Meta `coursera-XmExpcxfEey9hQ7rZxGi2w`<br>JavaScript Full Stack Capstone Project — IBM `coursera-qnjhdI7-Ee6xzArT8MnIvQ` |
 
 ## 4. Health and Healthcare
 
@@ -220,9 +220,9 @@ The vocabulary every health course assumes.
 
 | Step | Courses |
 |---|---|
+| **Anatomy** | Foundations of Human Anatomy and Physiology — Immersify `coursera-vn8qL-n8Ee-mrRK-FPQYAw`<br>Anatomy & Physiology: Exchange and Energy — Rice University `coursera-NXcHSUH1Ee6xgBLkbK2sIw` |
 | **Physiology** | Vital Signs: Understanding What the Body Is Telling Us — University of Pennsylvania `coursera-5zjIsJq-EeW_wArffOXkOw` |
 | **Biology and disease** | Fundamentals of Biology — Massachusetts Institute of Technology `course-massachusetts-institute--1a1919`<br>Heart Health: A Beginner's Guide to Cardiovascular Disease — University of Reading `futurelearn-university-of-reading-heart-health` |
-| **Anatomy** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 2 — Populations
 
@@ -251,7 +251,7 @@ The other half of health.
 | Step | Courses |
 |---|---|
 | **Mental health** | Autism and Mental Health — Curtin University `edx-curtin-university-autism-and-mental-health`<br>Mental Health Medicines Management for Nurses — Sage Publications `coursera-ZOv33klgEfGWZw5xfE8yjQ` |
-| **Psychology** | Population Health: Health & Health Behaviour — Universiteit Leiden `coursera-Tk_e46U_EeiIkg4uk05_oA` |
+| **Psychology** | Foundations of Public Health Practice: Behaviour & Behaviour Change — Imperial College London `coursera-1cNkxqEuEeieCw6u0CYq5g`<br>Population Health: Health & Health Behaviour — Universiteit Leiden `coursera-Tk_e46U_EeiIkg4uk05_oA` |
 | **Wellbeing** | LISTEN: Supporting emotional wellbeing in diabetes care — Deakin University `futurelearn-deakin-university-listen-supporting-emotional-wellbeing-in-diabetes-care`<br>Mindfulness and Well-being: Foundations — Rice University `coursera-d6HhKSKkEeqYXAq7I-rCSw` |
 
 ### Layer 5 — Data, systems and careers
@@ -490,8 +490,8 @@ What the browser actually receives.
 
 | Step | Courses |
 |---|---|
-| **CSS** | Advanced HTML and CSS — The Odin Project `course-the-odin-project-8f7ea9` |
-| **HTML** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **HTML** | Build a Responsive Website with HTML and CSS — Scrimba `coursera--s-o0jOoEe-6tAr__zzCRw` |
+| **CSS** | Advanced HTML and CSS — The Odin Project `course-the-odin-project-8f7ea9`<br>Build a Responsive Layout with CSS Grid — Scrimba `coursera-9nyQVz7REe-9Ig7qA4dB5w` |
 | **Accessibility and the browser** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 2 — JavaScript
@@ -501,8 +501,8 @@ The language that makes the page do something.
 | Step | Courses |
 |---|---|
 | **Language basics** | CS50 Web Programming with Python and JavaScript — Harvard University `course-web-01` |
-| **The DOM and events** | Build Interactive Web Apps Using jQuery UI — EDUCBA `coursera-hZJZZN8lEfChOg4rqm_L-w` |
-| **Async and APIs** | API Security with the Apigee API Platform — Google Cloud `coursera-baumlTm8Eeeahg4SvlLy9A` |
+| **The DOM and events** | Animation with JavaScript and jQuery — University of California, Davis `coursera-boWU82vbEeujCAp2B-77jQ` |
+| **Async and APIs** | API Basics 1: Build a Bot (Fetch, JSON & Async JavaScript) — Scrimba `coursera-m7t0a26kEe-Quwr_1ABTmQ` |
 
 ### Layer 3 — A framework (pick one)
 
@@ -510,9 +510,9 @@ Components and state: pick one and go deep.
 
 | Step | Courses |
 |---|---|
-| **React** | React Foundations & Core Frontend Development — Packt `coursera-lJK0_SK6EfGElg5jGUWygQ` |
+| **React** | Capstone (React App) — Meta `coursera-0BGCkdBCEeyDjw4-lQuHnw` |
+| **Vue or Angular** | Angular 17 Overview & Basics — LearnQuest `coursera-wsTdcQP_Ee-SXg6EFTZuww` |
 | **TypeScript** | Create a TypeScript 7 app — Pragmatic AI Labs `coursera-6F7jstnKEfG7gxL__EX9LQ` |
-| **Vue or Angular** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 4 — The server
 
@@ -520,9 +520,9 @@ Routes, data and the back end behind the page.
 
 | Step | Courses |
 |---|---|
-| **Node and Express** | Design Patterns & Fundamentals in Node.js — Packt `coursera-jZPeA8oUEfCeRwr_9S6d4Q` |
+| **Node and Express** | Building RESTful APIs Using Node.js and Express — NIIT `coursera-dQxbeqjfEeywagovoAKHOQ` |
 | **Databases** | Database Design and Basic SQL in PostgreSQL — University of Michigan `coursera-NGt9qDv4EeuwehK5Ir7QEw` |
-| **APIs and auth** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **APIs and auth** | API Security with the Apigee API Platform — Google Cloud `coursera-baumlTm8Eeeahg4SvlLy9A` |
 
 ### Layer 5 — Ship a product
 
@@ -544,19 +544,19 @@ The language habits a phone app needs.
 
 | Step | Courses |
 |---|---|
+| **Programming basics** | C Programming: Getting Started - 1 — Dartmouth College `coursera-De2smrmJEeuzGxLrFW5SVw` |
 | **Swift or Kotlin** | SwiftUI Covid19 Statistics Tracker with REST API & Swift 5 — Packt `coursera-rwpF95OoEfC0whK_moloMQ` |
-| **Dart and Flutter** | Getting Started with Flutter & Dart — Packt `coursera-JGtfBv-zEe-glg6vww23RQ` |
-| **Programming basics** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Dart and Flutter** | Apply Flutter Fundamentals to Build Interactive Apps — EDUCBA `coursera-jTEQwNp_EfCPIgr_2aslmQ` |
 
-### Layer 2 — Build a screen
+### Layer 2 — Build a screen (pick one)
 
 Layout, navigation and state on a phone.
 
 | Step | Courses |
 |---|---|
+| **SwiftUI and iOS** | Create the User Interface with SwiftUI — Meta `coursera-SqFXVM96EeyIXQ7d-KWeWQ` |
 | **Android and Compose** | Working with Data in Android — Meta `coursera-XsJx2AxYEe2inQ7Ty0HBww` |
-| **SwiftUI and iOS** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Cross-platform UI** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Cross-platform UI** | Getting Started with Flutter & Dart — Packt `coursera-JGtfBv-zEe-glg6vww23RQ` |
 
 ### Layer 3 — Data on the phone
 
@@ -575,8 +575,8 @@ Testing and performance on a device you do not control.
 | Step | Courses |
 |---|---|
 | **Testing** | Web and Mobile Testing with Selenium — University of Minnesota `coursera-kDy16R-8Eee1gxLK2jyL4g` |
+| **Accessibility** | An Introduction to Accessibility and Inclusive Design — University of Illinois Urbana-Champaign `coursera-nwcmZ4SGEeiFWQ550S4zqg` |
 | **Performance** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Accessibility** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 11. UI/UX and Product Design
 
@@ -652,9 +652,9 @@ Colour, type and composition.
 
 | Step | Courses |
 |---|---|
-| **Drawing and composition** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Drawing and composition** | The Art of Filmmaking: Composition and Moving Image — California Institute of the Arts `coursera-i7DCEerTEe6FNA7nQoA3-Q` |
+| **Image and illustration** | Adobe Photoshop Foundations — Adobe `coursera-gxvEDGuGEfCzFQ5PsF3Gsw`<br>Adobe Illustrator Basics for Beginners — Skillshare `coursera-MCxsdGxLEfCg9wr_w-3how` |
 | **Typography and colour** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Image and illustration** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Make in a medium (pick one)
 
@@ -662,9 +662,9 @@ Pick a medium and finish something in it.
 
 | Step | Courses |
 |---|---|
+| **3D and Blender** | 3D Design in Blender: Learn, Create & Build — EDUCBA `coursera-KSxrkYoyEfCzXg645FlT5Q`<br>3D Interaction Design in Virtual Reality — University of London `coursera-VxWqrvjcEeaRvRLVBNP8Xg` |
 | **Games and interactive** | Introduction to Game Design Methods — Massachusetts Institute of Technology `course-massachusetts-institute--fc5b32`<br>Game Design for Beginners: Create Your First Game — Communication University of China `futurelearn-communication-university-of-china-game-design-for-beginners-create-your-first-game` |
 | **Video and motion** | Learn Motion Graphics and VFX — EDUCBA `coursera-QR_fci2ZEfGupBJtSfxncQ`<br>Motion Based Design — Massachusetts Institute of Technology `course-massachusetts-institute--af3044` |
-| **3D and Blender** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 4 — Design at scale
 
@@ -674,7 +674,7 @@ A room, a building, a city.
 |---|---|
 | **Architecture** | Architectural Design: Intentions — Massachusetts Institute of Technology `course-massachusetts-institute--302ddd`<br>Modern Building Design — University of Bath `futurelearn-university-of-bath-modern-building-design` |
 | **Urban and landscape** | Urban Design — Massachusetts Institute of Technology `course-massachusetts-institute--a294a7`<br>Urban Ecology Design — Delft University of Technology `edx-delft-university-of-technology-urban-ecology-design` |
-| **Interiors and exhibition** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Interiors and exhibition** | Blueprint to Brilliance Through Interior Design — Coursera `coursera-JVhTlTkQEe-9Ig7qA4dB5w`<br>3ds Max Interior Design: Model & Create Spaces — EDUCBA `coursera-I52U4ZqgEfCozQ6GZcbqBQ` |
 
 ### Layer 5 — A body of work
 
@@ -683,8 +683,8 @@ One finished project, documented.
 | Step | Courses |
 |---|---|
 | **Project studio** | Urban Design Studio: Providence — Massachusetts Institute of Technology `course-massachusetts-institute--4262d9`<br>Civic Media Codesign Studio — Massachusetts Institute of Technology `course-massachusetts-institute--828865` |
+| **Documentation** | Document Design — Adobe `coursera-2CmrnoalEe-Prw4pgRltBQ` |
 | **Portfolio** | Design, Build, & Publish your Portfolio with Figma & Framer — Skillshare `coursera-e7Q_luaOEfCd-xKyx35L5Q` |
-| **Documentation** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 13. Fintech and Finance
 
@@ -806,7 +806,7 @@ Mechanics, materials and the maths every branch uses.
 |---|---|
 | **Engineering mechanics** | Engineering Mechanics II — Massachusetts Institute of Technology `course-massachusetts-institute--4152ca`<br>Engineering Dynamics — Massachusetts Institute of Technology `course-massachusetts-institute--c8c7ac` |
 | **Materials** | Regenerative Materials and Construction — ETH Zurich `edx-eth-zurich-regenerative-materials`<br>Civil Engineering Materials Laboratory — Massachusetts Institute of Technology `course-massachusetts-institute--224b02` |
-| **Mathematics and physics** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Mathematics and physics** | Basic Engineering Mathematics — Birla Institute of Technology & Science, Pilani `coursera-MK3erx7hEe6N8A6QFj8dsw` |
 
 ### Layer 2 — Design and drawing
 
@@ -815,8 +815,8 @@ A requirement into a drawing and a part.
 | Step | Courses |
 |---|---|
 | **Engineering design** | Introduction to Biological Engineering Design — Massachusetts Institute of Technology `course-massachusetts-institute--c26940`<br>Engineering Design for a Circular Economy — Delft University of Technology `edx-delft-university-of-technology-engineering-design-for-a-circular-economy` |
+| **CAD and modelling** | 3D CAD Fundamental — National Taiwan University `coursera-Zhydwp6QEeeD8w6Puv0EuA` |
 | **Manufacturing** | Additive Manufacturing Fundamentals — University of Miami `coursera-y6Aua6heEfC1FA5Nz5DuqQ`<br>Aerospace 3D Printing: Additive Manufacturing — Coursera `coursera--m3Rec5yEfCGDQr_wTYZuQ` |
-| **CAD and modelling** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Systems and control
 
@@ -860,7 +860,7 @@ The first hundred words, used out loud.
 |---|---|
 | **Beginner English** | Basic English Speaking and Grammar – Universidad Nacional del Callao — National University of Callao `course-national-university-of-c-b23ea3` |
 | **Another language** | Introduction to Spanish Culture — Massachusetts Institute of Technology `course-massachusetts-institute--3b7b9a`<br>Basic Spanish 1: Getting started — Universitat Politècnica de València `coursera-II_nhZTSEfCghgr__zRXCw` |
-| **Pronunciation** | English Pronunciation in a Global World — Vrije Universiteit Amsterdam `futurelearn-vrije-universiteit-amsterdam-english-pronunciation` |
+| **Pronunciation** | Consonants of American English Pronunciation — University of California, Irvine `coursera-VuI5cTZjEeqJSA7hOwjM2w`<br>English Pronunciation in a Global World — Vrije Universiteit Amsterdam `futurelearn-vrije-universiteit-amsterdam-english-pronunciation` |
 
 ### Layer 2 — Structure
 
@@ -934,7 +934,7 @@ The arguments underneath every other argument.
 |---|---|
 | **Philosophy** | Ancient Philosophy — Massachusetts Institute of Technology `course-massachusetts-institute--e147fe`<br>Introduction to Korean Philosophy and Culture — Sungkyunkwan University `coursera-zDub1RTVEeueYA64LqU_IQ` |
 | **Ethics** | Marathon Moral Reasoning Laboratory — Massachusetts Institute of Technology `course-massachusetts-institute--1fa000`<br>Moral Problems and the Good Life — Massachusetts Institute of Technology `course-massachusetts-institute--91f5e3` |
-| **Logic and argument** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Logic and argument** | Critical Thinking & Logic: Real-World Skills — Deep Teaching Solutions `coursera-Uq6ZFmP7Ee-kNRKvYx1DyQ`<br>Reasoning Across the Disciplines — The University of North Carolina at Chapel Hill `coursera-PH-8AiHaEeaCoQrM2bnbCQ` |
 
 ### Layer 4 — Culture and society (pick one)
 
@@ -1139,7 +1139,7 @@ The machinery of every deal.
 | Step | Courses |
 |---|---|
 | **Contract law** | American Contract Law I — Yale University `coursera-dgW3wBsGEei_MQpZDN51wg`<br>Business Contract Litigation Boot Camp — National Business Institute `coursera-mzjFnIEoEfGcAA7FQPi-Cw` |
-| **Commercial agreements** | Navigating Legal & Commercial Aspects of Sports — Hamad Bin Khalifa University `edx-hamad-bin-khalifa-university-navigating-legal-commercial-aspects-of-sports` |
+| **Commercial agreements** | Corporate & Commercial Law II: Business Forms, Financing & Governmental Regulation — University of Illinois Urbana-Champaign `coursera-Gjz1aNrOEeew_BLWWJGXIA`<br>Navigating Legal & Commercial Aspects of Sports — Hamad Bin Khalifa University `edx-hamad-bin-khalifa-university-navigating-legal-commercial-aspects-of-sports` |
 | **Dispute and remedy** | International Law in Action: the Arbitration of International Disputes — Universiteit Leiden `coursera-B16bIEaoEee_nQq6JsYrTA` |
 
 ### Layer 3 — Business and corporate law
@@ -1410,7 +1410,7 @@ The diseases you will meet.
 |---|---|
 | **Cardiovascular and respiratory** | Cardiovascular Disorders: Medical-Surgical Nursing — Lecturio `coursera-bAkMZK26EfCp7BJN_E2VIQ` |
 | **Chronic and metabolic** | Confidently caring for patients with chronic conditions — Universidad Nacional de Colombia `coursera-x17McQVPEfG28A6LLakGFQ` |
-| **Mental and neurological** | Autism and Mental Health — Curtin University `edx-curtin-university-autism-and-mental-health` |
+| **Mental and neurological** | A Holistic Approach to Mental Health — American Council on Exercise `coursera-tId3-oH2EfCCSg698sr4dw`<br>Autism and Mental Health — Curtin University `edx-curtin-university-autism-and-mental-health` |
 
 ### Layer 3 — Clinical skills
 
@@ -1507,7 +1507,7 @@ What a crop needs and what the soil supplies.
 | Step | Courses |
 |---|---|
 | **Soil science** | Soil Behavior — Massachusetts Institute of Technology `course-massachusetts-institute--8fb1d5` |
-| **Plant and crop science** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Plant and crop science** | Agroforestry III: Principles of Plant and Soil Management — University of Florida `coursera-2E2BMkv2Ee6pFg5BQAqraQ` |
 | **Climate and water** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 2 — Farming practice
@@ -1527,8 +1527,8 @@ Feeding people without ruining the land.
 | Step | Courses |
 |---|---|
 | **Regenerative agriculture** | The Regenerative Agriculture Revolution — EIT Food `course-eit-food-b0ef6e` |
+| **Food systems** | Black Agricultural Solutions to Food Apartheid: A Teach-Out — Johns Hopkins University `coursera-_tMkMR1CEeyZ9BL8TB78QQ` |
 | **Agroforestry** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Food systems** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 4 — Economics and policy
 
@@ -1649,8 +1649,8 @@ What a structure has to survive.
 | Step | Courses |
 |---|---|
 | **Statics and mechanics** | Mechanics and Design of Concrete Structures — Massachusetts Institute of Technology `course-massachusetts-institute--9a27e4` |
+| **Mathematics and physics** | Basic Engineering Mathematics — Birla Institute of Technology & Science, Pilani `coursera-MK3erx7hEe6N8A6QFj8dsw` |
 | **Materials** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Mathematics and physics** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 2 — Structures
 
@@ -1668,9 +1668,9 @@ The process that puts it up.
 
 | Step | Courses |
 |---|---|
-| **Construction management** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Methods and equipment** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Cost and contracts** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Construction management** | Construction Management Field Operations and Admin Tools — University of Maryland, College Park `coursera-oho0KuSvEe6PQQ5ZiTVI-w` |
+| **Methods and equipment** | Construction Equipment Maintenance & Safety — L&T EduTech `coursera-zjABf_mkEe-WoRL0uMzXDQ` |
+| **Cost and contracts** | Construction Cost Estimating and Cost Control — Columbia University `coursera-A0_iymMnEea_8A7Guyve4Q` |
 
 ### Layer 4 — Infrastructure (pick one)
 
@@ -1694,44 +1694,26 @@ A project with safety, cost and the environment around it.
 
 ## Where the catalogue has nothing
 
-49 steps across 14 families have no honest course in the catalogue.
+27 steps across 11 families have no honest course in the catalogue.
 The ladder says so instead of filling the step with a course that is not about it.
 
 | Family | Layer | Step |
 |---|---|---|
-| health | 1. The body | Anatomy |
-| web | 1. The page | HTML |
 | web | 1. The page | Accessibility and the browser |
-| web | 3. A framework | Vue or Angular |
-| web | 4. The server | APIs and auth |
-| mobile | 1. Programming before platforms | Programming basics |
-| mobile | 2. Build a screen | SwiftUI and iOS |
-| mobile | 2. Build a screen | Cross-platform UI |
 | mobile | 3. Data on the phone | REST and JSON |
 | mobile | 3. Data on the phone | Sync and offline |
 | mobile | 4. Quality | Performance |
-| mobile | 4. Quality | Accessibility |
-| design-practice | 2. Visual craft | Drawing and composition |
 | design-practice | 2. Visual craft | Typography and colour |
-| design-practice | 2. Visual craft | Image and illustration |
-| design-practice | 3. Make in a medium | 3D and Blender |
-| design-practice | 4. Design at scale | Interiors and exhibition |
-| design-practice | 5. A body of work | Documentation |
-| engineering | 1. Foundations | Mathematics and physics |
-| engineering | 2. Design and drawing | CAD and modelling |
 | global-languages | 5. Culture and proof | Translation and interpreting |
-| humanities | 3. Philosophy and ethics | Logic and argument |
 | corporate-law | 5. Rights and the international picture | Human rights |
 | public-health | 2. Measure it | Surveillance |
 | electrical-engineering | 3. Power and energy | Batteries and EVs |
 | electrical-engineering | 5. Build and measure | Standards and safety |
 | entrepreneurship | 5. Scale and lead | Negotiation |
-| agriculture | 1. Soil, plants and climate | Plant and crop science |
 | agriculture | 1. Soil, plants and climate | Climate and water |
 | agriculture | 2. Farming practice | Livestock |
 | agriculture | 2. Farming practice | Pest and disease |
 | agriculture | 3. Sustainability | Agroforestry |
-| agriculture | 3. Sustainability | Food systems |
 | agriculture | 4. Economics and policy | Markets and trade |
 | agriculture | 4. Economics and policy | Policy and extension |
 | sustainable-agriculture | 2. Sustainable practice | Agroforestry and biodiversity |
@@ -1739,12 +1721,8 @@ The ladder says so instead of filling the step with a course that is not about i
 | sustainable-agriculture | 4. Measure and improve | Monitoring and data |
 | sustainable-agriculture | 4. Measure and improve | Life-cycle and footprint |
 | civil-engineering | 1. Mechanics and materials | Materials |
-| civil-engineering | 1. Mechanics and materials | Mathematics and physics |
 | civil-engineering | 2. Structures | Loads and analysis |
 | civil-engineering | 2. Structures | Earthquake and wind |
-| civil-engineering | 3. Construction | Construction management |
-| civil-engineering | 3. Construction | Methods and equipment |
-| civil-engineering | 3. Construction | Cost and contracts |
 | civil-engineering | 4. Infrastructure | Transport |
 | civil-engineering | 5. Practise civil engineering | Safety and standards |
 | civil-engineering | 5. Practise civil engineering | Sustainability |
