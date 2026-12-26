@@ -2249,6 +2249,101 @@ function langAttrFor(item) {
        by the number of cards a page draws, which is what the reader can see or scroll to. */
     const DRAWN = new Map();
 
+    /* The details control's destination, resolved from the record itself.
+       -----------------------------------------------------------------
+       The catalogue's in-memory rows are built from `data/catalogue-index.json`, a listing
+       projection that carries no `enrollmentUrl`, so a row cannot answer where its provider's
+       page is. The record can: `data/course-shards/<shard>.json` is what the details page loads
+       and it holds the field. The control therefore asks the shard loader for the record once,
+       caches the answer per id, and fills its own href when it arrives. Nothing is composed from
+       the platform name, and a record with no address leaves the control hidden.
+       Resolving this through the shard rather than widening the index is deliberate: the index is
+       fetched by every catalogue visitor and a URL per row would add roughly a megabyte to it,
+       for a field only the pressed control needs. */
+    /* What the wide blue button says, and what it is called.
+       ---------------------------------------------------
+       He settled it on 26 December, after two rounds: the button's words come from the card's own
+       kind - "Visit the course", "Visit the internship", "Visit the job" - and the article is what
+       makes the three read as one family, so it stays. The record's platform name is not printed on
+       the button at all. The arrow he had
+       asked for is gone entirely; he took it out himself and said it is better without.
+       The words are one function of the kind and nowhere else, so changing them is one edit.
+       The accessible name adds the one fact the label cannot carry: where the press lands. */
+    const PROVIDER_LABELS = { course: 'Visit the course', internship: 'Visit the internship', job: 'Visit the job' };
+
+    function providerLabel(kind) {
+        return PROVIDER_LABELS[kind] || PROVIDER_LABELS.course;
+    }
+
+    function providerLinkName(kind, platformName) {
+        const where = String(platformName || '').trim();
+        return providerLabel(kind) + (where ? ' on ' + where : '') + ' (opens in a new tab)';
+    }
+
+    const PROVIDER_PAGES = new Map();
+    let providerScanQueued = false;
+
+    function providerPageFor(id) {
+        const key = String(id || '');
+        if (!key) return Promise.resolve('');
+        if (PROVIDER_PAGES.has(key)) return PROVIDER_PAGES.get(key);
+        const shard = window.HYT_COURSE_SHARD;
+        let pending;
+        if (shard && typeof shard.load === 'function') {
+            pending = shard.load(key)
+                .then((res) => {
+                    const url = res && res.record ? String(res.record.enrollmentUrl || '').trim() : '';
+                    return /^https?:\/\//i.test(url) ? url : '';
+                })
+                .catch(() => '');
+        } else {
+            pending = Promise.resolve('');
+        }
+        PROVIDER_PAGES.set(key, pending);
+        return pending;
+    }
+
+    function resolveProviderLinks() {
+        providerScanQueued = false;
+        const nodes = document.querySelectorAll('a[data-provider-of]:not([data-provider-state])');
+        if (!nodes.length) return;
+        nodes.forEach((node) => {
+            const id = node.getAttribute('data-provider-of');
+            node.setAttribute('data-provider-state', 'pending');
+            providerPageFor(id).then((url) => {
+                if (!url) {
+                    /* No provider page: the control is not drawn at all, and the grid closes up. */
+                    node.remove();
+                    return;
+                }
+                const name = providerLinkName(node.getAttribute('data-provider-kind') || 'course', node.getAttribute('data-provider-platform') || '');
+                node.setAttribute('href', url);
+                node.setAttribute('title', name);
+                node.setAttribute('aria-label', name);
+                node.setAttribute('target', '_blank');
+                node.setAttribute('rel', 'noopener noreferrer');
+                node.removeAttribute('hidden');
+                node.setAttribute('data-provider-state', 'done');
+            });
+        });
+    }
+
+    function scheduleProviderLinks() {
+        if (providerScanQueued) return;
+        providerScanQueued = true;
+        const next = window.requestAnimationFrame || ((fn) => setTimeout(fn, 16));
+        next(resolveProviderLinks);
+    }
+
+    if (typeof MutationObserver === 'function') {
+        const watchProviderLinks = () => {
+            if (!document.body) return;
+            new MutationObserver(scheduleProviderLinks).observe(document.body, { childList: true, subtree: true });
+        };
+        if (document.body) watchProviderLinks();
+        else document.addEventListener('DOMContentLoaded', watchProviderLinks);
+    }
+
     function renderUnifiedCard(item, kind = 'course', opts = {}) {
         if (item && item.compact) return renderCompactCard(item);
         const isJob = kind === 'job';
@@ -2617,8 +2712,18 @@ function langAttrFor(item) {
            "Jameda", "Data Scientist" - and a chip that names a stage is the card repeating its own
            badge. These are the values that are not skills, kept here so the list is auditable. */
         const NOT_A_SKILL = new Set(['internship', 'intern', 'early career', 'student & early professionals', 'students', 'associates', 'remote', 'amsterdam', 'jameda', 'tech', 'gtm', 'revenue', 'corporate', 'engineering', 'biology', 'life sciences', 'digital commerce', 'human resources', 'operations', 'business operations', 'business development', 'sales', 'development', 'strategy', 'value engineering', 'user insights & support', 'saas', 'ai platform', 'data scientist', 'social media manager', 'soc']);
+        /* His rule, and the third place it has caught the same name: a card names its provider once.
+           A Databricks internship was printing it in the pill beside the title and again as a chip in
+           the skills row, so a reader saw the same word twice in two different shapes and could only
+           read the second as a skill. The chip goes when it is the provider, whatever the card type:
+           the pill and the credit line are where a provider belongs, and the chip row is for skills. */
+        const providerNames = new Set([item.provider, item.orgName, item.orgNameEn, item.platform,
+            item.company, item.organisation, item.organization, item.employer]
+            .filter((v) => typeof v === 'string' && v.trim())
+            .map((v) => v.trim().toLowerCase()));
         const skillList = (Array.isArray(item.skills) ? item.skills : [])
-            .filter((v) => typeof v === 'string' && v.trim() && !NOT_A_SKILL.has(v.trim().toLowerCase()))
+            .filter((v) => typeof v === 'string' && v.trim() && !NOT_A_SKILL.has(v.trim().toLowerCase())
+                && !providerNames.has(v.trim().toLowerCase()))
             .slice(0, 8);
         const earned = (function () {
             try {
@@ -2726,6 +2831,7 @@ function langAttrFor(item) {
            The card's own test holds it there (tests/opportunity-link-label.spec.ts). */
         const detailsTitle = isCourse ? 'Open the course page' : (isJob ? 'Open the posting' : 'Open the internship page');
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+
         const inAppApply = !isCourse && !isJob && item.type !== 'job';
         const actionLabel = isJob ? (jobHasApply ? 'Apply on their site ↗' : 'View details →')
             : (isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl));
@@ -3203,15 +3309,51 @@ function langAttrFor(item) {
                                  12 December settles which press comes first: the details come first and the
                                  site is a clear second step, so the foot opens the record here and the
                                  record's own page carries the provider's button. One press, one navigation. -->
-                            <a href="${escapeHtml(detailsUrl)}" class="btn btn-primary btn-sm hyt-card-primary${commitClass(primaryLabel)}" title="${primaryLabel}" aria-label="${primaryLabel}">${primaryLabel}</a>
-                            <!-- The bookmark takes the edge on its own. The square info control that
-                                 used to sit here pointed at the same page as the title, which is a link,
-                                 so the card offered one destination twice and only one looked like a control. -->
+                            ${(() => {
+                                /* 26 December, his correction, and it reverses the 22 December note above: the
+                                   wide blue button is the control that leaves the site, and the square beside
+                                   it is the one that stays. The button says what the card is - "Visit course",
+                                   "Visit internship", "Visit job" - and carries no arrow: he had asked for one,
+                                   then took it out himself. All three card kinds follow the same rule, which
+                                   is what he has wanted since the 20th.
+                                   The address is never built here: it is the record's own provider field, and a
+                                   record with no provider page gets no wide button at all rather than one that
+                                   goes nowhere - the title and the info circle still open our record, so the
+                                   card is not left without a way in. */
+                                const kindWord = isCourse ? 'course' : (isJob ? 'job' : 'internship');
+                                const label = providerLabel(kindWord);
+                                const name = providerLinkName(kindWord, item.platform || item.company || item.organisation);
+                                const cls = 'btn btn-primary btn-sm hyt-card-primary hyt-card-primary--provider';
+                                const providerUrl = String(item.enrollmentUrl || item.applyUrl || item.apply_url
+                                    || item.source_url || item.url || '').trim();
+                                if (/^https?:\/\//i.test(providerUrl)) {
+                                    return `<a href="${escapeHtml(providerUrl)}" target="_blank" rel="noopener noreferrer" class="${cls}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${escapeHtml(label)}</a>`;
+                                }
+                                /* A course can still find its address in its own shard, so its button waits
+                                   for that read; a job or an internship has no shard and simply draws none. */
+                                if (!isCourse) return '';
+                                return `<a hidden data-provider-of="${escapeHtml(item.id)}" data-provider-kind="${kindWord}" data-provider-platform="${escapeHtml(item.platform || '')}" class="${cls}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${escapeHtml(label)}</a>`;
+                            })()}
+                            <!-- 26 December, his answer to the removal below: the square goes back to the info
+                                 circle, it sits between the blue button and the bookmark, and it opens our own
+                                 record - the same destination as the title. That is the duplication the 23
+                                 December note objected to, and he has asked for it twice since: a card is
+                                 allowed to give a pointer a second way to the thing it is for, and the note
+                                 below is history, not a rule. Do not remove this control again on the
+                                 strength of that note. It keeps the shared box so it weighs the same as the
+                                 bookmark beside it. -->
+                            <a href="${escapeHtml(detailsUrl)}" class="hyt-card-icon-btn hyt-card-info hyt-card-info--icon" title="Open the details page" aria-label="Open the details page for ${escapeHtml(String(item.title || 'this course'))}">${infoIconSvg}</a>
+                            <!-- The bookmark takes the edge on its own, and it is a thumb target below 700px:
+                                 sys-press is the product's own rule for that (36px of height at a pointer, 44 on
+                                 a phone). The job card's Save has carried the class since it was built and this
+                                 one had not, so the same control was a different height on the same phone.
+                                 26 December, his call: all three obey the rule rather than none. -->
+                            <!-- The bookmark takes the edge on its own. -->
                             ${/* 23 December: the details icon went. It opened the same page the title opens, one
                                  icon apart from the button that leaves the site, so the card offered one
                                  destination twice. The title is the card's route to its record, on every card
                                  type; the flip control under the face still turns the card over. */ ''}
-                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                            <button type="button" class="hyt-card-icon-btn hyt-fav-toggle hyt-fav-toggle--icon sys-press ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
                              control is for a keyboard reader, who has no press: it is off screen, it is the

@@ -1066,31 +1066,11 @@ a[data-saved-link].has-saves svg,
 }
 .hyt-fav-toggle-label { line-height: 1; }
 
-/* The job card's save carries the same word as the course card's. The glyph is the part that goes
-   when the action row is tight - the word is the thing a person reads, and a control that says
-   "Save" without a bookmark is clearer than a bookmark without a word. Two classes, because
-   .hyt-icon-sq-btn below sets a square 36px box and a single class here would lose to it. */
-.hyt-icon-sq-btn.hyt-job-save--labeled {
-  width: auto;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0 0.7rem;
-  gap: 0.35rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.hyt-job-save-label { line-height: 1; }
-/* At the narrow width the label is what got hidden, not the mark: the markup ships the label
-   hidden and the rule below used to hide the bookmark too, so the save control rendered as an
-   empty padded box - a control with nothing in it, wider than the 36px square beside it, which
-   is the clipped square the owner caught on the 390 job card. The icon is the control; it stays,
-   and the button keeps its square so the row fits inside the card. */
-@media (max-width: 480px) {
-  .hyt-job-save--labeled > svg { display: block; }
-  .hyt-job-save--labeled .hyt-job-save-label { display: none; }
-  .hyt-icon-sq-btn.hyt-job-save--labeled { width: 36px; min-width: 36px; padding: 0; }
-}
+/* 26 December, his answer: the job card's save is an icon on every card, with no word on it, so the
+   labelled variant below is gone - the control takes the shared box the bookmark uses and is the
+   same 36x36 square as the course card's. The rules that used to widen it for its word, and the
+   480px rule that hid the word again, went with it: a rule that hides something no longer in the
+   markup is a rule that will outlive its reason. */
 
 /* ---------- Sprint 6: 3D Flip Card & Gold Save Celebration ---------- */
 .hyt-3d-card {
@@ -2955,13 +2935,15 @@ body.gd-mesh-bg {
    of column to give, and a 320px track there pushed the card past the right edge where it was
    clipped */
 .hyt-job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 1rem; }
-/* Three to a row at desktop width, the same as the courses and internships grids.
-   The jobs grid was the odd one out: at 1280 its two columns measured 468px each beside a 950px
-   grid of three 302px columns on the other two catalogues, so a reader moving between the pages saw
-   the cards change size and count for no reason they could act on. Below this width the auto-fill
-   rule above still decides, so nothing is forced on a narrow window. */
+/* The same columns as the courses and internships grids, by the same rule rather than by a number.
+   The jobs grid was the odd one out twice: at 1280 its two columns measured 468px each beside three
+   302px columns on the other catalogues, and fixing that to a hard three left it at 439 beside their
+   324 at 1440. A count cannot follow a container; minmax(305px, 1fr) can, and it is the rule the
+   other two grids already use, so the three boards now break at the same widths and a job card is
+   the width of a course card at every one of them. Below this width the auto-fill rule above still
+   decides, so nothing is forced on a narrow window. */
 @media (min-width: 1100px) {
-  .hyt-job-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hyt-job-grid { grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); }
 }
 .hyt-job-grid .hyt-job-card { display: flex; flex-direction: column; flex: 1 1 auto; width: auto; max-width: none; }
 .hyt-tag-pill--manual {
@@ -5205,9 +5187,13 @@ a.hyt-people-card:focus-visible {
 
 /* Save is the bookmark alone now. The label span stays in the markup for the saved state
    announcement, hidden, so a screen reader still hears "Saved". */
-/* The details control beside Save, back at his request on 18 December. It looks like the
-   bookmark it sits next to so a hand finds it, and it is out of the tab order: the title is
-   the card face's one labelled stop, and this is a pointer's second way to the same page. */
+/* The details control beside Save. It looks like the bookmark it sits next to so a hand finds it.
+   It came back on 18 December, went on 23 December for pointing at the page the title already
+   opens, and came back again on 26 December on his word ("he said plainly that it was not his
+   decision to remove it"). So the order is deliberate and it is this: the title is the card's
+   labelled stop, and this is a second stop to the same page, reachable by pointer and by keyboard
+   alike - an icon only a pointer can reach is not a control. If a later change wants it gone, it
+   has to argue with his sentence, not with this comment. */
 .hyt-card-info--icon {
   width: 36px;
   height: 36px;
@@ -5492,6 +5478,10 @@ a.hyt-people-card:focus-visible {
    against the picture band above it. */
 .hyt-card-actions .hyt-card-primary,
 .hyt-card-actions .hyt-card-noaction { flex: 1 1 auto; min-width: 0; }
+/* The wide button leaves the site and says what the card is. The button is hidden until the
+   record's own address comes back, and a class with a display would beat the browser's [hidden]
+   rule, so the hidden state is spelled out here. */
+.hyt-card-primary--provider[hidden] { display: none !important; }
 .hyt-card-actions .hyt-details-btn { flex: 0 0 auto; }
 .hyt-card-actions .hyt-fav-toggle { margin-left: 0; flex: 0 0 auto; }
 
@@ -7013,7 +7003,32 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
 .hyt-unified-card .hyt-flip-trigger:not(.hyt-flip-trigger--sr),
 .hyt-job-card .hyt-flip-trigger:not(.hyt-flip-trigger--sr),
 .hyt-job-flip-row { display: none !important; }
-.hyt-card-info--icon { cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+/* 26 December: the box is one class for both controls, so the details icon and the save control
+   cannot drift apart the next time somebody changes one of them. He looked at the pair and said the
+   circle was not the same as the save button's - measured, he was right: the details control had no
+   border and no surface, the save control had both. */
+.hyt-card-icon-btn {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+.hyt-card-icon-btn:hover,
+.hyt-card-icon-btn:focus-visible {
+  color: var(--color-foreground);
+  border-color: var(--color-accent);
+}
+.hyt-card-info--icon { cursor: pointer; padding: 0; font: inherit; } /* the box comes from .hyt-card-icon-btn so the two controls are one shape */
 
 /* the employer's name, in the place the course card puts its institution */
 .hyt-job-employer { margin: .1rem 0 .35rem; font-size: .82rem; font-weight: 600; color: var(--color-muted-foreground); }
@@ -7688,3 +7703,15 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
     drop-shadow(0.5px -0.5px 0 var(--mark-halo-ink)) drop-shadow(-0.5px 0.5px 0 var(--mark-halo-ink)) !important;
 }
 
+
+/* ── One name per card, measured 26 Dec 2026 ──────────────────────────────────────────────
+   The credit line carried the provider twice: the mark above the title shows the provider's
+   logo (alt = the provider's name), and the pill under the title printed the same name again -
+   "teacher Jason Crossland" then "Johns Hopkins University" then "Coursera" on one row. Where
+   the card already shows that provider's mark the pill is the second copy and goes; where the
+   record has no mark the pill is the only place the provider is named, so it stays. The room the
+   pill was taking is part of what the instructor needed: the line was ellipsised on 11 of 24 course
+   cards, and with the pill gone it is cut on 7 - the four that fit are the ones where the pill was
+   the whole of the overflow. The other seven carry a long list of teachers and stay cut; that is
+   the credit-line question, still open. */
+.hyt-unified-card:has(.hyt-issuer-mark) .hyt-card-prov .hyt-prov-pill { display: none; }
