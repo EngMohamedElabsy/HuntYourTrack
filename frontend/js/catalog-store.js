@@ -218,7 +218,13 @@
            that already spells the company is not spelled again in text beside it. */
         const kindByFile = files.kindByFile || {};
         const drawnFile = pair.symbol || pair.wordmark || '';
-        const drawnKind = drawnFile ? (kindByFile[drawnFile] || (pair.symbol ? 'symbol' : 'wordmark')) : '';
+        /* What the file is, asked of the one reader of the classification (js/logo-kind.js), which
+           carries the recorded exceptions to the measurement - a wordmark whose wide ink box measured
+           as a symbol would otherwise put the provider's name on the card twice. The file's own data
+           is the fallback for a page that loads no classifier. */
+        const drawnKind = drawnFile
+            ? ((window.hytLogoKind && window.hytLogoKind(drawnFile)) || kindByFile[drawnFile] || (pair.symbol ? 'symbol' : 'wordmark'))
+            : '';
         return {
             symbol: pair.symbol ? prefix + pair.symbol : '',
             wordmark: pair.wordmark ? prefix + pair.wordmark : '',
