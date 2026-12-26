@@ -36,14 +36,29 @@
     });
   }
 
-  /** Keep one file until there is an account. Resolves true when it is stored. */
-  function save(name, file) {
+  /** Keep one file until there is an account. Resolves true when it is stored.
+   *
+   * A photo is stored PREPARED, not raw: the wizard runs it through js/photo-prepare.js first, so
+   * what waits here is the account-sized data URL and its thumb (a few thousand characters), not the
+   * six megabytes the phone produced. A raw Blob is still accepted for a caller that has no module
+   * to prepare with, and auth.js prepares one of those on the way out - once - so an entry written
+   * before this change does not lose its photo.
+   */
+  function save(name, file, options) {
     if (!name) return Promise.resolve(false);
-    if (!file || !file.size) return Promise.resolve(false);
+    var prepared = options && options.prepared;
+    if (!prepared && (!file || !file.size)) return Promise.resolve(false);
     return openDb().then(function (db) {
       return new Promise(function (resolve, reject) {
         var tx = db.transaction(STORE, 'readwrite');
-        tx.objectStore(STORE).put({ blob: file, name: file.name || name, type: file.type || '', size: file.size, at: Date.now() }, name);
+        tx.objectStore(STORE).put({
+          blob: file || null,
+          prepared: prepared || null,
+          name: (file && file.name) || (options && options.name) || name,
+          type: (file && file.type) || (options && options.type) || '',
+          size: (file && file.size) || (options && options.size) || 0,
+          at: Date.now()
+        }, name);
         tx.oncomplete = function () { resolve(true); };
         tx.onerror = function () { reject(tx.error || new Error('write refused')); };
       });

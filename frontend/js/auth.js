@@ -874,18 +874,21 @@ async function pushPendingPhoto() {
     } catch (error) { token = ''; }
     if (!token) return null;
     const pending = await store.take('photo');
-    if (!pending || !pending.blob) return null;
+    if (!pending || (!pending.blob && !pending.prepared)) return null;
     try {
         /* One photo compressor in the product: frontend/js/photo-prepare.js. It is loaded before
            this file on the pages that can reach here, so the local copy this used to fall back to
            is gone - a fallback is the second implementation coming back the first time a page
            forgets the tag. Without the module the photo stays in the pending store, which is the
            same place a failed send leaves it. */
-        if (!window.HYT_PHOTO || typeof window.HYT_PHOTO.prepare !== 'function') {
+        /* The store holds a prepared photo: the wizard runs it through js/photo-prepare.js at the
+           picker, so nothing is shrunk twice here. An entry written before that change holds a raw
+           Blob and is prepared once, on the way out, rather than lost. */
+        if (!pending.prepared && (!window.HYT_PHOTO || typeof window.HYT_PHOTO.prepare !== 'function')) {
             if (typeof store.save === 'function') store.save('photo', pending.blob);
             return null;
         }
-        const sizes = await window.HYT_PHOTO.prepare(pending.blob);
+        const sizes = pending.prepared || await window.HYT_PHOTO.prepare(pending.blob);
         if (!window.HYT_API || typeof window.HYT_API.updateProfile !== 'function') throw new Error('no profile call');
         const user = await window.HYT_API.updateProfile({ avatarUrl: sizes.account });
         return user || null;

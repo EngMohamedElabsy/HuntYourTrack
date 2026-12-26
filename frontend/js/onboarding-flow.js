@@ -1956,6 +1956,7 @@
     input.accept = 'image/*';
     input.className = 'ob-photo-input';
     var btn = el('button', 'ob-photo-btn', 'Add a photo');
+    var note = el('p', 'ob-photo-note', '');
     btn.type = 'button';
     btn.addEventListener('click', function () { input.click(); });
     input.addEventListener('change', function () {
@@ -1967,13 +1968,39 @@
         circle.classList.add('has-photo');
       } catch (e) { /* no object URL: the control still keeps the file */ }
       btn.textContent = 'Change photo';
-      if (window.HYT_PENDING_FILES && typeof window.HYT_PENDING_FILES.save === 'function') {
+      /* The store keeps a prepared photo, not the one the camera produced. Six megabytes of raw
+         JPEG waiting in IndexedDB for a sign-up that may never finish is somebody's storage gone,
+         and the shrink belongs here, where the file is picked, not on a page the person may never
+         reach. One compressor: js/photo-prepare.js, the same module the dock and the profile use. */
+      var PHOTO_PICK_MAX = 25 * 1024 * 1024;
+      if (file.size > PHOTO_PICK_MAX) {
+        btn.textContent = 'Add a photo';
+        circle.classList.remove('has-photo');
+        circle.style.backgroundImage = '';
+        if (note) note.textContent = 'That photo is ' + (file.size / 1048576).toFixed(1) + ' MB. The limit is 25 MB.';
+        return;
+      }
+      if (note) note.textContent = '';
+      if (!window.HYT_PENDING_FILES || typeof window.HYT_PENDING_FILES.save !== 'function') return;
+      if (window.HYT_PHOTO && typeof window.HYT_PHOTO.prepare === 'function') {
+        window.HYT_PHOTO.prepare(file).then(function (sizes) {
+          return window.HYT_PENDING_FILES.save('photo', null, { prepared: sizes, name: file.name, type: file.type, size: file.size });
+        }).catch(function () {
+          /* A photo that cannot be prepared is not stored at all: storing the raw one would put the
+             megabytes back, and the account would refuse it at the other end anyway. */
+          btn.textContent = 'Add a photo';
+          circle.classList.remove('has-photo');
+          circle.style.backgroundImage = '';
+          if (note) note.textContent = 'That photo could not be made small enough to keep. Try a simpler picture.';
+        });
+      } else {
         window.HYT_PENDING_FILES.save('photo', file);
       }
     });
     wrap.appendChild(circle);
     wrap.appendChild(btn);
     wrap.appendChild(input);
+    wrap.appendChild(note);
     return wrap;
   }
 
