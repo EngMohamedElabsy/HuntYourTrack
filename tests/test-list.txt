@@ -230,6 +230,7 @@ tests/migrate-drop-guard.test.js
 tests/migrate-drop.test.js
 tests/migrate-job-registry-write.test.js
 tests/migration-layout.test.js
+tests/migration-readme-order-matches-the-manifest.test.js
 tests/mode-fallback.test.js
 tests/mongo-driver-advisory.test.js
 tests/mongo-health-probe.test.js

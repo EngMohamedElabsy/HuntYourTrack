@@ -86,3 +86,44 @@ away, because a file that has already run cannot be split without renaming it:
   dataset, across the catalogue and the opportunity rows together.
 
 New work does not add to them. A change to one role's tables goes in that role's folder.
+
+## A file may assume the shape it reads. It may not restate a shape another file owns.
+
+The pairs below were measured on 26 December 2026, in manifest order, by reading every file: 77
+migrations, 111 `ALTER TABLE` statements, 150 column-level operations. Each pair is one file stating
+a property about a shape that another file owns, and the question asked of each is the same: would
+the later one still be right if the earlier had not run, or had run twice?
+
+| pair | if the earlier had not run | if it ran twice | verdict |
+| --- | --- | --- | --- |
+| `001_schema.sql` (6) creates table `app_users`; `016_accounts.sql` (22) RENAMEs it to `accounts` and creates a VIEW of that name | nothing later breaks, everything reads `accounts` | **the file cannot be re-applied**: it asks for a table where a view now sits | the header's "safe to run repeatedly" stopped being true at 016; it now says so |
+| `025_account_status.sql` (31) adds `accounts.status` and re-creates `app_users`; `030_provider_accounts.sql` (37) re-creates the view from an older list and drops `status`; `031_app_users_view_keeps_status.sql` (38) puts it back | 030 is fine, 031 fails with Unknown column | harmless (CREATE OR REPLACE) | this one already bit: 031's filename is the bug report |
+| `033_thread_pair.sql` (40) adds `pair_key` and its unique index; `034_platform_thread_key.sql` (41) fills it for platform threads | 034 fails with Unknown column | no-op, it only touches rows with `pair_key IS NULL` | correct, and the file says why the order is not negotiable |
+| `027_application_posting_target.sql` (34) adds the enum value, `posting_id` and a CHECK; `028_application_target_unique.sql` (35) builds the generated `target_key` over those columns; `029_legacy_posting_applications.sql` (36) inserts `target_type = 'posting'` | 028 fails (no `posting_id`), 029 fails on the enum | 028 fails outright (bare ALTER); 029 raises a duplicate key rather than doubling rows | correct only in manifest order, and only because the ledger holds their names |
+| `055_accounts_full_name_ar.sql` (55) adds the name columns and the generated fold; `070_accounts_full_name_ar_fold.sql` (70) rebuilds the expression | 070 is still right: it MODIFYs when the column exists and ADDs when it does not | no-op | **the shape to copy** |
+| `064_widen_course_duration.sql` (64) takes `courses.duration` to VARCHAR(255); `066_course_duration_is_text.sql` (66) takes it to TEXT | 066 is right from either width | no-op (MODIFY to the same type) | order-independent |
+
+The rule that falls out of the table, and it is the one to apply to the next file: **a migration may
+assume the shape it reads, but it must never restate a shape another file owns.** When it has to
+touch a column it cannot be sure about, it uses 070's shape - MODIFY if present, ADD if not - because
+that one is right on a database that skipped a file, right on one that ran it, and a no-op on a
+second run. 32 of the 77 files carry a bare ALTER; they are correct only because
+`schema_migrations` holds their name, which is what makes "never rename" a rule rather than a
+preference.
+
+### Two columns the compatibility view does not carry, and no record of why
+
+`accounts.legacy_id` and `accounts.origin` are both added by `016_accounts.sql`, and neither appears
+in any of the six definitions of the `app_users` view (016, 025, 030, 031, 055, 070). Nothing in the
+tree records whether that is deliberate.
+
+What is true today, read from the code: no query selects either column from `app_users`, so nothing
+is broken. `legacy_id` is read - by the `users` view (`legacy_id AS id`), by 016's own backfill joins,
+and by 029 - and `origin` is written in two places (016's INSERT and
+`backend/controllers/auth.controller.js:196`) and selected by nothing at all. `SELECT u.*` over the
+view (backend/middleware/auth.js:33) simply leaves both out, which is the quiet way a column goes
+missing: a handler asking for `row.origin` would get `undefined` rather than an error.
+
+So: the exclusion is an accident of a hand-copied column list, or a decision nobody wrote down, and
+this file cannot tell which. It is recorded here as unresolved rather than decided, because the
+owner of the shape is the one who can say.
