@@ -1301,6 +1301,10 @@
       body.appendChild(renderChoices(q, a));
     }
     if (q.step === 'years') body.appendChild(renderYears(q, a));
+    /* The photo is the first thing on the page, above the name, because it belongs to the identity
+       the four fields below it are filling in - not to the CV preview at the foot, where it read as
+       part of the document rather than as something being asked for. */
+    if (q.id === 'you') body.appendChild(renderPhotoControl());
     if (q.fields) body.appendChild(renderFields(q, a));
     if (q.id === 'start') body.appendChild(renderCvUpload());
     if (q.id === 'you') body.appendChild(renderLiveCv());
@@ -1681,11 +1685,11 @@
             status.textContent = 'The reader found no skill the catalogue knows in that file. Answer the questions instead and the plan is the same.';
             return;
           }
-          /* No account yet, so the file waits in this browser (js/pending-cv.js) and the account
+          /* No account yet, so the file waits in this browser (js/pending-files.js) and the account
              takes it at sign-up. The plan preview below is this tab's own read; the file, the skills
              and the track the account ends up with come from the check that runs then. */
-          if (window.HYT_PENDING_CV && typeof window.HYT_PENDING_CV.save === 'function') {
-            window.HYT_PENDING_CV.save(file);
+          if (window.HYT_PENDING_FILES && typeof window.HYT_PENDING_FILES.save === 'function') {
+            window.HYT_PENDING_FILES.save('cv', file);
           }
           var local = state.answers;
           local.cvBasis = { file: file.name, track: read.track, trackName: read.trackName, skills: read.skills, named: read.named, local: true };
@@ -1929,6 +1933,48 @@
       doc.appendChild(block);
     });
     return doc;
+  }
+
+  /* The photo, beside the name on the first page.
+   *
+   * Three words and a circle, because this page already carries four fields and a live CV and the
+   * owner has said twice that a screen of explanation is the thing he objects to. What it does not
+   * say is why: a sentence about what a photo is for belongs in the profile, not on the page that
+   * is asking for one.
+   *
+   * The wizard runs before sign-up, so the file waits in this browser exactly as the CV does
+   * (js/pending-files.js, entry 'photo') and the account takes it at sign-up. The circle shows the
+   * chosen photo straight away, from an object URL of the file the person picked - not from the
+   * account, which does not exist yet.
+   */
+  function renderPhotoControl() {
+    var wrap = el('div', 'ob-photo');
+    var circle = el('span', 'ob-photo-circle');
+    circle.setAttribute('aria-hidden', 'true');
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.className = 'ob-photo-input';
+    var btn = el('button', 'ob-photo-btn', 'Add a photo');
+    btn.type = 'button';
+    btn.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        var url = window.URL.createObjectURL(file);
+        circle.style.backgroundImage = 'url("' + url + '")';
+        circle.classList.add('has-photo');
+      } catch (e) { /* no object URL: the control still keeps the file */ }
+      btn.textContent = 'Change photo';
+      if (window.HYT_PENDING_FILES && typeof window.HYT_PENDING_FILES.save === 'function') {
+        window.HYT_PENDING_FILES.save('photo', file);
+      }
+    });
+    wrap.appendChild(circle);
+    wrap.appendChild(btn);
+    wrap.appendChild(input);
+    return wrap;
   }
 
   function renderLiveCv() {

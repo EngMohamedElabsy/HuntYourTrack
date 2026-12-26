@@ -260,6 +260,7 @@ tests/page-never-signs-in-from-the-browser.test.js
 tests/page-reader.test.js
 tests/palette-picker.test.js
 tests/palette-registry.test.js
+tests/pending-files-hand-off.test.js
 tests/people-search-render.test.js
 tests/people-search.test.js
 tests/person-chat-category.test.js
@@ -351,6 +352,7 @@ tests/the-in-memory-course-search-folds-arabic.test.js
 tests/the-photo-step-down-has-one-copy.test.js
 tests/the-provider-control-knows-where-it-goes.test.js
 tests/the-record-has-one-writer.test.js
+tests/the-wizards-files-wait-under-names.test.js
 tests/thread-pair.test.js
 tests/token-accent-guard.test.js
 tests/token-secret-production.test.js

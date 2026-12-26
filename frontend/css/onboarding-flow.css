@@ -838,6 +838,51 @@ textarea.ob-input {
     }
 }
 
+/* The photo, beside the name on the first page: a circle and three words. The circle is the same
+   size whether a photo is in it or not, so the fields under it do not move when one is chosen. */
+.ob-photo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-3);
+}
+
+.ob-photo-circle {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: var(--radius-circle);
+    border: 1px dashed var(--color-border);
+    background-color: var(--color-muted);
+    background-size: cover;
+    background-position: center;
+}
+
+.ob-photo-circle.has-photo {
+    border-style: solid;
+}
+
+.ob-photo-btn {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ob-photo-btn:hover { text-decoration: underline; }
+
+.ob-photo-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
 .ob-live-label {
     margin: 0 0 var(--space-2);
     font-size: var(--text-xs);

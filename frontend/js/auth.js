@@ -780,11 +780,13 @@ async function handleSignupSubmit(e) {
         const user = await api.register({ name, email, password, role });
         await pushPendingOnboarding();
         /* The CV a student dropped on the wizard before this account existed. The file waited in
-           this browser (js/pending-cv.js) because PUT /auth/cv needs a session; now there is one,
+           this browser (js/pending-files.js) because PUT /auth/cv needs a session; now there is one,
            so it goes up and the account reads back the file, the skills and the track from the same
            record the CV page and the profile read. A failed upload puts the file back, so the next
            visit tries again rather than losing the document. */
         await pushPendingCv();
+        /* its own entry, its own send, its own failure: neither file can take the other down */
+        await pushPendingPhoto();
         const userRole = user && user.role ? user.role : 'student';
         saveEmail(email);
         /* A new account holds nothing, so there is nothing of theirs to add to it. This tells the
@@ -823,14 +825,14 @@ const PENDING_ONBOARDING_KEY = 'hyt_onboarding_pending_v1';
 
 /* The pending CV, to the account, once there is one. */
 async function pushPendingCv() {
-    const store = window.HYT_PENDING_CV;
+    const store = window.HYT_PENDING_FILES;
     if (!store || typeof store.take !== 'function') return null;
     let token = '';
     try {
         token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
     } catch (error) { token = ''; }
     if (!token) return null;
-    const pending = await store.take();
+    const pending = await store.take('cv');
     if (!pending || !pending.blob) return null;
     try {
         const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
@@ -842,13 +844,92 @@ async function pushPendingCv() {
             body: form
         });
         if (!res.ok) {
-            if (typeof store.save === 'function') store.save(pending.blob);
+            if (typeof store.save === 'function') store.save('cv', pending.blob);
             return null;
         }
         const body = await res.json();
         return (body && body.cv) || null;
     } catch (error) {
-        if (typeof store.save === 'function') store.save(pending.blob);
+        if (typeof store.save === 'function') store.save('cv', pending.blob);
+        return null;
+    }
+}
+
+/* The photo, made small enough to keep on an account.
+ *
+ * The account's budget is a data URL under 60,000 characters, stepped down through 160, 128, 96 and
+ * 64 pixels until it fits. js/photo-prepare.js owns this now; this copy is here so that this patch
+ * lands on a tree that does not carry that module yet, and the follow-up that deletes it lands as
+ * soon as photo-prepare.js is on main. Until then: one file, one copy, no other caller.
+ */
+function preparePhotoForAccount(file) {
+    if (!file || !/^image\//.test(file.type)) return Promise.reject(new Error('Choose an image file (PNG, JPG or WebP).'));
+    var PHOTO_MAX = 60000;
+    function loadImage(src) {
+        return new Promise(function (resolve, reject) {
+            var img = new Image();
+            img.onload = function () { resolve(img); };
+            img.onerror = function () { reject(new Error('That image could not be read.')); };
+            img.src = src;
+        });
+    }
+    function encode(img, maxDim, quality) {
+        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', quality);
+    }
+    return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () { resolve(reader.result); };
+        reader.onerror = function () { reject(new Error('That file could not be read.')); };
+        reader.readAsDataURL(file);
+    }).then(loadImage).then(function (img) {
+        var steps = [[160, 0.82], [160, 0.7], [128, 0.72], [128, 0.6], [96, 0.6], [64, 0.55]];
+        var account = '';
+        for (var i = 0; i < steps.length; i++) {
+            account = encode(img, steps[i][0], steps[i][1]);
+            if (account.length <= PHOTO_MAX) break;
+        }
+        if (account.length > PHOTO_MAX) throw new Error('That photo could not be made small enough to save.');
+        return { account: account };
+    });
+}
+
+/* The photo chosen on the wizard, to the account, once there is one.
+ *
+ * The CV and the photo are taken one at a time, each by name, and each puts back only its own entry
+ * when its own send fails: a CV that lands while the photo fails leaves the CV on the account and
+ * the photo still waiting here, and the other way round. Neither can take the other with it,
+ * because neither reads or writes the other's entry.
+ *
+ * A student who chose no photo has no entry, so this answers null and the account keeps no avatar -
+ * which is the state the profile already draws as its letter, not as a broken image.
+ */
+async function pushPendingPhoto() {
+    const store = window.HYT_PENDING_FILES;
+    if (!store || typeof store.take !== 'function') return null;
+    let token = '';
+    try {
+        token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+    } catch (error) { token = ''; }
+    if (!token) return null;
+    const pending = await store.take('photo');
+    if (!pending || !pending.blob) return null;
+    try {
+        const prepare = (window.HYT_PHOTO && typeof window.HYT_PHOTO.prepare === 'function')
+            ? window.HYT_PHOTO.prepare
+            : preparePhotoForAccount;
+        const sizes = await prepare(pending.blob);
+        if (!window.HYT_API || typeof window.HYT_API.updateProfile !== 'function') throw new Error('no profile call');
+        const user = await window.HYT_API.updateProfile({ avatarUrl: sizes.account });
+        return user || null;
+    } catch (error) {
+        if (typeof store.save === 'function') store.save('photo', pending.blob);
         return null;
     }
 }
