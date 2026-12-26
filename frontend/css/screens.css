@@ -7725,6 +7725,17 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
    uses, so the name and the mark cannot disagree about what a mark is. */
 
 
+/* The credit line and the provider pill never share a line. With both on one row, a long teacher
+   name and a long provider name truncated each other - "teacher Jaso..." beside "Johns Hopki..." -
+   which is the card losing two facts to make room for both. Where a card carries a pill and a
+   teacher, the teacher takes the whole line and the pill sits on the row under it with the
+   platform chip at the far end, so either name can be as long as it is and the card still says
+   both. The rule fires only on cards that have both; a card with one of them is unchanged. */
+.hyt-3d-front .hyt-card-prov:has(.hyt-prov-pill):has(.hyt-card-where) { flex-wrap: wrap; }
+.hyt-3d-front .hyt-card-prov:has(.hyt-prov-pill):has(.hyt-card-where) .hyt-card-where { flex: 1 0 100%; }
+.hyt-3d-front .hyt-card-prov .hyt-prov-pill { flex: 0 1 auto; }
+.hyt-3d-front .hyt-card-prov .hyt-platform-chip { margin-left: auto; }
+
 /* 26 December, his report: a card with no Follow on it. The button was a float inside the title,
    and the title is a clamped box - so a long title pushed the float past the box's edge and the
    control left the card. It is a flex row now: the title text keeps the room it needs on the left,
