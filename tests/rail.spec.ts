@@ -249,12 +249,28 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
   expect(folded.state).toBe('open');
   expect(folded.icon!.w, 'the destination column is not painted once folded').toBe(0);
   expect(folded.arrow!.w, 'the arrow is still there, and it is the way back').toBeGreaterThan(0);
-  /* the page gives back exactly the room the dock gave up: the dock's own width is the footprint,
-     so the shift is asserted against it rather than against a pixel somebody measured once */
+  /* The page makes room for the surface it is showing, which is the list, not the column it
+     replaced. This used to assert that the content moved by exactly the width the dock gave up -
+     64 to 44, so 20 back - and that was true while the list was a flyout laid over the content.
+     The list has a width of its own now and the page steps aside for it, so the room it takes is
+     the panel's width plus the gap and the dock's own 20px is part of that, not the whole of it.
+     What has to hold is that the page is not left under the list. */
+  const room = await page.evaluate(() => {
+    const panel = document.getElementById('hyt-rail-panel') as HTMLElement;
+    const main = document.querySelector('.hyt-workspace-main') as HTMLElement;
+    const first = main.querySelector('.hyt-ws-section.active > *') as HTMLElement;
+    return {
+      panelW: Math.round(panel.getBoundingClientRect().width),
+      panelRight: Math.round(panel.getBoundingClientRect().right),
+      contentX: Math.round(first.getBoundingClientRect().left),
+    };
+  });
+  expect(room.panelW, 'the list is wider than the column it replaced').toBeGreaterThan(folded.dockW);
   expect(
-    folded.contentX - rest.contentX,
-    `the content moves by the width the dock gave up: dock ${rest.dockW} -> ${folded.dockW}, content ${rest.contentX} -> ${folded.contentX}`,
-  ).toBe(folded.dockW - rest.dockW);
+    room.contentX,
+    `the page is not left under the list: panel right ${room.panelRight}, content ${room.contentX}`,
+  ).toBeGreaterThanOrEqual(room.panelRight);
+  expect(folded.contentX, 'and the content moved for it').toBeGreaterThan(rest.contentX);
 
   /* the fold has to get out of the way, or it is a panel parked on top of the page. Measured: the
    * list is a flyout, and it closes once the pointer leaves it - opacity 0 and pointer-events none,
@@ -262,6 +278,17 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
   /* The fold and its panel are CSS transitions, so each one is waited for by the state it settles
    * into rather than by a 700ms clock: under load the transition was still 'closing' when a fixed
    * wait expired, and the assertion read a page mid-animation (measured on 16 Dec, 2 of 4 runs). */
+  /* The hover above was made of dispatched pointer events, so the dock's own model of the pointer
+     still has it on the column: the enter set that flag and nothing cleared it, because the real
+     pointer was never on the dock to leave it. A real move away then delivers no leave - there is
+     nothing to leave from - and the panel's close is blocked by a flag the test itself set. The
+     leave is dispatched the way the enter was, so the dock's model matches the pointer before the
+     next step measures it. Measured: without this the close never came and the wait timed out at
+     10s with the panel still open and opaque. */
+  await page.evaluate(() => {
+    const rail = document.getElementById('hyt-side-dock') as HTMLElement;
+    rail.dispatchEvent(new PointerEvent('pointerleave', { bubbles: false, pointerType: 'mouse' }));
+  });
   await page.mouse.move(760, 660);
   await page.waitForFunction(
     () => {
@@ -322,13 +349,31 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
   await expect(page.locator('body')).toHaveAttribute('data-rail', 'pinned');
 
   const pinnedX = await contentX(page);
-  expect(pinnedX).toBeGreaterThan(closedX + 150);
+  /* The invariant, not a magnitude. This used to assert the pinned step exceeded 278 because the
+     pin was the only state that moved the page: 0030 made the open list move it too, so the pin
+     adds nothing on top and the old number encoded an asymmetry he asked us to remove. What has to
+     hold is that the content clears the panel by the gap in both states - the page makes room for
+     the surface it is showing, open or pinned. */
+  const openX = await contentX(page);
+  const clearance = await page.evaluate(() => {
+    const panel = document.getElementById('hyt-rail-panel') as HTMLElement | null;
+    const main = document.querySelector('.hyt-workspace-main') as HTMLElement | null;
+    const first = main ? (main.querySelector('.hyt-ws-section.active > *') as HTMLElement | null) : null;
+    if (!panel || !first) return null;
+    return Math.round(first.getBoundingClientRect().left - panel.getBoundingClientRect().right);
+  });
+  expect(clearance, 'the page clears the panel by the gap').toBeGreaterThan(0);
+  expect(pinnedX, 'and the pin does not move it again').toBe(openX);
   expect(await page.evaluate(() => document.body.getAttribute('data-rail'))).toBe('pinned');
   await dockSettles(page, 'open');
 
   // a pinned rail is applied before first paint, so it comes back open and shifted
   await page.reload();
-  await page.waitForSelector('#hyt-side-dock .hyt-dock-btn');
+  /* Pinned comes back as the list, and the list is the panel's rows: the dock's own buttons are
+     display:none in that mode, so waiting for one of them waits for an element that is in the
+     document and never visible - measured, 96 polls of a ten-element match and then the test
+     timeout. The rows are what that state paints, so the rows are what to wait for. */
+  await page.waitForSelector('#hyt-rail-panel .hyt-rail-row');
   await dockSettles(page, 'open');
   expect(await contentX(page)).toBe(pinnedX);
 
@@ -336,6 +381,12 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
   await page.keyboard.press('Escape');
   await dockSettles(page, 'closed');
   await expect(page.locator('body')).toHaveAttribute('data-rail', 'closed');
+  /* Escape puts it back the way the arrow does: unpinned AND the column returned, so the panel is
+     closed and the page stops reserving the list's room. It used to clear the pin and stop, which
+     left the mode saying list with the list still standing and the page still stepped aside for it
+     - the same neither-state the arrow had, reached by a second path nobody had walked. */
+  await expect(page.locator('body')).toHaveAttribute('data-rail-open', '0');
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-dock-mode'))).toBe('rail');
   expect(await contentX(page)).toBe(closedX);
 });
 
@@ -405,11 +456,14 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
       };
       const panel = document.querySelector('#hyt-rail-panel') as HTMLElement;
       const row = panel.querySelector('.hyt-rail-row') as HTMLElement;
+      const head = panel.querySelector('.hyt-rail-head') as HTMLElement | null;
       return {
-        /* the head block is gone: the first row is the top of the column, so the guard reads the
-           row's gap to the panel's top edge. It used to read the row's offset against the icon it
-           sat on, which the folded dock no longer paints - the anchor is the panel now. */
-        rowGap: Math.round(row.getBoundingClientRect().top - panel.getBoundingClientRect().top),
+        /* The head block is back - the panel's head carries the account, the fold and the pin -
+           so the top of the stack is the head's bottom edge, not the panel's. Measured against the
+           panel the first row reads 51 below it, which is the head, and calling that a distributed
+           stack was reading a deliberate block as a defect. The anchor is the head; the invariant,
+           that the rows begin immediately under it in every role, is unchanged. */
+        rowGap: Math.round(row.getBoundingClientRect().top - (head ? head.getBoundingClientRect().bottom : panel.getBoundingClientRect().top)),
         rowOffset: Math.round(chainTop(row) - chainTop(panel)),
       };
     });

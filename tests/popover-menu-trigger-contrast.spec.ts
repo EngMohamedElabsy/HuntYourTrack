@@ -47,7 +47,9 @@ for (const theme of ['light', 'dark']) {
     }
 
     const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
-    if (await fold.isVisible().catch(() => false)) {
+    /* Press only when the button says the rail is shut: the rail opens on load at 1100 and above now, which is the filter default he asked for, so a
+     press here closed it and this step then waited for an open the press had taken away. */
+    if (await fold.isVisible().catch(() => false) && (await fold.getAttribute('aria-expanded')) !== 'true') {
       await fold.click({ force: true });
       await page.waitForTimeout(400);
     }

@@ -907,6 +907,12 @@
           options: [['deep', 'Deep'], ['flat', 'Flat']] },
         { key: 'dockLabels', label: 'Dock labels', caption: 'On a phone, this is the dock bar.',
           options: [['on', 'Shown'], ['off', 'Hidden']] },
+        /* The dock and the list are one set of destinations drawn two ways, and the arrow in the
+           dock's foot is the same switch. This row writes hyt_dock_mode, the key the dock reads at
+           boot, so the row, the arrow and the next page load cannot disagree: whichever of the two
+           a reader used last is the one the page opens in. */
+        { key: 'dockMode', label: 'Navigation', caption: 'Dock is the icon column. List shows the same destinations as named rows.',
+          options: [['rail', 'Dock'], ['list', 'List']] },
         /* Two options, because there are two behaviours. Everything that reads Motion asks one
            question - is it "full" - and answers it the same way for Reduced and for Off, so a third
            label was a choice that changed nothing. A stored "off" reads as Reduced. */
@@ -916,6 +922,12 @@
           options: [['comfortable', 'Full'], ['contained', 'Narrower']] },
         { key: 'radius', label: 'Corners', caption: '',
           options: [['soft', 'Soft'], ['sharp', 'Sharp']] },
+        /* The open navigation list has its own corners, and its own switch: he likes the curve, so
+           Rounded is the default, and Square turns it off for anyone who wants the list to sit on
+           the page as a rectangle. It flips one token the list reads for its panel and its rows
+           together, so the head, the rows and the foot cannot disagree. */
+        { key: 'dockCorners', label: 'List corners', caption: 'The open navigation list. Square drops its curve.',
+          options: [['on', 'Rounded'], ['off', 'Square']] },
         { key: 'cardEdge', label: 'Card edge', caption: '',
           options: [['hairline', 'Hairline'], ['strong', 'Strong'], ['none', 'None']] },
         { key: 'lineHeight', label: 'Line height', caption: '',
@@ -935,12 +947,13 @@
        joins Design - so a row added by another patch cannot vanish by being unclaimed. */
     var ROW_PANEL = {
         typeface: 'fonts', textSize: 'fonts', lineHeight: 'fonts', headingScale: 'fonts',
-        motion: 'interface', themeTransition: 'interface', dockLabels: 'interface',
+        motion: 'interface', themeTransition: 'interface', dockLabels: 'interface', dockMode: 'interface',
         topbar: 'interface', readingBar: 'interface', toast: 'interface',
         focusRing: 'interface', selection: 'interface',
         theme: 'design', palette: 'design', accentColor: 'design', headingInk: 'design',
         transparency: 'design', glassTint: 'design', shadowDepth: 'design', cardEdge: 'design',
-        radius: 'design', density: 'design', contentWidth: 'design', avatarShape: 'design'
+        radius: 'design', density: 'design', contentWidth: 'design', avatarShape: 'design',
+        dockCorners: 'design'
     };
     /* [id, title, note]. The id is the slot the page carries: #hyt-fonts, #hyt-interface, #hyt-design. */
     var APPEARANCE_PANELS = [
@@ -953,8 +966,8 @@
         palette: 'northwave',
         glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
         themeCustom: 'var(--neutral-50)', accentCustom: 'var(--brand-600)',
-        focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
-        radius: 'soft', cardEdge: 'hairline', lineHeight: 'normal', headingScale: 'normal',
+        focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', dockMode: 'rail', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
+        radius: 'soft', cardEdge: 'hairline', dockCorners: 'on', lineHeight: 'normal', headingScale: 'normal',
         headingInk: 'ink', readingBar: 'off', topbar: 'sticky'
     };
     /* body is the same family as display in all three: the row sets the reading face too, and the
@@ -981,6 +994,11 @@
             var storedLabels = dockLabelsStored();
             if (storedLabels !== null) out.dockLabels = storedLabels ? 'on' : 'off';
         }
+        /* Navigation is the dock's own key, not a second copy of it. The arrow in the dock's foot
+           writes hyt_dock_mode, and this row writes the same key, so the row always shows the mode
+           the reader is actually in however they got there. Reading a copy stored under dockMode
+           would have let the arrow change the dock while the row went on saying Dock. */
+        out.dockMode = storedDockMode();
         // Motion has a second writer for the same concept: the rail's checkbox and the canvas
         // readers store a boolean under reducedMotion, and workspace-dock.js paints the body class
         // from it. The panel's row stores motion. Adopt the boolean when the row has never been
@@ -1005,6 +1023,16 @@
            being read as Default and silently shrunk. */
         if (raw.textSize === undefined && raw.typeScale === 'large') out.textSize = 'lg';
         return out;
+    }
+    /* The mode the dock is in, from the one key it stores. 'circle' is the old name for the folded
+       mode (see workspace-dock.js), so a browser that chose it then opens folded rather than
+       silently back in the column. */
+    function storedDockMode() {
+        try {
+            var v = localStorage.getItem('hyt_dock_mode');
+            if (v === 'circle') return 'list';
+            return v === 'list' ? 'list' : 'rail';
+        } catch (e) { return 'rail'; }
     }
     function dockLabelsStored() {
         try {
@@ -1117,6 +1145,18 @@
         // Density is not projected onto a boolean any more: it has one field, one attribute and
         // one control, and the compactDensity key it used to write is retired.
         if (key === 'motion') prefs.reducedMotion = value !== 'full';
+        /* Navigation writes the key the dock reads, so the choice survives the page change and the
+           arrow and this row keep saying the same thing. Picking List also opens the list, the way
+           the arrow does: without that, choosing the mode whose whole point is the named rows left
+           a folded strip with nothing out, and the reader had to hunt for the chevron to see what
+           they had just chosen. Dock folds it back to the column and closes what List opened. */
+        if (key === 'dockMode') {
+            var wantMode = value === 'list' ? 'list' : 'rail';
+            try { localStorage.setItem('hyt_dock_mode', wantMode); } catch (e) {}
+            if (window.HYT_RAIL && typeof window.HYT_RAIL.setMode === 'function') {
+                window.HYT_RAIL.setMode(wantMode, { open: wantMode === 'list' });
+            }
+        }
         // a palette opens in the mode it was built for; the theme row still overrides it afterwards
         if (key === 'theme') prefs.themePinned = true;
         if (key === 'palette') {
@@ -1332,7 +1372,17 @@
         setRootAttr('data-density', prefs.density);
         setRootAttr('data-shadow', prefs.shadowDepth);
         setRootAttr('data-width', prefs.contentWidth);
+        /* One attribute, one token pair: the list's panel and its rows read --rail-corner and
+           --rail-row-corner, so this switch reaches the head, the rows and the foot in one move. */
+        setRootAttr('data-rail-corners', prefs.dockCorners === 'off' ? 'square' : 'round');
         applyDockLabelPref();
+        /* The stored mode is applied here as well as at the dock's own boot, because this runs on
+           every page that carries the panel and after every pick: choosing List in Settings folds
+           the column on the same click instead of on the next page load. */
+        if (window.HYT_RAIL && typeof window.HYT_RAIL.setMode === 'function'
+            && typeof window.HYT_RAIL.mode === 'function' && window.HYT_RAIL.mode() !== prefs.dockMode) {
+            window.HYT_RAIL.setMode(prefs.dockMode);
+        }
         setRootAttr('data-palette', prefs.palette && prefs.palette !== 'none' ? prefs.palette : null);
         setRootAttr('data-glass-tint', prefs.glassTint);
         setRootAttr('data-radius', prefs.radius);
@@ -1605,6 +1655,13 @@
         // panel are not all tables - the student workspace has none - and a row that changes
         // nothing on the page it is standing on is the one thing this panel must not do.
         available.tables = !!document.querySelector('table');
+        /* Navigation switches the dock's shape, so it only renders where a dock is standing. The
+           admin console draws its own header and mounts no dock: its navigation is the top bar and
+           the page sections, so the row there would store a choice with nothing to move. The gate
+           is the dock element, not the role, so the row appears by itself the day that page gains
+           one. The dock is in the document before this runs on every page that has one - shared-shell
+           builds it with the header - so this cannot miss it. */
+        available.dockMode = !!document.getElementById('hyt-side-dock');
         var rowHtml = {};
         var rowOrder = [];
         APPEARANCE_ROWS.forEach(function (row) {
@@ -1910,6 +1967,37 @@
     // them: two controls on one page showing two different values for one setting is the bug this
     // whole surface is being fixed for.
     window.HYT_APPEARANCE_REFRESH = function () { renderAppearance(); };
+    /* The Navigation row is drawn only while a dock is in the document, because a dock is the only
+       thing it moves. Which comes first - the card or the dock - is the page's business, and on the
+       admin console the answer changed after both: the shell mounts with a dock and the console's
+       own header then takes it away, which left a row offering a choice the page could not show.
+       Watching for the element instead of guessing at the order keeps the card describing the page
+       it is actually on. Cheap: one comparison per mutation, redraw only when it flips. */
+    (function watchDockForRow() {
+        var start = function () {
+            if (!document.body) return;
+            /* The row is drawn by the gate above; this keeps it honest afterwards. A page can lose
+               its dock after the card is drawn - the admin console mounts the shell, then its own
+               header takes the dock away - and a redraw there would have to survive whatever threw
+               in the page's own code. Hiding the row that is already there cannot fail, and the
+               gate still keeps it out of a fresh render. */
+            var sync = function () {
+                var row = document.querySelector('[data-row="dockMode"]');
+                if (!row) return;
+                row.hidden = !document.getElementById('hyt-side-dock');
+            };
+            window.HYT_DOCK_ROW_SYNC = sync;
+            if (window.MutationObserver) {
+                /* kept on the window, not on a local: an observer with no other reference is garbage
+                   and its callbacks stop, which is exactly how this row outlived its dock once. */
+                window.HYT_DOCK_WATCH = new MutationObserver(function () { try { sync(); } catch (e) {} });
+                window.HYT_DOCK_WATCH.observe(document.body, { childList: true, subtree: true });
+            }
+            try { sync(); } catch (e) {}
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+        else start();
+    })();
     function mountAppearance() {
         adoptThemeKey();
         // The tokens go on <html> and the motion class on <body>, so they are the page's, not the

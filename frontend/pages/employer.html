@@ -138,6 +138,13 @@
     }
     /* The line under a strip of figures that says where the numbers came from. Same weight and
        colour as the chart source lines, so a figure and its provenance read as one object. */
+    /* The stamp is the strip's own footnote, so it reads from the strip's left edge under it
+       instead of floating at the far right of the row. */
+    #emp-kpi-source {
+      text-align: left;
+      margin: 0.4rem auto 1.15rem 0;
+      inline-size: fit-content;
+    }
     .hyt-figure-src {
       font-size: 0.78rem;
       line-height: 1.45;
@@ -2066,8 +2073,17 @@
            says Awaiting admin 5, in smaller grey type - a sentence that existed to justify a
            number the reader had already read. */
         const approvalLine = () => '';
+        /* One line and a door. Four tiles reading 0 said the same thing four ways on a seat that
+           has published nothing, and each tile was a figure with no way to act on it. The line
+           carries the three counts that matter in one sentence, and the link opens the record. */
+        const anyApprovals = apprTotal > 0;
         box.innerHTML = apprChart + `
-          <div class="hyt-kpi8 hyt-appr-cards">${approvalCards}</div>
+          <p style="margin:0 0 .6rem;font-size:.9rem;color:var(--color-foreground);">`
+          + (anyApprovals
+            ? '<b>' + pendingCount + '</b> awaiting admin · <b>' + (permanentCount + onceCount) + '</b> approved · <b>' + revokedCount + '</b> revoked'
+            : 'Nothing is waiting on admin yet. A posting you publish shows its approval state here.')
+          + `</p>
+          <a href="#approvals" style="font-size:.86rem;font-weight:650;color:var(--color-primary);text-decoration:none;">Approval history →</a>
           ${approvalLine()}`;
       }
 
@@ -2885,20 +2901,31 @@
             /* No figure was read, so no figure cell is drawn: a dash at the numeral's size was the
                biggest thing in this strip and claimed a count the page does not have. The note
                under the empty cell is the whole statement. */
-            valueEl.textContent = '';
-            valueEl.classList.add('is-state');
-            show(valueEl, false);
+            valueEl.textContent = '0';
+            valueEl.classList.remove('is-state');
+            show(valueEl, true);
           }
           show(pendingEl, false);
           show(pendingCard, false);
           if (noteEl) {
-            /* The dash is a state, and the note under it says what the state is and what ends it.
-               It is the same sentence the applications panel uses, so a reader moving between the
-               card and the panel is not told two different things about one queue. */
-            noteEl.textContent = applicantState.needsSignIn
-              ? APPLICANT_SERVER_REASON + ' Sign in to count applications.'
-              : APPLICANT_SERVER_REASON;
+            /* The figure is 0, because nothing has applied, and the line says what turns it into a
+               number. The sentence about where tracking lives was printed here as the caption, in
+               the numeral's place, on a card whose job is to carry a figure. It is said once, in
+               the applications panel below. */
+            noteEl.textContent = 'Opens when your first candidate applies.';
             show(noteEl, true);
+          }
+          /* The card is the door to the queue it counts: pressing it opens the applications
+             destination, so a seat with nothing to track learns the page exists before it needs it. */
+          const appCard = valueEl ? valueEl.closest('.hyt-kpi8-card') : null;
+          if (appCard && !appCard.__hytOpens) {
+            appCard.__hytOpens = true;
+            appCard.setAttribute('role', 'link');
+            appCard.setAttribute('tabindex', '0');
+            appCard.style.cursor = 'pointer';
+            const open = () => { window.location.hash = 'applicants'; };
+            appCard.addEventListener('click', open);
+            appCard.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
           }
           return;
         }
@@ -3379,8 +3406,12 @@
         /* Three states, the same three the postings strip has, and only the first is a number: a
            count with the rule it was counted by, a read that failed, and no server to ask. */
         if (followerState.count === null) {
-          line.textContent = followerState.error ? 'No follower count right now.' : 'Reading followers...';
-          line.hidden = false;
+          /* No number, so no line. It used to report the absence ("No follower count right now"),
+             then it named the next step, and both were a sentence standing where a figure belongs
+             on a page that does not show followers. The header already carries its description and
+             the button that produces followers, so the line stays out of the page. */
+          line.textContent = '';
+          line.hidden = true;
           return;
         }
         /* One plain sentence. The rule it was counted by was a footnote in the hero, which is the
@@ -3429,7 +3460,12 @@
              the screening matrix cannot report different numbers for the same queue. */
           const c = applicantState.counts;
           if (!c) {
-            pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">' + escHtml(applicantReason()) + '</p>';
+            /* The panel says what to do, not why the read failed: the reason is already said once,
+               in the figure above, and a card whose whole body is an apology gives a reader nothing
+               to press. */
+            pendingEl.innerHTML = '<p class="text-muted" style="margin:0 0 .6rem;font-size:.88rem;">'
+              + 'No applications yet. Publish a posting and share it, and every application lands here.</p>'
+              + '<a class="btn btn-primary" href="#post" style="align-self:flex-start;">Post Opportunity</a>';
           } else {
             /* All five statuses, and only those five. The card used to plot three of them under the
                word "applicants", so a rejected application was invisible. It then carried a ring
@@ -3511,7 +3547,9 @@
              It read "0 of your 1 posting are live" for a posting waiting on an admin: one state's
              word for a five-state board, and a verb that disagreed with its subject. */
           const boardWords = window.HYT_BOARD_WORDS;
-          const liveLine = !postingsRead.done
+          const liveLine = (!notifs.length && postings.length === 0)
+            ? 'Nothing yet. Your postings, approvals and applications will appear here, newest first.'
+            : !postingsRead.done
             ? postingsUnreadReason()
             : (boardWords && typeof boardWords.postingsLine === 'function'
               ? boardWords.postingsLine(postings)

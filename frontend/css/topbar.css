@@ -10,7 +10,7 @@
 .hyt-ws-topbar {
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: var(--z-chrome-9);
   width: 100%;
   padding: 0;
   /* the same air under the bar as workspace-dock.css draws for the workspace pages: the two
@@ -453,7 +453,8 @@
     position: fixed;
     right: 12px;
     bottom: 16px;
-    z-index: 160;
+    /* no z-index here: the dock owns this control and declares its layer in workspace-dock.css.
+       Two declarations of one control in two files is how the value and the intent drift. */
     width: 38px;
     height: 38px;
     border-radius: var(--radius-pill);
@@ -549,7 +550,7 @@ body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > sp
 .hyt-ws-topbar {
   position: sticky;
   top: 0.5rem;
-  z-index: 1000;
+  z-index: var(--z-chrome-9);
   width: auto;
   max-width: min(1400px, calc(100% - 1.5rem));
   margin: 0.5rem auto 0;

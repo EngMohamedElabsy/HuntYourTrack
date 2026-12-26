@@ -180,7 +180,7 @@ html.hyt-theme-anim body * {
 .hyt-ws-topbar {
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: var(--z-chrome-9);
   width: 100%;
   padding: 0;
   /* Air under the bar. Without it the bar's hairline lands on whatever comes next - the demo
@@ -544,7 +544,7 @@ html.hyt-theme-anim body * {
   top: 50%;
   bottom: auto;
   transform: translateY(-50%);
-  z-index: 150;
+  z-index: var(--z-dock);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -820,7 +820,7 @@ body.hyt-reduced-motion *::after {
   font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
 }
 .hyt-kebab-menu {
-  display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 90;
+  display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: var(--z-float-2);
   min-width: 170px; padding: 0.35rem; border-radius: 12px;
   border: 1px solid var(--color-border); background: var(--color-card);
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22); flex-direction: column; gap: 0.2rem;
@@ -875,7 +875,7 @@ body.hyt-reduced-motion *::after {
   opacity: 0;
   transition: opacity 0.15s ease, transform 0.15s ease;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-  z-index: 200;
+  z-index: var(--z-toast-1);
 }
 
 .hyt-dock-btn.tip-active .hyt-dock-tooltip {
@@ -1016,7 +1016,10 @@ body.hyt-reduced-motion *::after {
     position: fixed;
     right: 12px;
     bottom: 16px;
-    z-index: 160;
+    /* declared here, once: this control belongs to the dock, and a control declared in two files
+       is how its value and its intent drift apart. It reads --z-dock-toggle - above the dock it
+       opens, below anything that covers the page. */
+    z-index: var(--z-dock-toggle);
     width: 38px;
     height: 38px;
     border-radius: 999px;
@@ -1106,14 +1109,9 @@ body.hyt-reduced-motion *::after {
 .hyt-side-dock.is-tip-release .hyt-dock-btn .hyt-dock-tooltip { transition-duration: .34s; }
 
 /* floating dock label: solid chip, clear of the rail, above page content, never clipped */
-
-/* THIS DECLARATION MUST NOT COME BACK: .hyt-side-dock { z-index: 40; }
- *
- * It sat here once, and it won by file order over the dock's own z-index 150 above, because the
- * selector is the same and this one is later in the file. The dock's column then sat under the page
- * content: the eight rows and their icons were drawn and covered, which reads to a reader as a dock
- * with nothing in it. A dock at 40 in any measurement is this line returning.
- */
+/* the dock's stacking is declared once, on .hyt-side-dock near the top of this file: this was
+   the second of the two declarations that made the file's order decide whether the dock painted
+   above its own list. */
 .hyt-dock-btn { position: relative; }
 .hyt-dock-btn .hyt-dock-tooltip {
   position: absolute;
@@ -1131,7 +1129,7 @@ body.hyt-reduced-motion *::after {
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  z-index: 80;
+  z-index: var(--z-float-1);
 }
 .hyt-dock-btn.tip-active .hyt-dock-tooltip { opacity: 1; transform: translateY(-50%) translateX(0); }
 .hyt-dock-btn.tip-top .hyt-dock-tooltip { top: 0; transform: translateY(0); }
@@ -1194,7 +1192,7 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
     font-size: .72rem; font-weight: 600; letter-spacing: 0;
     padding: .38rem .55rem; border-radius: 7px; white-space: nowrap;
     box-shadow: 0 8px 22px rgba(6, 18, 31, .3);
-    opacity: 0; pointer-events: none; z-index: 80;
+    opacity: 0; pointer-events: none; z-index: var(--z-float-1);
     transition: opacity .14s ease, transform .14s ease;
 }
 .hyt-tip:hover::after, .hyt-tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
@@ -1257,7 +1255,7 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
 .hyt-ws-section[data-ws-section="__denied"].active {
     position: fixed;
     top: 64px; left: 0; right: 0; bottom: 0;
-    z-index: 45;
+    z-index: var(--z-chrome-3);
     background: var(--color-background, #F4F7FB);
     overflow: auto;
     padding: 2rem 1rem;
@@ -1432,7 +1430,7 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
     bottom: calc(100% + 10px) !important;
     transform: translateX(-50%) translateY(4px) !important;
     max-width: 72vw;
-    z-index: 220;
+    z-index: var(--z-float-4);
   }
   .hyt-side-dock .hyt-dock-btn.tip-active .hyt-dock-tooltip {
     transform: translateX(-50%) translateY(0) !important;
@@ -2379,7 +2377,6 @@ html.hyt-reveal-fade::view-transition-new(root) {
     box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    z-index: 150;
   }
 
   /* One owner of the silhouette per state. Closed, the panel draws the edge (it is clipped to
@@ -2387,10 +2384,16 @@ html.hyt-reveal-fade::view-transition-new(root) {
      own shadow away. Open, the panel draws the edge and the shadow and the column draws
      neither, so there is one outline and one radius instead of two rounded rectangles sitting
      a pixel apart, which is what read as a double line and jaggedness in dark.
-     The column also never paints a fill: it sits at z-index 150, above the panel's 149, so a
-     fill there covers the panel's head (it was dimming the avatar chip to the dock colour).
-     Both are the same tint, so dropping the column's fill changes nothing on the strip. */
+     The column also never paints a fill: it sits on --z-dock, one step above the panel's
+     --z-dock-list, so a fill there covers the panel's head (it was dimming the avatar chip to the
+     dock colour). Both are the same tint, so dropping the column's fill changes nothing on the
+     strip. */
   .hyt-side-dock.hyt-rail {
+    /* The column paints above the panel (--z-dock over --z-dock-list), because closed the panel is
+       clipped to the column's own 64px strip and paints an opaque band there: one step lower, the
+       whole column read as an empty white pill. This used to be declared here a second time as a
+       guard against a later stylesheet sinking the dock - the guard is now the token and the test
+       that fails when a raw number appears, so the dock has one declaration, on .hyt-side-dock. */
     /* a transparent 1px keeps the column's content box on the same line as the panel's,
        which carries a 1px border of its own. It paints nothing. */
     border: 1px solid transparent;
@@ -2457,7 +2460,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     line-height: 1;
     cursor: pointer;
     transition: opacity .14s ease, box-shadow .14s ease;
-    z-index: 2;
+    z-index: var(--z-raise-1);
   }
   .hyt-rail-handle:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent); }
   .hyt-rail-handle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -2498,7 +2501,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     block-size: max-content;
     max-block-size: calc(100vh - var(--rail-top) - var(--rail-inset));
     max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
-    z-index: 149;
+    z-index: var(--z-dock-list);
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -2540,6 +2543,28 @@ html.hyt-reveal-fade::view-transition-new(root) {
     transition-duration: var(--rail-dur-out);
   }
 
+  /* The box grows; the rows do not re-flow. Laid out at the panel's own width, every frame of the
+     growth re-lays them: the fill's width, the labels' wrap point and the icon column's centring
+     all move while the list arrives, which reads as the buttons changing place mid-flight rather
+     than as one object opening. So while the width is animating the three children are held at the
+     width the list will have (the panel's border box less its two 1px borders) and the panel's own
+     clip-path reveals them as the box catches up. Measured at 1440x900 on the first row's icon and
+     label: they hold one position from the first frame to the settled list. */
+  .hyt-rail-panel[data-state="opening"] > .hyt-rail-head,
+  .hyt-rail-panel[data-state="opening"] > .hyt-rail-rows,
+  .hyt-rail-panel[data-state="opening"] > .hyt-rail-foot {
+    inline-size: calc(var(--rail-list-w, var(--rail-list-open-w, 191px)) - 2px);
+    flex: 0 0 auto;
+  }
+  /* and the rows do not slide in from the left while the box grows: an 8px translate on the
+     container moved every icon and label sideways over the same 220ms the width was moving, which
+     is the other half of what reads as the buttons changing place. The panel's clip-path is the
+     reveal; the rows stay on the pixels they settle on. */
+  .hyt-rail-panel[data-state="opening"] > .hyt-rail-rows {
+    transform: none;
+    transition: none;
+  }
+
   /* ---- the motion: the panel unfolds out of the dock, and folds back into it ----
      The clip-path already grows the sheet out of the icon column. The retreat adds a
      translate on the same origin, which is compositor-only, so the blur is never
@@ -2557,6 +2582,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     transform: translateX(-10px);
     transition-duration: var(--rail-dur-out);
   }
+
 
   .hyt-rail-head,
   .hyt-rail-rows,
@@ -2623,7 +2649,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     padding: 0 10px 0 12px;
     flex: 0 0 auto;
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base-2);
   }
 
   .hyt-rail-avatar {
@@ -2737,7 +2763,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     color: var(--color-primary);
     cursor: pointer;
-    z-index: 3;
+    z-index: var(--z-raise-2);
     transition: background .14s ease, color .14s ease;
   }
   .hyt-rail-mode:hover { background: color-mix(in srgb, var(--color-primary) 24%, transparent); }
@@ -2746,6 +2772,10 @@ html.hyt-reveal-fade::view-transition-new(root) {
   .hyt-rail-mode.is-circle svg,
   .hyt-rail-mode.is-list svg { transform: rotate(180deg); }
 
+  /* the bar the list hangs from. js measures it from where the content starts, so the list's top
+     edge lands on the page's own edge on a seat with a demo strip under the bar as well as on a
+     clean one; 72 is the bar alone, the fallback before that measurement lands. */
+  :root { --rail-bar: 72px; }
   html[data-dock-mode="list"] {
     /* The folded strip is the smallest thing that holds the chevron. It used to be 90px - the
        circle plus the arrow - while the column it replaces is 64px, so pressing the arrow took
@@ -2754,6 +2784,26 @@ html.hyt-reveal-fade::view-transition-new(root) {
        and the content padding reads this variable, so the page now gains the 20px back by exactly
        the width the dock gave up. */
     --rail-w: 44px;
+    /* compact rows: a tall side list earns its height by holding more, so each row and each gap
+       between rows comes down from the dock's own 48/6. Eleven rows at 44+4 fit the band at 900
+       without scrolling, and the two-line rows under a section still read as one group. */
+    --rail-item: 36px;
+    --rail-gap: 2px;
+    /* One inset, and it is the only horizontal space the list spends on the sides: the row fill
+       runs from the panel's inner edge to the panel's inner edge, and the text starts one inset
+       inside it. The head's two controls sit on the same two edges, so the whole surface has one
+       left edge and one right edge instead of a gutter per part. */
+    --rail-list-inset: 8px;
+    /* The gap between the row fill and the panel's inner edge. Equal on both sides: the air that
+       makes the panel read as a layer lives outside the panel (6px to the window), not inside it.
+       The head and the foot take the same pair, so the whole surface has one left edge and one
+       right edge. */
+    --rail-row-gap-left: 4px;
+    --rail-row-gap-right: 4px;
+    /* The gap between the panel's right edge and the page's painted content: 12, which is double
+       the 6 the panel keeps to the window. The pair is what says the panel is a layer lying on the
+       page: air outside it, twice as much to the page. */
+    --rail-pair-gap: 12px;
   }
   /* the column and its icons leave, so the dock's own box shrinks to the circle's head slot.
      That box has to stop clipping: the circle and the arrow are absolutely positioned children
@@ -2778,13 +2828,38 @@ html.hyt-reveal-fade::view-transition-new(root) {
   html[data-dock-mode="list"] .hyt-rail-handle { opacity: 1; pointer-events: auto; }
   /* closed, the panel must not paint its fold sliver: in rail mode the column covers it, and
      with no column here it read as a 90px white strip standing on the page */
-  /* closed, the panel paints nothing in either mode. In rail mode it used to keep its opacity and
-     paint its own background over the pill it is clipped into: the eight buttons became an empty
-     pill with two stray arcs, which is the site's primary navigation. The rule is backported from
-     the dock series (73e61a1f1, "Dock: the list is as wide as its words, the closed dock is one
-     pill"), where it is written unscoped; it lands here alone so main's navigation works tonight,
-     and the rest of that series lands later. */
-  .hyt-rail-panel[data-state="closed"] { opacity: 0; pointer-events: none; }
+  /* Closed, the panel paints nothing in either mode. In rail mode it is the dock column's own
+     geometry that stands for the closed state, and the panel behind it is a 64px sliver of the
+     whole band: with the list now flush to the bar and the floor, that sliver is 790px of white
+     behind a 440px column, so the pill the reader sees above the first icon is the panel's cap
+     stretched into an oval, not the dock. Hiding it leaves one pill, the dock's, and the panel
+     only ever appears as the thing that grows out of it. */
+  /* Closed it is the rail's own width and paints nothing; opening, its width grows from that to
+     the list's measured width, so what the reader sees is the dock becoming the list rather than a
+     panel appearing inside a box that was always the full size. The page's step runs on the same
+     curve, so the space is distributed as the panel takes it. */
+  /* In every mode, closed is the rail's width: the panel was already at its full width while
+     invisible in rail mode, so opening it had no width to animate and only the wipe was seen.
+     Now both modes start from the column's own width. */
+  .hyt-rail-panel[data-state="closed"] {
+    opacity: 0;
+    pointer-events: none;
+    inline-size: var(--rail-w);
+  }
+  .hyt-rail-panel[data-state="opening"],
+  .hyt-rail-panel[data-state="open"],
+  .hyt-rail-panel[data-state="pinned"] {
+    opacity: 1;
+    inline-size: var(--rail-list-w, var(--rail-list-open-w, max-content));
+  }
+  /* Declared on the panel itself, not only in list mode: the press changes the mode and the state
+     in the same frame, so a transition that only exists in the new mode is not in the computed
+     style the browser compares against, and the width jumps instead of interpolating. */
+  .hyt-rail-panel {
+    transition: inline-size var(--rail-dur-in) var(--rail-ease),
+                opacity var(--rail-dur-in) var(--rail-ease),
+                clip-path var(--rail-dur-in) var(--rail-ease);
+  }
   html[data-dock-mode="list"] .hyt-rail-mode {
     /* centred in the strip, both ways: the dock folds to 44 wide and --rail-head tall (40 at
        1440), and the chevron is 22 square, so 11 across and 9 down puts it in the middle of the
@@ -2799,10 +2874,66 @@ html.hyt-reveal-fade::view-transition-new(root) {
   }
   /* the arrow keeps that spot when the menu is out, so the name starts past it rather than
      under it: avatar, arrow, then the name, the same order as the collapsed state reads */
+  /* Folded with the list out, the list's head carries the way back, so the strip's arrow steps
+     aside and the head starts at the panel's own edge. Folded with the list closed it does not:
+     hiding it in both states left a 44px box with nothing in it and no control on the page that
+     returned the column, so the arrow stays until the panel it belongs to is actually open. */
+  /* The arrow stays mounted while the list is open. It used to be display:none the moment the
+     panel opened, which removed the one element that carries the chevron's rotation: the
+     transform was wired (is-list rotates the svg 180deg with a transition) and never seen,
+     because display is not transitionable. He asked for the same control changing state, so the
+     control stays in the layout and turns. It paints above the panel because it belongs to the
+     dock, which sits one step above the panel's layer. */
+  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-mode {
+    display: inline-flex;
+    z-index: var(--z-dock-toggle);
+  }
+  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-head { padding-inline-start: calc(var(--rail-row-gap-left) + var(--rail-list-inset)); }
+  .hyt-rail-fold {
+    margin-inline-start: auto;
+    inline-size: 24px;
+    block-size: 24px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .hyt-rail-fold:hover { background: color-mix(in srgb, var(--color-primary) 14%, transparent); color: var(--color-primary); }
+  .hyt-rail-fold:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
   html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-id { margin-inline-start: 20px; }
   /* pinned, the collapsed dock reserves only its own width, so the page gets the rest back */
+  /* Open or pinned, the page makes room. It used to make room only when pinned, so an open list
+     simply covered the content: the heading sat at 96 while the panel ran to 196. The list is a
+     surface with a width, so the page steps aside by that width plus the gap in both states, and
+     the step is animated on the same curve the panel reveals on, so the space is distributed
+     rather than taken. */
+  /* The way back animates too. The transition was declared only on the open and pinned selectors, so
+     closing matched no transition at all and the page snapped from the list's width back to its own
+     inside one frame: the recording measured 210 to 76 in a single frame on the way back while the way
+     in measured 412ms on the same curve. Declaring it on the main column in list mode covers both
+     directions, so the space is given back the way it was taken. */
+  html[data-dock-mode="list"] .hyt-workspace-main {
+    transition: padding-inline-start var(--rail-dur-in) var(--rail-ease);
+  }
+  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-workspace-main,
   html[data-dock-mode="list"] body[data-rail="pinned"] .hyt-workspace-main {
-    padding-inline-start: calc(var(--rail-inset) + var(--rail-w) + 12px);
+    transition: padding-inline-start var(--rail-dur-in) var(--rail-ease);
+    /* pinned in the folded mode, the page steps aside by the list it is showing, at the width the
+       reader gave it - the strip's 44px was reserved for a panel that used to float over the
+       content, and the list is a surface now, so the content has to clear it. */
+    padding-inline-start: var(--rail-pin-pad, calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 12px));
+    /* The 8 is the whole gap, not the start of it: the page's own margin sat on top of the
+       reserved padding, so the heading and the first card began 20 past the number the panel had
+       asked for. Pinned, the margin goes and the padding is the gap, so painted content lands 8
+       from the panel's right edge. */
+    margin-inline-start: 0;
   }
 
   .hyt-rail-rows {
@@ -2887,6 +3018,37 @@ html.hyt-reveal-fade::view-transition-new(root) {
   }
 
   .hyt-rail-row-icon { display: none; }
+  /* Folded, the column and its icons leave the screen, so each row draws its own mark and
+     starts at the panel's own edge. Before this the list was eight bare words indented past a
+     column that was no longer there: 64px of the sheet spent on a gutter and nothing in it. */
+  /* The panel owns its band: its left edge is the window's edge and its right edge is the band's,
+     so the space it was given is the space it draws. It used to start 20px in, and those 20px were
+     dead page that belonged to nothing. */
+  /* The panel is a layer lying on the page, so it keeps air on the outside: 6px from the window
+     edge. The closed dock takes the same 6, so the list grows out of the dock instead of sliding
+     off the window. */
+  html[data-dock-mode="list"] .hyt-rail-panel,
+  html[data-dock-mode="list"] .hyt-side-dock.hyt-rail {
+    inset-inline-start: 6px;
+  }
+  html[data-dock-mode="list"] .hyt-rail-row {
+    /* the fill keeps its rounded shape and a small gap inside the panel; the gap is the row's
+       margin, not the panel's */
+    margin-inline: var(--rail-row-gap-left) var(--rail-row-gap-right);
+    padding-inline: var(--rail-list-inset);
+    /* the fill runs the full inner width; a highlight that stopped short of one edge was the
+       same fault as the gutter, in another costume */
+    border-radius: var(--rail-row-corner, 10px);
+  }
+  html[data-dock-mode="list"] .hyt-rail-row-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 18px;
+    block-size: 18px;
+    flex: 0 0 18px;
+  }
+  html[data-dock-mode="list"] .hyt-rail-row-icon svg { inline-size: 18px; block-size: 18px; }
 
   /* rail_show_label = 0: the dock behaves like a Mac dock, where the name belongs to the
      item you are touching rather than to every row at once */
@@ -2959,7 +3121,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
   html[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
-    padding-inline-start: calc(var(--rail-inset) + var(--rail-w-expanded) + 16px);
+    padding-inline-start: var(--rail-pin-pad, calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 16px));
   }
 
   /* the old "expanded sidebar" is now the pinned rail: same 64px column, labels in the panel */
@@ -3205,7 +3367,9 @@ html.hyt-reveal-fade::view-transition-new(root) {
   html[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"] .hyt-workspace-main,
   body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
-    padding-inline-start: calc(var(--rail-inset) + var(--rail-w-expanded) + 24px);
+    /* the pinned surface is the list, and the list has a size of its own: the page steps aside by
+       the width the reader chose, not by the width it would have had */
+    padding-inline-start: var(--rail-pin-pad, calc(var(--rail-inset) + var(--rail-list-w, var(--rail-w-expanded)) + 24px));
   }
 
   /* the collapsed circle mode is a small pill, and it needs its children unclipped */
@@ -3299,7 +3463,7 @@ html[data-card-lift="lift"] .hyt-kpi-card:hover {
   width: 0;
   background: var(--color-primary);
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 55%, transparent);
-  z-index: 2000;
+  z-index: var(--z-reading-bar);
   pointer-events: none;
   transition: width 90ms linear;
 }
@@ -3347,4 +3511,294 @@ html[data-topbar="scroll"] .hyt-ws-topbar {
     min-inline-size: 0;
     max-inline-size: none;
   }
+}
+
+/* ── The list is the dock's footprint, opened out ────────────────────────────────────────
+   Turning the column into a list used to trade a 64px pill for a column as tall as its rows:
+   eight destinations drew a 288x486 slab that ran down the page, taller than the dock it
+   replaced and with a different corner, so the two shapes read as two objects rather than one
+   object in two states. The list now keeps the dock's band - the same top, the same floor, the
+   same inset from the window edge, the same corner - and takes its height from the column's
+   own geometry (head + a row per destination + foot, in the rail's own tokens), so the two
+   states occupy the same footprint. It is sized from its corner and the size is remembered,
+   the pin in its foot keeps it out across pages, and the rows scroll inside the footprint
+   instead of stretching it. */
+.hyt-rail-panel,
+.hyt-rail-panel[data-state="opening"],
+.hyt-rail-panel[data-state="open"],
+.hyt-rail-panel[data-state="pinned"] {
+  /* Sized to its own words: the longest destination label, its icon and the panel's padding, not
+     a fixed 288 that spent half its width on air. A width he drags still wins, and a label longer
+     than the cap truncates with its own ellipsis instead of pushing the list off the page. */
+  inline-size: var(--rail-list-w, var(--rail-list-open-w, max-content));
+  max-inline-size: min(360px, calc(100vw - (var(--rail-inset) * 2)));
+  block-size: var(--rail-list-h, auto);
+  /* Flush: the list starts where the bar ends and reaches the floor with nothing under it, and
+     the band it may fill is the whole space between the two. It used to float 16px under the bar
+     and stop 20px above the floor, which read as a card hovering in the page rather than as the
+     side list it is. */
+  max-block-size: calc(100dvh - var(--rail-bar, 72px));
+  inset-block-start: var(--rail-bar, 72px);
+  inset-block-end: 0;
+  margin-block: 0;
+  border-radius: var(--rail-corner, var(--rail-radius));
+}
+
+/* Closing, the sheet is being drawn back into the column, so it is already on its way to the rail's
+   width while it is still the list's height, band and corner: the box collapses on the close's own
+   duration, its content stays at the width it had and the clip follows the box, so the edge sweeps
+   over the rows instead of squeezing them, and the fade waits until the sheet is nearly in the
+   column so the last thing the eye sees is the column arriving rather than a surface switching off
+   halfway across. It used to keep the list's full width for the whole closing state - the width
+   only moved after the state flipped to closed - so the close was a fade in place followed by a
+   snap. Nothing here lengthens the motion: --rail-dur-out and CLOSE_MS are the numbers they were. */
+.hyt-rail-panel[data-state="closing"] {
+  inline-size: var(--rail-w);
+  clip-path: inset(0 0 0 0 round var(--rail-radius));
+  max-inline-size: min(360px, calc(100vw - (var(--rail-inset) * 2)));
+  block-size: var(--rail-list-h, auto);
+  max-block-size: calc(100dvh - var(--rail-bar, 72px));
+  inset-block-start: var(--rail-bar, 72px);
+  inset-block-end: 0;
+  margin-block: 0;
+  border-radius: var(--rail-corner, var(--rail-radius));
+  transition:
+    inline-size var(--rail-dur-out) var(--rail-ease) 0s,
+    clip-path var(--rail-dur-out) var(--rail-ease) 0s,
+    opacity 90ms linear calc(var(--rail-dur-out) - 90ms);
+}
+.hyt-rail-panel[data-state="closing"] > .hyt-rail-head,
+.hyt-rail-panel[data-state="closing"] > .hyt-rail-rows,
+.hyt-rail-panel[data-state="closing"] > .hyt-rail-foot {
+  inline-size: calc(var(--rail-list-w, var(--rail-list-open-w, 191px)) - 2px);
+  flex: 0 0 auto;
+}
+
+/* The list's corners, from the one switch in Settings: Rounded is the default, and Square sets
+   both tokens to zero so the panel, the row fills and the foot's edge square together. The switch
+   writes data-rail-corners on <html>, which is a stored preference, so it survives a reload. */
+html[data-rail-corners="square"] {
+  --rail-corner: 0px;
+  --rail-row-corner: 0px;
+}
+.hyt-rail-panel .hyt-rail-rows {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-block-size: 0;
+}
+.hyt-rail-panel .hyt-rail-foot { margin-block-start: auto; }
+
+/* The corner grip. It is the one place the list is sized, drawn as the small diagonal the rest
+   of the app uses for a draggable edge rather than a control with its own chrome. Only while the
+   list is out: a closed panel has nothing to size. */
+.hyt-rail-grip {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  opacity: 0;
+  transition: opacity .15s ease, color .15s ease, background .15s ease;
+  touch-action: none;
+  z-index: var(--z-raise-1);
+}
+/* the two sides size the width, the floor sizes the height, the corner does both */
+.hyt-rail-grip--e { inset-block: 8px 18px; inset-inline-end: 0; inline-size: 8px; cursor: ew-resize; }
+.hyt-rail-grip--w { inset-block: 8px 18px; inset-inline-start: 0; inline-size: 8px; cursor: ew-resize; }
+.hyt-rail-grip--s { inset-block-end: 0; inset-inline: 18px 18px; block-size: 8px; cursor: ns-resize; }
+.hyt-rail-grip--se {
+  inset-block-end: 0; inset-inline-end: 0;
+  inline-size: 18px; block-size: 18px; cursor: nwse-resize;
+}
+.hyt-rail-grip--e:hover, .hyt-rail-grip--w:hover, .hyt-rail-grip--s:hover {
+  opacity: .8 !important;
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+.hyt-rail-panel[data-state="opening"] .hyt-rail-grip,
+.hyt-rail-panel[data-state="open"] .hyt-rail-grip,
+.hyt-rail-panel[data-state="pinned"] .hyt-rail-grip { opacity: .7; }
+.hyt-rail-grip:hover,
+.hyt-rail-grip:focus-visible { opacity: 1; color: var(--color-primary); }
+.hyt-rail-grip--se::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  border-end-end-radius: 3px;
+}
+body.hyt-rail-resizing,
+body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !important; }
+
+/* ── The list, organised: title, branches, account, way out ─────────────────────────────
+   The head used to carry the avatar, the name and the role, which made the top of the list a
+   second copy of the account chip in the top bar. The head is now what the surface is - the
+   word Navigation and its two controls - and the account sits at the bottom where a side list
+   keeps it, with the way out under it. */
+.hyt-rail-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 14px 10px;
+  /* the head and the foot keep their own height; only the rows give way. Without this the foot
+     was the flex item that shrank, so the account row and Sign out were pushed out of the
+     footprint the list had measured for them. */
+  flex: 0 0 auto;
+}
+.hyt-rail-rows { flex: 1 1 auto; }
+.hyt-rail-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-rail-head .hyt-rail-pin { margin-inline-start: 0; }
+/* the head is two 24px controls and nothing else now that the title is gone, so it takes their
+   height instead of the 88px slot it held for the account shape and the word NAVIGATION */
+html[data-dock-mode="list"] .hyt-rail-head {
+  block-size: 38px;
+  padding: 0 calc(var(--rail-row-gap-right) + var(--rail-list-inset)) 0 calc(var(--rail-row-gap-left) + var(--rail-list-inset));
+  gap: 4px;
+}
+/* The two controls take the two edges the rows take: the way back on the left, on the same pixel
+   as the row marks, and the pin on the right, on the inner edge. They were both pushed right, so
+   the head had a gutter on the left that no row had. */
+html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-fold { margin-inline-start: 0; }
+html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-pin { margin-inline-start: auto; }
+
+/* a destination that holds sub-sections: the chevron turns, the branch opens under it */
+.hyt-rail-row { position: relative; }
+.hyt-rail-branch-toggle {
+  margin-inline-start: auto;
+  inline-size: 24px;
+  block-size: 24px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.hyt-rail-branch-toggle:hover { background: color-mix(in srgb, var(--color-primary) 14%, transparent); color: var(--color-primary); }
+.hyt-rail-branch-toggle svg { transition: transform .18s var(--rail-ease); }
+.hyt-rail-row.is-branch-open .hyt-rail-branch-toggle svg { transform: rotate(180deg); }
+.hyt-rail-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 6px 6px 34px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--color-muted-foreground) 24%, transparent);
+}
+.hyt-rail-branch[hidden] { display: none; }
+.hyt-rail-branch-row {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  padding: 7px calc(var(--rail-row-gap-right, 0px) + var(--rail-list-inset, 10px)) 7px calc(var(--rail-row-gap-left, 0px) + var(--rail-list-inset, 10px));
+  border-radius: 9px;
+  font: inherit;
+  font-size: .84rem;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.hyt-rail-branch-row:hover,
+.hyt-rail-branch-row:focus-visible {
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-foreground);
+}
+
+/* the foot: who you are, and the way out */
+.hyt-rail-foot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  /* the old foot was a fixed 24px strip holding one pin; it now holds the account and the way
+     out, so it takes its own height instead of the strip's */
+  block-size: auto;
+  max-block-size: none;
+  margin-block-start: auto;
+  padding: 6px calc(var(--rail-row-gap-right, 0px) + var(--rail-list-inset, 6px)) 6px calc(var(--rail-row-gap-left, 0px) + var(--rail-list-inset, 6px));
+  border-block-start: 1px solid color-mix(in srgb, var(--color-muted-foreground) 16%, transparent);
+}
+.hyt-rail-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 11px;
+  min-inline-size: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+  transition: background .14s ease;
+}
+.hyt-rail-account:hover,
+.hyt-rail-account:focus-visible { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.hyt-rail-account .hyt-rail-avatar {
+  inline-size: 26px;
+  block-size: 26px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
+  color: var(--action-on-fill);
+  font-size: .78rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, .10);
+}
+.hyt-rail-account .hyt-rail-id {
+  display: flex; flex-direction: column; min-inline-size: 0;
+  /* The name is the widest thing in the foot, and the foot was the widest thing in the list: it
+     set the panel 27px wider than the longest destination, and that extra width was the empty
+     strip down the right of every row. Capped, the destinations set the width and a long name
+     truncates inside the foot, where it is the only thing that gives way. */
+  max-inline-size: 88px;
+}
+.hyt-rail-account .hyt-rail-name {
+  /* .86 to .80 so the name fits the width the destinations ask for instead of widening the list
+     to hold it: the foot is the one place in the list where text can give way to the layout */
+  font-size: .80rem; font-weight: 700; color: var(--color-foreground);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hyt-rail-account .hyt-rail-role {
+  font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground);
+}
+.hyt-rail-signout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* a small round control beside the account, not a second row the width of the list */
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.hyt-rail-signout:hover,
+.hyt-rail-signout:focus-visible {
+  background: color-mix(in srgb, var(--color-destructive, #be123c) 12%, transparent);
+  color: var(--color-destructive, #be123c);
 }

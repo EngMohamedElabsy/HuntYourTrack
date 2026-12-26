@@ -8,9 +8,12 @@ import { test, expect, Page } from '@playwright/test';
    button is the only control that reads as "apply", and a link that navigates away is a quiet line
    rather than a peer of the buttons. */
 
+/* Press only when the button says the rail is shut: the rail opens on load at 1100 and above now,
+   which is the filter default he asked for, so a press here closed it and the selects below were
+   then being set on a panel that was not on the page. */
 const openRail = async (page: Page) => {
   const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
-  if (await fold.count() && await fold.isVisible().catch(() => false)) {
+  if (await fold.count() && await fold.isVisible().catch(() => false) && (await fold.getAttribute('aria-expanded')) !== 'true') {
     await fold.click({ force: true });
     await page.waitForTimeout(400);
   }

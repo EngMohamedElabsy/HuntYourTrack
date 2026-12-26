@@ -733,6 +733,46 @@
   var rail = null, panel = null, state = 'closed', pinned = false, mode = 'rail';
   var openTimer = 0, closeTimer = 0, settleTimer = 0;
   var overRail = false, overPanel = false;
+  /* Where the pointer is, in client coordinates, kept because a pointer that has not moved is
+     still where it was when a decision is taken. The enter and leave flags above are recorded in
+     the frame their event fired in, and that is not evidence of where the pointer is 240ms later:
+     pressing the arrow folds the column from 64 to 44 in the same frame, so a pointer resting on
+     the arrow is outside the column before the panel has grown past it. The rail reports a leave,
+     the panel never reports the enter that would cancel it (the browser does not re-run hit
+     testing for a still pointer), and the timer then closes the list out from under a person who
+     has not moved. Testing the position against the two boxes answers the question the flags only
+     approximate: at the moment the timer fires the panel has grown past that point, so a pointer
+     that stayed is inside it and one that really left is outside both.
+     A press measured with element.click() places no pointer at all, so it cannot show this: the
+     fault only appears when something real moves a mouse onto the arrow. */
+  var pointerX = -1, pointerY = -1;
+  function pointerOver(el) {
+    if (!el || pointerX < 0) return false;
+    var r = el.getBoundingClientRect();
+    return pointerX >= r.left && pointerX <= r.right && pointerY >= r.top && pointerY <= r.bottom;
+  }
+  /* The panel's own box is not the list's box while the list is still arriving: the width
+     transition starts a frame or more after the mode changes, so a timer that fires 240ms in can
+     still find the panel at the rail's 44 and a pointer two pixels outside it (measured: 44 wide
+     at +135ms, 162 at +181ms, 191 at +298ms). The box the list is arriving at is the panel's own
+     left, top and bottom with the width the open rule will give it, so that is what this tests. */
+  /* Two independent readings of the same question, because a stored position and a box test can
+     each be fooled in its own way: the geometry says where the pointer is relative to the boxes,
+     the hit test says what the browser would actually deliver a press to. A disagreement is
+     recorded rather than hidden, so a run can show the frame where the two disagree. */
+  function pointerOverHit() {
+    if (pointerX < 0) return false;
+    var hit = document.elementFromPoint(pointerX, pointerY);
+    return !!(hit && ((panel && panel.contains(hit)) || (rail && rail.contains(hit))));
+  }
+  function pointerOverList() {
+    if (!panel || pointerX < 0) return false;
+    var r = panel.getBoundingClientRect();
+    var css = window.getComputedStyle(document.documentElement);
+    var open = parseFloat(css.getPropertyValue('--rail-list-w')) || parseFloat(css.getPropertyValue('--rail-list-open-w')) || 0;
+    var right = open > 0 ? Math.max(r.right, r.left + open) : r.right;
+    return pointerX >= r.left && pointerX <= right && pointerY >= r.top && pointerY <= r.bottom;
+  }
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -809,6 +849,179 @@
     b.removeAttribute('aria-pressed');
   }
 
+  var SIZE_W_KEY = 'hyt_rail_list_w', SIZE_H_KEY = 'hyt_rail_list_h';
+
+  /* The list's footprint. The dock is a pill of a known width that sits in a band between the
+     topbar and the floor; the list is the same object opened out, so it takes that band and a
+     height built from the column's own geometry - head, one row per destination, foot, plus the
+     pill's padding - rather than growing to whatever its rows add up to. Sized by the reader, the
+     stored size wins; double-clicking the grip goes back to the dock's own footprint. */
+  function railToken(name, dflt) {
+    var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+    return isFinite(v) ? v : dflt;
+  }
+  /* What the pin reserves and what the list draws are the same number, measured from the panel
+     itself: the page steps aside by the panel's right edge plus one gap, whatever size the reader
+     gave it. A fixed 320 beside a panel that could be 232 or 420 wide is how the reserved space
+     and the drawn surface came apart. */
+  function syncPinnedPad() {
+    if (!panel) return;
+    var r = panel.getBoundingClientRect();
+    if (!r.width) return;
+    var gap = railToken('--rail-pair-gap', 12);
+    /* The number the page reserves is the list's width, not the panel's box at the moment this
+       runs. Measured from the live rect while the width is still animating, the panel is the
+       rail's 44 and the page reserved 62 - the rail's width plus the gap - for a list that was
+       arriving at 191: the same press reserved 204 on one run and 62 on another, decided by
+       whichever rule ran while the box was mid-flight, and the open list then sat over the
+       heading until the pin pressed the number to 210. The width the list will have is the number
+       the open rule reads, so that is the one reserved, and the pin and the open press now
+       reserve the same space by construction. */
+    var open = railToken('--rail-list-w', 0) || railToken('--rail-list-open-w', 0) || r.width;
+    var right = Math.max(r.right, r.left + open);
+    document.documentElement.style.setProperty('--rail-pin-pad', Math.round(right + gap) + 'px');
+  }
+
+  function storedPx(key) {
+    try {
+      var v = parseInt(localStorage.getItem(key), 10);
+      return isFinite(v) && v > 0 ? v : 0;
+    } catch (e) { return 0; }
+  }
+  /* The bar is whatever chrome the page actually paints: the top bar, plus the demo strip on a
+     demo seat, plus anything else above the content. Measured from where the content starts, so
+     the list's flush top edge is flush with the page and not with a bar that has something under
+     it. */
+  function syncRailBar() {
+    var main = document.querySelector('.hyt-workspace-main');
+    var top = main ? main.getBoundingClientRect().top : 0;
+    if (!top || top < 40 || top > 240) top = 72;
+    document.documentElement.style.setProperty('--rail-bar', Math.round(top) + 'px');
+  }
+
+  function listBand() {
+    /* the band is the whole space between the bar and the floor, because the list is flush to
+       both: nothing above it, nothing beneath it */
+    return Math.max(240, Math.round(window.innerHeight - railToken('--rail-bar', 72)));
+  }
+  function naturalListHeight() {
+    /* Measured by letting the panel be its own height for one frame: a flex column with a fixed
+       height gives its rows the leftover space, so asking the rows how tall they are answers a
+       question about the panel, not about the content. Removed, measured, clamped, put back. */
+    if (!panel) return 0;
+    var root = document.documentElement;
+    /* 'auto' is not the content height here: the panel is fixed with both insets set, and an auto
+       height fills the space between them. max-content is the content height, which is the number
+       this needs. */
+    root.style.setProperty('--rail-list-h', 'max-content');
+    var h = Math.round(panel.getBoundingClientRect().height);
+    h = Math.max(240, Math.min(h || 0, listBand()));
+    root.style.setProperty('--rail-list-h', h + 'px');
+    return h;
+  }
+
+  /* The list's own width in pixels, measured from its content once and kept, because a width has
+     to be a number to be animated: max-content cannot interpolate, which is why the reveal used to
+     be a clip-path wipe inside a box that was already full width. Written to --rail-list-open-w. */
+  function measureListWidth() {
+    if (!panel) return;
+    var root = document.documentElement;
+    if (storedPx(SIZE_W_KEY)) return;              /* a width he dragged wins, and is already px */
+    var prev = panel.style.inlineSize;
+    panel.style.inlineSize = 'max-content';
+    var w = Math.round(panel.getBoundingClientRect().width);
+    panel.style.inlineSize = prev;
+    if (w > 0) root.style.setProperty('--rail-list-open-w', w + 'px');
+  }
+
+  function applyListSize(w, h) {
+    var root = document.documentElement;
+    var width = w || storedPx(SIZE_W_KEY) || 0;
+    var height = h || storedPx(SIZE_H_KEY) || 0;
+    if (width) root.style.setProperty('--rail-list-w', Math.round(width) + 'px');
+    else root.style.removeProperty('--rail-list-w');
+    if (height) root.style.setProperty('--rail-list-h', Math.round(height) + 'px');
+    else root.style.removeProperty('--rail-list-h');
+    /* nothing stored: the list is the whole band between the bar and the floor. He asked for a
+       list flush to the bar with no gap above it and flush to the floor with no gap below, so its
+       resting height is the page, not the sum of its rows; the grips are how it gets smaller, and
+       a size he drags is what gets stored. */
+    if (!height) root.style.setProperty('--rail-list-h', listBand() + 'px');
+    syncPinnedPad();
+  }
+  function resetListSize() {
+    try { localStorage.removeItem(SIZE_W_KEY); localStorage.removeItem(SIZE_H_KEY); } catch (e) {}
+    var root = document.documentElement;
+    root.style.removeProperty('--rail-list-w');
+    root.style.removeProperty('--rail-list-h');
+    applyListSize();
+    if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
+  }
+  function wireGrips() {
+    if (!panel || panel.__hytGrips) return;
+    panel.__hytGrips = true;
+    var drag = null;
+    function onDown(e) {
+      var h = e.target && e.target.closest ? e.target.closest('[data-grip]') : null;
+      if (!h) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      var r = panel.getBoundingClientRect();
+      drag = { grip: h.getAttribute('data-grip'), x: e.clientX, y: e.clientY, w: r.width, h: r.height };
+      document.body.classList.add('hyt-rail-resizing');
+      if (h.setPointerCapture) { try { h.setPointerCapture(e.pointerId); } catch (err) {} }
+    }
+    function onMove(e) {
+      if (!drag) return;
+      e.preventDefault();
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      var w = drag.w, h = drag.h;
+      if (drag.grip === 'e' || drag.grip === 'se') w = drag.w + dx;
+      if (drag.grip === 'w') w = drag.w - dx;
+      if (drag.grip === 's' || drag.grip === 'se') h = drag.h + dy;
+      w = Math.max(232, Math.min(460, Math.round(w)));
+      h = Math.max(200, Math.min(listBand(), Math.round(h)));
+      applyListSize(w, h);
+    }
+    function onUp() {
+      if (!drag) return;
+      drag = null;
+      document.body.classList.remove('hyt-rail-resizing');
+      var r = panel.getBoundingClientRect();
+      try {
+        localStorage.setItem(SIZE_W_KEY, String(Math.round(r.width)));
+        localStorage.setItem(SIZE_H_KEY, String(Math.round(r.height)));
+      } catch (e) {}
+      if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
+    }
+    panel.addEventListener('pointerdown', onDown);
+    panel.addEventListener('pointermove', onMove);
+    panel.addEventListener('pointerup', onUp);
+    panel.addEventListener('pointercancel', onUp);
+    panel.addEventListener('dblclick', function (e) {
+      var h = e.target && e.target.closest ? e.target.closest('[data-grip]') : null;
+      if (!h) return;
+      e.preventDefault();
+      e.stopPropagation();
+      resetListSize();
+    });
+    /* a keyboard can size it too: the same two arrow pairs the other resizable edges use */
+    panel.addEventListener('keydown', function (e) {
+      var h = e.target && e.target.closest ? e.target.closest('[data-grip]') : null;
+      if (!h) return;
+      var r = panel.getBoundingClientRect();
+      var step = e.shiftKey ? 24 : 8;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        applyListSize(Math.max(232, Math.min(460, Math.round(r.width + (e.key === 'ArrowRight' ? step : -step)))), Math.round(r.height));
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        applyListSize(Math.round(r.width), Math.max(200, Math.min(listBand(), Math.round(r.height + (e.key === 'ArrowDown' ? step : -step)))));
+      }
+    });
+  }
+
   function storedPin() {
     try {
       var v = localStorage.getItem(PIN_KEY);
@@ -827,6 +1040,7 @@
 
   function setState(next) {
     state = next;
+    if (next === 'open' || next === 'opening') syncPinnedPad();
     if (rail) rail.setAttribute('data-state', next);
     if (!panel) return;
     panel.setAttribute('data-state', next);
@@ -854,6 +1068,9 @@
   function suppressOpen(ms) { suppressOpenUntil = Date.now() + (ms || 700); }
 
   function openNow() {
+    ensureUser();
+    syncRailBar();
+    measureListWidth();
     clearTimeout(openTimer);
     if (Date.now() < suppressOpenUntil) return;
     clearTimeout(closeTimer);
@@ -876,10 +1093,29 @@
     if (pinned && modePolicy().pinOpensPanel) return;
     clearTimeout(closeTimer);
     closeTimer = setTimeout(function () {
-      if ((pinned && modePolicy().pinOpensPanel) || overRail || overPanel) return;
+      /* the boxes, not the flags: see pointerOver above for why the flags cannot answer this */
+      var boxed = pointerOver(rail) || pointerOverList();
+      var hit = pointerOverHit();
+      if (boxed !== hit) {
+        (window.__hytDockCross = window.__hytDockCross || []).push({ t: Math.round(performance.now()), boxed: boxed, hit: hit, state: state, x: pointerX, y: pointerY });
+      }
+      if ((pinned && modePolicy().pinOpensPanel) || overRail || overPanel || boxed || hit) return;
       if (panel && panel.contains(document.activeElement)) return;
       closeNow();
     }, CLOSE_MS);
+  }
+
+  /* The one way back to the column. The arrow and Escape both take it, so the two cannot drift
+     apart: the arrow's press used to inline this and Escape used to clear the pin and stop, which
+     left the mode saying list with the list still standing and the page still stepped aside - the
+     same neither-state, reached by a second path nobody had walked. It lives here, beside the
+     state it moves, because the arrow is wired inside mount() and Escape inside wire(), and a
+     helper declared inside one of them is invisible to the other. */
+  function returnToColumn() {
+    suppressOpen(300);
+    if (pinned) setPinned(false);
+    if (mode === 'list') setMode('rail', { keepPin: true });
+    closeNow();
   }
 
   function setPinned(on) {
@@ -905,9 +1141,70 @@
        'list', this line read `pinned ? 'list' : 'rail'` and meant "pinned keeps the list out" -
        after the rename the same words folded the dock instead, so the pin became a control that
        reserved the circle's 90px and showed nobody anything. */
-    if (mode !== 'rail') setMode('rail', { keepPin: true });
+    /* The pin means "keep this out", so it holds the surface the reader is in. In the folded list
+       that is the list: unfolding the column as well drew the icon strip beside the list, on top
+       of its own head, which is two navigation surfaces where the reader asked for one. In the
+       column mode there is nothing to hold - the column is always there - so a pin pressed there
+       opens the list, which is the surface that needs it. */
+    if (pinned && mode === 'rail') setMode('list', { keepPin: true, open: true });
+    syncPinnedPad();
     if (pinned) { if (modePolicy().pinOpensPanel) openNow(); }
     else closeNow();
+  }
+
+  /* Selecting a destination goes through the workspace controller, the same door a row click
+     uses, so a branch row and a row cannot take two different routes to the same section. */
+  function goSection(id) {
+    if (!id) return;
+    if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+      window.HYT_WORKSPACE.select(id);
+      return;
+    }
+    var btn = rail && rail.querySelector('.hyt-dock-btn[data-section="' + id + '"]');
+    if (btn) btn.click();
+  }
+
+  /* The mark a destination already draws in the column, handed to its row. Read, not rebuilt:
+     the icon is the button's own child, so the two can never drift apart. */
+  function iconOf(btn) {
+    var svg = btn && btn.querySelector ? btn.querySelector('svg') : null;
+    return svg ? svg.outerHTML : '';
+  }
+
+  /* ── Branches ────────────────────────────────────────────────────────────────
+     A destination that holds sub-sections says so in the list: the sub-items sit under it and
+     open from it, instead of the reader having to remember that Profile Settings has three tabs
+     and the catalogue has three tables. The children are read from the page's own sub-bar - the
+     settings tabs, the achievements tabs, the catalogue tables - so the list can never invent a
+     branch the page does not have, and a page that gains a tab gains a branch without this file
+     changing. */
+  var BRANCH_SELECTOR = '.hyt-subtab-btn[data-settings-view], .hyt-subtab-btn[data-ach-view], [data-cat-table]';
+  var openBranches = {};
+
+  function branchButtons(sectionId) {
+    var sec = document.querySelector('[data-ws-section="' + sectionId + '"]');
+    if (!sec) return [];
+    return Array.prototype.slice.call(sec.querySelectorAll(BRANCH_SELECTOR)).filter(function (b) {
+      var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      return t && t.length <= 30;
+    });
+  }
+  function branchLabel(b) {
+    return (b.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function toggleBranch(sectionId, force) {
+    var want = typeof force === 'boolean' ? force : !openBranches[sectionId];
+    openBranches[sectionId] = want;
+    if (!panel) return;
+    var wrap = panel.querySelector('.hyt-rail-branch[data-branch="' + sectionId + '"]');
+    var row = panel.querySelector('.hyt-rail-row[data-section="' + sectionId + '"]');
+    if (wrap) wrap.hidden = !want;
+    if (row) {
+      var t = row.querySelector('.hyt-rail-branch-toggle');
+      if (t) t.setAttribute('aria-expanded', want ? 'true' : 'false');
+      row.classList.toggle('is-branch-open', want);
+    }
+    applyListSize();
   }
 
   function syncRows() {
@@ -943,14 +1240,33 @@
       var label = (labelEl && labelEl.textContent) || b.getAttribute('aria-label') || id;
       /* a page destination keeps its address in the row too, so the row can leave the workspace */
       var page = b.getAttribute('data-href') || '';
+      /* the sub-sections this destination holds, read from the page's own sub-bar */
+      var kids = (page ? [] : branchButtons(id)).map(function (k) { return { label: branchLabel(k) }; });
       html += '<div class="hyt-rail-row' + (b.classList.contains('active') ? ' is-active' : '') +
         (startsGroup ? ' is-group-start' : '') +
         '" data-section="' + esc(id) + '" data-group="' + esc(group) + '"' +
         (page ? ' data-href="' + esc(page) + '"' : '') + ' title="' + esc(label) + '">' +
         (startsGroup ? '<div class="hyt-rail-bar" role="presentation">' +
           '<span>' + esc(group) + '</span><i aria-hidden="true"></i></div>' : '') +
-        '<span class="hyt-rail-row-icon" aria-hidden="true"></span>' +
-        '<span class="hyt-rail-row-label">' + esc(label) + '</span></div>';
+        /* the row carries its destination's own mark, because the folded dock has no icon
+           column left to read it from: without it the list is eight bare words. In rail mode
+           the stylesheet hides this copy and the column keeps drawing the icon, so the mark is
+           never printed twice. */
+        '<span class="hyt-rail-row-icon" aria-hidden="true">' + iconOf(b) + '</span>' +
+        '<span class="hyt-rail-row-label">' + esc(label) + '</span>' +
+        (kids.length
+          ? '<button type="button" class="hyt-rail-branch-toggle" aria-expanded="' +
+            (openBranches[id] ? 'true' : 'false') + '" aria-label="' + esc('Show ' + label + ' sections') + '" title="' +
+            esc('Show ' + label + ' sections') + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
+          : '') +
+        '</div>' +
+        (kids.length
+          ? '<div class="hyt-rail-branch" data-branch="' + esc(id) + '"' + (openBranches[id] ? '' : ' hidden') + '>' +
+            kids.map(function (k, ki) {
+              return '<button type="button" class="hyt-rail-branch-row" data-branch-section="' + esc(id) +
+                '" data-branch-index="' + ki + '">' + esc(k.label) + '</button>';
+            }).join('') + '</div>'
+          : '');
     });
     rows.innerHTML = html;
 
@@ -967,6 +1283,9 @@
       rowEls[rowEls.length - 2].classList.add('is-pair-start');
       if (btnEls.length === rowEls.length) btnEls[btnEls.length - 2].classList.add('is-pair-start');
     }
+    /* the footprint follows the rows: a role with ten destinations gets a taller list than one
+       with eight, and both match the column they replace */
+    applyListSize();
   }
 
   function setHover(id) {
@@ -995,13 +1314,34 @@
     return t ? t.charAt(0).toUpperCase() : '';
   }
 
+  /* The seat arrives once, when the page resolves it, and the panel may not exist yet. Remembering
+     it here is what lets a panel built afterwards show who is signed in; without it the account
+     row at the foot was blank on every page, because the one call had already gone by. */
+  var lastUser = null;
+
   function setUser(user) {
-    if (!panel || !user) return;
+    if (!user) return;
+    lastUser = user;
+    if (!panel) return;
     var name = user.name || user.email || 'Workspace User';
     var nameEl = panel.querySelector('.hyt-rail-name');
     var avEl = panel.querySelector('.hyt-rail-avatar');
+    var roleEl = panel.querySelector('.hyt-rail-role');
     if (nameEl) nameEl.textContent = name;
     if (avEl) avEl.textContent = initialOf(name);
+    /* the seat's own word for itself, off the dock's accessible name ("Student Workspace Dock"),
+       because the head says who is signed in and what they are looking at in one line */
+    if (roleEl) roleEl.textContent = String((rail && rail.getAttribute('aria-label')) || '')
+      .replace(/\s*Workspace Dock\s*$/i, '').trim();
+  }
+
+  /* The identity is written when the page hands the seat over, which can happen before the panel
+     exists; a mount that came first left the account row blank. This fills it from the bar the
+     page has already painted, and does nothing once it is filled. */
+  function ensureUser() {
+    if (!panel) return;
+    var n = panel.querySelector('.hyt-rail-name');
+    if (n && !String(n.textContent || '').trim()) setUser({ name: currentUserName() });
   }
 
   function buildPanel(dock) {
@@ -1013,18 +1353,132 @@
     p.setAttribute('data-state', 'closed');
     p.setAttribute('aria-hidden', 'true');
     p.setAttribute('inert', '');
+    /* The head the stylesheet has always described: the account shape, the name and the role,
+       at the top of the list. It was in every rule (--rail-head sizes it, the list mode pads it
+       76px to clear the fold arrow, setUser() looks for .hyt-rail-name and .hyt-rail-avatar) and
+       in no markup, so the panel opened as eight rows with no title, and in list mode the fold
+       arrow sat at the list's vertical centre with no head to sit in: it landed on the row under
+       it. One element, and the arrow has the slot the stylesheet reserved for it. */
     p.innerHTML =
-      '<div class="hyt-rail-rows" role="presentation"></div>' +
-      '<div class="hyt-rail-foot">' +
-        '<button type="button" class="hyt-rail-pin" aria-label="Pin the rail open" aria-pressed="false" aria-expanded="false" aria-controls="hyt-rail-panel" title="Pin the rail open">' +
+      '<div class="hyt-rail-head">' +
+        /* No title. The head said NAVIGATION above a list whose only content is navigation, which
+           is a label naming the thing the reader is already looking at; what the head actually
+           holds is the two controls, the way back and the pin. */
+
+        /* The way back, in the head, for the mode where the column is folded. The dock\'s own
+           arrow is the same control in rail mode, but folded the dock\'s box is only the head
+           slot and it is centred on the viewport while the open list is taller, so that arrow
+           landed halfway down the list on top of a row. Folded, the control belongs to the list
+           it closes. */
+        '<button type="button" class="hyt-rail-fold" aria-label="Fold the list back into the dock" title="Fold the list back into the dock">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>' +
+        '</button>' +
+        '<button type="button" class="hyt-rail-pin" aria-label="Pin the list open" aria-pressed="false" aria-expanded="false" aria-controls="hyt-rail-panel" title="Pin the list open">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>' +
         '</button>' +
-      '</div>';
+      '</div>' +
+      '<div class="hyt-rail-rows" role="presentation"></div>' +
+      /* The account and the way out, at the bottom of the list where a side list keeps them: the
+         head says what this surface is, the foot says who you are and how to leave. */
+      '<div class="hyt-rail-foot">' +
+        '<button type="button" class="hyt-rail-account" data-rail-account>' +
+          '<span class="hyt-rail-avatar" aria-hidden="true"></span>' +
+          '<span class="hyt-rail-id">' +
+            '<span class="hyt-rail-name"></span>' +
+            '<span class="hyt-rail-role"></span>' +
+          '</span>' +
+        '</button>' +
+        /* The way out, as a small round control beside the account rather than a second labelled
+           row under it: it is one action on the account, and a full-width row gave it the weight
+           of a destination. The name lives in aria-label and title, where the pointer and a
+           screen reader find it. */
+        '<button type="button" class="hyt-rail-signout" data-rail-signout aria-label="Sign out" title="Sign out">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>' +
+        '</button>' +
+      '</div>' +
+      /* Every edge that can move, moves: the two sides for width, the floor for height, and the
+         corner for both. The top edge is not a handle because the list is flush to the bar - there
+         is nothing above it to drag into. */
+      '<button type="button" class="hyt-rail-grip hyt-rail-grip--w" data-grip="w" aria-label="Resize the list from its left edge"></button>' +
+      '<button type="button" class="hyt-rail-grip hyt-rail-grip--e" data-grip="e" aria-label="Resize the list from its right edge"></button>' +
+      '<button type="button" class="hyt-rail-grip hyt-rail-grip--s" data-grip="s" aria-label="Resize the list from its bottom edge"></button>' +
+      '<button type="button" class="hyt-rail-grip hyt-rail-grip--se" data-grip="se" aria-label="Resize the list" title="Drag to resize. Double-click to fit the dock again."></button>';
     dock.parentNode.insertBefore(p, dock.nextSibling);
     return p;
   }
 
   function wire() {
+    /* the head's fold control: the same switch the dock's arrow makes, in the surface it closes */
+    panel.addEventListener('click', function (e) {
+      var fold = e.target && e.target.closest && e.target.closest('.hyt-rail-fold');
+      if (fold) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressOpen(300);
+        setMode('rail', { keepPin: true });
+        setPinned(false);
+        closeNow();
+        return;
+      }
+      /* a branch opens under its destination without leaving the list */
+      var toggle = e.target.closest && e.target.closest('.hyt-rail-branch-toggle');
+      if (toggle) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        var row = toggle.closest('.hyt-rail-row');
+        if (row) toggleBranch(row.getAttribute('data-section'));
+        return;
+      }
+      /* a branch row selects its destination first, then presses the page's own tab: the list
+         drives the page's control rather than a second copy of its state */
+      var leaf = e.target.closest && e.target.closest('.hyt-rail-branch-row');
+      if (leaf) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        var sec = leaf.getAttribute('data-branch-section');
+        var idx = parseInt(leaf.getAttribute('data-branch-index'), 10) || 0;
+        if (sec) goSection(sec);
+        var btns = branchButtons(sec);
+        if (btns[idx]) btns[idx].click();
+        if (!pinned) { suppressOpen(260); closeNow(); }
+        return;
+      }
+      var acct = e.target.closest && e.target.closest('[data-rail-account]');
+      if (acct) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        /* the account entry is the settings destination: the same section the row above opens,
+           because the account IS the profile page in this product */
+        goSection('settings');
+        if (!pinned) { suppressOpen(260); closeNow(); }
+        return;
+      }
+      var out = e.target.closest && e.target.closest('[data-rail-signout]');
+      if (out) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        /* one sign-out path, the top bar's own: the list presses the control that already exists
+           rather than keeping a second copy of what leaving means */
+        var real = document.getElementById('hyt-account-menu-signout');
+        if (real) { real.click(); return; }
+        if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
+          try { window.HYT_API.logout(); } catch (err) {}
+        }
+        /* through HYT_NAV like every other navigation in the product: a bare href drops the API
+           base this tab was opened with, so signing out of the dock landed on a page that could
+           not reach the server it had just been signed out of */
+        /* HYT_NAV is defined by api-config.js, which all six pages that load this file load
+           first (admin, cv-match, employer, provider-settings, roadmap, student), so there is no
+           page here without it and the bare fallback was dead code - a fallback that can never
+           run is a way for a bare navigation to survive without anyone noticing. */
+        window.HYT_NAV.go('auth.html');
+        return;
+      }
+    });
     rail.addEventListener('pointerenter', function (e) {
       if (e.pointerType === 'touch') return;
       if (!window.matchMedia('(min-width: 960px)').matches) return;
@@ -1142,7 +1596,12 @@
 
     panel.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.hyt-rail-pin')) {
-        setPinned(!pinned);
+        /* one control, both directions: pinned puts the list out and holds it, unpinned puts it
+           away again. Before this, unpinning only cleared the flag and the list stayed on screen
+           with nothing holding it, so the pin looked like it could open but not close. */
+        var on = !pinned;
+        setPinned(on);
+        if (!on) { suppressOpen(300); closeNow(); }
         return;
       }
       var row = e.target.closest && e.target.closest('.hyt-rail-row');
@@ -1187,10 +1646,18 @@
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       if (state === 'closed' && !pinned) return;
-      if (pinned && modePolicy().pinOpensPanel) setPinned(false);
+      /* Escape means "put it back", so it takes the same path the arrow does: unpin, return the
+         column, close the panel. Clearing the pin and stopping left the list standing with the
+         page still stepped aside for it - neither of the dock's two states. */
+      if (mode === 'list' || pinned) returnToColumn();
       else closeNow();
       if (rail.contains(document.activeElement)) document.activeElement.blur();
     });
+
+    /* every press and every move records where the pointer is, so the timer above can ask the
+       boxes rather than trust an event that fired during a frame when they were moving */
+    document.addEventListener('pointermove', function (e) { pointerX = e.clientX; pointerY = e.clientY; }, true);
+    document.addEventListener('pointerdown', function (e) { pointerX = e.clientX; pointerY = e.clientY; }, true);
 
     document.addEventListener('pointerdown', function (e) {
       if (state === 'closed') return;
@@ -1258,9 +1725,11 @@
              list, and the icon column could never come back - the mode stayed "list" (and stayed
              saved) with no control that returned it. Measured before this: fold, move the pointer
              away, press the arrow, and the mode was still "list". */
-          var inList = mode === 'list';
-          setMode(inList ? 'rail' : 'list', { keepPin: true, open: !inList });
-          if (inList) { if (!pinned) closeNow(); }
+          /* From the list the arrow puts the column back, pinned or not; from the column it opens
+             the list. The pin is the promise that the list stays out across a page change, the
+             arrow is the promise that it goes back in now. */
+          if (mode === 'list') { returnToColumn(); return; }
+          setMode('list', { keepPin: true, open: true });
         });
         rail.insertBefore(modeBtn, rail.firstChild);
         /* a control that was just created needs the label for the mode it is in */
@@ -1280,6 +1749,17 @@
     panel = buildPanel(dock);
     syncRows();
     wire();
+    if (lastUser) setUser(lastUser); else ensureUser();
+    applyListSize();
+    syncRailBar();
+    measureListWidth();
+    applyListSize();
+    wireGrips();
+    /* a window that changes size changes the band the list may fill */
+    if (!window.__hytListResizeBound) {
+      window.__hytListResizeBound = true;
+      window.addEventListener('resize', function () { syncRailBar(); applyListSize(); });
+    }
     setState('closed');
     setMode(storedMode(), { silent: true });
     if (storedPin()) setPinned(true);

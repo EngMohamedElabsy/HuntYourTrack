@@ -232,6 +232,19 @@
             urlKeys.forEach(function (key) { url.searchParams.delete(key); });
             if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
         }
+        /* The button this rail shows is the rail's own claim that something is filtering, and the
+           claim is only true once every step above has run: the controls it lifted out of itself,
+           the search field, and the page's own URL. sync() was called before any of that, so it
+           read the state of a page that was still filtered and left Reset on screen. Nobody saw it
+           while the rail arrived shut; with the rail open on load, an empty result shows a Reset
+           button for filters that are not set. So the last word is sync's, on the frame after the
+           page's own handlers have answered. */
+        var finish = function () {
+            var rail = document.querySelector('.hyt-filter-toolbar');
+            if (rail) sync(rail);
+        };
+        finish();
+        if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(finish);
     }
 
     /* Where the order and grouping controls live.
@@ -357,20 +370,29 @@
         return next;
     }
 
+    /* His instruction of 26 December, and it is the shape the boards had on the day he is pointing
+       at: on a wide screen the filter is a column beside the list and it is there when the page
+       opens, without a press. Below the wide breakpoint it is a block over the list and it stays
+       shut until it is asked for, which is what a remembered choice there is for.
+       So the stored answer is read below 1100 only: a reader who closed the column on a laptop does
+       not come back to a page that ignores it, and a reader on a phone gets the same page every
+       time until they say otherwise. */
+    function initialOpen() { return WIDE.matches ? true : remembered(); }
+
     function wireToggle(btn) {
         if (!btn || btn.__hytToggle) return;
         var bar = railFor(btn);
         if (!bar || !bar.classList.contains('hyt-filter-toolbar--buttoned')) return;
         btn.__hytToggle = true;
-        show(bar, btn, WIDE.matches && remembered());
+        show(bar, btn, initialOpen());
         btn.addEventListener('click', function () {
             var open = !bar.classList.contains('is-open');
             show(bar, btn, open);
-            if (WIDE.matches) remember(open);
+            remember(open);
         });
         /* Crossing the breakpoint changes what the panel is - a column beside the list, or a block
            over it - so the state is re-read from the layout the reader is now in. */
-        var onWidth = function () { show(bar, btn, WIDE.matches && remembered()); };
+        var onWidth = function () { show(bar, btn, initialOpen()); };
         if (WIDE.addEventListener) WIDE.addEventListener('change', onWidth);
         else if (WIDE.addListener) WIDE.addListener(onWidth);
     }

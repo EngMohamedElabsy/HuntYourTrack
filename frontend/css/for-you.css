@@ -523,7 +523,7 @@
   position: absolute;
   top: 0.55rem;
   right: 0.55rem;
-  z-index: 3;
+  z-index: var(--z-raise-2);
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;

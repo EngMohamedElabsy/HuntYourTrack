@@ -374,10 +374,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
     var path = btn.querySelector('svg path');
     if (path) path.setAttribute('fill', saved ? 'currentColor' : 'none');
-    /* The word on the control follows the state for the same reason the accessible name does:
-       a filled bookmark beside the word "Save" is two answers to one question. */
-    var label = btn.querySelector('.hyt-job-save-label');
-    if (label) label.textContent = saved ? 'Saved' : 'Save';
   }
 
   function syncSaveButtons() {
@@ -566,11 +562,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          only when the body really overflows. */
       + '<button type="button" class="hyt-back-more" hidden aria-expanded="false" onclick="window.HYT_JOB_SHOW_ALL(this)">Show all</button>'
       + '<div class="hyt-job-actions">'
-      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job. Nothing applies on your behalf." aria-label="Visit the job">Visit the job \u2197</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job. Nothing applies on your behalf." aria-label="Visit the job">Visit the job</a>' : '')
       + '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card back" aria-label="Turn the card back" onclick="window.HYT_JOB_FLIP(this)">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>'
-      + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
-      + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
+      + '<button type="button" class="hyt-card-icon-btn hyt-icon-sq-btn hyt-job-save sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div></div>';
   }
@@ -902,18 +897,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
-      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job" aria-label="Visit the job">Visit the job ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job" aria-label="Visit the job">Visit the job</a>' : '')
       /* The reader asked for no button that says "View details": the posting's own page is the
          labelled icon beside Save, and the title above is the same address for the keyboard. */
       /* The details control beside Save, which the comment above this row says exists and which the
          markup did not carry: an anchor to the posting's own page, out of the tab order so the title
          stays the card's one labelled stop. */
-      /* 23 December: the info icon went, here and on every card in the product. It opened the same
-         page the title above it opens, one icon apart from the button that leaves the site, so the
-         card offered two doors to one room. The title is the card's route to its record; the Flip
-         control under the face still turns the card over. */
-      + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
-      + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
+      /* 26 December, his instruction: the info circle comes back, here as on every card, between the
+         button that leaves the site and Save. It opens our record - the same address the title above
+         it opens - which is the duplication the 23 December note below objected to; he has asked for
+         it twice since, so the note is history and not a rule. It carries the shared box the course
+         and internship cards use, not a copy of it, and it is an anchor rather than the back's flip
+         control: same glyph, different job, and two of those on one card would be worse than the gap
+         this closes. */
+      + '<a class="hyt-card-icon-btn hyt-card-info hyt-card-info--icon" href="' + detailsHref + '" title="Open the details page" aria-label="Open the details page for ' + esc(j.title || 'this job') + '">'
+      + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></a>'
+      + '<button type="button" class="hyt-card-icon-btn hyt-icon-sq-btn hyt-job-save sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div>'
       + (backHtml ? '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger hyt-flip-trigger--labeled" title="Turn the card back to the front" aria-label="Turn the card back to the front" onclick="window.HYT_JOB_FLIP(this)">'

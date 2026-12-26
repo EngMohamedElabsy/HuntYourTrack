@@ -116,11 +116,13 @@ test("an internship card's control opens what it names, and the details page is 
     expect(row.label, `${row.id} names the destination it opens`)
       .toMatch(/^(Visit the internship|Apply on their site|View details)/);
     expect(row.pill, `${row.id} carries no pill repeating a destination`).toBe(false);
-    /* The title is the card's keyboard route to the details page. The square icon that used to be
-       a second route was removed by the owner's decision on 17 Dec: one destination, one control,
-       and the title now says it is a link (underline on hover, underlined at rest under 560px). */
-    expect(row.detailsRoutes, `${row.id} routes to the details page from its title, and from its control when that control names it`)
-      .toBe(controlIsDetails ? 2 : 1);
+    /* The title is the card's keyboard route to the details page, and since his 26 December
+       instruction the square beside Save is deliberately a second one: he asked for it twice, so a
+       card is allowed to give a pointer a second way to the thing it is for. That reverses the 17
+       December note this assertion used to follow. So the face carries the title and the square,
+       plus its control when that control names our record. */
+    expect(row.detailsRoutes, `${row.id} routes to the details page from its title and its square, plus its control when that names it`)
+      .toBe(controlIsDetails ? 3 : 2);
     // the cover is a picture, not a control: US1375 took the cover link out so a thumb on the card
     // does not leave the page, and the details route is on the title and the icon instead
     expect(row.coverTarget, `${row.id} does not hide a second route behind its picture`).toBe(false);
@@ -157,13 +159,12 @@ test('a course card keeps its own button, and one Tab stop per face for the deta
   expect(rows.length, 'the courses page renders cards').toBeGreaterThan(0);
   for (const row of rows) {
     expect(row.label, 'a course names its provider route, never an application').not.toBe('View details & apply');
-    /* The title is the card's keyboard route to the details page, and a card whose provider page is
-       not known names "View details" on its own control, which is a second route to the same page -
-       the label is part of the contract above, so the count follows it. The square icon that used to
-       be another route was removed by the owner's decision on 17 Dec: one destination, one control,
-       and the title now says it is a link (underline on hover, underlined at rest under 560px). */
-    expect(row.frontStops, 'the front face routes to the details page from its title, plus its control when that names it')
-      .toBe(/^View details/.test(row.label) ? 2 : 1);
+    /* The front face carries the title and, since his 26 December instruction, the square beside
+       Save as a deliberate second route to the same record - he asked for it twice, which reverses
+       the 17 December note above. A control that names our record is a third; the back face has no
+       square, so it keeps its title and its control. */
+    expect(row.frontStops, 'the front face routes to the details page from its title and its square, plus its control when that names it')
+      .toBe(/^View details/.test(row.label) ? 3 : 2);
     expect(row.backStops, 'the back face routes to the details page from its title, plus its control when that names it')
       .toBe(/^View details/.test(row.backLabel) ? 2 : 1);
     expect(row.pill, 'no second route to the details page').toBe(false);

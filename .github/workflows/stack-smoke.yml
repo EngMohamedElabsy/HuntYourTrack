@@ -427,6 +427,23 @@ jobs:
         with:
           node-version: 22
 
+      # The dock's recording case writes an mp4, because the person who judges the motion cannot open
+      # the webm Playwright records. Playwright's own bundled ffmpeg can decode h264 but encodes only
+      # png and vp9, so it cannot make that file; this job therefore needs a real one. Asked for
+      # rather than assumed: the runner image does not reliably carry ffmpeg, and a bare ENOENT in a
+      # test reads like a product fault.
+      - name: ffmpeg, for the dock recording's mp4
+        run: |
+          set -euo pipefail
+          if command -v ffmpeg >/dev/null 2>&1 && ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libx264; then
+            echo "ffmpeg with libx264 is already here: $(command -v ffmpeg)"
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libx264
+          echo "installed: $(command -v ffmpeg)"
+
       - name: The database-backed suite, against the running stack
         # tests/api-flows-db.test.js and tests/opportunities-db.test.js skip themselves when no
         # database answers, so nothing else in CI runs them. Here the stack publishes MySQL on 3307
