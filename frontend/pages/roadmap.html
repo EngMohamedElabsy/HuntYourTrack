@@ -86,6 +86,18 @@
            that owns each one: the plan's own progress and the surface's summary() contract.
            A figure is never printed before the read behind it has answered. -->
       <div id="sf-figures" class="hyt-kpi-grid" aria-label="Your plan at a glance"></div>
+      <!-- The plan split into the boxes that are done, the ones left in the layer the student is on,
+           and the ones still ahead. One line, under the figures: the figures strip is compressed so
+           the board stays above the fold, and this answers a question the figures cannot - where the
+           rest of the boxes are. The plan holds no dates, so there is no "late" segment to draw. -->
+      <div class="hyt-rm-split" id="hyt-rm-split" hidden>
+        <span class="hyt-rm-split-bar" id="hyt-rm-split-bar" role="img" aria-label="">
+          <span class="hyt-rm-split-seg is-done" data-seg="done"></span>
+          <span class="hyt-rm-split-seg is-now" data-seg="now"></span>
+          <span class="hyt-rm-split-seg is-ahead" data-seg="ahead"></span>
+        </span>
+        <span class="hyt-rm-split-key" id="hyt-rm-split-key"></span>
+      </div>
       <!-- One sentence, and only when the account read failed: what is drawn below is then this
            browser's copy, and the page says so instead of letting it pass for the account's. -->
       <p class="hyt-rm-lede" id="hyt-rm-plan-note" hidden></p>
@@ -335,6 +347,72 @@
          never reached it - the field that went missing was never a box, so a test that only looked
          at boxes could not see it. 'pending' with a project id means the last write landed and
          another is on its way, which is not a state to alarm anyone about. */
+      /* Where the plan's remaining boxes are. The figures row says how many are done; this says
+         whether the rest sit in the layer the student is on or further down the path, which is the
+         difference between "nearly there" and "a long way to go" and is not a number the figures
+         carry.
+
+         The plan holds no dates, so there is no "late" third state: a late box would be a claim
+         the records cannot make. The three segments are done, left in the current layer, and ahead.
+         If the layer model is not loaded, the bar says done against remaining rather than guessing
+         which layer is current. */
+      function splitOf(prog) {
+        if (!prog || !prog.total) return null;
+        var st = (R && R.state) || {};
+        var doneIds = st.done || {};
+        var current = 0;
+        var layers = (R && typeof R.layers === 'function') ? ((R.layers() || {}).layers || []) : [];
+        if (layers.length && typeof R.layerOf === 'function' && typeof R.items === 'function') {
+          var byLayer = {};
+          var order = [];
+          R.items().forEach(function (c) {
+            if (!c || c.ach || !c.id) return;
+            var n = R.layerOf(c.id);
+            if (n === null || n === undefined) return;
+            if (!byLayer[n]) { byLayer[n] = { total: 0, done: 0 }; order.push(n); }
+            byLayer[n].total++;
+            if (doneIds[c.id]) byLayer[n].done++;
+          });
+          /* the layer the student is on: the first one, in the plan's own order, with a box left */
+          var firstOpen = null;
+          for (var i = 0; i < order.length; i++) {
+            var row = byLayer[order[i]];
+            if (row && row.total > row.done) { firstOpen = row; break; }
+          }
+          if (firstOpen) current = firstOpen.total - firstOpen.done;
+        }
+        var done = prog.done;
+        var ahead = Math.max(0, prog.total - done - current);
+        return { done: done, now: current, ahead: ahead, total: prog.total };
+      }
+
+      function paintSplit(prog) {
+        var host = document.getElementById('hyt-rm-split');
+        if (!host) return;
+        var parts = splitOf(prog);
+        if (!parts) { host.hidden = true; return; }
+        host.hidden = false;
+        var bar = document.getElementById('hyt-rm-split-bar');
+        var key = document.getElementById('hyt-rm-split-key');
+        var total = parts.total || 1;
+        ['done', 'now', 'ahead'].forEach(function (name) {
+          var seg = host.querySelector('[data-seg="' + name + '"]');
+          if (seg) seg.style.width = (100 * parts[name] / total) + '%';
+        });
+        /* One sentence for a reader who cannot see the bar, and the same words on the page for the
+           one who can: three counts, each beside the colour it wears. */
+        if (bar) {
+          bar.setAttribute('aria-label', parts.done + ' of ' + parts.total + ' done, '
+            + parts.now + ' left in the layer you are on, ' + parts.ahead + ' after it');
+        }
+        if (key) {
+          key.innerHTML =
+            '<span><i class="is-done"></i><b>' + parts.done + '</b> done</span>'
+            + (parts.now ? '<span><i class="is-now"></i><b>' + parts.now + '</b> in this layer</span>' : '')
+            + (parts.ahead ? '<span><i class="is-ahead"></i><b>' + parts.ahead + '</b> ahead</span>' : '');
+        }
+      }
+
       function keptValue() {
         var source = (R && typeof R.source === 'function') ? R.source() : '';
         var st = (R && typeof R.saveState === 'function') ? R.saveState() : '';
@@ -379,6 +457,9 @@
              control ("Add your first box"), the track chooser sits directly above it, and a second
              sentence here would be the second way in he asked to have removed. */
           if (emptyBox) F.clear(emptyBox);
+          /* an empty plan has no split either: the bar is about where the remaining boxes are, and
+             there are none to be anywhere */
+          paintSplit(null);
           /* Nothing to lay out, zoom, join or number: every control that cannot change anything
              is hidden while the plan is empty. What is left is the tabs, the track chooser, the
              search field and the way to start. */
@@ -410,6 +491,7 @@
         }
 
         var rows = byLabel(S && typeof S.summary === 'function' ? S.summary() : []);
+        paintSplit(prog);
         /* Where the track came from, in the account's own record: a track the student chose and one
            inferred from the CV they uploaded are different claims, so the figure says which. */
         F.set(host, 'track', rows.track ? rows.track.value : (trackName(track) || 'No track yet'), trackSourceLine());
