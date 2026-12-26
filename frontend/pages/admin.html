@@ -5250,6 +5250,12 @@
             /* Each card names the source its own value came from, and the sentence under the
                panel counts these markers. A card whose value falls back to the export says so
                here, in the same expression that chooses its value. */
+            /* The four quantity cards carry the ids js/admin-stats-live.js paints
+               (kpi-total-courses, kpi-total-jobs, kpi-total-opps, kpi-total-providers). They were
+               painted by that script and no page held the ids, so the strip kept the export's
+               figures a full load after /admin/stats had answered with the database's. The label
+               moves with the number - see the same script - because a card that says "in the
+               export" over the database's count is the fault this page exists to avoid. */
             const cards = [
                 /* static: this one is the answer to a read, so it is written and stands; the seven
                    below are quantities that may arrive. See the note in js/count-up.js. */
@@ -5259,7 +5265,7 @@
                 /* The card shows a label and a figure and nothing else, so the label carries the
                    source: a reader can tell the database's count from the export's without being
                    told which build they are on. */
-                { from: serverCourses > 0 ? 'server' : (c.courses != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'courses',
+                { id: 'kpi-total-courses', from: serverCourses > 0 ? 'server' : (c.courses != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'courses',
                     label: serverCourses > 0 ? 'Courses in the database' : 'Courses in the export',
                     /* the catalogue's own count. The front door prints the browsable total, which
                        adds the rows an administrator typed in; the label says which one this is. */
@@ -5267,15 +5273,15 @@
                 /* The label carries the source, the way the Courses card does: a card has no line
                    under its figure, so the words are the only place the reader can learn which of
                    the two the number came from. */
-                { from: serverProviders != null ? 'server' : (c.providers != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'providers',
+                { id: 'kpi-total-providers', from: serverProviders != null ? 'server' : (c.providers != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'providers',
                     label: serverProviders != null ? 'Providers in the database' : 'Providers in the export',
                     value: n(providersShown) },
                 { from: c.providersWithCourses != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
                     value: n(withCourses) },
-                { from: serverPostings != null ? 'server' : (c.jobs != null ? 'counts' : 'export'), accent: 'var(--v5)', icon: 'postings',
+                { id: 'kpi-total-jobs', from: serverPostings != null ? 'server' : (c.jobs != null ? 'counts' : 'export'), accent: 'var(--v5)', icon: 'postings',
                     label: serverPostings != null ? 'Live postings in the database' : 'Live postings in the export',
                     value: n(postings) },
-                { from: serverOpps != null ? 'server' : (c.internships != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'opportunities',
+                { id: 'kpi-total-opps', from: serverOpps != null ? 'server' : (c.internships != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'opportunities',
                     label: serverOpps != null ? 'Internships in the database' : 'Internships in the export',
                     value: n(opps) },
                 /* this one is counted in the browser from the provider records, and falls back to

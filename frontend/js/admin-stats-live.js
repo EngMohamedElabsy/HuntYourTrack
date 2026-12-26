@@ -18,10 +18,24 @@
     return '';
   }
 
+  /* The words that belong to a figure this script paints. A card names where its number came from,
+     so the moment the number becomes the database's the label has to say so: "Courses in the export"
+     over the table's own count is the fault this page exists to avoid, and it would have been
+     introduced by the paint that fixed the number. */
+  var SERVER_LABELS = {
+    'kpi-total-courses': 'Courses in the database',
+    'kpi-total-jobs': 'Live postings in the database',
+    'kpi-total-opps': 'Internships in the database',
+    'kpi-total-providers': 'Providers in the database'
+  };
+
   function set(id, value) {
     var el = document.getElementById(id);
     if (!el || value === undefined || value === null) return;
     el.textContent = Number(value).toLocaleString();
+    var card = el.closest ? el.closest('.hyt-kpi8-card') : null;
+    var label = card ? card.querySelector('.hyt-kpi8-label') : null;
+    if (label && SERVER_LABELS[id]) label.textContent = SERVER_LABELS[id];
   }
 
   function num(v) { return (v === undefined || v === null || v === '' || isNaN(Number(v))) ? null : Number(v); }
