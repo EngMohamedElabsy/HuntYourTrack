@@ -132,6 +132,14 @@ main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip
     max-height: none;
     overflow: visible;
 }
+/* A facet with the page's own find field above its list keeps a fixed window under that field: the
+   field is what narrows it, and a list that runs the whole column defeats the field. This is the
+   height the rail's lists already had before the collapse, so nothing new is introduced - it is
+   simply no longer applied to the facets that have no field. */
+.hyt-filter-toolbar .hyt-filter-item:has(.hyt-facet-filter) .hyt-facet-list {
+    max-height: 13.5rem;
+    overflow-y: auto;
+}
 .hyt-filter-item.is-collapsed .hyt-facet-list { display: none; }
 .hyt-facet-head {
     display: flex;
@@ -166,18 +174,7 @@ main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip
     color: var(--color-muted-foreground);
 }
 .hyt-facet-head.has-selection .hyt-facet-count { color: var(--color-foreground); }
-.hyt-facet-search {
-    width: 100%;
-    margin: 0.35rem 0 0.4rem;
-    padding: 0.35rem 0.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-card);
-    color: var(--color-foreground);
-    font: inherit;
-    font-size: 0.82rem;
-}
-.hyt-facet-list.is-searchable { max-height: 12rem; overflow-y: auto; }
+
 
 .hyt-facet-check {
     display: grid;
