@@ -154,9 +154,10 @@ test('the dock opens, pins and closes, recorded in one take', async () => {
   await pressed('.hyt-rail-pin', 'unpin');
   await settle(600);
 
-  /* 5. close it again, now that the arrow is reachable. */
-  await pressed('.hyt-rail-mode', 'close');
-  await settle(600);
+  /* 5. and that IS the close: unpinning puts the list back, and the arrow only ever opens. The run
+     before this one pressed the arrow here and the log said so in the states - after unpin the dock
+     was closed/rail, and the arrow press took it to open/list, so the take ended on an open panel and
+     the settled assertion caught it. The cycle a person performs is three presses, ending closed. */
 
   /* 6. the transition back to closed, all the way to settled. */
   await settle(2000);
