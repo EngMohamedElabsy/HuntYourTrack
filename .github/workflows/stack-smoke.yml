@@ -455,6 +455,17 @@ jobs:
         if: failure()
         run: docker compose logs --no-color --tail 300
 
+      # the browser cases write what they saw into /tmp/hyt-shots, and a picture that only exists
+      # on a green run is missing exactly when it is needed
+      - name: Screenshots from the browser cases
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hyt-shots
+          path: /tmp/hyt-shots
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Tear down
         if: always()
         run: docker compose down -v --remove-orphans

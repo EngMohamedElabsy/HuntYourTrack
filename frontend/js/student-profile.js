@@ -1429,6 +1429,33 @@
         return Promise.resolve(false);
     }
 
+    /* A copy press answers on the button itself. The words become a tick for a moment and come back,
+       so the person who pressed it sees the press land without reading the sentence underneath.
+
+       The button keeps the width it had while it says the other thing: the tick is narrower than
+       "Copy link", and a row that shrinks under the pointer moves the Open it button beside it.
+
+       The tick is a picture and the words under it are the announcement - the status line the card
+       already carries says what happened in a sentence, which is what a reader who is not looking at
+       the button needs. */
+    var COPY_TICK_MS = 1600;
+    function markCopied(btn, label) {
+        if (!btn) return;
+        if (btn.dataset.copyTimer) window.clearTimeout(Number(btn.dataset.copyTimer));
+        if (!btn.dataset.copyWidth) btn.dataset.copyWidth = String(btn.offsetWidth);
+        btn.style.minWidth = btn.dataset.copyWidth + 'px';
+        btn.classList.add('is-copied');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"'
+            + ' stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            + '<path d="M20 6 9 17l-5-5"/></svg><span>Copied</span>';
+        btn.dataset.copyTimer = String(window.setTimeout(function () {
+            btn.classList.remove('is-copied');
+            btn.textContent = label;
+            btn.style.minWidth = '';
+            btn.dataset.copyTimer = '';
+        }, COPY_TICK_MS));
+    }
+
     function shareCard() {
         var card = h('section', 'sys-card pf-side-card');
         card.appendChild(h('h2', 'sys-card__title', 'Send this profile'));
@@ -2217,8 +2244,16 @@
         copyShort.addEventListener('click', function () {
             var url = field.textContent || '';
             if (!url) return;
-            copyText(url);
-            setStatus('pf-publish-status', 'Copied. Paste it wherever you want to send it.');
+            /* The sentence follows the answer, the same way the publish path's does: a browser that
+               refused the clipboard gets told to select the link instead of being told it is copied. */
+            copyText(url).then(function (copied) {
+                if (copied) {
+                    markCopied(copyShort, 'Copy link');
+                    setStatus('pf-publish-status', 'Copied. Paste it wherever you want to send it.');
+                } else {
+                    setStatus('pf-publish-status', 'This browser would not copy it for you. Select the link above and copy it.');
+                }
+            });
         });
         var openShort = h('button', 'sys-btn sys-btn--secondary', 'Open it');
         openShort.type = 'button';
@@ -2276,6 +2311,7 @@
                        that answer: on a browser with no clipboard API the page said the link was on a
                        clipboard it never reached. The sentence now follows the answer. */
                     return copyText(shortLinkFor(out.id)).then(function (copied) {
+                        if (copied) markCopied(copyShort, 'Copy link');
                         setStatus('pf-publish-status',
                             (copied
                                 ? 'Published. The link is in the box and on your clipboard. '

@@ -30,6 +30,7 @@ tests/admin-js-removed.test.js
 tests/admin-reports-route.test.js
 tests/admin-scopes.test.js
 tests/admin-services.test.js
+tests/admin-thread-scope.test.js
 tests/admin-thread-visibility-lite.test.js
 tests/admin-users-lifecycle.test.js
 tests/all-param.test.js
