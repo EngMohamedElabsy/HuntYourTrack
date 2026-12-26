@@ -2132,13 +2132,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       connect.setAttribute('data-hyt-wired', '1');
       connect.addEventListener('click', function () { setDrawNote(false); connectInNumberOrder(); });
     }
-    SHAPE_KINDS.forEach(function (kind) {
-      var b = document.getElementById('hyt-tool-' + kind);
-      if (b && !b.getAttribute('data-hyt-wired')) {
-        b.setAttribute('data-hyt-wired', '1');
-        b.addEventListener('click', function () { setShapeTool(kind); });
-      }
-    });
+    /* The five plain shapes are not buttons in this row any more: they are the list behind the
+       shapes door, wired once in bindShapesMenu, and a shape pressed there arms the same tool this
+       loop used to arm. One door, one place that listens for it. */
+    bindShapesMenu();
     bindPen();
     var textTool = document.getElementById('hyt-tool-text');
     if (textTool && !textTool.getAttribute('data-hyt-wired')) {
@@ -2249,6 +2246,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' && e.key !== 'Esc') return;
+      /* A floating list is the first thing Escape puts away: it is what is on top of the page, and
+         a person who opened it to look and changed their mind keeps the tool they had armed. */
+      if (shapesSheetEl && !shapesSheetEl.hidden) { e.preventDefault(); e.stopPropagation(); closeShapes(); return; }
       if (textArmed) { e.preventDefault(); e.stopPropagation(); setTextTool(false); return; }
       if (!eraseArmed && !cutArmed) return;
       e.preventDefault(); e.stopPropagation();
@@ -3731,9 +3731,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var b = document.getElementById('hyt-tool-' + k);
       if (b) { b.setAttribute('aria-pressed', shapeArmed === k ? 'true' : 'false'); b.classList.toggle('is-on', shapeArmed === k); }
     });
-    /* the pen wears the same pressed state while its shape is armed, so clearing the tool clears it */
+    /* the door wears the armed shape's glyph and the pen wears the same pressed state while its
+       shape is armed, so clearing the tool clears both */
+    paintShapesDoor();
     var penButton = document.getElementById('hyt-tool-pen');
     if (penButton && !shapeArmed) { penButton.setAttribute('aria-pressed', 'false'); penButton.classList.remove('is-on'); }
+    /* a shape chosen from the list is a choice made: the list goes, and the next press is the shape
+       going down. Armed from the keyboard with the list shut, there is nothing to close. */
+    if (shapeArmed) closeShapes();
     if (el.cv) el.cv.classList.toggle('shaping', !!shapeArmed);
     announce(shapeArmed ? 'Click the board where the shape should go.' : '');
   }
@@ -3749,7 +3754,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     m: { width: 2.5, box: 180, run: 200, label: 'Medium' },
     l: { width: 4, box: 240, run: 260, label: 'Large' }
   };
-  var PEN_SHAPE_LABELS = { rect: 'Rectangle', diamond: 'Diamond', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
+  var SHAPE_LABELS = { rect: 'Rectangle', diamond: 'Diamond', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
   var penChoice = { kind: 'rect', size: 'm', stroke: 'var(--color-foreground)' };
   var penSheetEl = null;
 
@@ -3774,7 +3779,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-shape-label">Shape</span>' +
         '<span class="hyt-pen-shapes" role="group" aria-labelledby="hyt-pen-shape-label">' +
           SHAPE_KINDS.map(function (k) {
-            return '<button type="button" class="hyt-pen-shape" data-pen-shape="' + k + '" aria-pressed="' + (k === 'rect' ? 'true' : 'false') + '" aria-label="' + PEN_SHAPE_LABELS[k] + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + penShapeIcon(k) + '</svg></button>';
+            return '<button type="button" class="hyt-pen-shape" data-pen-shape="' + k + '" aria-pressed="' + (k === 'rect' ? 'true' : 'false') + '" aria-label="' + SHAPE_LABELS[k] + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + penShapeIcon(k) + '</svg></button>';
           }).join('') +
         '</span>' +
       '</div>' +
@@ -3856,10 +3861,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* Under the pen on a wide screen, and a sheet across the bottom on a phone: a panel anchored to a
      button that has scrolled off the strip would land in the wrong place, so it is clamped into the
      window either way. */
-  function placePenSheet() {
-    var d = penSheet();
-    var btn = document.getElementById('hyt-tool-pen');
-    if (!btn || d.hidden) return;
+  function placeUnder(btn, d, width) {
     var r = btn.getBoundingClientRect();
     var narrow = window.innerWidth <= 640;
     if (narrow) {
@@ -3872,13 +3874,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     d.style.right = 'auto';
     d.style.bottom = 'auto';
-    d.style.width = '320px';
-    var left = Math.min(Math.max(8, r.left), window.innerWidth - 328);
+    d.style.width = width + 'px';
+    var left = Math.min(Math.max(8, r.left), window.innerWidth - (width + 8));
     var top = r.bottom + 8;
     var height = d.offsetHeight || 240;
     if (top + height > window.innerHeight - 8) top = Math.max(8, r.top - height - 8);
     d.style.left = left + 'px';
     d.style.top = top + 'px';
+  }
+  function placePenSheet() {
+    var d = penSheet();
+    var btn = document.getElementById('hyt-tool-pen');
+    if (!btn || d.hidden) return;
+    placeUnder(btn, d, 320);
+  }
+  function placeShapesSheet() {
+    var d = shapesSheet();
+    var btn = document.getElementById('hyt-tool-shapes');
+    if (!btn || d.hidden) return;
+    placeUnder(btn, d, 236);
   }
 
   /* Draw it and Drag it both arm the pen's shape; they differ only in what the next gesture on the
@@ -3893,8 +3907,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var penBtn = document.getElementById('hyt-tool-pen');
     if (penBtn) { penBtn.setAttribute('aria-pressed', 'true'); penBtn.classList.add('is-on'); }
     announce(penDragArmed
-      ? 'Drag on the board to draw the ' + PEN_SHAPE_LABELS[penChoice.kind].toLowerCase() + '.'
-      : 'Click the board where the ' + PEN_SHAPE_LABELS[penChoice.kind].toLowerCase() + ' should go.');
+      ? 'Drag on the board to draw the ' + SHAPE_LABELS[penChoice.kind].toLowerCase() + '.'
+      : 'Click the board where the ' + SHAPE_LABELS[penChoice.kind].toLowerCase() + ' should go.');
   }
 
   /* A drag draws the shape's box: from where the finger went down to where it came up, in the pen's
@@ -3962,6 +3976,123 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }, true);
       window.addEventListener('resize', placePenSheet);
       window.addEventListener('scroll', placePenSheet, true);
+    }
+  }
+
+  /* ── the shapes menu ───────────────────────────────────────────────────────
+     The five plain shapes used to be five buttons in the toolbar, one per shape, and the row read
+     as a paragraph of glyphs. They are one door now, the way the pen beside them is one door: the
+     button carries the family's glyph with an arrow at its corner, the arrow opens the list, and a
+     shape pressed in the list arms the same tool the five buttons armed. Nothing about a shape
+     changed - the same five, in the same order, on the same keys - only the door they are reached
+     from.
+
+     The list is built from SHAPE_KINDS, which is the list the buttons were built from, so a shape
+     cannot be in one place and missing from the other. Each row carries the shape's own glyph, its
+     name and the key that arms it: a menu with nothing in it but glyphs is a menu a phone cannot
+     read, and the row this replaces said all three in a tooltip only a mouse could find. */
+  var SHAPE_KEYS = { rect: 'R', diamond: 'D', ellipse: 'O', line: 'L', arrow: 'A' };
+  var SHAPE_NAMES = {
+    rect: 'Rectangle: a plain shape on the board',
+    diamond: 'Diamond: a plain shape on the board',
+    ellipse: 'Ellipse: a plain shape on the board',
+    line: 'Line: a plain line on the board',
+    arrow: 'Arrow: a line with a head on it'
+  };
+  var shapesSheetEl = null;
+  /* the door's own glyph, read once so the armed shape can be taken off it again without a second
+     copy of that markup living down here */
+  var shapesGlyph = '';
+
+  function shapesSheet() {
+    if (shapesSheetEl) return shapesSheetEl;
+    var d = document.createElement('div');
+    d.id = 'hyt-shapes-sheet';
+    /* the pen's sheet look, borrowed: two floating lists on one board should read as one kind of
+       thing, and the list itself is the only part that differs */
+    d.className = 'hyt-pen-sheet hyt-shapes-sheet';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-label', 'Shapes');
+    d.hidden = true;
+    d.innerHTML =
+      '<p class="hyt-pen-title">Shapes</p>' +
+      '<div class="hyt-shapes-list" role="group" aria-label="The plain shapes">' +
+        SHAPE_KINDS.map(function (k) {
+          /* the ids are the ones the five buttons carried, so the tool, its pressed state and the
+             keys are the same object they always were - only the element it is worn by moved */
+          return '<button type="button" id="hyt-tool-' + k + '" class="hyt-shapes-item" data-shape="' + k + '"'
+            + ' aria-pressed="false" aria-label="' + SHAPE_NAMES[k] + '">'
+            + '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + penShapeIcon(k) + '</svg>'
+            + '<span class="hyt-shapes-name">' + SHAPE_LABELS[k] + '</span>'
+            + '<kbd class="hyt-shapes-key">' + SHAPE_KEYS[k] + '</kbd>'
+            + '</button>';
+        }).join('') +
+      '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-shape]') : null;
+      if (!t) return;
+      /* the same press the button made: arm that shape. setShapeTool puts the list away itself,
+         because the keyboard arms a shape with the list already shut and there is nothing to close */
+      setShapeTool(t.getAttribute('data-shape'));
+    });
+    shapesSheetEl = d;
+    return d;
+  }
+
+  /* The door says which shape is armed by wearing its glyph. Five buttons said it by lighting one
+     of five; one button says it by becoming that shape, which is the same sentence in less room. */
+  function paintShapesDoor() {
+    var btn = document.getElementById('hyt-tool-shapes');
+    var svg = document.getElementById('hyt-shapes-glyph');
+    if (!btn || !svg) return;
+    if (!shapesGlyph) shapesGlyph = svg.innerHTML;
+    svg.innerHTML = shapeArmed ? penShapeIcon(shapeArmed) : shapesGlyph;
+    btn.setAttribute('aria-pressed', shapeArmed ? 'true' : 'false');
+    btn.classList.toggle('is-on', !!shapeArmed);
+  }
+
+  function openShapes() {
+    var d = shapesSheet();
+    /* one floating list at a time: two of them open is a page with two doors ajar */
+    closePen();
+    d.hidden = false;
+    placeShapesSheet();
+    var btn = document.getElementById('hyt-tool-shapes');
+    if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.classList.add('is-open'); }
+  }
+  function closeShapes() {
+    var d = shapesSheet();
+    d.hidden = true;
+    var btn = document.getElementById('hyt-tool-shapes');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('is-open'); }
+  }
+
+  function bindShapesMenu() {
+    /* built here rather than on first press, the way the pen's sheet is: the list's own ids have to
+       exist for the pressed state the toolbar paints to have something to paint */
+    shapesSheet();
+    var btn = document.getElementById('hyt-tool-shapes');
+    if (btn && !btn.getAttribute('data-hyt-wired')) {
+      btn.setAttribute('data-hyt-wired', '1');
+      btn.addEventListener('click', function () {
+        /* the body of the door and its arrow do the same thing: a person who presses the shapes
+           wants the shapes, and an arrow that is the only way in is a hit target the size of a dot */
+        if (shapesSheetEl && !shapesSheetEl.hidden) closeShapes(); else openShapes();
+      });
+    }
+    var sheet = shapesSheet();
+    if (sheet && !sheet.getAttribute('data-hyt-sheet-wired')) {
+      sheet.setAttribute('data-hyt-sheet-wired', '1');
+      /* a press outside the list puts it away, the way the pen's sheet does */
+      document.addEventListener('pointerdown', function (e) {
+        if (!shapesSheetEl || shapesSheetEl.hidden) return;
+        if (shapesSheetEl.contains(e.target)) return;
+        if (e.target && e.target.closest && e.target.closest('#hyt-tool-shapes')) return;
+        closeShapes();
+      }, true);
+      window.addEventListener('resize', placeShapesSheet);
+      window.addEventListener('scroll', placeShapesSheet, true);
     }
   }
 

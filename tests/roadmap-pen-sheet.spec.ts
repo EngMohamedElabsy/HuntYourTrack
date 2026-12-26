@@ -180,7 +180,7 @@ test(`[${LANE}] Drag it draws the shape's box from the drag`, async ({ page }) =
   await page.screenshot({ path: shot('pen-dragged-1280.png'), fullPage: false });
 });
 
-test(`[${LANE}] the toolbar's own shape button still places the plain default`, async ({ page }) => {
+test(`[${LANE}] the toolbar's own shapes still place the plain default`, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const at = await emptyRoadmap(page);
 
@@ -194,7 +194,10 @@ test(`[${LANE}] the toolbar's own shape button still places the plain default`, 
   await page.locator('#hyt-graph').click({ position: { x: at.x, y: at.y } });
   await expect(page.locator('#hyt-graph .hyt-shape')).toHaveCount(1, { timeout: 10000 });
 
-  await page.locator('#hyt-tool-rect').click();
+  /* the five shape buttons are one door now: the plain rectangle is reached through the list the
+     door opens, and what it places is the same plain default this case has always asserted */
+  await page.locator('#hyt-tool-shapes').click();
+  await page.locator('#hyt-shapes-sheet #hyt-tool-rect').click();
   await page.locator('#hyt-graph').click({ position: { x: Math.max(80, at.x - 260), y: at.y } });
   await expect(page.locator('#hyt-graph .hyt-shape')).toHaveCount(2, { timeout: 10000 });
 

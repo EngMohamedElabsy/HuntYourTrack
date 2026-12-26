@@ -322,6 +322,7 @@ tests/roadmap-fold-ids-resolve.test.js
 tests/roadmap-layers.test.js
 tests/roadmap-proof.test.js
 tests/roadmap-read-wins.test.js
+tests/roadmap-shapes-menu.test.js
 tests/roadmap-skills-view.test.js
 tests/roadmap.test.js
 tests/run-tests-shards.test.js

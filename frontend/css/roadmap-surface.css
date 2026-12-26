@@ -1909,7 +1909,7 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
    down, rather than placing a plain one and changing it afterwards. It is fixed
    and placed by script, because a panel anchored inside the toolbar would be
    clipped by the strip's own overflow. */
-.hyt-pen-btn { position: relative; }
+.hyt-pen-btn, .hyt-shapes-btn { position: relative; }
 .hyt-pen-caret {
   position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px;
   display: grid; place-items: center; border-radius: var(--radius-pill);
@@ -1955,6 +1955,36 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
   margin-left: auto; width: 28px; height: 28px; font-size: 16px; line-height: 1;
   display: grid; place-items: center; cursor: pointer; background: transparent;
   border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-foreground);
+}
+
+/* ── the shapes door ─────────────────────────────────────────────────────────
+   Five shape buttons became one door with an arrow at its corner, the same shape
+   the pen beside it wears: the glyph is the family and the arrow is the list. The
+   armed shape takes the glyph's place, so the row still says which shape is on
+   without five buttons standing there to say it. The list borrows the pen sheet's
+   frame - two floating lists on one board should read as one kind of thing - and
+   only the rows inside it are its own. */
+.hyt-shapes-btn.is-open .hyt-pen-caret,
+.hyt-shapes-btn[aria-expanded="true"] .hyt-pen-caret { color: var(--color-foreground); }
+.hyt-shapes-sheet { width: 236px; gap: 8px; }
+.hyt-shapes-list { display: grid; gap: 2px; }
+.hyt-shapes-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 6px 8px; border: 1px solid transparent; border-radius: var(--radius-md);
+  background: transparent; color: var(--color-foreground);
+  font: inherit; font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.hyt-shapes-item:hover { background: var(--color-muted); }
+.hyt-shapes-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.hyt-shapes-item.is-on, .hyt-shapes-item[aria-pressed="true"] {
+  border-color: var(--brand-500); color: var(--brand-500);
+  background: color-mix(in srgb, var(--brand-500) 12%, transparent);
+}
+.hyt-shapes-name { flex: 1 1 auto; }
+.hyt-shapes-key {
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; line-height: 1.5;
+  color: var(--color-muted-foreground);
+  border: 1px solid var(--color-border); border-radius: 4px; padding: 0 4px;
 }
 /* the box a drag is drawing, in the board's own coordinates */
 .hyt-shape-preview {
