@@ -3868,7 +3868,7 @@ body.hyt-has-session #what-fits-you { display: none; }
    readable and pressable, and Escape or Skip ends it for good. */
 .hyt-tour {
   position: fixed;
-  z-index: 90;
+  z-index: var(--z-float-2);
   width: 300px;
   padding: .8rem .9rem .75rem;
   border-radius: var(--radius-lg);

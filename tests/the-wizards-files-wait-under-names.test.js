@@ -30,7 +30,10 @@ const AUTH = fs.readFileSync(path.join(ROOT, 'frontend/js/auth.js'), 'utf8');
 test('one store, under a name that says what it holds', () => {
   assert.equal(fs.existsSync(path.join(ROOT, 'frontend/js/pending-cv.js')), false, 'the CV-only file is gone, not duplicated');
   assert.match(STORE, /window\.HYT_PENDING_FILES = \{ save: save, take: take \}/);
-  assert.match(STORE, /function save\(name, file\)/);
+  /* The signature grew a third argument when the wizard started shrinking a photo before it stores it:
+     save(name, file, options) writes the prepared record the caller already made, so the store never
+     encodes anything itself. The name and the file are still the first two, which is what this holds. */
+  assert.match(STORE, /function save\(name, file, options\)/);
   assert.match(STORE, /function take\(name\)/);
 });
 
