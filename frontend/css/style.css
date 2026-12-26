@@ -84,7 +84,11 @@
   --z-float-2: 90;
   --z-float-3: 95;
   /* overlay */
+  /* In this product the workspace top bar sits above the whole overlay intent: an overlay-1 modal
+     on a workspace page is covered by the chrome, and that is only correct for modals that belong
+     inside the page. Any modal that must cover the workspace bar belongs at overlay-2. */
   --z-overlay-1: 100;
+  --z-overlay-2: 1100;
   /* dock */
   --z-dock-list: 149;
   --z-dock: 150;
@@ -1822,7 +1826,9 @@ img {
     inset: 0;
     background: rgb(var(--ink-black-rgb) / 70%);
     backdrop-filter: blur(8px);
-    z-index: 1000;
+    /* above the workspace top bar: this modal covers the page, so it has to cover the chrome.
+       At 1000 it shared a value with the bar and only DOM order kept it on top. */
+    z-index: var(--z-overlay-2);
     display: flex;
     align-items: center;
     justify-content: center;
