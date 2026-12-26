@@ -753,7 +753,7 @@
     border-bottom: 2px solid var(--color-border);
     padding: 1.25rem 1.5rem;
     box-shadow: var(--shadow-xs);
-    z-index: 999;
+    z-index: var(--z-chrome-8);
 }
 
 .mobile-drawer.open {

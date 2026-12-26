@@ -180,7 +180,7 @@ html.hyt-theme-anim body * {
 .hyt-ws-topbar {
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: var(--z-chrome-9);
   width: 100%;
   padding: 0;
   /* Air under the bar. Without it the bar's hairline lands on whatever comes next - the demo

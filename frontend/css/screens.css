@@ -4787,7 +4787,7 @@ body.gd-mesh-bg:has(> .landing-nav)::after {
   left: 0;
   right: 0;
   height: 4.5rem;
-  z-index: 999;
+  z-index: var(--z-chrome-8);
   pointer-events: none;
   background: inherit;
 }

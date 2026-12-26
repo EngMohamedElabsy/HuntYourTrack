@@ -20,7 +20,7 @@ const path = require('path');
 
 const CSS_DIR = path.join(__dirname, '..', 'frontend', 'css');
 const DEBT = {
-  999: 4, 1000: 7, 1001: 1, 1100: 3, 1200: 5, 1250: 2,
+  1000: 4, 1100: 3, 1200: 5, 1250: 2,
   1300: 1, 1301: 1, 9300: 1, 2147483000: 2
 };
 

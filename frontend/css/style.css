@@ -79,6 +79,13 @@
   --z-chrome-5: 55;
   --z-chrome-6: 60;
   --z-chrome-7: 70;
+  /* the phone drawer: chrome that slides in under the bar */
+  --z-chrome-8: 999;
+  /* the workspace top bar and the landing nav: the surface everything else is judged against */
+  --z-chrome-9: 1000;
+  /* a tooltip on an element inside the bar: it has to be above the bar it belongs to, which is a
+     float stop above chrome rather than a move into the float band */
+  --z-float-6: 1001;
   /* float */
   --z-float-1: 80;
   --z-float-2: 90;
@@ -736,7 +743,7 @@ select.form-control option {
 
 [data-tooltip]::after {
     position: absolute;
-    z-index: 1001;
+    z-index: var(--z-float-6);
     left: 50%;
     bottom: calc(100% + 8px);
     width: max-content;
@@ -3045,7 +3052,7 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
 /* mobile header control: baseline for the pages that do not load landing.css
    (landing.css carries the fuller treatment and still wins where it applies) */
 .mobile-menu-btn { display: none; background: none; border: none; color: var(--color-foreground); cursor: pointer; min-width: 44px; min-height: 44px; padding: .5rem; border-radius: var(--radius-md); align-items: center; justify-content: center; touch-action: manipulation; }
-.mobile-drawer { display: none; position: fixed; top: 65px; left: 0; right: 0; background: var(--color-card, var(--neutral-0)); border-bottom: 2px solid var(--color-border, var(--neutral-200)); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-xs); z-index: 999; }
+.mobile-drawer { display: none; position: fixed; top: 65px; left: 0; right: 0; background: var(--color-card, var(--neutral-0)); border-bottom: 2px solid var(--color-border, var(--neutral-200)); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-xs); z-index: var(--z-chrome-8); }
 .mobile-drawer.open { display: flex; flex-direction: column; gap: .35rem; }
 .mobile-drawer .nav-link { display: block; padding: .6rem .25rem; font-size: .95rem; font-weight: 600; text-decoration: none; color: var(--color-foreground, var(--neutral-900)); }
 .mobile-drawer .nav-link.active { color: var(--color-primary, var(--brand-600)); }
