@@ -7340,18 +7340,47 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* The box's answer, drawn the same way whether the rows came from the site's own search or from
      the catalogue this browser holds. */
+  /* ── the search list is drawn twice for one question, and a press can land between the two ────
+     The box answers from what this browser holds the moment a person types, and the site's own
+     search replaces that list a moment later - so #hyt-rm-results is rebuilt, wholesale, under
+     whatever the pointer is doing. A press delivered in that window was LOST: measured on
+     2026-12-26, a pointerdown on the first hit followed by the page's own rebuild before the
+     release added nothing at all - ids 0 on the plan, no word, no box. The same shape as the
+     picker's rows, in a second list, and the same two rules answer it: the list is not rebuilt
+     while a press is down (the draw waits for the release), and the row the person pressed answers
+     for itself, out of the id captured at the press, not out of the element that sits at those
+     coordinates afterwards. */
+  var hitsPressDown = false;
+  var hitsPressed = '';
+  var hitsPressAt = null;
+  var hitsPending = null;
+
+  /* One way to take a hit, for the pointer's press and for the keyboard alike. */
+  function addHit(id) {
+    if (!id) return;
+    add(id);
+    var box = document.getElementById('hyt-rm-results');
+    var q = document.getElementById('hyt-rm-q');
+    if (q) q.value = '';
+    if (box) box.hidden = true;
+  }
+
   function drawHits(box, hits, emptyWords) {
+    if (hitsPressDown) { hitsPending = { box: box, hits: hits, emptyWords: emptyWords }; return; }
+    hitsPending = null;
     box.innerHTML = hits.length ? hits.map(function (c) {
       return '<button type="button" class="hyt-rm-hit" data-add="' + esc(c.id) + '"><b>' + esc(c.title) +
         '</b><span>' + esc(c.provider) + ' &middot; ' + esc(window.HYT_LABELS ? window.HYT_LABELS.trackLabel(c.track) : '') + '</span><em>Add</em></button>';
     }).join('') : '<p class="hyt-rm-none">' + esc(emptyWords) + '</p>';
     box.hidden = false;
     Array.prototype.forEach.call(box.querySelectorAll('[data-add]'), function (b) {
-      b.addEventListener('click', function () {
-        add(b.getAttribute('data-add'));
-        var q = document.getElementById('hyt-rm-q');
-        if (q) q.value = '';
-        box.hidden = true;
+      /* THE KEYBOARD'S WAY IN. A pointer press is answered by the press itself (wireSearch), because
+         a click is not guaranteed to arrive at all: measured, a rebuild between the press and the
+         release leaves the mousedown target detached and the browser dispatches no click event -
+         the press was silently lost. A keyboard activation has no press, so it answers here. */
+      b.addEventListener('click', function (e) {
+        if (e && e.detail > 0) return;
+        addHit(String(b.getAttribute('data-add') || ''));
       });
     });
   }
@@ -7421,6 +7450,38 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     q.setAttribute('data-hyt-wired', '1');
     var searchTimer = 0;
     var searchSeq = 0;
+    /* THE PRESS IS THE PRESS, AND IT DOES NOT NEED THE ROW TO SURVIVE. A press on a hit is taken
+       here - the row under the pointer at pointerdown, and the release that ends it - and it is
+       answered from the id captured at the press, not from the element that is at those coordinates
+       afterwards. A release that moved more than a finger's width is a scroll or a drag and is not
+       a press. See drawHits for why the click cannot be relied on. */
+    box.addEventListener('pointerdown', function (e) {
+      var row = e.target && e.target.closest ? e.target.closest('[data-add]') : null;
+      hitsPressDown = true;
+      hitsPressed = row ? String(row.getAttribute('data-add') || '') : '';
+      hitsPressAt = { x: e.clientX, y: e.clientY };
+    }, true);
+    var releaseHits = function (e) {
+      if (!hitsPressDown) return;
+      hitsPressDown = false;
+      var id = hitsPressed;
+      var from = hitsPressAt;
+      hitsPressed = '';
+      hitsPressAt = null;
+      if (hitsPending) { var held = hitsPending; hitsPending = null; drawHits(held.box, held.hits, held.emptyWords); }
+      if (!id) return;
+      var moved = from && e && typeof e.clientX === 'number'
+        ? Math.abs(e.clientX - from.x) + Math.abs(e.clientY - from.y) : 0;
+      if (moved > 12) return;
+      addHit(id);
+    };
+    window.addEventListener('pointerup', releaseHits, true);
+    window.addEventListener('pointercancel', function () {
+      if (!hitsPressDown) return;
+      hitsPressDown = false;
+      hitsPressed = '';
+      hitsPressAt = null;
+    }, true);
     /* The site's own search, which is the one that knows all 34,454 courses. The box used to filter
        the catalogue file this browser happened to hold: on a stack that pages the catalogue in, a
        course the site draws in its grid answered "No course matches that" - a claim about the
