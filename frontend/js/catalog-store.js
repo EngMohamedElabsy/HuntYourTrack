@@ -4513,7 +4513,20 @@ function langAttrFor(item) {
            the other way is the same rule the number already followed: one value for the page, taken
            from the tallest real content on it. The stylesheet's per-breakpoint number stays as the
            value the first paint uses, before the covers have a height. */
-        if (need && Math.abs(need - base) > 0.5) root.style.setProperty('--hyt-row-h', `${need}px`);
+        /* ONE CARD HAS ONE SIZE, AND THAT INCLUDES IN TIME. Deriving the number in both directions
+           gave the saved page two of them on one load: the first paint takes the stylesheet's number
+           (560 at 375, 578 at 1440), and when the records landed the finished cards needed less, so
+           the number came down and every card shrank - measured 560 to 538 at 375 and 578 to 567 at
+           1440, about three seconds in, while the reader was looking at it. A card that is 560 and
+           then 540 is two sizes on one page load, which is the same fault as a row that decides its
+           own height, only in time instead of in space. On the saved page the number is therefore set
+           once from the sheet and only ever raised; the cost is the band the both-directions change
+           removed, about 22px under the last row at 375 and 11px at 1440, and a band is a static
+           fact a person can look at while a card that moves is a page that looks broken while it is
+           working. Every other board keeps both directions. */
+        const savedPage = !!document.querySelector('#student-saved-grid .sf-saved-item');
+        const raiseOnly = savedPage && need <= base;
+        if (need && Math.abs(need - base) > 0.5 && !raiseOnly) root.style.setProperty('--hyt-row-h', `${need}px`);
     }
     if (typeof window !== 'undefined') window.hytRaiseRowHeight = raiseRowHeight;
     /* A narrower window changes which breakpoint's number applies, and an inline raise from the
