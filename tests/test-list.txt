@@ -180,6 +180,7 @@ tests/ingestion-merge-shape.test.js
 tests/inline-404-canonical.test.js
 tests/inline-404-styles.test.js
 tests/insert-failure.test.js
+tests/internship-applicants-count.test.js
 tests/internships-first-load.test.js
 tests/internships-one-row-and-one-region.test.js
 tests/internships-posting-order.test.js

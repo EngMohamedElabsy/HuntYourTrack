@@ -79,6 +79,10 @@ function openOpportunityDetails(oppId) {
     if (!opp) return;
 
     
+    /* The Applicants line in this dialog prints opp.applicantsCount, which is now the number of
+       application rows the API counted for this posting (backend/lib/shapes.js internshipOut and
+       jobOut). It is not the dataset's applicants_count column, which this dialog used to print as
+       if it were a count of people who applied here. */
     /* Every one of these is the record's own text, so each is escaped where it is printed: the
        dialog is built as one template and assigned to innerHTML, and a description that arrived
        with a tag in it would otherwise become that tag on the page. */
@@ -146,7 +150,7 @@ function openOpportunityDetails(oppId) {
                 </div>
                 <div class="opp-fact-pill" style="padding: 0.6rem 0.8rem;">
                     ${opp.applicantsCount ? `<span class="fact-label">Applicants:</span>
-                    <span style="font-weight: 700;">${opp.applicantsCount} candidates</span>` : ''}
+                    <span style="font-weight: 700;">${opp.applicantsCount} ${opp.applicantsCount === 1 ? 'candidate' : 'candidates'}</span>` : ''}
                 </div>
             </div>
 

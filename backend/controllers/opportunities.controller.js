@@ -109,6 +109,18 @@ async function getOpportunitiesList(req, res, query = {}) {
 
         const total = opportunities.length;
         const items = opportunities.slice(skip, skip + limit);
+
+        /* HOW MANY PEOPLE APPLIED, for the rows this page is serving.
+         *
+         * The catalogue's applicants_count column is a figure the dataset publishes, and the card and
+         * the details dialog printed it as "Applicants: N candidates" - so a student read a published
+         * number as a count of people who applied to this posting, and a posting nobody had applied to
+         * could print a crowd while one somebody had applied to printed nothing. The count now comes
+         * from the applications table, keyed by the id the row carries: an internship's external_id, a
+         * job's external_id, or an employer posting's posting_id. A row with no application reads 0,
+         * which the card prints as no line at all. The stored column is still seeded and still synced;
+         * no route reads it any more. */
+        await attachApplicationCounts(items);
         /* The total names its parts. This list is the harvested catalogue plus the employer postings
            an admin approved, and counts.json counts only the first: without the split the page
            printed 310 in one place and 311 in another and neither said why. */
@@ -127,6 +139,34 @@ async function getOpportunitiesList(req, res, query = {}) {
         });
     } catch (err) {
         return handleError(res, err, 'Failed to fetch opportunities');
+    }
+}
+
+/* The number of application rows behind each opportunity on this page, written onto the rows as
+   applicantsCount. One query per kind, over the ids the page actually holds, so a page of 20 rows
+   costs three small indexed reads rather than a count per row. When MySQL is not there (lite mode,
+   or a deployment without the migration) the rows keep whatever they arrived with and no card
+   prints a count it cannot support. */
+async function attachApplicationCounts(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    let pool = null;
+    try { pool = await getMysqlPool(); } catch (err) { pool = null; }
+    if (!pool) return;
+    const ids = items.map((item) => String(item && item.id)).filter(Boolean);
+    if (!ids.length) return;
+    const counts = new Map();
+    const collect = async (sql) => {
+        try {
+            const [rows] = await pool.query(sql, [ids]);
+            for (const row of rows) counts.set(String(row.id), Number(row.n) || 0);
+        } catch (err) { /* a database without that table keeps the rows as they are */ }
+    };
+    await collect('SELECT i.external_id AS id, COUNT(*) AS n FROM applications a JOIN internships i ON i.id = a.internship_id WHERE i.external_id IN (?) GROUP BY i.external_id');
+    await collect('SELECT j.external_id AS id, COUNT(*) AS n FROM applications a JOIN jobs j ON j.id = a.job_id WHERE j.external_id IN (?) GROUP BY j.external_id');
+    await collect('SELECT a.posting_id AS id, COUNT(*) AS n FROM applications a WHERE a.posting_id IN (?) GROUP BY a.posting_id');
+    for (const item of items) {
+        if (!item) continue;
+        item.applicantsCount = counts.get(String(item.id)) || 0;
     }
 }
 

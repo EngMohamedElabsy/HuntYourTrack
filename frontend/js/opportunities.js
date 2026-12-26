@@ -748,7 +748,7 @@ class OpportunitiesManager {
                                 </div>
                                 <div class="opp-fact-pill">
                                     <span class="fact-label">Applied:</span>
-                                    ${opp.applicantsCount ? `<span style="font-weight: 600;">${opp.applicantsCount} students</span>` : ''}
+                                    ${opp.applicantsCount ? `<span style="font-weight: 600;">${opp.applicantsCount} ${opp.applicantsCount === 1 ? 'student' : 'students'}</span>` : ''}
                                 </div>
                             </div>
 
