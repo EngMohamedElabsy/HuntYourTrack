@@ -733,6 +733,46 @@
   var rail = null, panel = null, state = 'closed', pinned = false, mode = 'rail';
   var openTimer = 0, closeTimer = 0, settleTimer = 0;
   var overRail = false, overPanel = false;
+  /* Where the pointer is, in client coordinates, kept because a pointer that has not moved is
+     still where it was when a decision is taken. The enter and leave flags above are recorded in
+     the frame their event fired in, and that is not evidence of where the pointer is 240ms later:
+     pressing the arrow folds the column from 64 to 44 in the same frame, so a pointer resting on
+     the arrow is outside the column before the panel has grown past it. The rail reports a leave,
+     the panel never reports the enter that would cancel it (the browser does not re-run hit
+     testing for a still pointer), and the timer then closes the list out from under a person who
+     has not moved. Testing the position against the two boxes answers the question the flags only
+     approximate: at the moment the timer fires the panel has grown past that point, so a pointer
+     that stayed is inside it and one that really left is outside both.
+     A press measured with element.click() places no pointer at all, so it cannot show this: the
+     fault only appears when something real moves a mouse onto the arrow. */
+  var pointerX = -1, pointerY = -1;
+  function pointerOver(el) {
+    if (!el || pointerX < 0) return false;
+    var r = el.getBoundingClientRect();
+    return pointerX >= r.left && pointerX <= r.right && pointerY >= r.top && pointerY <= r.bottom;
+  }
+  /* The panel's own box is not the list's box while the list is still arriving: the width
+     transition starts a frame or more after the mode changes, so a timer that fires 240ms in can
+     still find the panel at the rail's 44 and a pointer two pixels outside it (measured: 44 wide
+     at +135ms, 162 at +181ms, 191 at +298ms). The box the list is arriving at is the panel's own
+     left, top and bottom with the width the open rule will give it, so that is what this tests. */
+  /* Two independent readings of the same question, because a stored position and a box test can
+     each be fooled in its own way: the geometry says where the pointer is relative to the boxes,
+     the hit test says what the browser would actually deliver a press to. A disagreement is
+     recorded rather than hidden, so a run can show the frame where the two disagree. */
+  function pointerOverHit() {
+    if (pointerX < 0) return false;
+    var hit = document.elementFromPoint(pointerX, pointerY);
+    return !!(hit && ((panel && panel.contains(hit)) || (rail && rail.contains(hit))));
+  }
+  function pointerOverList() {
+    if (!panel || pointerX < 0) return false;
+    var r = panel.getBoundingClientRect();
+    var css = window.getComputedStyle(document.documentElement);
+    var open = parseFloat(css.getPropertyValue('--rail-list-w')) || parseFloat(css.getPropertyValue('--rail-list-open-w')) || 0;
+    var right = open > 0 ? Math.max(r.right, r.left + open) : r.right;
+    return pointerX >= r.left && pointerX <= right && pointerY >= r.top && pointerY <= r.bottom;
+  }
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -1043,7 +1083,13 @@
     if (pinned && modePolicy().pinOpensPanel) return;
     clearTimeout(closeTimer);
     closeTimer = setTimeout(function () {
-      if ((pinned && modePolicy().pinOpensPanel) || overRail || overPanel) return;
+      /* the boxes, not the flags: see pointerOver above for why the flags cannot answer this */
+      var boxed = pointerOver(rail) || pointerOverList();
+      var hit = pointerOverHit();
+      if (boxed !== hit) {
+        (window.__hytDockCross = window.__hytDockCross || []).push({ t: Math.round(performance.now()), boxed: boxed, hit: hit, state: state, x: pointerX, y: pointerY });
+      }
+      if ((pinned && modePolicy().pinOpensPanel) || overRail || overPanel || boxed || hit) return;
       if (panel && panel.contains(document.activeElement)) return;
       closeNow();
     }, CLOSE_MS);
@@ -1399,7 +1445,11 @@
         if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
           try { window.HYT_API.logout(); } catch (err) {}
         }
-        location.href = 'auth.html';
+        /* through HYT_NAV like every other navigation in the product: a bare href drops the API
+           base this tab was opened with, so signing out of the dock landed on a page that could
+           not reach the server it had just been signed out of */
+        if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go('auth.html');
+        else location.href = 'auth.html';
         return;
       }
     });
@@ -1574,6 +1624,11 @@
       else closeNow();
       if (rail.contains(document.activeElement)) document.activeElement.blur();
     });
+
+    /* every press and every move records where the pointer is, so the timer above can ask the
+       boxes rather than trust an event that fired during a frame when they were moving */
+    document.addEventListener('pointermove', function (e) { pointerX = e.clientX; pointerY = e.clientY; }, true);
+    document.addEventListener('pointerdown', function (e) { pointerX = e.clientX; pointerY = e.clientY; }, true);
 
     document.addEventListener('pointerdown', function (e) {
       if (state === 'closed') return;
