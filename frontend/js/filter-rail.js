@@ -232,6 +232,19 @@
             urlKeys.forEach(function (key) { url.searchParams.delete(key); });
             if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
         }
+        /* The button this rail shows is the rail's own claim that something is filtering, and the
+           claim is only true once every step above has run: the controls it lifted out of itself,
+           the search field, and the page's own URL. sync() was called before any of that, so it
+           read the state of a page that was still filtered and left Reset on screen. Nobody saw it
+           while the rail arrived shut; with the rail open on load, an empty result shows a Reset
+           button for filters that are not set. So the last word is sync's, on the frame after the
+           page's own handlers have answered. */
+        var finish = function () {
+            var rail = document.querySelector('.hyt-filter-toolbar');
+            if (rail) sync(rail);
+        };
+        finish();
+        if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(finish);
     }
 
     /* Where the order and grouping controls live.
