@@ -616,7 +616,14 @@ const PROVENANCE = [
   { file: 'earth-landmask.json', writer: 'authored content', from: 'the land mask behind the earth pins' },
   { file: 'world-countries-110m.json', writer: 'authored content', from: 'the world outline the globe draws' },
   { file: 'strip-marks.json', writer: 'authored content', from: 'the marks on the home page strip' },
-  { file: 'track-ladders.json', writer: 'authored content', from: 'the career ladder copy the roadmap page shows' },
+  /* It said "authored content", and that was wrong: the ladders are generated, and the entry sat in a
+     table I had just called complete. The honest line is both halves - a person writes the shape, the
+     catalogue writes what each step says. Measured in scripts/roadmap/build.py: the families, layers
+     and anchors come from scripts/roadmap/defs.py, the neighbour list a person defends one entry at a
+     time from scripts/roadmap/neighbours.json, the topic map from scripts/roadmap/ontopic.py, and every
+     step's title and provider are copied from that step's own row in frontend/data/courses-catalog.json.
+     It writes scripts/roadmap/gaps.json in the same run, so a commit that moves the ladders moves both. */
+  { file: 'track-ladders.json', writer: 'scripts/roadmap/build.py', from: 'the ladder shape a person writes in scripts/roadmap/defs.py, the neighbour list in scripts/roadmap/neighbours.json and the topic map in scripts/roadmap/ontopic.py, with every step\'s title and provider copied from that step\'s own row in frontend/data/courses-catalog.json; it writes scripts/roadmap/gaps.json in the same run', producer: 'the nightly, through scripts/build/rebuild-derived.js' },
   /* The three below were written by scripts, shipped, loaded by the pages, and in no list here: the
      table is silent about them rather than wrong about them, which reads as complete. Found by
      recording the writes (scripts/ci/record-data-writes.js) instead of matching the file names. */
