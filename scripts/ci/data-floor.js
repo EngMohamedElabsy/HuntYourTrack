@@ -134,7 +134,13 @@ function measure() {
     counts: {
       courses: lengthOf(catalogue),
       providers: lengthOf(providers),
-      jobs: jobs.length,
+      /* ROWS, NOT POSTINGS. The jobs page lists the distinct live postings in this file - 2,264 on
+         26 December - and this entry counts every row in it - 2,266 - on purpose: the floor's job is
+         to notice a file losing rows, and a dead posting stays in the file until the harvest removes
+         it. Measuring the live rule here would go red on a night that correctly dropped one, and a
+         guard that cries on correct work is a guard someone turns off. The name says which quantity
+         it is so the two numbers are not read as a disagreement. */
+      jobRows: jobs.length,
       internships: lengthOf(opportunities),
       arabicEditions: lengthOf(arabic),
       descriptionEntries,

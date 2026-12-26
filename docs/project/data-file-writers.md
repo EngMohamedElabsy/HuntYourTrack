@@ -218,12 +218,22 @@ Four verdicts, and they mean different things:
 | `database/registry/merged-course-ids.json` | STILL UNKNOWN | `MAP` in `course-merges.js` :55 is read at :278 and written nowhere in that file |
 | `database/registry/provider-countries.json` | STILL UNKNOWN, and nothing reads it either | no reference in `scripts/`, `backend/` or `tools-roadmap/` |
 | `database/registry/unplaced-universities.json` | STILL UNKNOWN, and nothing reads it either | no reference anywhere in the tree |
-| `database/registry/free-platforms.json` | STILL UNKNOWN, and nothing reads it either | no reference anywhere in the tree |
+| `database/registry/free-platforms.json` | STILL UNKNOWN, and only a test reads it | no writer anywhere; read by `tests/free-claims.test.js` (:26) and named in a comment in `frontend/js/labels.js` (:430), so the shipped page itself does not read it |
 
-Three of those are worth acting on separately, and this document does not act on them: `provider-countries.json`,
-`unplaced-universities.json` and `free-platforms.json` are named by nothing, read by nothing and written
-by nothing. A shipped file in that state is either a fixture waiting for a reader or a file that should
-go, and only the owner can say which.
+Three of those are worth acting on separately, and this document does not act on them. `provider-countries.json`
+is named by nothing and read by nothing, and so is `unplaced-universities.json`; `free-platforms.json` is
+read only by `tests/free-claims.test.js`, so a test holds a shipped list that no page reads. A file in that
+state is either a fixture waiting for a reader or a file that should go, and only the owner can say which.
+This paragraph said all three were read by nothing; the free-platforms row was wrong, corrected on 26
+December 2026 by reading `tests/free-claims.test.js` rather than the absence of a hit in the first scan.
+
+Two more files are read by nothing, and the reason is different from the three above: they are records of
+providers that no longer exist. `database/registry/ingestion-state/mit-learn.json` and
+`openlearn-dataset.json` sit in a directory that `scripts/ingestion/run-providers.js` scans (:41), but
+neither slug is in `frontend/data/providers.json` any more, so the state is kept for a source that is gone.
+`database/registry/provider-merges.json` is read by nothing either: the only mention of it in the tree is
+inside the prose of the `providers` floor's `why`, which cites it as the record of seven merged rows. A
+record nothing reads is not a record a check can trust; if the merge list matters, something has to read it.
 
 The twelve files under NOTHING WRITES IT are **inputs, not outputs**, and that distinction is the
 whole of what a reader needs from this list. They are read by scripts and by checks, so they matter, and
@@ -235,3 +245,56 @@ writer.
 
 If one of them is later given a writer, the row moves from this table to the one above, and the check
 that reads it starts meaning something stronger.
+
+## Two numbers for one word, found on 26 December 2026
+
+This list answers who writes a file. It cannot see the same quantity written twice, and this section is
+what that failure looks like when it is measured. Each entry was found by running the producers and
+comparing their output, not by reading the files.
+
+### Jobs: 2,266 rows, 2,264 postings, and a guard watching the wrong one
+
+- `frontend/data/jobs-live.json` holds **2,266** rows and 2,266 distinct addresses.
+- `frontend/data/counts.json` says **2,264**, because its producer (`backend/lib/counts-from-files.js`)
+  keeps the distinct live postings, the rule the jobs page itself lists by.
+- `frontend/data/provider-mix.json` said 2,266: it counted rows, with no live rule.
+- `database/registry/data-floor.json` recorded a floor of **2,266**, measured from the file's rows, so
+  `node scripts/ci/data-floor.js --no-loss` printed `ok no-loss jobs: 2266 >= 2266` while the page
+  printed 2,264. Both files' own `--check` passed. The two rows that separate the numbers are
+  "AI Evaluation Product Manager" (its board landed off the posting on 16 December) and "Growth Marketing
+  Manager" (HTTP 404 on 16 December).
+
+What changed, and the rule behind it:
+
+- **One function decides what a page lists.** `listedPostings` in `frontend/js/posting-live.js` is
+  distinct addresses that are still live; counts.json's producer and the provider-mix build both call it,
+  so the two files cannot answer one question two ways again.
+- **The floor keeps counting rows, and now says so.** Its entry is named `jobRows`, not `jobs`. The floor
+  exists to notice a file losing rows, and a dead posting stays in the file until the harvest removes it;
+  measuring the live rule there would go red on a night that correctly dropped one. The name carries the
+  quantity, so a reader does not have to know which file a bare `jobs` meant.
+- **The rule this produced, and it belongs beside the guard rather than in a commit message:** a guard
+  must assert the quantity the user sees, or say in its own name which other quantity it asserts. This
+  guard was green at a number no page printed, and only a person comparing two files would have found it.
+
+### Providers and courses: three totals nobody read, and one that looked like a conflict
+
+- `frontend/data/provider-coverage.json` carried `total_providers` 5,300, `total_courses` 7,876 and
+  `with_courses` 1,117, written once by the harvest and dated 2026-12-08, while `counts.json` said 5,476,
+  33,102 and 1,262 on 2026-12-25. Only `via_platform_partner` and `own_course_pages` are rewritten by a
+  writer (`scripts/admin/build-provider-connectors.js`). Nothing in the tree read the other three, so they
+  are **removed** rather than derived: a derived figure with no consumer is a producer to maintain for a
+  number nobody prints. A reader who wants providers and courses reads `counts.json`.
+- **Courses are not a conflict, and this is the trap.** The floor's `courses` is 32,645 because it measures
+  `courses-catalog.json`; `counts.json` says 33,102 because it is `catalogueCourses` 32,645 plus
+  `handAddedCourses` 457. Two numbers, one word, no disagreement: the difference is the hand-added rows,
+  and `node scripts/build/write-counts.js --check` says counts.json is what the files produce. Said once
+  here so it is not re-derived as a bug.
+
+### The 670 files a filename scan calls unread
+
+A scan for a data file's own name in the code reports **670** files in `frontend/data` and `database/` with
+no reader. 665 of them are the shard directories, and they are read: `course-shard.js:68`,
+`provider-shard.js:70`, `catalog-store.js:2003` and `description-shards.js:47` build the path from an id,
+and the job description shards are reached the same way. A filename scan cannot see a constructed path, so
+it reports the shards as dead and would have someone delete a catalogue. Read the loader before the scan.

@@ -245,6 +245,7 @@ tests/no-invented-time-signals.test.js
 tests/onboarding-flow.test.js
 tests/onboarding.test.js
 tests/one-deploy.test.js
+tests/one-number-per-quantity.test.js
 tests/opportunities-controller-order.test.js
 tests/opportunities-merge-by-id.test.js
 tests/opportunities-sync-server-branch.test.js

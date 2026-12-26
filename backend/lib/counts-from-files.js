@@ -13,7 +13,7 @@
  * database and the guard can hand it the files on disk.
  */
 
-const { livePostings } = require('../../frontend/js/posting-live.js');
+const { listedPostings } = require('../../frontend/js/posting-live.js');
 /* The rule that decides which hand-added rows the pages draw, shared with js/manual-postings.js so
    the figure published here and the list drawn there cannot be two opinions. */
 const { isDrawable } = require('../../frontend/js/manual-row-visible.js');
@@ -69,13 +69,10 @@ function countsFromFiles(input) {
     .filter((country) => country && !['other', 'not recorded'].includes(country.toLowerCase()))
     .map((country) => country.toLowerCase()));
 
-  // jobs are counted on distinct postings: the harvest file repeats a posting URL four times
-  const distinct = new Map();
-  for (const job of jobsFile.jobs || []) {
-    const key = text(job && job.apply_url) || text(job && job.title);
-    if (key && !distinct.has(key)) distinct.set(key, job);
-  }
-  const postings = livePostings([...distinct.values()]);
+  /* Jobs are counted on distinct postings: the harvest file repeats a posting address. The pair of
+     steps - distinct address, still live - is js/posting-live.js listedPostings, the same function
+     the provider-mix build calls, so the two files cannot publish two numbers for one question. */
+  const postings = listedPostings(jobsFile.jobs || []);
   const pageLoaded = (job) => text(job && job.verification).includes('page loaded');
   const feedOnly = (job) => !pageLoaded(job) && text(job && job.verification).toLowerCase().includes('feed');
   // postings per country over the same deduplicated set, in the order each country first appears;

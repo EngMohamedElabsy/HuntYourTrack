@@ -117,11 +117,11 @@ test('a floor file that is missing fails the run instead of skipping the check',
 test('a count with no floor recorded is a failure, not a skip', () => {
     const t = tree();
     const doc = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
-    delete doc.counts.jobs;
+    delete doc.counts.jobRows;
     fs.writeFileSync(t.floor, JSON.stringify(doc));
     const out = run(['--no-loss'], t.data, t.floor);
     assert.equal(out.status, 1);
-    assert.match(out.stderr, /jobs: no floor recorded/);
+    assert.match(out.stderr, /jobRows: no floor recorded/);
 });
 
 test('raising the floor never lowers it', () => {
@@ -157,7 +157,7 @@ test('raising the floor moves it up on a fuller run, and keeps the tolerances', 
 
 test('the shipped floor file covers every count the run measures', () => {
     const doc = JSON.parse(fs.readFileSync(REAL_FLOOR, 'utf-8'));
-    for (const name of ['courses', 'providers', 'jobs', 'internships', 'arabicEditions', 'descriptionEntries', 'jobDescriptions', 'countryKeys']) {
+    for (const name of ['courses', 'providers', 'jobRows', 'internships', 'arabicEditions', 'descriptionEntries', 'jobDescriptions', 'countryKeys']) {
         assert.ok(doc.counts[name], `${name} has a floor`);
         assert.ok(Number.isFinite(Number(doc.counts[name].floor)), `${name} has a number`);
         assert.ok(Number.isFinite(Number(doc.counts[name].tolerance)), `${name} has a tolerance`);
