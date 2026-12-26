@@ -2073,6 +2073,34 @@
                    and two surfaces that read one pool have to read one field set. The card keeps its
                    words, the pool stays the searchable record. A re-render asks again; the shard doc
                    is already in _shardDocs, so that is a cache hit rather than a read. */
+                /* A RECORD THAT CARRIES MORE THAN THE CARD WAS DRAWN WITH REDRAWS THE CARD. This is
+                   the saved page: its card comes from the save's own row, which has no rating, no
+                   duration and no level, so the face was drawn a shorter card than the one the
+                   reader saved - the about box, the time row and the star were all absent for the
+                   same reason. The record has landed by this point, so the card is drawn again from
+                   the row and the record merged, and the merged item is kept in DRAWN so a later
+                   repaint draws the full card rather than falling back to the stub. Only a card that
+                   is missing something the record fills is replaced. */
+                const drawnCard = desc.closest ? desc.closest('.hyt-unified-card') : null;
+                if (record && drawnCard) {
+                    const kindOfCard = drawnCard.getAttribute('data-kind') || 'course';
+                    const idOfCard = drawnCard.getAttribute('data-id') || id;
+                    const held = DRAWN.get(kindOfCard + ':' + idOfCard);
+                    const missing = (Number(record.rating) > 0 && !drawnCard.querySelector('.hyt-sched-rating'))
+                        || ((record.duration || record.level) && !drawnCard.querySelector('.hyt-card-schedule'));
+                    if (held && missing) {
+                        const merged = Object.assign({}, held.item, record, { description: words || held.item.description || '' });
+                        DRAWN.set(kindOfCard + ':' + idOfCard, { item: merged, kind: held.kind || kindOfCard, opts: held.opts || {} });
+                        const holder = document.createElement('div');
+                        holder.innerHTML = renderUnifiedCard(merged, held.kind || kindOfCard, held.opts || {});
+                        const fresh = holder.firstElementChild;
+                        if (fresh) {
+                            drawnCard.replaceWith(fresh);
+                            try { if (typeof sizeCardsToBacks === 'function') sizeCardsToBacks(); } catch (e) {}
+                            return;
+                        }
+                    }
+                }
                 const row = record ? poolRow(id) : null;
                 if (row && !row.thumbnail && record.thumbnail) row.thumbnail = record.thumbnail;
                 if (words && typeof window.hytFitDescriptionWords === 'function') window.hytFitDescriptionWords();

@@ -2072,6 +2072,15 @@
             description: '',
             skills: [],
             track: '',
+            /* THE SAVE'S OWN ROW IS NOT THE RECORD, AND THIS CARD SAID SO BY STANDING STILL. A row
+               carries the provider, the platform and the track; it carries no about, no duration,
+               no level and no rating, so a card drawn from it alone was a stub of the card the
+               reader had saved - and because the stub asked for nothing, the record that would have
+               completed it was never fetched. Marking it as an index row is what makes this card
+               ask the same question every other card asks, and `fillCardRecords` draws the answer:
+               the about, the duration, the level and the rating all arrive from the one record the
+               course's own card on the catalogue is drawn from. */
+            __index: true,
           };
           try {
             return window.HYT_CARDS.renderUnifiedCard(stub, 'course', { inPages: true });
