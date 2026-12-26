@@ -3326,8 +3326,20 @@ function langAttrFor(item) {
                                 const cls = 'btn btn-primary btn-sm hyt-card-primary hyt-card-primary--provider';
                                 const providerUrl = String(item.enrollmentUrl || item.applyUrl || item.apply_url
                                     || item.source_url || item.url || '').trim();
-                                if (/^https?:\/\//i.test(providerUrl)) {
+                                const hasAddress = /^https?:\/\//i.test(providerUrl);
+                                /* The same gate the second control uses, and the reason the loudest control
+                                   cannot be the one that ignores it: a posting the collector marked stale has
+                                   answered 404 or 410 on its own page, so a button that opens it in a new tab
+                                   sends the reader to a dead end and does it louder than the details route
+                                   would. A record with an address that is still live goes to the source; a
+                                   record with an address that this pass retired goes to our record instead,
+                                   under the same words. */
+                                const addressIsLive = isJob ? usableJob(item) : hasAddress;
+                                if (hasAddress && addressIsLive) {
                                     return `<a href="${escapeHtml(providerUrl)}" target="_blank" rel="noopener noreferrer" class="${cls}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${escapeHtml(label)}</a>`;
+                                }
+                                if (hasAddress) {
+                                    return `<a href="${escapeHtml(detailsUrl)}" class="${cls}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${escapeHtml(label)}</a>`;
                                 }
                                 /* A course can still find its address in its own shard, so its button waits
                                    for that read; a job or an internship has no shard and simply draws none. */
