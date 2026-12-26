@@ -1645,6 +1645,13 @@
         // panel are not all tables - the student workspace has none - and a row that changes
         // nothing on the page it is standing on is the one thing this panel must not do.
         available.tables = !!document.querySelector('table');
+        /* Navigation switches the dock's shape, so it only renders where a dock is standing. The
+           admin console draws its own header and mounts no dock: its navigation is the top bar and
+           the page sections, so the row there would store a choice with nothing to move. The gate
+           is the dock element, not the role, so the row appears by itself the day that page gains
+           one. The dock is in the document before this runs on every page that has one - shared-shell
+           builds it with the header - so this cannot miss it. */
+        available.dockMode = !!document.getElementById('hyt-side-dock');
         var rowHtml = {};
         var rowOrder = [];
         APPEARANCE_ROWS.forEach(function (row) {
@@ -1950,6 +1957,37 @@
     // them: two controls on one page showing two different values for one setting is the bug this
     // whole surface is being fixed for.
     window.HYT_APPEARANCE_REFRESH = function () { renderAppearance(); };
+    /* The Navigation row is drawn only while a dock is in the document, because a dock is the only
+       thing it moves. Which comes first - the card or the dock - is the page's business, and on the
+       admin console the answer changed after both: the shell mounts with a dock and the console's
+       own header then takes it away, which left a row offering a choice the page could not show.
+       Watching for the element instead of guessing at the order keeps the card describing the page
+       it is actually on. Cheap: one comparison per mutation, redraw only when it flips. */
+    (function watchDockForRow() {
+        var start = function () {
+            if (!document.body) return;
+            /* The row is drawn by the gate above; this keeps it honest afterwards. A page can lose
+               its dock after the card is drawn - the admin console mounts the shell, then its own
+               header takes the dock away - and a redraw there would have to survive whatever threw
+               in the page's own code. Hiding the row that is already there cannot fail, and the
+               gate still keeps it out of a fresh render. */
+            var sync = function () {
+                var row = document.querySelector('[data-row="dockMode"]');
+                if (!row) return;
+                row.hidden = !document.getElementById('hyt-side-dock');
+            };
+            window.HYT_DOCK_ROW_SYNC = sync;
+            if (window.MutationObserver) {
+                /* kept on the window, not on a local: an observer with no other reference is garbage
+                   and its callbacks stop, which is exactly how this row outlived its dock once. */
+                window.HYT_DOCK_WATCH = new MutationObserver(function () { try { sync(); } catch (e) {} });
+                window.HYT_DOCK_WATCH.observe(document.body, { childList: true, subtree: true });
+            }
+            try { sync(); } catch (e) {}
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+        else start();
+    })();
     function mountAppearance() {
         adoptThemeKey();
         // The tokens go on <html> and the motion class on <body>, so they are the page's, not the
