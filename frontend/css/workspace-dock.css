@@ -2773,9 +2773,10 @@ html.hyt-reveal-fade::view-transition-new(root) {
        right edge. */
     --rail-row-gap-left: 4px;
     --rail-row-gap-right: 4px;
-    /* The gap the pinned page keeps from the panel's right edge: 8, which is the 6 the panel holds
-       to the window plus 2, so the page reads as a separate thing beside the panel. */
-    --rail-pair-gap: 8px;
+    /* The gap between the panel's right edge and the page's painted content: 12, which is double
+       the 6 the panel keeps to the window. The pair is what says the panel is a layer lying on the
+       page: air outside it, twice as much to the page. */
+    --rail-pair-gap: 12px;
   }
   /* the column and its icons leave, so the dock's own box shrinks to the circle's head slot.
      That box has to stop clipping: the circle and the arrow are absolutely positioned children
