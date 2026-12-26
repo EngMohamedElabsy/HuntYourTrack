@@ -993,6 +993,18 @@
                says the application happens there, and keeps it; a course's "View course" only opens a
                page, so it takes the brand colour like every other navigating control. */
             const primaryCommits = /^(enrol|enroll|apply)/i.test(primaryLabel);
+            /* THE PRESS THAT MEANS "I APPLIED" IS THE ONE THAT RECORDS IT. The primary control leaves
+               the site, so it is the press a reader who actually applied makes - and until now the
+               record was a second, secondary press, so the people who applied had no row and the
+               people with a row might never have applied. A signed-in reader pressing a posting's
+               off-site control now files the application first and opens their site either way; the
+               secondary control stays for the case where somebody applied earlier and is only
+               telling us now. Courses are not applications and keep the plain link.
+               It sits here, after ctaUrl and signedIn, because reading a const before its own line
+               throws and this render's try/catch turned that into "this record could not be loaded"
+               for every posting on the site. */
+            const recordsOnPrimary = signedIn && !isCourse && !!ctaUrl
+                && !!(window.HYT_SERVER && window.HYT_SERVER.applications && typeof window.HYT_SERVER.applications.add === 'function');
 
             document.title = `${title} · HuntYourTrack`;
             const bc = document.getElementById('details-breadcrumb');
@@ -1258,9 +1270,10 @@
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <div class="details-cta-row">
-                            ${ctaUrl ? `<a href="${ctaUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn ${primaryCommits ? 'btn-commit' : ''} ${handSignIn ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;">
+                            ${ctaUrl ? `<a href="${ctaUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn ${primaryCommits ? 'btn-commit' : ''} ${handSignIn ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;"${recordsOnPrimary ? ` onclick="return window.hytRecordOnPrimary(event, '${type}', '${item.id}')" aria-describedby="details-apply-records-note"` : ''}>
                             ${primaryLabel}
                         </a>` : ''}
+                        ${recordsOnPrimary ? '<p id="details-apply-records-note" style="margin:0;font-size:0.82rem;color:var(--color-muted-foreground);">This press records the application in your workspace, then opens their site. HuntYourTrack sends nothing to the employer.</p>' : ''}
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${isFav ? 'Saved in favorites' : 'Save to favorites'}" onclick="handleDetailsFav('${type}', '${item.id}')">
                             ${isFav ? (window.matchMedia('(max-width: 360px)').matches ? 'Saved ✓' : 'Saved in favorites ✓') : (window.matchMedia('(max-width: 360px)').matches ? 'Save' : 'Save to favorites')}
                         </button>

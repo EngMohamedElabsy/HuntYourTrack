@@ -414,6 +414,32 @@ window.hytApplyInApp = function (id, detailsUrl) {
     if (detailsUrl && window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(detailsUrl);
 };
 
+/**
+ * The primary control on a posting, which leaves the site: file the application, then let the link
+ * open their page.
+ *
+ * The press that means "I applied" is this one, not a second press under it, so the row is written
+ * from here. Nothing waits on the request - the reader pressed a control that says it opens their
+ * site, and it opens whether or not the server answered - and the panel behind it re-reads the
+ * account's list once the answer lands, so the page says what was recorded without a reload.
+ *
+ * Returns true, always: the anchor's own navigation is the promise this control makes.
+ */
+window.hytRecordOnPrimary = function (event, type, id) {
+    try {
+        const server = window.HYT_SERVER;
+        if (server && server.applications && typeof server.applications.add === 'function') {
+            const kind = type === 'job' ? 'job' : 'internship';
+            Promise.resolve(server.applications.add(kind, id, null)).then(function () {
+                if (window.HYT_DETAILS_APPLIED && typeof window.HYT_DETAILS_APPLIED.refresh === 'function') {
+                    try { window.HYT_DETAILS_APPLIED.refresh(); } catch (e) { /* the panel keeps what it drew */ }
+                }
+            }).catch(function () { /* the press still opens their site; the panel shows no record */ });
+        }
+    } catch (e) { /* a page without the store still opens their site */ }
+    return true;
+};
+
 function closeOpportunityApply() {
     const overlay = document.getElementById('hyt-opp-apply-modal');
     if (overlay) {
