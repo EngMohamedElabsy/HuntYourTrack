@@ -359,6 +359,22 @@ jobs:
       - name: The data run report page is what the data says
         run: node scripts/ci/run-report.js --check
 
+      # The providers page's internship and posting counts, derived by scripts/build/provider-mix.js from
+      # providers.json, opportunities.json and jobs-live.json. Nothing regenerated it, so it froze at the
+      # file sizes of the day it was last built and the page claimed 318 internships and 2,480 jobs where
+      # the data held 301 and 2,266. The nightly rebuilds it now (scripts/build/rebuild-derived.js); this
+      # is the check that a committed copy is what its producer emits.
+      - name: The provider mix is what the provider files hold
+        run: node scripts/build/provider-mix.js --check
+
+      # THE WHOLE DERIVED SET, IN ONE CHECK. scripts/build/data-settle.js --check runs every producer
+      # the nightly runs, on a clean checkout, and fails when any committed file is not what its
+      # producer emits - then puts the tree back. Its --check mode has existed since it was written and
+      # no workflow invoked it, which is the same fault as a writer with no step: the guard was there
+      # and nothing asked it. This is the check that would have caught provider-mix.json on its own.
+      - name: Every derived file is what its producer emits
+        run: node scripts/build/data-settle.js --check
+
       # ONE STEP, FOUR ARTEFACTS, AND THE REASON IT IS ONE STEP.
       #
       # Three separate patches passed every earlier check tonight and left main red on a generated
