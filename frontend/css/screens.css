@@ -712,7 +712,7 @@
 .hyt-card-media-link {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: var(--z-raise-1);
   border-radius: inherit;
 }
 
@@ -1126,7 +1126,7 @@ a[data-saved-link].has-saves svg,
 .hyt-3d-card.is-dragging {
   transition: none;
   cursor: grabbing;
-  z-index: 6;
+  z-index: var(--z-raise-5);
   opacity: 1;
 }
 .hyt-3d-card.is-dragging .hyt-3d-face,
@@ -1159,7 +1159,7 @@ a[data-saved-link].has-saves svg,
 
 .hyt-3d-front {
   transform: rotateY(0deg);
-  z-index: 2;
+  z-index: var(--z-raise-1);
 }
 
 .hyt-3d-card.is-flipped .hyt-3d-front {
@@ -1348,7 +1348,7 @@ a[data-saved-link].has-saves svg,
 .hyt-3d-back .hyt-back-actions {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: var(--z-raise-1);
   margin-top: auto;
   background: var(--color-card);
 }
@@ -1897,7 +1897,7 @@ a[data-saved-link].has-saves svg,
   position: absolute;
   right: 0.22em;
   bottom: 0.16em;
-  z-index: 0;
+  z-index: var(--z-base-1);
   /* The initials are the cover's subject, so they are set as large as the plate allows without
      leaving it. At a fixed 6.4rem with a -0.16em bleed the foot of the letters was cut by the
      cover's overflow, which read as "MI" instead of "ML". The size follows the plate width, so a
@@ -1920,7 +1920,7 @@ a[data-saved-link].has-saves svg,
 }
 .hyt-card-clean-cover > .hyt-clean-cover-badge {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base-2);
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -1952,7 +1952,7 @@ a[data-saved-link].has-saves svg,
 }
 .hyt-card-clean-cover > .hyt-clean-cover-track {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base-2);
   align-self: flex-start;
   max-width: 100%;
   padding-top: 0.32rem;
@@ -2085,7 +2085,7 @@ a[data-saved-link].has-saves svg,
 .hyt-rm-track { display: flex; flex-direction: column; gap: .25rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
 .hyt-rm-track select { font: inherit; font-size: .85rem; text-transform: none; letter-spacing: 0; font-weight: 600; padding: .45rem .6rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border, var(--neutral-200)); background: var(--color-card, var(--neutral-0)); color: inherit; }
 .hyt-rm-clear { align-self: flex-end; }
-.hyt-rm-results { position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 6px); background: var(--color-card, var(--neutral-0)); border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); overflow: hidden; }
+.hyt-rm-results { position: absolute; z-index: var(--z-chrome-2); left: 0; right: 0; top: calc(100% + 6px); background: var(--color-card, var(--neutral-0)); border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); overflow: hidden; }
 .hyt-rm-hit { display: grid; grid-template-columns: 1fr auto; gap: .1rem .6rem; width: 100%; padding: .55rem .7rem; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .hyt-rm-hit:hover { background: var(--color-accent, var(--neutral-100)); }
 .hyt-rm-hit b { grid-column: 1; font-size: .86rem; font-weight: 700; }
@@ -2249,7 +2249,7 @@ a[data-saved-link].has-saves svg,
 .hyt-chain { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .hyt-canvas { position: relative; min-height: 460px; border-radius: var(--radius-xl); background-image: radial-gradient(circle, color-mix(in srgb, var(--neutral-500) 22.0%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
 .hyt-canvas-node { position: absolute; width: 232px; cursor: grab; touch-action: none; }
-.hyt-canvas-node.dragging { cursor: grabbing; z-index: 5; }
+.hyt-canvas-node.dragging { cursor: grabbing; z-index: var(--z-raise-4); }
 .hyt-canvas-node.dragging .hyt-node { box-shadow: var(--shadow-lg); }
 .hyt-node-note { margin: .2rem 0 0; font-size: .72rem; line-height: 1.35; color: var(--color-muted-foreground, var(--neutral-500)); border-left: 2px solid var(--color-border, var(--neutral-200)); padding-left: .4rem; }
 
@@ -2614,7 +2614,7 @@ main.explore-shell .hyt-filter-toolbar .hyt-filter-head {
      same 0.6rem past the text box on each side, so the text box is exactly the width it was before
      the fill existed and the count still fits in two lines. */
   position: relative;
-  z-index: 0;
+  z-index: var(--z-base-1);
 }
 main.explore-shell .hyt-filter-toolbar .hyt-filter-head::before {
   /* Same rule as the band: 0.5rem of padding here grew the head 7px and pushed the Region
@@ -2624,7 +2624,7 @@ main.explore-shell .hyt-filter-toolbar .hyt-filter-head::before {
   content: "";
   position: absolute;
   inset: -0.5rem -0.6rem;
-  z-index: -1;
+  z-index: var(--z-behind-2);
   pointer-events: none;
   border-radius: var(--radius-md);
   /* A solid primary fill needs white or black ink, and neither clears 4.5 on all thirteen palettes:
@@ -3287,7 +3287,7 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 .table-responsive { scrollbar-gutter: stable; }
 .table-responsive table { border-collapse: separate; border-spacing: 0; width: 100%; }
 .table-responsive thead th {
-  position: sticky; top: 0; z-index: 2;
+  position: sticky; top: 0; z-index: var(--z-raise-1);
   background: var(--color-card-solid, var(--color-card));
   border-bottom: 1px solid var(--color-border);
   padding: 0.6rem 0.75rem; text-align: left; white-space: nowrap;
@@ -4195,7 +4195,7 @@ body:not([data-hyt-courses="off"]) .hyt-card-body { min-height: 309px; }
 .hyt-job-mark .hyt-job-mono { position: absolute; inset: 0; width: 34px; height: 34px; }
 .hyt-job-logo {
     position: absolute; inset: 3px; width: 28px; height: 28px;
-    object-fit: contain; background: var(--neutral-0); border-radius: var(--radius-sm); z-index: 2;
+    object-fit: contain; background: var(--neutral-0); border-radius: var(--radius-sm); z-index: var(--z-raise-1);
 }
 .hyt-job-card-body { display: flex; flex-direction: column; min-height: 100%; }
 .hyt-job-grid { gap: 1.35rem; }
@@ -5167,7 +5167,7 @@ a.hyt-people-card:focus-visible {
   top: auto;
   bottom: .55rem;
   right: .6rem;
-  z-index: 3;
+  z-index: var(--z-raise-2);
   min-width: 1.9rem;
   /* it rides inside the cover band, so "bottom" is the picture's bottom edge, not the card's */
   padding: .18rem .5rem;
@@ -5288,7 +5288,7 @@ a.hyt-people-card:focus-visible {
   top: .55rem;
   right: .6rem;
   bottom: auto;
-  z-index: 4;
+  z-index: var(--z-raise-3);
 }
 
 /* The back is a column with one scrolling middle: the facts and the prose scroll, the action
@@ -5340,7 +5340,7 @@ a.hyt-people-card:focus-visible {
    identity layer sits on top: the provider's mark and name top-left, the type badge bottom-right,
    over a scrim that keeps both legible on any track colour. */
 .hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-cover-base {
-  z-index: 2;
+  z-index: var(--z-raise-1);
   justify-content: space-between;
   padding: .6rem .7rem;
   background: linear-gradient(to bottom, rgb(var(--ink-990-rgb) / 55%), rgb(var(--ink-990-rgb) / 10%) 48%, rgb(var(--ink-990-rgb) / 62%));
@@ -5391,13 +5391,13 @@ a.hyt-people-card:focus-visible {
   left: auto;
 }
 /* the badge that rides the plate sits in the plate's own corner, not the card's */
-.hyt-card-media .hyt-card-kind-badge { position: absolute; right: .6rem; top: .55rem; bottom: auto; z-index: 3; }
+.hyt-card-media .hyt-card-kind-badge { position: absolute; right: .6rem; top: .55rem; bottom: auto; z-index: var(--z-raise-2); }
 .hyt-card-media .hyt-card-kind-badge--on-plate {
   position: absolute;
   right: .6rem;
   top: .55rem;
   bottom: auto;
-  z-index: 3;
+  z-index: var(--z-raise-2);
 }
 
 /* ── The three defects the owner caught at 00:01 ────────────────────────────────
@@ -5834,9 +5834,9 @@ a.hyt-people-card:focus-visible {
    the plate's base carries the badge over the picture, and a light disc keeps it legible on a busy
    photo. On a plate the disc is the plate's own colour. */
 .hyt-card-media { position: relative; }
-.hyt-3d-front .hyt-cover-base { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.hyt-3d-front .hyt-card-thumb { position: relative; z-index: 1; }
-.hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: absolute; top: 10px; left: 10px; z-index: 3; }
+.hyt-3d-front .hyt-cover-base { position: absolute; inset: 0; z-index: var(--z-raise-1); pointer-events: none; }
+.hyt-3d-front .hyt-card-thumb { position: relative; z-index: var(--z-base-2); }
+.hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: absolute; top: 10px; left: 10px; z-index: var(--z-raise-2); }
 /* The disc keeps the mark's own size: it hugs the wordmark instead of squeezing it into a sliver, and
    the light disc under it is what makes the mark legible on a busy photograph. */
 /* The cover corner holds the provider's mark in a wide slot on a light chip: 24px tall, up to 120px
@@ -6089,7 +6089,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box { background: transparent !important; border-radius: 0 !important; padding: 0 !important; height: 56px !important; min-width: 0 !important; max-width: 62% !important; width: auto !important; display: inline-flex !important; align-items: center; justify-content: center; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: block !important; position: static !important; inset: auto !important; height: 56px !important; width: auto !important; max-width: 100% !important; object-fit: contain !important; filter: brightness(0) invert(1); }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box.is-plate-name { color: var(--neutral-0) !important; font-size: 1.15rem !important; font-weight: 800; text-align: center; letter-spacing: 0; line-height: 1.2; }
-.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: absolute !important; top: 10px; left: 10px; z-index: 3; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: absolute !important; top: 10px; left: 10px; z-index: var(--z-raise-2); }
 /* A record with no picture at all paints the clean cover, not the cover base, so the plate rules are
    stated for that element too: the badge is centred, the mark is large and white, and the corner slot
    does not appear. */
@@ -6289,7 +6289,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge,
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge,
 .hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge {
-  position: absolute !important; top: 14px !important; left: 14px !important; z-index: 3 !important;
+  position: absolute !important; top: 14px !important; left: 14px !important; z-index: var(--z-raise-2) !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   width: max-content !important; min-width: 0 !important; max-width: calc(100% - 28px) !important;
   height: var(--chip-h) !important; min-height: var(--chip-h) !important; max-height: var(--chip-h) !important;
@@ -6378,10 +6378,10 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover {
   display: block !important; position: relative !important; overflow: hidden !important; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover .hyt-clean-cover-glyph {
-  display: block !important; z-index: 0 !important; }
+  display: block !important; z-index: var(--z-base-1) !important; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge {
   position: absolute !important; top: 14px !important; left: 14px !important; right: auto !important; bottom: auto !important;
-  z-index: 3 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  z-index: var(--z-raise-2) !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
   width: max-content !important; min-width: 0 !important; max-width: calc(100% - 28px) !important;
   height: var(--chip-h) !important; min-height: var(--chip-h) !important; max-height: var(--chip-h) !important;
   padding: 0 14px !important; background: var(--neutral-0) !important; border: 0 !important; border-radius: var(--radius-xl) !important;
@@ -6400,7 +6400,7 @@ a.hyt-people-card:focus-visible {
   font-size: 15px !important; color: var(--neutral-900) !important; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-track {
   position: absolute !important; left: 14px !important; bottom: 12px !important; right: auto !important; top: auto !important;
-  z-index: 2 !important; }
+  z-index: var(--z-raise-1) !important; }
 
 /* A card with nothing to describe holds no room for a description: the box is only rendered when the
    record has prose, so an absent description adds nothing. A card that has one carries the same three

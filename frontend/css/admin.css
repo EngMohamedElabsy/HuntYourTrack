@@ -21,7 +21,7 @@
     align-items: center;
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: var(--z-chrome-4);
     box-shadow: var(--shadow-xs);
 }
 
@@ -548,7 +548,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 100;
+    z-index: var(--z-overlay-1);
     padding: 1rem;
 }
 
@@ -600,7 +600,7 @@
     position: fixed;
     bottom: 2rem;
     right: 2rem;
-    z-index: 200;
+    z-index: var(--z-toast-1);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -1067,7 +1067,7 @@
 .hyt-ws-section thead th {
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: var(--z-raise-2);
   /* the solid token, not the glass one: --color-card is translucent on this page and the
      rows showed through the stuck header and through the stuck first column */
   background: var(--color-card-solid, var(--color-card, var(--neutral-0)));
@@ -1112,7 +1112,7 @@
   .hyt-ws-section .hyt-users-table-wrap tbody td:last-child {
     position: sticky;
     right: 0;
-    z-index: 2;
+    z-index: var(--z-raise-1);
     background: var(--color-card-solid, var(--color-card, var(--neutral-0)));
     box-shadow: inset 1px 0 0 var(--color-border);
   }
@@ -1967,7 +1967,7 @@
   position: sticky; right: 0; background: var(--color-card);
   border-left: 1px solid var(--color-border);
 }
-.hyt-cat-view-table th:last-child { z-index: 1; }
+.hyt-cat-view-table th:last-child { z-index: var(--z-base-2); }
 /* On a phone the two actions are the only thing a reader needs from this row, and the title is
    the only other one: they are drawn smaller there so the title keeps most of the width. */
 @media (max-width: 600px) {
@@ -1982,7 +1982,7 @@
 .hyt-cat-bar {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--z-chrome-2);
   display: flex;
   align-items: center;
   gap: 0.9rem;

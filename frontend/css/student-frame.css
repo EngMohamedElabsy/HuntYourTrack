@@ -77,7 +77,7 @@ body.hyt-ws-body .hyt-ws-topbar {
   backdrop-filter: blur(14px);
   position: sticky;
   top: 0;
-  z-index: 60;
+  z-index: var(--z-chrome-6);
 }
 
 body.hyt-ws-body .hyt-ws-topbar-inner {
@@ -189,7 +189,7 @@ body.hyt-ws-body .hyt-ws-topbar .hyt-account-role {
     border: 1px solid var(--sf-line);
     box-shadow: var(--sf-shadow);
     backdrop-filter: blur(18px);
-    z-index: 55;
+    z-index: var(--z-chrome-5);
   }
 }
 
@@ -703,7 +703,7 @@ body.hyt-ws-body textarea:focus {
   background: var(--sf-page);
   margin: 0 auto 10px;
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base-2);
   display: grid;
   place-items: center;
   color: transparent;

@@ -1512,14 +1512,14 @@
     right: 60px;
     height: 4px;
     background: linear-gradient(90deg, var(--brand-400), var(--brand-600), var(--brand-800));
-    z-index: 1;
+    z-index: var(--z-base-2);
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-xs);
 }
 
 .roadmap-graph-node-col {
     position: relative;
-    z-index: 2;
+    z-index: var(--z-raise-1);
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -1776,7 +1776,7 @@
     background: var(--color-card);
     border: 1px solid var(--color-border);
     backdrop-filter: blur(16px);
-    z-index: 2;
+    z-index: var(--z-raise-1);
 }
 
 .preview-badge-faculty {
@@ -2530,7 +2530,7 @@
 @media (min-width: 761px) { .hyt-egypt-note { grid-column: 2; align-self: start; } }
 .hero-preview-col { min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .hero-section .hero-split-grid { align-items: start; }
-.hyt-hero-holds { position: relative; z-index: 2; width: min(100%, 340px); margin: 0.4rem auto 0; padding: 1rem 1.05rem; border-radius: var(--radius-2xl); background: color-mix(in srgb, var(--color-card-solid, var(--neutral-0)) 88%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--color-border); box-shadow: var(--shadow-lg); }
+.hyt-hero-holds { position: relative; z-index: var(--z-raise-1); width: min(100%, 340px); margin: 0.4rem auto 0; padding: 1rem 1.05rem; border-radius: var(--radius-2xl); background: color-mix(in srgb, var(--color-card-solid, var(--neutral-0)) 88%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--color-border); box-shadow: var(--shadow-lg); }
 .hyt-hero-holds-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
 .hyt-hero-holds-head .eyebrow { font-size: .64rem; letter-spacing: .1em; font-weight: 800; color: var(--color-primary); margin: 0; }
 .hyt-hero-holds-verified { font-size: .62rem; font-weight: 700; color: var(--color-muted-foreground); }
@@ -2614,7 +2614,7 @@
 
 /* hero verified card: a caption strip docked at the bottom of the panel; dragging lifts it off */
 .hyt-hero-galaxy { position: relative; }
-.hyt-hero-holds { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; width: auto; max-width: none; box-sizing: border-box; margin: 0; padding: .6rem .8rem .5rem; border-radius: 0 0 var(--radius-2xl) var(--radius-2xl); border: 0; border-top: 1px solid rgb(var(--brand-700-rgb) / 16%); background: var(--neutral-0); backdrop-filter: blur(8px); color: var(--neutral-900); cursor: grab; transition: transform .18s ease-out, box-shadow .18s; }
+.hyt-hero-holds { position: absolute; left: 0; right: 0; bottom: 0; z-index: var(--z-raise-2); width: auto; max-width: none; box-sizing: border-box; margin: 0; padding: .6rem .8rem .5rem; border-radius: 0 0 var(--radius-2xl) var(--radius-2xl); border: 0; border-top: 1px solid rgb(var(--brand-700-rgb) / 16%); background: var(--neutral-0); backdrop-filter: blur(8px); color: var(--neutral-900); cursor: grab; transition: transform .18s ease-out, box-shadow .18s; }
 .hyt-hero-holds.is-floating { left: 8px; right: auto; bottom: auto; width: 330px; border-radius: var(--radius-xl); border: 1px solid rgb(var(--indigo-300-rgb) / 28%); box-shadow: var(--shadow-xl); }
 .hyt-hero-holds.is-dragging { cursor: grabbing; transition: none; }
 .hyt-holds-strip { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .35rem .7rem; }
@@ -2655,7 +2655,7 @@ a.hyt-holds-item:focus-visible { outline: 2px solid var(--brand-600); outline-of
 .hyt-btn-primary:hover, .btn-primary:hover { background-image: var(--hyt-grad-accent); }
 
 /* planet reset control, inside the panel, above the docked strip */
-.hyt-hero-reset { position: absolute; top: .7rem; left: .7rem; z-index: 4; font: inherit; font-size: .72rem; font-weight: 700;
+.hyt-hero-reset { position: absolute; top: .7rem; left: .7rem; z-index: var(--z-raise-3); font: inherit; font-size: .72rem; font-weight: 700;
   padding: .34rem .6rem; border-radius: var(--radius-pill); cursor: pointer; color: var(--neutral-900); background: color-mix(in srgb, var(--neutral-0) 86.0%, transparent);
   border: 1px solid rgb(var(--brand-700-rgb) / 20%); backdrop-filter: blur(6px); }
 .hyt-hero-reset:hover { background: var(--neutral-0); }

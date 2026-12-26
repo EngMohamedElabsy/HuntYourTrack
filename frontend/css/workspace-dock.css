@@ -544,7 +544,7 @@ html.hyt-theme-anim body * {
   top: 50%;
   bottom: auto;
   transform: translateY(-50%);
-  z-index: 150;
+  z-index: var(--z-dock);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -820,7 +820,7 @@ body.hyt-reduced-motion *::after {
   font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
 }
 .hyt-kebab-menu {
-  display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 90;
+  display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: var(--z-float-2);
   min-width: 170px; padding: 0.35rem; border-radius: 12px;
   border: 1px solid var(--color-border); background: var(--color-card);
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22); flex-direction: column; gap: 0.2rem;
@@ -875,7 +875,7 @@ body.hyt-reduced-motion *::after {
   opacity: 0;
   transition: opacity 0.15s ease, transform 0.15s ease;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-  z-index: 200;
+  z-index: var(--z-toast-1);
 }
 
 .hyt-dock-btn.tip-active .hyt-dock-tooltip {
@@ -1106,7 +1106,9 @@ body.hyt-reduced-motion *::after {
 .hyt-side-dock.is-tip-release .hyt-dock-btn .hyt-dock-tooltip { transition-duration: .34s; }
 
 /* floating dock label: solid chip, clear of the rail, above page content, never clipped */
-.hyt-side-dock { z-index: 40; }
+/* the dock's stacking is declared once, on .hyt-side-dock near the top of this file: this was
+   the second of the two declarations that made the file's order decide whether the dock painted
+   above its own list. */
 .hyt-dock-btn { position: relative; }
 .hyt-dock-btn .hyt-dock-tooltip {
   position: absolute;
@@ -1124,7 +1126,7 @@ body.hyt-reduced-motion *::after {
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  z-index: 80;
+  z-index: var(--z-float-1);
 }
 .hyt-dock-btn.tip-active .hyt-dock-tooltip { opacity: 1; transform: translateY(-50%) translateX(0); }
 .hyt-dock-btn.tip-top .hyt-dock-tooltip { top: 0; transform: translateY(0); }
@@ -1187,7 +1189,7 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
     font-size: .72rem; font-weight: 600; letter-spacing: 0;
     padding: .38rem .55rem; border-radius: 7px; white-space: nowrap;
     box-shadow: 0 8px 22px rgba(6, 18, 31, .3);
-    opacity: 0; pointer-events: none; z-index: 80;
+    opacity: 0; pointer-events: none; z-index: var(--z-float-1);
     transition: opacity .14s ease, transform .14s ease;
 }
 .hyt-tip:hover::after, .hyt-tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
@@ -1250,7 +1252,7 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
 .hyt-ws-section[data-ws-section="__denied"].active {
     position: fixed;
     top: 64px; left: 0; right: 0; bottom: 0;
-    z-index: 45;
+    z-index: var(--z-chrome-3);
     background: var(--color-background, #F4F7FB);
     overflow: auto;
     padding: 2rem 1rem;
@@ -1425,7 +1427,7 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
     bottom: calc(100% + 10px) !important;
     transform: translateX(-50%) translateY(4px) !important;
     max-width: 72vw;
-    z-index: 220;
+    z-index: var(--z-float-4);
   }
   .hyt-side-dock .hyt-dock-btn.tip-active .hyt-dock-tooltip {
     transform: translateX(-50%) translateY(0) !important;
@@ -2372,7 +2374,6 @@ html.hyt-reveal-fade::view-transition-new(root) {
     box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    z-index: 150;
   }
 
   /* One owner of the silhouette per state. Closed, the panel draws the edge (it is clipped to
@@ -2380,16 +2381,16 @@ html.hyt-reveal-fade::view-transition-new(root) {
      own shadow away. Open, the panel draws the edge and the shadow and the column draws
      neither, so there is one outline and one radius instead of two rounded rectangles sitting
      a pixel apart, which is what read as a double line and jaggedness in dark.
-     The column also never paints a fill: it sits at z-index 150, above the panel's 149, so a
-     fill there covers the panel's head (it was dimming the avatar chip to the dock colour).
-     Both are the same tint, so dropping the column's fill changes nothing on the strip. */
+     The column also never paints a fill: it sits on --z-dock, one step above the panel's
+     --z-dock-list, so a fill there covers the panel's head (it was dimming the avatar chip to the
+     dock colour). Both are the same tint, so dropping the column's fill changes nothing on the
+     strip. */
   .hyt-side-dock.hyt-rail {
-    /* the column has to paint above the panel's 149, because closed the panel is clipped to the
-       column's own 64px strip and paints an opaque band there: at 6 the whole column read as an
-       empty white pill. 150 is the number this file has always used for the column; it is stated
-       on this selector as well so a later .hyt-rail rule in another stylesheet cannot sink it
-       again (css/roadmap-surface.css carries one, and it loads after this file). */
-    z-index: 150;
+    /* The column paints above the panel (--z-dock over --z-dock-list), because closed the panel is
+       clipped to the column's own 64px strip and paints an opaque band there: one step lower, the
+       whole column read as an empty white pill. This used to be declared here a second time as a
+       guard against a later stylesheet sinking the dock - the guard is now the token and the test
+       that fails when a raw number appears, so the dock has one declaration, on .hyt-side-dock. */
     /* a transparent 1px keeps the column's content box on the same line as the panel's,
        which carries a 1px border of its own. It paints nothing. */
     border: 1px solid transparent;
@@ -2456,7 +2457,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     line-height: 1;
     cursor: pointer;
     transition: opacity .14s ease, box-shadow .14s ease;
-    z-index: 2;
+    z-index: var(--z-raise-1);
   }
   .hyt-rail-handle:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent); }
   .hyt-rail-handle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -2497,7 +2498,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     block-size: max-content;
     max-block-size: calc(100vh - var(--rail-top) - var(--rail-inset));
     max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
-    z-index: 149;
+    z-index: var(--z-dock-list);
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -2622,7 +2623,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     padding: 0 10px 0 12px;
     flex: 0 0 auto;
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base-2);
   }
 
   .hyt-rail-avatar {
@@ -2736,7 +2737,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     color: var(--color-primary);
     cursor: pointer;
-    z-index: 3;
+    z-index: var(--z-raise-2);
     transition: background .14s ease, color .14s ease;
   }
   .hyt-rail-mode:hover { background: color-mix(in srgb, var(--color-primary) 24%, transparent); }
@@ -3495,7 +3496,7 @@ html[data-rail-corners="square"] {
   opacity: 0;
   transition: opacity .15s ease, color .15s ease, background .15s ease;
   touch-action: none;
-  z-index: 2;
+  z-index: var(--z-raise-1);
 }
 /* the two sides size the width, the floor sizes the height, the corner does both */
 .hyt-rail-grip--e { inset-block: 8px 18px; inset-inline-end: 0; inline-size: 8px; cursor: ew-resize; }
