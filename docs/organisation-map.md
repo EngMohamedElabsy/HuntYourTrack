@@ -156,6 +156,16 @@ page, one CI step. No compiler is added and the deploy does not change: GitHub P
 overwritten on the next build, and its first conversion is a whole-file diff. A page that is not in
 the manifest is untouched, so this is adopted one page at a time.
 
+**Where to add something to a converted page.** Inside one of its hand-written regions - `@@head`,
+`@@top` or `@@body` - and nowhere else. Everything outside them belongs to the generator and is
+rewritten on the next build, so a script tag or a block of markup added after `<!-- /@@body -->` is
+gone the moment anyone runs `npm run pages:build`, and until then `pages:check` is red and the
+page-verify job fails with "Converted pages match the layout" on a page nobody edited. That is exactly
+what happened on 26 December: the workspace tour's two script blocks landed after the body marker, the
+tour itself worked and its own test passed, and the only symptom was a red job naming a page whose
+behaviour was correct. Put the addition inside `@@body`, then run the generator so the committed copy
+is the generator's output rather than a hand edit of it.
+
 **What it changes in the served bytes, stated plainly.** The heads are not regular today, so a
 layout that reproduced each page's own order would keep the duplication it exists to remove. The
 layout therefore owns a canonical head. For the two pages converted so far the render is identical
