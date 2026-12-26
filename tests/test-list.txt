@@ -1,4 +1,5 @@
 tests/a-5xx-on-the-legacy-surface-keeps-no-driver-text.test.js
+tests/a-check-puts-back-only-what-it-wrote.test.js
 tests/a-correction-reaches-every-copy.test.js
 tests/a-course-belongs-to-one-list.test.js
 tests/a-course-is-one-card.test.js
