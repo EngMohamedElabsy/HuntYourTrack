@@ -2767,6 +2767,9 @@ html.hyt-reveal-fade::view-transition-new(root) {
        inside it. The head's two controls sit on the same two edges, so the whole surface has one
        left edge and one right edge instead of a gutter per part. */
     --rail-list-inset: 8px;
+    /* the gap between the row fill and the panel's inner edge, so the fill never collides with the
+       panel's own rounded corner */
+    --rail-row-gap: 4px;
   }
   /* the column and its icons leave, so the dock's own box shrinks to the circle's head slot.
      That box has to stop clipping: the circle and the arrow are absolutely positioned children
@@ -2817,7 +2820,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
      hiding it in both states left a 44px box with nothing in it and no control on the page that
      returned the column, so the arrow stays until the panel it belongs to is actually open. */
   html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-mode { display: none; }
-  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-head { padding-inline-start: var(--rail-list-inset); }
+  html[data-dock-mode="list"] body[data-rail-open="1"] .hyt-rail-head { padding-inline-start: calc(var(--rail-row-gap) + var(--rail-list-inset)); }
   .hyt-rail-fold {
     margin-inline-start: auto;
     inline-size: 24px;
@@ -2930,8 +2933,16 @@ html.hyt-reveal-fade::view-transition-new(root) {
   /* Folded, the column and its icons leave the screen, so each row draws its own mark and
      starts at the panel's own edge. Before this the list was eight bare words indented past a
      column that was no longer there: 64px of the sheet spent on a gutter and nothing in it. */
+  /* The panel owns its band: its left edge is the window's edge and its right edge is the band's,
+     so the space it was given is the space it draws. It used to start 20px in, and those 20px were
+     dead page that belonged to nothing. */
+  html[data-dock-mode="list"] .hyt-rail-panel {
+    inset-inline-start: 0;
+  }
   html[data-dock-mode="list"] .hyt-rail-row {
-    margin-inline: 0;
+    /* the fill keeps its rounded shape and a small gap inside the panel; the gap is the row's
+       margin, not the panel's */
+    margin-inline: var(--rail-row-gap);
     padding-inline: var(--rail-list-inset);
     /* the fill runs the full inner width; a highlight that stopped short of one edge was the
        same fault as the gutter, in another costume */
@@ -3520,7 +3531,7 @@ body.hyt-rail-resizing * { cursor: nwse-resize !important; user-select: none !im
    height instead of the 88px slot it held for the account shape and the word NAVIGATION */
 html[data-dock-mode="list"] .hyt-rail-head {
   block-size: 38px;
-  padding: 0 var(--rail-list-inset);
+  padding: 0 calc(var(--rail-row-gap) + var(--rail-list-inset));
   gap: 4px;
 }
 /* The two controls take the two edges the rows take: the way back on the left, on the same pixel
@@ -3563,7 +3574,7 @@ html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-pin { margin-inline-start: 
   border: 0;
   background: transparent;
   text-align: start;
-  padding: 7px var(--rail-list-inset, 10px);
+  padding: 7px calc(var(--rail-row-gap, 0px) + var(--rail-list-inset, 10px));
   border-radius: 9px;
   font: inherit;
   font-size: .84rem;
@@ -3589,7 +3600,7 @@ html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-pin { margin-inline-start: 
   block-size: auto;
   max-block-size: none;
   margin-block-start: auto;
-  padding: 6px var(--rail-list-inset, 6px);
+  padding: 6px calc(var(--rail-row-gap, 0px) + var(--rail-list-inset, 6px));
   border-block-start: 1px solid color-mix(in srgb, var(--color-muted-foreground) 16%, transparent);
 }
 .hyt-rail-account {
