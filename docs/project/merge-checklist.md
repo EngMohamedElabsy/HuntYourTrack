@@ -2,6 +2,17 @@
 
 Read this, then merge. Each line is here because it went wrong at least once, and the cost was a red pipeline or a wrong page, not a style review.
 
+- **A re-run cannot prove a fix that landed after it was created.** Re-running a pull_request run
+  tests the merge commit that run was created with, not today's main. The branch has to move - merge
+  main in, or push a commit - before its smoke can say anything about a fix on main. On 26 December
+  a dock re-run reproduced a red that had already been fixed, with the pre-fix merge commit
+  underneath it.
+- **A red can belong to the runner.** A Playwright spec run through `node --test` fails with the
+  runner's error, not the patch's, and it reads like a real failure. Run specs with Playwright and
+  node tests with node.
+- **A checkout carries unstaged changes with it.** Branching off with work still unstaged leaves that
+  work in the new branch, so one PR becomes three and the commit stat is the only place it shows.
+  Check the stat against the files you meant to touch before you push.
 - **The merge button is not the door to main.** `scripts/ci/push-main.sh` is, and it lands a branch
   fast-forwarded with the noreply identity. A squash or merge commit made on github.com is authored
   with the account's own address and committed by `GitHub <noreply@github.com>`, and the commit
