@@ -14,7 +14,7 @@ workflow. Each source reaches us by one of three routes, and each route is a dif
 | MIT OpenCourseWare | REST, keyless (`api.learn.mit.edu/api/v1/courses/`) | `providers/mit-learn.js` | nightly, step "Fetch provider catalogues" (`run-providers.js`) |
 | OpenLearn | linked-data SPARQL (`data.open.ac.uk/sparql`) | `providers/openlearn.js`, `providers/openlearn-dataset.js` | nightly, step "Fetch provider catalogues" |
 | Coursera Arabic rows | the same API, filtered by language | `reverse-api-ingestion.js` | nightly, same step as Coursera |
-| Almentor, Rwaq, Edraak, Hsoub Academy, MaharaTech | page reads (sitemap plus course pages) | `read-pages.js` and the curated list | nightly, inside the same pipeline step |
+| Almentor, Rwaq, Edraak, Hsoub Academy, MaharaTech | the curated Arabic list (1,757 rows: Almentor 1,346, Edraak 253, Rwaq 132, Hsoub Academy 9, MaharaTech 1), merged with the Coursera Arabic rows | `mergeArabicCatalogue` in `backend/lib/arabic-catalogue.js`, called from `reverse-api-ingestion.js` | nightly, inside the same pipeline step; nothing fetches these pages |
 | Job boards (Greenhouse, Lever, Ashby, Workable and the rest) | each board's own JSON feed | `ats-jobs-ingestion.js` | nightly, step "Refresh live jobs board" |
 
 The inventory of what each company offers as structured data - endpoint, fields, what access it
@@ -24,6 +24,23 @@ company, with an index that says which of them already run here.
 The workflow itself is `.github/workflows/daily-catalog-sync.yml`; the steps that collect are the
 four named in the table, in that order, and every one of them writes through the same catalogue
 writer.
+
+### Two scripts nothing runs, retired 26 December 2026
+
+`read-pages.js` was a general "read this list of URLs" runner writing
+`database/registry/page-reads/<source>.json`. The five providers it was written for reach the
+catalogue through the curated Arabic list now (the table above), and the one boundary that outlives
+that - no new fetching from Almentor course pages - makes a page reader for them the wrong tool.
+Nothing called it: not the nightly, not a check, not another script.
+
+`stale-probe-controls.js` asked each of its control postings twice, once by reading the page and once
+through the ingestion's own `probeForGone`, to hold three claims: a dead control is marked and a live
+one is not, a row carrying the feed's sighting sentence still reaches the probe, and a 403 is a board
+that refused rather than a posting that has gone. Those three claims are asserted in
+`tests/jobs-ingestion.test.js` (the live/gone/refused/timeout block), which runs in CI every night
+rather than when a person remembers. Its own controls had gone stale too: a live posting that closed
+reads as a stale control, not as a probe failure. A harness a person runs beside a test that runs is
+a second copy of one rule, so the harness went.
 
 ## Provider connectors (`providers/`)
 
