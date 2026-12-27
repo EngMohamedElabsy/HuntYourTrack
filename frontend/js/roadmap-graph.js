@@ -76,6 +76,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      never put in place of the live plan. Seven sites used to do "state = incoming" with nothing
      asked in between, and each decided for itself what "later" meant. */
   var planRevision = 0;
+  /* HOW MANY TIMES THE PERSON HAS LEFT A PLAN. planRevision moves on any write, so it cannot answer
+     "has the person left since this write went out"; this moves only on a leave, which is exactly
+     the question a save's answer has to ask before it adopts an id. */
+  var leaveRevision = 0;
   /* THE PERSON'S OWN WRITES, COUNTED APART FROM THE PAGE'S.
    *
    * planRevision answers "has anything changed since this read was asked", and any write bumps it -
@@ -1400,6 +1404,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        the POST carried "My first roadmap", the field said "Cloud Foundations", the answer set the
        state back to "My first roadmap", and no later write had anything to send. */
     var sentName = projectName();
+    var issuedLeave = leaveRevision;
     var write = window.fetch(base + API_PATH + '/projects', {
       method: 'POST', headers: headers, credentials: 'omit',
       /* THE TRACK THE PAGE IS ON, WHICH IS THE TRACK THE READ WILL ASK FOR. The page reads its
@@ -1415,6 +1420,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       return res.json().then(function (body) {
         var project = body && body.project ? body.project : null;
         if (!project || !project.projectId) return { ok: false, why: 'refused' };
+        /* THE PERSON MAY HAVE LEFT WHILE THIS WRITE WAS OUT. An answer to a write issued before the
+           leave is older news than the press, and adopting its id put the reader back into the
+           roadmap they had just left: measured on tests/roadmap-project-files.spec.ts:173, where
+           "Leave this plan" was pressed and the plan was open again a moment later, which is why
+           the poll for an empty projectId ran its full thirty seconds. clearProject already marks
+           the choice for the reads; this is the write that was not asking. The row is on the
+           account either way - this declines to re-open it, not to save it. */
+        if (issuedLeave !== leaveRevision) return { ok: true, projectId: String(project.projectId), left: true };
         state.projectId = String(project.projectId);
         state.draft = false;
         /* the row's name is taken only while it is still the name the person is on */
@@ -1454,6 +1467,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     personPickedProject = true;
     planRevision += 1;
     personRevision += 1;
+    leaveRevision += 1;
     if (!state.projectId) return false;
     state.projectId = '';
     state.draft = false;
@@ -9521,6 +9535,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return apiGet(true).then(function (read) {
           var latest = read && read.doc ? read.doc : null;
           /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
+          /* UNDECIDED, AND DELIBERATELY SO: whether leaving a plan survives a reload. This read
+             adopts the account's newest plan for the track whenever the page opens, so pressing
+             "Leave this plan" clears the canvas and the next visit draws the plan again - the row
+             is still on the account, because the leave never deletes it. That is not a bug to fix
+             in passing: it is a product question about what a plan is, and three answers are
+             plausible - leaving is per-visit and the plan comes back by design; leaving persists as
+             a preference and the page opens empty until a roadmap is picked; or leaving is only
+             ever local and the account row is untouched. The owner has not chosen between them, so
+             nothing here guesses. The in-flight case is fixed in saveProject's answer, which no
+             longer re-opens a plan the person left while the write was out. */
           if (!latest || latest.empty === true || !latest.roadmap) return;
           /* A plan with no track is still a plan. The create form writes one that way when a
              person builds before picking a track, and this gate used to require a track: the
