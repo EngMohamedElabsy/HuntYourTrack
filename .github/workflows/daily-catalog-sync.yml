@@ -596,4 +596,5 @@ jobs:
           path: |
             docs/project/DATA_RUN_REPORT.md
             database/registry/ingestion-run-report.json
+            database/registry/data-floor-failure.json
           if-no-files-found: warn

@@ -267,6 +267,40 @@ test('a declaration that does not match what disappeared cannot explain a fall',
    the fall; nothing held the rise, so deleting the branch that raises would have left every test green
    and the floor stuck at whatever a thin night left it. A floor that never rises is a guard that
    forgets, and the next thin night passes against a number nobody earned. */
+/* A REFUSAL NAMES ITSELF IN A FILE, BECAUSE THE LOG IS NOT ALWAYS READABLE.
+   On 27 December a night stopped on this guard and its reason existed only in the job's console
+   output, which GitHub serves to a signed-in browser or an admin token - so the day went on guessing
+   at which of the guard's two questions had fired. The workflow uploads its failure artifact whatever
+   else happens, so the refusal writes the lines it printed beside the floor, and a run that passes
+   removes the file: what the artifact carries means this run, not one once. */
+test('a refusal writes the lines it printed, and a passing run leaves no file behind', () => {
+    const t = tree();
+    const refusal = path.join(path.dirname(t.floor), 'data-floor-failure.json');
+    const kept = truncateCatalogue(t.data, 4000);
+
+    const out = run(['--no-loss'], t.data, t.floor);
+    assert.equal(out.status, 1);
+    assert.ok(fs.existsSync(refusal), 'the refusal was not written beside the floor');
+    const doc = JSON.parse(fs.readFileSync(refusal, 'utf-8'));
+    assert.equal(doc.mode, 'no-loss');
+    assert.match(doc.command, /data-floor\.js --no-loss/);
+
+    /* VERBATIM, NOT SUMMARISED. Every line the console got, in the order it got it, tags and all: a
+       reader holding the console's key must be able to read this file without a second one. */
+    const printed = String(out.stderr).split('\n');
+    for (const line of doc.lines) assert.ok(printed.includes(line), `the file says "${line}" and the console did not`);
+    assert.ok(doc.lines.some((line) => line.startsWith(`NO-LOSS courses ${kept} is below the no-loss count`)), 'the shortfall is not named in the file');
+    assert.ok(doc.lines.includes('The repository was not committed.'), 'the closing line is missing');
+
+    /* and the next run that passes clears it, so the artifact cannot carry last night's refusal */
+    const catalogue = path.join(t.data, 'courses-catalog.json');
+    fs.unlinkSync(catalogue);
+    fs.symlinkSync(path.join(REAL_DATA, 'courses-catalog.json'), catalogue);
+    const ok = run(['--no-loss'], t.data, t.floor);
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.equal(fs.existsSync(refusal), false, 'a passing run left the refusal behind');
+});
+
 test('the floor rises to a run that produced more than it', () => {
     const t = tree();
     const floor = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
