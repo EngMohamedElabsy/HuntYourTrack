@@ -1013,7 +1013,7 @@ body.hyt-ws-body #sf-figures { gap: .5rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .hyt-rm-split-seg { transition: none; }
-}body.hyt-ws-body #sf-figures .hyt-kpi-card {
+}
 body.hyt-ws-body #sf-figures .hyt-kpi-card {
   display: grid;
   grid-template-columns: auto 1fr;
