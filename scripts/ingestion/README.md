@@ -98,6 +98,28 @@ One line per provider on stdout, the same lines plus per-provider detail in
 (`tests/fixtures/providers/`), plus the contract: isolation between providers, the retry count, the
 validation gate, the merge, and the terms refusal of the two blocked providers. It runs in `npm test`.
 
+## What the nightly no longer writes: provider marks
+
+The nightly used to fetch up to forty provider logos a night into `frontend/assets/logos/`, from
+Google's favicon proxy for any provider whose domain it could guess and from the Coursera partner logo
+URL when the API carried one. It stopped on 27 December 2026, for two reasons and both are the owner's:
+
+- **A favicon is not a provider's mark** (23 December). A 128px site icon standing in for an
+  institution's mark is the wrong thing drawn at the right size.
+- **It wrote no provenance.** A mark's source is one string in
+  `frontend/assets/logos/manifest.json`, and `scripts/ci/mark-source.js` refuses a drawn mark with no
+  manifest entry at all. The fetcher wrote none, so every night it manufactured files the repository's
+  own guard is written to reject the moment anything draws them.
+
+The 2,273 files already in the folder stay, and so does every `logo_file` that names one. They are what
+the mark rendering draws from and what the marks work measures legibility against, and
+`tests/image-paths.test.js` fails when a page references a path that does not exist - so their fate
+moves with the rows or not at all. When the three-axis floor settles where a mark comes from, that
+decision brings its own writer and its own provenance.
+
+**So: the logos folder looking empty is not a fault to fix.** Before re-enabling anything, read the
+comment where the fetcher was in `reverse-api-ingestion.js`, then read `scripts/ci/mark-source.js`.
+
 ## Coursera pipeline (`reverse-api-ingestion.js`)
 
 Paginates the Coursera public API with rate limiting, verifies the canonical open-course URLs, and

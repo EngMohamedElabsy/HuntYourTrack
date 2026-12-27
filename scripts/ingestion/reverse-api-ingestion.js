@@ -1619,37 +1619,9 @@ async function pruneExpiredOpportunities(db, todayIso) {
     return result ? result.deletedCount : 0;
 }
 
-const KNOWN_PROVIDER_DOMAINS = {
-    'University of Michigan': 'umich.edu',
-    'Google Cloud': 'cloud.google.com',
-    'Yale University': 'yale.edu',
-    'University of Pennsylvania': 'upenn.edu',
-    'Johns Hopkins University': 'jhu.edu',
-    'University of Toronto': 'utoronto.ca',
-    'University of Helsinki': 'helsinki.fi',
-    'University of Illinois': 'illinois.edu',
-    'University of California': 'universityofcalifornia.edu',
-    'Duke University': 'duke.edu',
-    'Imperial College London': 'imperial.ac.uk',
-    'University of Virginia': 'virginia.edu',
-    'Columbia University': 'columbia.edu',
-    'Princeton University': 'princeton.edu',
-    'University of Edinburgh': 'ed.ac.uk',
-    'Information Technology Institute (ITI)': 'iti.gov.eg',
-    'Food and Agriculture Organization (FAO)': 'fao.org',
-    'Major League Hacking (MLH)': 'mlh.io',
-    'World Health Organization': 'who.int',
-    'Goldman Sachs': 'goldmansachs.com',
-    'Databricks': 'databricks.com',
-    'Cloudflare': 'cloudflare.com',
-    'Stripe': 'stripe.com',
-    'Twilio': 'twilio.com',
-    'GitLab': 'gitlab.com',
-    'Figma': 'figma.com',
-    'Creativa / ITIDA Egypt': 'creativa.gov.eg',
-    'DEPI (MCIT Egypt)': 'depi.gov.eg',
-    'Mahara-Tech (ITI)': 'maharatech.gov.eg'
-};
+/* The provider -> domain map that stood here went with the logo fetcher: its only reader was the
+   favicon lookup, and a domain guessed from a provider's name is exactly what the 23 December decision
+   refuses as a mark's source. Recover it from git if a real mark harvest ever needs it. */;
 
 /**
  * The two labels the catalogue prints on every card, corrected once, where the record is written.
@@ -1671,69 +1643,6 @@ function normaliseCourseLabels(record) {
         if (language !== record.language) next.language = language;
     }
     return next;
-}
-
-async function fetchMissingOfficialLogos(items, partnerLogoMap = new Map()) {
-    if (!fs.existsSync(LOGOS_DIR)) fs.mkdirSync(LOGOS_DIR, { recursive: true });
-    const existingFiles = fs.readdirSync(LOGOS_DIR).map(f => f.toLowerCase());
-    const downloaded = [];
-    const seenProviders = new Set();
-    const stat = statSource('logos');
-
-    for (const item of items) {
-        const rawProvider = (item.provider || item.orgName || '').split('&')[0].trim();
-        if (!rawProvider || seenProviders.has(rawProvider)) continue;
-        seenProviders.add(rawProvider);
-
-        const slug = toKebabCase(rawProvider);
-        if (!slug || slug.length < 3) continue;
-        const firstToken = slug.split('-').find(t => t.length >= 3 && !['the', 'university', 'institute', 'college', 'academy'].includes(t)) || slug.split('-')[0];
-        const alreadyExists = existingFiles.some(f => f.includes(slug) || (firstToken && firstToken.length >= 4 && f.includes(firstToken)));
-        if (alreadyExists) continue;
-        stat.requested += 1;
-
-        const candidates = [];
-        if (partnerLogoMap.has(rawProvider)) candidates.push(partnerLogoMap.get(rawProvider));
-        const domain = KNOWN_PROVIDER_DOMAINS[rawProvider];
-        if (domain) {
-            candidates.push(`https://www.google.com/s2/favicons?domain=${domain}&sz=128`);
-        } else if (item.applyUrl || item.enrollmentUrl) {
-            try {
-                const host = new URL(item.applyUrl || item.enrollmentUrl).hostname.replace(/^www\./, '');
-                if (!host.includes('coursera.org') && !host.includes('arbeitnow.com')) {
-                    candidates.push(`https://www.google.com/s2/favicons?domain=${host}&sz=128`);
-                }
-            } catch {}
-        }
-
-        for (const logoUrl of candidates) {
-            const imgRes = await fetchBinaryUrl(logoUrl);
-            if (imgRes.status === 200 && imgRes.buffer && imgRes.buffer.length > 260 && imgRes.contentType.startsWith('image/')) {
-                const ext = imgRes.contentType.includes('svg') ? 'svg' : imgRes.contentType.includes('webp') ? 'webp' : imgRes.contentType.includes('jpeg') ? 'jpg' : 'png';
-                if (ext === 'png' && imgRes.buffer.length >= 24) {
-                    const w = imgRes.buffer.readUInt32BE(16);
-                    const h = imgRes.buffer.readUInt32BE(20);
-                    if (w < 32 || h < 32) {
-                        console.warn(`[Logo Fetcher] Skipped tiny/generic ${w}x${h} PNG for ${rawProvider}`);
-                        countReject('logos', 'tiny or generic image');
-                        continue;
-                    }
-                }
-                const filename = `${slug}.${ext}`;
-                const targetPath = path.join(LOGOS_DIR, filename);
-                if (!fs.existsSync(targetPath)) {
-                    fs.writeFileSync(targetPath, imgRes.buffer);
-                    existingFiles.push(filename.toLowerCase());
-                    downloaded.push(filename);
-                    stat.accepted += 1;
-                    console.log(`[Logo Fetcher] Saved official logo: frontend/assets/logos/${filename}`);
-                }
-                break;
-            }
-        }
-        if (downloaded.length >= 40) break;
-    }
-    return downloaded;
 }
 
 async function runIngestionPipeline(options = {}) {
@@ -1978,10 +1887,22 @@ async function runIngestionPipeline(options = {}) {
         console.log(`[Arabic] declared ${declared.added} moved row(s) in ${path.relative(ROOT_DIR, declared.file)}`);
     }
 
-    const fetchedLogos = await fetchMissingOfficialLogos([...merged, ...VERIFIED_INTERNSHIP_SOURCES], partnerLogoMap);
-    if (fetchedLogos.length > 0) {
-        console.log(`[Logo Fetcher] Downloaded ${fetchedLogos.length} missing official partner logos.`);
-    }
+    /* THE NIGHTLY NO LONGER WRITES PROVIDER MARKS. It used to fetch up to forty a night into
+       frontend/assets/logos/ - from Google's favicon proxy for any provider it could guess a domain
+       for, and from the Coursera partner logo URL when the API carried one. Two reasons it stopped,
+       and both are the owner's:
+       - A favicon is not a provider's mark (23 December). A 128px site icon standing in for an
+         institution's mark is the wrong thing drawn at the right size.
+       - The fetcher wrote no entry to frontend/assets/logos/manifest.json, which is where a mark's
+         provenance lives, and scripts/ci/mark-source.js refuses a drawn mark with no manifest entry
+         at all. So every night it manufactured files the repository's own guard is written to
+         reject the moment anything drew them.
+       The 2,273 files already there stay, and so does every logo_file that names one: they are what
+       the mark rendering draws from and what the marks work is measuring legibility against, and
+       tests/image-paths.test.js fails when a page references a path that does not exist, so their
+       fate moves with the rows or not at all. When the three-axis floor settles where a mark comes
+       from, that decision brings its own writer and its own provenance.
+       Before re-enabling anything here: read that, then read scripts/ci/mark-source.js. */
 
     const db = await getMongoDb();
     if (db && merged.length > 0) {
@@ -2051,7 +1972,6 @@ module.exports = {
     pruneExpiredOpportunities,
     verifyCanonicalOpenCourses,
     verifyAndPruneOpportunities,
-    fetchMissingOfficialLogos,
     extractOgImage,
     pageImageForRow,
     CANONICAL_OPEN_COURSES,
