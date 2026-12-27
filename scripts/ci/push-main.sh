@@ -92,24 +92,38 @@ else
     echo "[push] refused: the card-identity guard is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
     exit 1
   fi
-  # The suite runs in two halves, the way CI runs it. One long command does not finish inside a
-  # shell's time limit on a slow box, and a gate that cannot finish is a gate that gets overridden
-  # every time - so a push takes four minutes and actually ran the suite.
-  list=$(mktemp)
-  grep -vE '^[[:space:]]*(#|$)' tests/test-list.txt > "$list"
-  total=$(wc -l < "$list" | tr -d ' ')
-  mid=$(( (total + 1) / 2 ))
-  if ! node --test $(sed -n "1,${mid}p" "$list" | tr '\n' ' '); then
-    rm -f "$list"
-    echo "[push] refused: the first half of the node suite is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
+  # A FAST SUBSET ON PURPOSE, BECAUSE CI RUNS THE FULL SUITE. The gate first ran all 380 test files
+  # and could not finish inside this box's command limit, so it was overridden on its first real use -
+  # and a gate that is always overridden is worse than no gate, because the log then says something
+  # was checked. So it runs what fits in about a minute and what actually catches the faults that
+  # reached main on 27 December: the guards, the catalogue test, and the test files that name a file
+  # the diff touches. That last set is derived from the diff rather than hand-listed, because a
+  # hand-written list is the fault tests/catalogue-third-copy-retired.test.js exists to catch.
+  # CI's two node jobs remain the full suite; this is the fast door, not the proof.
+  touched=$(git diff --name-only "$remote/$branch..HEAD" | grep -vE '^$')
+  related=$(for f in $touched; do b=$(basename "$f"); grep -rlF --include='*.test.js' --include='*.test.ts' "$b" tests/ 2>/dev/null; done | sort -u)
+  set -- tests/failure-catalogue.test.js tests/test-suite-wiring.test.js $related
+  echo "[push] running the guards and $(echo "$#" | tr -d ' ') related test file(s)"
+  if ! node scripts/ci/card-identity.js; then
+    echo "[push] refused: the card-identity guard is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
     exit 1
   fi
-  if ! node --test $(sed -n "$((mid + 1)),\$p" "$list" | tr '\n' ' '); then
-    rm -f "$list"
-    echo "[push] refused: the second half of the node suite is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
+  if ! node scripts/ci/style-guard.js >/dev/null; then
+    echo "[push] refused: style-guard is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
     exit 1
   fi
-  rm -f "$list"
+  if ! node scripts/ci/inline-404-styles.js --check >/dev/null; then
+    echo "[push] refused: the inlined 404 copy is stale. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
+    exit 1
+  fi
+  if ! node scripts/build/pages.js --check >/dev/null; then
+    echo "[push] refused: a page is out of date with its layout. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
+    exit 1
+  fi
+  if ! node --test "$@"; then
+    echo "[push] refused: a test that names a file this push touches is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
+    exit 1
+  fi
 fi
 
 echo "[push] pushing to $remote/$branch"
