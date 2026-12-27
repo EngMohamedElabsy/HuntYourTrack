@@ -46,7 +46,13 @@ async function register(role) {
   assert.equal(res.status, 201, JSON.stringify(res.body));
   const rows = await queryAll('SELECT id FROM app_users WHERE email = ?', [email]);
   assert.equal(rows.length, 1, 'the account is a row in app_users');
-  if (role === 'admin') await queryAll("UPDATE app_users SET role = 'admin' WHERE id = ?", [rows[0].id]);
+  if (role === 'admin') {
+    /* The case is about the transaction, not the account, so it registers its own non-root account
+       rather than leaning on the job's administrator, which the single-root constraint reserves:
+       051 allows exactly one head, so a second administrator names the one already there. */
+    const head = await one("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL AND id <> ? ORDER BY id LIMIT 1", [rows[0].id]);
+    await queryAll("UPDATE app_users SET role = 'admin', admin_head_id = ? WHERE id = ?", [head ? head.id : null, rows[0].id]);
+  }
   const user = { token: res.body.token, id: rows[0].id, email };
   created.users.push(user);
   return user;
@@ -86,7 +92,12 @@ test.after(async () => {
 
 test('a bell that fails takes the message and the bells already written with it', async () => {
   const asker = await register('admin');
-  const sender = await register('admin');
+  /* The sender is the thread's own participant, because a role is not a permission: the route lets
+     an administrator read a conversation only when they are in it or the conversation is a report
+     (backend/routes/messages.api.routes.js:449, access.mayReadThread). The case is a message that
+     writes a bell to every other administrator and fails on the second, so the sender has to be the
+     one person this thread already belongs to. */
+  const sender = asker;
   const other = await register('admin');
   const threadId = await staffThread(asker.id);
 
