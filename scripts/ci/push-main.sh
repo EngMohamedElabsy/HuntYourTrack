@@ -115,7 +115,44 @@ else
   touched=$(git diff --name-only "$remote/$branch..HEAD" | grep -vE '^$')
   related=$(for f in $touched; do b=$(basename "$f"); grep -rlF --include='*.test.js' --include='*.test.ts' "$b" tests/ 2>/dev/null; done | sort -u)
   set -- tests/failure-catalogue.test.js tests/test-suite-wiring.test.js $related
-  echo "[push] running the guards and $(echo "$#" | tr -d ' ') related test file(s)"
+  # WHAT THIS MACHINE CANNOT RUN IS SKIPPED WITH ITS REASON, NOT PUSHED PAST WITH AN OVERRIDE.
+  # A test that needs MySQL or MongoDB cannot pass where neither answers, and asking a person to
+  # type HYT_PUSH_SKIP_CHECKS=1 makes the exception the normal path - which is how a real red gets
+  # ignored. So the machine is asked first: a port that does not answer skips the files that need
+  # it, the skip is printed with the reason it was skipped, and it is never counted as a pass. The
+  # capability check is about this machine and never about the change: a test that needs a database
+  # is skipped because there is no database, not because the diff looked small.
+  db_suites=$(sed -n "s/.*const suites = \[\(.*\)\]\.map.*/\1/p" tests/run-api-if-databases.js | tr ',' '\n' | sed "s/.*'\(.*\)'.*/\1/" | tr -d ' ')
+  answers() {
+    node -e "const net=require('node:net');const s=net.connect($1,'127.0.0.1');s.setTimeout(700);s.on('connect',()=>{s.destroy();process.exit(0)});s.on('error',()=>process.exit(1));s.on('timeout',()=>{s.destroy();process.exit(1)});" >/dev/null 2>&1
+  }
+  mysql_up=0
+  mongo_up=0
+  answers 3306 && mysql_up=1
+  answers 27017 && mongo_up=1
+  run_list=""
+  skip_list=""
+  for f in "$@"; do
+    base=$(basename "$f")
+    if [ "$mysql_up$mongo_up" != "11" ] && printf '%s\n' "$db_suites" | grep -qx "$base"; then
+      reason="needs MySQL and MongoDB, and this machine answers on neither 3306 nor 27017"
+      [ "$mysql_up" = "1" ] && reason="needs MongoDB, and this machine does not answer on 27017"
+      [ "$mongo_up" = "1" ] && reason="needs MySQL, and this machine does not answer on 3306"
+      skip_list="$skip_list$f|$reason
+"
+      continue
+    fi
+    run_list="$run_list $f"
+  done
+  skipped=$(printf '%s' "$skip_list" | grep -c '|' 2>/dev/null || true)
+  [ -z "$skipped" ] && skipped=0
+  if [ -n "$skip_list" ]; then
+    echo "[push] SKIPPED WITH REASON - this machine cannot run these, and a skip is never a pass:"
+    printf '%s' "$skip_list" | while IFS='|' read -r file reason; do
+      [ -n "$file" ] && echo "[push]   $file - $reason"
+    done
+  fi
+  echo "[push] running the guards and $(echo $run_list | wc -w | tr -d ' ') related test file(s), $skipped skipped for want of a service"
   if ! node scripts/ci/card-identity.js; then
     echo "[push] refused: the card-identity guard is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
     exit 1
@@ -132,7 +169,9 @@ else
     echo "[push] refused: a page is out of date with its layout. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
     exit 1
   fi
-  if ! node --test "$@"; then
+  if [ -z "$(echo $run_list | tr -d ' ')" ]; then
+    echo "[push] every related test file needed a service this machine does not have; nothing was run"
+  elif ! node --test $run_list; then
     echo "[push] refused: a test that names a file this push touches is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
     exit 1
   fi
