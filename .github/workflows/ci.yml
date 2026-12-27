@@ -1416,6 +1416,34 @@ jobs:
           node scripts/admin/ensure-admin.js
           node backend/seed/create-admin.js --email "$ADMIN_EMAIL" --name "$ADMIN_NAME"
 
+      - name: The database-backed node suite, on this job's own MySQL and Mongo
+        # THE ONE PLACE THE DATABASE SUITE CAN RUN, AND IT HAS TO BE ABLE TO FAIL.
+        # tests/run-api-if-databases.js holds the list of files that need a real database - the bell
+        # rollback among them - and it exits 0 with a "skipped" line when no database answers, which
+        # is right for `npm test` on a laptop and wrong here: on 28 December the bell specs went
+        # through a whole pipeline, both node suites reported success, and neither spec had run,
+        # because every job that runs the suite has no databases and the only job with databases
+        # ran none of it. This job brings MySQL and Mongo up for the boot smoke; the suite runs here,
+        # while they are already up, and a skip is a failure rather than a line to scroll past.
+        # The suite runs as root because migrate-drop.test.js creates and drops a probe database,
+        # and the app account owns hyt_boot_smoke alone. The databases are this job's disposable
+        # ones, dropped at the end of the job like the rest of it.
+        env:
+          MYSQL_USER: root
+          MYSQL_PASSWORD: ci-root-password
+        run: |
+          set -o pipefail
+          node tests/run-api-if-databases.js 2>&1 | tee db-suite.log
+          status=${PIPESTATUS[0]}
+          if grep -q '^\[api tests\] skipped' db-suite.log; then
+            echo "::error::the database suite reported itself skipped in the one job that has the databases - this step proves nothing until that is fixed"
+            exit 1
+          fi
+          ran=$(grep -c '^\[api tests\] running ' db-suite.log || true)
+          echo "the suite named $ran file(s); the bell rollback is one of them"
+          grep '^\[api tests\] running ' db-suite.log || true
+          exit "$status"
+
       - name: Start the server in full mode on 3001, with the boot migration path in place
         # backend/server.js runs the migrator before it opens the port (runMigrations({quiet:true}))
         # and prints the ledger it found. The step asserts both lines, so the job proves the startup
