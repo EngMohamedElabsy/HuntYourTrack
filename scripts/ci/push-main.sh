@@ -77,5 +77,26 @@ if [ -n "$wrong" ]; then
   git rebase "$remote/$branch" --exec 'git commit --amend --no-edit --reset-author --quiet'
 fi
 
+# A RED SUITE MAY NOT LEAVE. The node suite and the card-identity guard run here, on the tree about
+# to be pushed, and a red refuses the push. On 27 December three checks went red on main at once -
+# a failure code raised but not in the catalogue, a second 'Account' label where the test allows one
+# guard, and messages.js growing its own initials rule - and every one of them would have been
+# caught by this step in the minute before the push instead of by the pipeline after it.
+# HYT_PUSH_SKIP_CHECKS=1 overrides the gate for the case where main must move while a known red is
+# being fixed. The override prints its own line, so it is visible in the log rather than silent.
+if [ "${HYT_PUSH_SKIP_CHECKS:-}" = "1" ]; then
+  echo "[push] OVERRIDE: HYT_PUSH_SKIP_CHECKS=1 - the node suite and the card-identity guard did NOT run before this push"
+else
+  echo "[push] running the card-identity guard and the node suite"
+  if ! node scripts/ci/card-identity.js; then
+    echo "[push] refused: the card-identity guard is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
+    exit 1
+  fi
+  if ! npm test --silent; then
+    echo "[push] refused: the node suite is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
+    exit 1
+  fi
+fi
+
 echo "[push] pushing to $remote/$branch"
 git push "$remote" "$branch"
