@@ -13,6 +13,7 @@ const catalogRoutes = require('./routes/catalog.api.routes');
 const opportunityRoutes = require('./routes/opportunities.api.routes');
 const socialRoutes = require('./routes/social.api.routes');
 const messageRoutes = require('./routes/messages.api.routes');
+const linkPreviewRoutes = require('./routes/link-preview.api.routes');
 const trustRoutes = require('./routes/trust.api.routes');
 const adminRoutes = require('./routes/admin.api.routes');
 const cvRoutes = require('./routes/cv.api.routes');
@@ -451,6 +452,7 @@ function createApp(options = {}) {
     api.use(opportunityRoutes);         // /internships, /jobs, /applications
     api.use(socialRoutes);              // /follows, /saves, /saved-searches, /notifications
     api.use(messageRoutes);             // /threads, /messages
+    api.use(linkPreviewRoutes);         // /link-preview (the server fetches, the browser never does)
     api.use(trustRoutes);               // /reports, /moderation
     api.use(roadmapRoutes);             // /roadmap (one saved roadmap per account per track)
     api.use(trackRoutes);               // POST /tracks/enroll (the track a student is on)
