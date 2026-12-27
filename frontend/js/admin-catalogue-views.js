@@ -245,7 +245,7 @@
 
     /* A link made tonight says ?table=providers. It is the same question in an older word, so it is
        mapped to the view that answers it rather than landing on a blank screen. */
-    var TABLE_ALIAS = { items: 'courses', courses: 'courses', providers: 'providers' };
+    var TABLE_ALIAS = { items: 'courses', courses: 'courses', providers: 'providers', people: 'people' };
 
     function wantedView() {
         var params = new URLSearchParams(window.location.search);
@@ -253,7 +253,9 @@
         if (v) return v;
         var t = params.get('table');
         if (t && TABLE_ALIAS[t]) return TABLE_ALIAS[t];
-        return 'courses';
+        /* The page opens on the accounts table: it is the first tab in this bar and the first
+           question the console answers - who can act here - before what is listed. */
+        return 'people';
     }
 
     /* What a cell prints for a row, in one place: the chip row counts the values a reader can see,
@@ -485,10 +487,15 @@
             + '<p>Every table in the catalogue, one at a time. Each screen states what its own table holds before it draws it.</p>'
             + '</div>'
             + '<div class="hyt-cat-views-bar" role="tablist" aria-label="Which table">'
+            /* The accounts table is on this page but is not drawn by this module: the console's own
+               renderer draws it from the server's account list, and this bar is where a reader
+               switches to it. It is first because it is the page's first table. */
+            + '<button type="button" class="hyt-cat-view-tab" role="tab" id="hyt-cat-view-people"'
+            + ' aria-selected="false" data-view="people">People</button>'
             + VIEWS.map(function (v) {
                 return '<button type="button" class="hyt-cat-view-tab" role="tab" id="hyt-cat-view-' + v.key + '"'
                     + ' aria-selected="false" data-view="' + v.key + '">' + v.label
-                    + ' <em class="hyt-cat-view-count" data-count="' + v.key + '">\u2014</em></button>';
+                    + ' <em class="hyt-cat-view-count" data-view-count="' + v.key + '">\u2014</em></button>';
             }).join('')
             + '</div>'
             + '<div class="hyt-cat-view-panel" id="hyt-cat-view-panel" role="tabpanel" aria-live="polite"></div>';
@@ -499,6 +506,10 @@
         sec.querySelectorAll('.hyt-cat-view-tab').forEach(function (btn) {
             btn.addEventListener('click', function () { show(btn.getAttribute('data-view')); });
         });
+        /* The first paint has to agree with itself: the bar exists only from here, so a view that
+           was shown before this point has marked no tab and the bar would open on the wrong one
+           while the right panel was on screen. One call, after the tabs are wired. */
+        show(wantedView());
     }
 
     /* ── the numbers block, read from the table ─────────────────────────────── */
@@ -1383,10 +1394,40 @@
     }
 
     function show(key) {
+        /* People is the one table on this page this module does not draw. Its markup is the
+           console's own accounts table, so switching to it steps this panel aside and shows that
+           one, and switching to any other view steps it back. */
+        if (key === 'people') {
+            state.view = 'people';
+            var own = document.getElementById('admin-catalog-subpanel-people');
+            var mine = document.getElementById('hyt-cat-view-panel');
+            if (mine) mine.hidden = true;
+            if (own) own.hidden = false;
+            document.querySelectorAll('.hyt-cat-view-tab').forEach(function (b) {
+                var on = b.getAttribute('data-view') === 'people';
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            var figures0 = document.getElementById('admin-cat-figures');
+            if (figures0) figures0.style.display = 'none';
+            try { renderAdminUsersTable(); } catch (e) { /* the table keeps what it drew */ }
+            try {
+                var url0 = new URL(window.location.href);
+                url0.searchParams.set('view', 'people');
+                window.history.replaceState({ hytCatView: 'people' }, '', url0.href);
+            } catch (e) { /* no history API: the table still switches */ }
+            return;
+        }
+        var people0 = document.getElementById('admin-catalog-subpanel-people');
+        if (people0) people0.hidden = true;
+        /* ...and the catalogue's figures card comes back with the catalogue's tables. */
+        var figures1 = document.getElementById('admin-cat-figures');
+        if (figures1) figures1.style.display = '';
         var v = defOf(key);
         state.view = v.key;
         var panel = document.getElementById('hyt-cat-view-panel');
         if (!panel) return;
+        panel.hidden = false;
         document.querySelectorAll('.hyt-cat-view-tab').forEach(function (b) {
             var on = b.getAttribute('data-view') === v.key;
             b.classList.toggle('is-active', on);
@@ -1397,6 +1438,15 @@
 
         panel.innerHTML = numbersHtml(v, state.data[v.key] === undefined ? null : filtered(v, state.data[v.key]))
             + '<p class="hyt-cat-view-note">Reading the table\u2026</p>';
+        /* The card's fourth tile is the one figure that comes from the server rather than the files
+           - what the catalogue is serving now - and it was only ever asked for on a refresh, so on a
+           plain load it sat as a dash while the other three answered. It is asked for once, on the
+           courses table, and the card repaints from the read the table already made. */
+        if (v.key === 'courses' && state.served == null) {
+            readServed().then(function () {
+                if (state.data[v.key] !== undefined) publish(v, state.data[v.key]);
+            }, function () { /* the dash stays: a count nobody read is not printed */ });
+        }
         read(v).then(function (all) {
             publish(v, all);
             if (state.view !== v.key) return;
@@ -1439,7 +1489,7 @@
         /* the console's shapes grow from zero when they are armed; a card drawn after the page
            loaded is not armed by the page's own pass, so it is armed here */
         try { if (window.HYT_CHARTS && window.HYT_CHARTS.arm) window.HYT_CHARTS.arm(panel); } catch (e) {}
-        var count = document.querySelector('[data-count="' + v.key + '"]');
+        var count = document.querySelector('[data-view-count="' + v.key + '"]');
         if (count && all) count.textContent = num(all.length);
         panel.querySelectorAll('[data-filter]').forEach(function (sel) {
             sel.addEventListener('change', function () {
@@ -1602,7 +1652,7 @@
         if (v.approvals) {
             var A = window.HYT_APPROVALS;
             var n = A ? (A.readPosts() || []).length : 0;
-            var el = document.querySelector('[data-count="postings"]');
+            var el = document.querySelector('[data-view-count="postings"]');
             if (el) el.textContent = num(n);
             return;
         }
@@ -1610,7 +1660,7 @@
            table itself uses - including the hand-added rows in Courses. A bar that printed 10,063
            over a table holding 10,520 would be the same catalogue counted two ways on one screen. */
         read(v).then(function (rows) {
-            var el = document.querySelector('[data-count="' + v.key + '"]');
+            var el = document.querySelector('[data-view-count="' + v.key + '"]');
             if (el && rows) el.textContent = num(rows.length);
             /* The figures card at the head of the section carries the rows these tables hold, so
                the read that counts a table publishes it: one read, two places that print it, and
@@ -1618,6 +1668,10 @@
             publish(v, rows);
         }).catch(function () { /* the dash stays: a count nobody read is not printed */ });
     }
+
+    /* One way in from the rest of the console: the overview's Manage controls open this page on
+       its accounts table, and they must not have to know how this bar is built. */
+    window.HYT_CAT_VIEWS = { show: show };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();

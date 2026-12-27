@@ -107,7 +107,7 @@
            23 December: a page that only reads what the run wrote does not need a route of its own
            two places away from the run. */
         { id: 'pipeline', label: 'Data Pipeline', group: 'Pipeline', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>' },
-        { id: 'catalog', label: 'Catalog & Providers', group: 'Content', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>' },
+        { id: 'catalog', label: 'People & Catalog', group: 'Content', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>' },
         /* Course records used to be a destination of its own beside Catalog & Providers, and the
            two answered one question: which rows the catalogue holds. They are one page now, and
            its bar switches between the tables (frontend/pages/admin.html, setCatalogTable). The
