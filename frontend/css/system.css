@@ -2740,3 +2740,33 @@ html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{backgr
     --brand-ink: contrast-color(var(--brand));
   }
 }
+
+/* ── the pen's palette ────────────────────────────────────────────────────────
+   Ten colours a hand can tell apart at a stroke's width, not the five semantic
+   tokens a surface uses. A note app's palette is vivid on a dark board and has to
+   stay readable on a white one, so each hue carries two tones: the vivid tone for
+   the dark board, and a deeper one for the light board where the vivid tone would
+   wash out. The pen sheet offers these by name, and a stroke keeps the token rather
+   than a hex, so a theme switch moves the ink with everything else. */
+:root {
+  --pen-ink-red:    #ff6b6b;
+  --pen-ink-orange: #ff9f43;
+  --pen-ink-amber:  #ffd166;
+  --pen-ink-green:  #4ade80;
+  --pen-ink-teal:   #2dd4bf;
+  --pen-ink-blue:   #60a5fa;
+  --pen-ink-violet: #a78bfa;
+  --pen-ink-pink:   #f472b6;
+  --pen-ink-slate:  #94a3b8;
+}
+html[data-theme="light"]:root:root {
+  --pen-ink-red:    #d92d20;
+  --pen-ink-orange: #dc6803;
+  --pen-ink-amber:  #b7791f;
+  --pen-ink-green:  #15803d;
+  --pen-ink-teal:   #0f766e;
+  --pen-ink-blue:   #1d4ed8;
+  --pen-ink-violet: #6d28d9;
+  --pen-ink-pink:   #be185d;
+  --pen-ink-slate:  #475569;
+}

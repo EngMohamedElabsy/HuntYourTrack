@@ -4085,7 +4085,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           STROKE_SWATCHES.map(function (c, i) {
             return '<button type="button" class="hyt-pen-colour" data-pen-colour="' + c + '" style="--sw:' + c + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-label="Colour ' + (i + 1) + '"></button>';
           }).join('') +
-          '<input type="color" class="hyt-pen-picker" aria-label="Another colour" value="' + STROKE_SWATCHES[0] + '" />' +
+          '<label class="hyt-pen-add" title="Another colour"><span aria-hidden="true">+</span>' +
+            '<input type="color" class="hyt-pen-picker" aria-label="Another colour" />' +
+          '</label>' +
         '</span>' +
       '</div>' +
       '<div class="hyt-pen-sample" aria-hidden="true">' +
@@ -4155,6 +4157,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (slider) slider.value = String(penChoice.width);
     /* the sample is the line itself: same nib, same width, same colour, so the sheet answers what
        a nib does before a stroke is drawn with it */
+    /* the picker only holds a hex; a palette token is not one, so it keeps the colour it last had */
+    var picker = d.querySelector('.hyt-pen-picker');
+    if (picker && /^#[0-9a-f]{6}$/i.test(String(penChoice.stroke))) picker.value = penChoice.stroke;
     var line = d.querySelector('.hyt-pen-sample-line');
     if (line) {
       var nib = nibFor(penChoice.nib);
@@ -4373,7 +4378,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The swatches are theme tokens, not hexes: a shape drawn tonight reads in the same ink as the
      board whether the page is light or dark. A colour the person picks from the picker is a value,
      and it is stored as the value they chose. */
-  var STROKE_SWATCHES = ['var(--color-foreground)', 'var(--danger-600)', 'var(--success-600)', 'var(--brand-600)', 'var(--color-muted-foreground)'];
+  /* Ten colours a hand can tell apart, plus whatever the picker hands back. The first is the ink
+     the board already writes in, so the plain pen is still the plain pen; the rest are the pen's own
+     palette tokens, which carry a tone for each theme. */
+  var STROKE_SWATCHES = [
+    'var(--color-foreground)',
+    'var(--pen-ink-red)', 'var(--pen-ink-orange)', 'var(--pen-ink-amber)', 'var(--pen-ink-green)',
+    'var(--pen-ink-teal)', 'var(--pen-ink-blue)', 'var(--pen-ink-violet)', 'var(--pen-ink-pink)',
+    'var(--pen-ink-slate)'
+  ];
   var FILL_SWATCHES = ['var(--danger-100)', 'var(--success-100)', 'var(--brand-100)'];
   function propsPanel() {
     if (propsEl) return propsEl;

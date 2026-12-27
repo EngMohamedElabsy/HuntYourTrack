@@ -11,7 +11,7 @@ import { announceOrigin } from './support/origin';
  * of it that asserted the old behaviour is what quietly turned the pen back into a sheet-opener in
  * the red list: a spec that encodes yesterday's shape is a spec that argues against today's.
  *
- * Four cases:
+ * Five cases:
  *   A. a press on the pen arms the ink and opens no sheet; the arrow opens the sheet; the sheet is
  *      inside the window at 1440 and at 375, and it carries five nibs, one width and the colours,
  *      and no Shape row
@@ -19,7 +19,8 @@ import { announceOrigin } from './support/origin';
  *      and survive a reload
  *   C. a nib changes the line without touching the width, and the width changes it without touching
  *      the nib: the two controls are separate, which is the whole point of five nibs and one width
- *   D. the shapes door beside the pen still places the plain default
+ *   D. the palette is ten colours and a plus, and a palette colour reaches the ink as a token
+ *   E. the shapes door beside the pen still places the plain default
  */
 
 const SITE = process.env.ROADMAP_PEN_TEST_ORIGIN || LITE_ORIGIN;
@@ -250,6 +251,68 @@ test(`[${LANE}] a nib changes the line and the width changes the line, and neith
   /* a pencil is lighter than a pen at the same width; the width is what the person set, not the
      weight the nib draws at */
   expect(Number(asPencil.opacity)).toBeLessThan(Number(asPen.opacity));
+});
+
+test(`[${LANE}] the palette is ten colours and a plus, and a palette colour is the ink`, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await emptyRoadmap(page);
+
+  await page.locator('#hyt-pen-caret').click();
+  const sheet = page.locator('#hyt-pen-sheet');
+  await expect(sheet).toBeVisible({ timeout: 10000 });
+
+  /* ten colours a hand can tell apart, and one way out to any other */
+  expect(await sheet.locator('[data-pen-colour]').count()).toBe(10);
+  expect(await sheet.locator('.hyt-pen-add').count()).toBe(1);
+
+  /* each palette colour is a token, not a hex: that is what lets the light board carry its own tone
+     of the same colour. A token the stylesheet does not define would draw nothing at all. */
+  const swatches = await sheet.locator('[data-pen-colour]').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-pen-colour')));
+  expect(swatches.filter((c) => c && c.indexOf('var(--pen-ink-') === 0).length).toBe(9);
+  const defined = await page.evaluate((list: string[]) => {
+    const cs = getComputedStyle(document.documentElement);
+    return list.map((c) => {
+      const name = (c.match(/var\((--[a-z0-9-]+)\)/) || [])[1] || '';
+      return { name, value: name ? cs.getPropertyValue(name).trim() : '' };
+    });
+  }, swatches.filter((c) => c && c.indexOf('var(--pen-ink-') === 0) as string[]);
+  console.log('palette ' + JSON.stringify(defined));
+  expect(defined.filter((d) => !d.value).length).toBe(0);
+
+  /* and the light board carries its own tone of the same colour: the vivid tone that reads on a dark
+     board washes out on a white one, so the token answers differently there */
+  const light = await page.evaluate(() => {
+    const html = document.documentElement;
+    const prev = html.getAttribute('data-theme');
+    html.setAttribute('data-theme', 'light');
+    const value = getComputedStyle(html).getPropertyValue('--pen-ink-blue').trim();
+    if (prev) html.setAttribute('data-theme', prev); else html.removeAttribute('data-theme');
+    return value;
+  });
+  console.log('light blue ' + light);
+  expect(light).not.toBe('#60a5fa');
+  expect(light.length).toBeGreaterThan(0);
+
+  /* a palette colour is the ink: the stroke keeps the token, so the theme can still move it */
+  await sheet.locator('[data-pen-colour]').nth(6).click();
+  const chosen = await sheet.locator('[data-pen-colour][aria-pressed="true"]').getAttribute('data-pen-colour');
+  expect(chosen).toContain('var(--pen-ink-');
+  await sheet.locator('[data-pen-action="draw"]').click();
+  await expect(sheet).toBeHidden();
+  const ink = await drawStroke(page, 0);
+  console.log('palette ink ' + JSON.stringify(ink));
+  expect(ink.stroke).toBe(chosen);
+
+  await page.reload();
+  await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(1, { timeout: 25000 });
+  const back = await page.evaluate(() => {
+    const list = ((window as any).HYT_ROADMAP.state.strokes) || [];
+    const st = list[list.length - 1];
+    const path = document.querySelector('#hyt-graph .hyt-ink');
+    return { stroke: st.stroke, drawn: path ? path.getAttribute('stroke') : null };
+  });
+  expect(back.stroke).toBe(chosen);
+  expect(back.drawn).toBe(chosen);
 });
 
 test(`[${LANE}] the shapes door still places the plain default`, async ({ page }) => {
