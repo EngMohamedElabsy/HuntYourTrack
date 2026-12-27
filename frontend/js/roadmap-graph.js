@@ -5020,7 +5020,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       [0.45, 0.78].forEach(function (kf) {
         [1, -1].forEach(function (sign) {
           // keep the control points inside the gap so the curve cannot swing back into either box
-          var k = Math.max(12, Math.min(240, dist * kf, (dist - 4) / 2));
+          /* How far a bend that goes round something reaches.
+           *
+           * Three reaches were drawn side by side on one seeded plan on 27 December. A fixed
+           * 240px made the wide arc the owner had already called strange; a fixed 48px pinched the
+           * bend, and he said so in his own words - he wants the turn to look natural, and the
+           * generous curve was much better than the tight one. A fixed number cannot be right for
+           * both a wide gap and a narrow one, so the reach follows the gap between the two boxes:
+           * half the distance between them, never less than 28px, never more than 240. On the
+           * seeded plan that reproduces the generous curve exactly; on a narrow gap it stops short
+           * of pinching.
+           *
+           * Only a pair that leaves and enters on the SAME side is going round something; the
+           * facing pairs keep the full reach they always had. */
+          var sameSide = pair[0] === pair[1];
+          var kCap = sameSide ? Math.max(28, Math.min(240, dist * 0.5)) : 240;
+          var k = Math.max(12, Math.min(kCap, dist * kf, (dist - 4) / 2));
           var bow = bowBase * sign;
           var c1 = { x: a.x + a.dx * k + tx * bow, y: a.y + a.dy * k + ty * bow };
           var c2 = { x: b.x + b.dx * k + tx * bow, y: b.y + b.dy * k + ty * bow };
