@@ -7663,7 +7663,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        instead, the project form and the ladder offer do not come up at all. The default is not a
        passenger here; it is carrying the offer. A plan with NO track chosen is the other case, and
        that one opens on the canvas (see the page-init path below). */
-    if (!had) state.layout = 'layers';
+    /* An empty board with a ladder to offer opens on the layers whatever brought it here. The
+       layers are where the ladder is drawn and where its one button lives, so a board that opens on
+       the canvas has nothing to offer with: measured 27 December, a project named and given a track
+       with no boxes on it - projectId p1, track agriculture, ids 0 - opened on the canvas and drew
+       the "add your first box" state, while the same track on a fresh board opened on the layers
+       and offered every step of it. A project that holds boxes keeps the layout it was saved with,
+       and a track with no ladder has nothing to offer, so neither of those is moved. */
+    var opensOnLadder = !had || (!state.ids.length && !!ladderForTrack(next));
+    if (opensOnLadder) state.layout = 'layers';
     /* A track no longer seeds its ladder onto the board: the board is the person's, and a plan that
        arrives with fifteen boxes they did not place is a number they never chose. The band offers the
        ladder with one button, and the rail lists every step, so nothing is hidden - it is an offer
@@ -7680,7 +7688,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        real, and it is not marked as the page's own seed. It used to push and then mark itself
        a seed, which said two things at once. */
     if (!had && ladderForTrack(next)) { state.mine = true; stackChain(); freshView(); }
-    else if (!had) fitView();
+    else if (opensOnLadder) fitView();
     announce('Track: ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(next) : next) + '.');
     /* A project he named and gave a track to now has everything the account needs. The save is the
        consequence of the state changing, not a second press: choosing the track used to leave the
