@@ -113,3 +113,11 @@ test('a full-mode session cookie hands the browser back a token its account endp
         }
     }
 });
+
+// SCRATCH - THIS LINE IS THE PROOF AND IT COMES OUT WITH THIS BRANCH.
+// The step added to job 8 exists so a database spec that fails makes the job fail. A step that has
+// only ever been green has not been shown to be able to do that, so this assertion fails on purpose
+// and the run's log has to name this file and its non-zero exit.
+test('scratch: the database suite step can go red', () => {
+  assert.equal(1, 2, 'deliberate failure: proves the job-8 database step fails a red spec');
+});
