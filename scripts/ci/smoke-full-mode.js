@@ -139,6 +139,23 @@ function checks({ courseId, courseTitle, providerSlug, providerName }) {
       path: '/pages/student.html',
       heading: /Welcome back/i,
       hidden: ['#hyt-student-empty'],
+      /* What the page opens on. The greeting is filled from the account the moment /auth/me answers,
+         so a name in it is the proof that the session resolved and the page drew rather than sat in
+         its skeleton. This check used to ask for /Applications/, which lives in the Saved section -
+         a section this page does not open on - so it could only pass when the section happened to be
+         the one showing, and when it was not it waited out the whole 25 s deadline and failed on a
+         page that had drawn in under two seconds. The section is checked by walking to it below. */
+      text: /Welcome back,\s*\S/,
+    },
+    {
+      /* The same page, walked to the section the greeting does not show: the address names it and
+         the workspace opens on it, which is how a reader gets there. Two checks because they are two
+         claims - the page arrives, and the section is reachable - and one check could only make one
+         of them while pretending to make both. */
+      name: 'student saved and applications',
+      role: 'student',
+      path: '/pages/student.html#saved',
+      heading: /^Saved$/,
       text: /Applications/,
     },
     {
@@ -212,7 +229,9 @@ async function runCheck(browser, check) {
     /* A role page with no session is a 302 to the sign-in page, and the browser reports the sign-in
      * page's own 200. Landing somewhere other than where we asked is the failure. */
     const landed = new URL(page.url()).pathname;
-    if (landed !== check.path.split('?')[0]) failures.push(`landed on ${landed}`);
+    /* The address may name a section (#saved) or carry a query (?q=python); what landed has to be
+     * the page, not the fragment, or a check that walks to a section would report itself as bounced. */
+    if (landed !== check.path.split(/[?#]/)[0]) failures.push(`landed on ${landed}`);
 
     if (check.heading) {
       const heading = await waitForHeading(page, check.heading);

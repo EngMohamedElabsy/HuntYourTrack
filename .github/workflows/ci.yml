@@ -1428,11 +1428,27 @@ jobs:
           echo
           grep -E '^\[(mode|startup|schema)\]' server.log || true
           grep -q 'listening on http://[^ ]*:3001' server.log
-          grep -q 'ledger matches this build' server.log
-          if grep -qE 'this database is behind this build|could not be brought up to date' server.log; then
-            echo '::error::the boot migration path reported a schema it could not bring up to date'
+          # THE LAST SCHEMA LINE IS THE ANSWER, AND IT HAS TO BE THE POSITIVE ONE. This used to
+          # grep the whole file for "this database is behind this build|could not be brought up to
+          # date" and fail on any match - a negative search over a file that can hold more than one
+          # startup. On 27 December that failed a run whose own last schema line read "[schema] 77
+          # of 77 migrations applied, ledger matches this build", because an earlier boot in the
+          # same file had said otherwise before migrating. A gate that cannot tell this boot from
+          # the last one is not measuring the boot, so it now reads the last schema line and holds
+          # that line to the sentence the migration path prints when it succeeded.
+          last_schema=$(grep -E '^\[schema\]' server.log | tail -n 1 || true)
+          if [ -z "$last_schema" ]; then
+            echo '::error::the boot migration path printed no [schema] line, so this job cannot say the ledger matched this build'
             exit 1
           fi
+          echo "the last schema line this boot printed: $last_schema"
+          case "$last_schema" in
+            *'ledger matches this build'*) ;;
+            *)
+              echo '::error::the boot migration path reported a schema it could not bring up to date'
+              exit 1
+              ;;
+          esac
 
       - name: The pages, as a visitor, a student and an admin
         # One page per thing a person opens: home, courses, internships, jobs, providers, one
