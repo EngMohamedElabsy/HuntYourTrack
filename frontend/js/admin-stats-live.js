@@ -110,10 +110,15 @@
   function run() {
     var t = token();
     if (!t) return;
-    fetch(cfg.baseUrl + '/admin/stats', { headers: { Authorization: 'Bearer ' + t }, credentials: 'omit' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { paint(j && (j.data || j)); })
-      .catch(function () {});
+    /* The page asked for these figures before this file ran: window.__HYT_ADMIN_EARLY.stats is the
+       promise for the same GET, made early on purpose so the tiles are not behind the rest of the
+       page. Asking again here was the console asking one question twice on every load. */
+    var early = window.__HYT_ADMIN_EARLY && window.__HYT_ADMIN_EARLY.stats;
+    var read = early && typeof early.then === 'function'
+      ? early.then(function (r) { return r && typeof r.json === 'function' ? (r.ok ? r.json() : null) : r; })
+      : fetch(cfg.baseUrl + '/admin/stats', { headers: { Authorization: 'Bearer ' + t }, credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : null; });
+    read.then(function (j) { paint(j && (j.data || j)); }).catch(function () {});
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 900); });

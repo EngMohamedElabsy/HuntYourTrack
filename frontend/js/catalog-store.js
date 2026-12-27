@@ -1064,8 +1064,13 @@
     let _arabicPromise = null;
     function loadArabicCompactCourses() {
         if (_arabicPromise) return _arabicPromise;
-        _arabicPromise = fetch(`${getAssetPrefix()}data/courses-arabic.json`)
-            .then(r => (r.ok ? r.json() : []))
+        /* One read of one file. js/data-cache.js already holds a promise per data file for the
+           whole page, and the console's catalogue views read this same file through it - two
+           readers with two fetches was the page downloading it twice. */
+        const shared = window.HYT_FETCH_JSON
+            ? window.HYT_FETCH_JSON(`${getAssetPrefix()}data/courses-arabic.json`)
+            : fetch(`${getAssetPrefix()}data/courses-arabic.json`).then(r => (r.ok ? r.json() : []));
+        _arabicPromise = Promise.resolve(shared)
             .then(list => (Array.isArray(list) ? list : []))
             .catch(() => []);
         return _arabicPromise;
