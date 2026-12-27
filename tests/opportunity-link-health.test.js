@@ -14,7 +14,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { classifyRow, confirmClosure, pageShowsPosting, boardOf, titleKey } = require('../scripts/ci/opportunity-link-health.js');
+const { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, boardOf, titleKey } = require('../scripts/ci/opportunity-link-health.js');
 
 const ROOT = path.join(__dirname, '..');
 const inventory = (postings, extra) => ({ status: 200, postings, complete: true, ...(extra || {}) });
@@ -170,4 +170,25 @@ test('a page shows the posting by its id or by its title, and a board root shows
     assert.strictEqual(pageShowsPosting('<html><head><title>Jobs at Figma</title></head><body>Open roles</body></html>', row, board), false,
         'the board root a closed posting redirects to carries neither the id nor the title');
     assert.strictEqual(pageShowsPosting('', row, board), false);
+});
+
+
+/* AN UNREACHABLE BOARD IS NOT EVIDENCE. The nightly runs this pass with --require-boards, and the flag
+   exists because the failure it guards against is one level up from a single bad response: a board that
+   does not answer leaves its rows unproven, and a step that treated that as "nothing closed here" would
+   put back the single-response deletion the two confirmations were written to prevent. */
+test('a board that did not answer in full is named, so the nightly can refuse to pass', () => {
+    const good = { status: 200, postings: [{ id: '1', title: 'a' }], complete: true };
+    const boards = new Map([
+        ['greenhouse figma', [good, good]],
+        ['ashby cohere', [{ status: 429, postings: [], complete: false }, good]],
+        ['lever palantir', [good, { status: 200, postings: [], complete: false }]],
+        ['smartrecruiters acme', [{ status: 0, postings: [], complete: false }, { status: 0, postings: [], complete: false }]],
+    ]);
+    const unreached = unreachedBoards(boards);
+    assert.deepStrictEqual(unreached.map((b) => b.board), ['ashby cohere', 'lever palantir', 'smartrecruiters acme'],
+        'every board that failed or answered partially is named, and the healthy one is not');
+    assert.strictEqual(unreached[0].status, 429, 'the status is carried so the log says why');
+    assert.strictEqual(unreached[1].complete, false, 'a partial list counts as not read in full');
+    assert.deepStrictEqual(unreachedBoards(new Map([['x', [good, good]]])), [], 'a clean pass names nothing');
 });

@@ -295,6 +295,23 @@ function writeLike(file, value) {
   fs.writeFileSync(file, JSON.stringify(value, null, indent) + trailing);
 }
 
+/**
+ * The boards this pass could not read, and why.
+ *
+ * A board that does not answer must never be read as "nothing closed there": that is the same failure
+ * the two confirmations exist to prevent, one level up. In the nightly, --require-boards makes an
+ * unreadable board fail the step instead of passing quietly with rows marked unproven for a reason
+ * nobody looked at.
+ */
+function unreachedBoards(boards) {
+  const out = [];
+  for (const [key, [first, second]] of boards) {
+    const bad = [first, second].find((read) => !read || Number(read.status) !== 200 || !read.complete);
+    if (bad) out.push({ board: key, status: bad ? Number(bad.status) || 0 : 0, complete: Boolean(bad && bad.complete) });
+  }
+  return out;
+}
+
 /* The board asked twice, one request after the other rather than at the same moment: two answers
    that arrive together can be one cached answer counted twice. They are two reads, not a retry. */
 async function readBoardTwice(board) {
@@ -345,6 +362,13 @@ async function main() {
   const tally = verdicts.reduce((acc, v) => { acc[v.verdict.state] = (acc[v.verdict.state] || 0) + 1; return acc; }, {});
   console.log('opportunity link health: ' + JSON.stringify(tally) + ' of ' + rows.length + ' rows, '
     + boards.size + ' board(s) asked twice, ' + askedPages + ' posting page(s) asked');
+  /* The request budget, stated so nobody has to re-derive whether this is polite: two inventory reads
+     per board plus one page per candidate closure, and nothing else. */
+  console.log(`  cost: ${boards.size * 2 + askedPages} request(s) - ${boards.size} board(s) twice, ${askedPages} posting page(s) once`);
+  const unreached = unreachedBoards(boards);
+  if (unreached.length) {
+    console.log(`  UNREACHED: ${unreached.length} board(s) did not answer in full, so their rows are unproven and nothing there was closed: ${unreached.slice(0, 5).map((b) => `${b.board} (${b.status || 'no answer'}${b.complete ? '' : ', partial'})`).join(', ')}`);
+  }
   for (const v of verdicts) {
     if (v.verdict.state === 'closed' || v.verdict.state === 'repointed') {
       console.log(`  ${v.verdict.state.toUpperCase()} ${v.row.id} | ${v.row.orgName || ''} | ${v.row.title} | ${v.verdict.why}`);
@@ -358,6 +382,13 @@ async function main() {
     }
   }
 
+  if (process.argv.includes('--require-boards') && unreached.length) {
+    /* Fail before writing anything: a step that cannot reach a board has not done its job, and a
+       green run with rows nobody could check is the failure this flag exists for. */
+    console.error(`LINK-HEALTH-UNREACHED: ${unreached.length} board(s) did not answer in full: ${unreached.map((b) => `${b.board} ${b.status || 'no answer'}`).join(', ')}`);
+    console.error('An unreachable board is not evidence that a posting is gone. Fix the board or run again; nothing was written.');
+    process.exit(1);
+  }
   if (check) {
     const closed = verdicts.filter((v) => v.verdict.state === 'closed');
     const repointed = verdicts.filter((v) => v.verdict.state === 'repointed');
@@ -491,7 +522,7 @@ function inventoryUrl(board) {
   }
 }
 
-module.exports = { classifyRow, confirmClosure, pageShowsPosting, boardOf, postingUrl, titleKey, inventoryFor, getPage };
+module.exports = { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, boardOf, postingUrl, titleKey, inventoryFor, getPage };
 
 if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });

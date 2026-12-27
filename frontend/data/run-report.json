@@ -1578,12 +1578,12 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-26T12:53:27.894Z",
+  "readAt": "2026-12-27T12:10:46.701Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
    "found": true,
-   "steps": 45
+   "steps": 46
   },
   "steps": [
    {
@@ -1840,7 +1840,7 @@
      },
      {
       "label": "courses in the catalogue now",
-      "value": 33102,
+      "value": 32645,
       "note": ""
      },
      {
@@ -2060,8 +2060,8 @@
         "detail": "now 5,476 · floor 5,476 · 0 above"
        },
        {
-        "name": "jobs",
-        "detail": "now 2,264 · floor 2,266 · 2 BELOW"
+        "name": "jobRows",
+        "detail": "not in counts.json · floor 2,266"
        },
        {
         "name": "internships",
@@ -2136,7 +2136,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-26T12:49:06.573Z",
+      "lastWrittenAt": "2026-12-27T12:08:29.677Z",
       "command": "npm run data:export -- --merged-file /tmp/course-merges-applied.json"
      },
      {
@@ -2188,7 +2188,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-26T12:45:25.601Z",
+      "lastWrittenAt": "2026-12-27T12:07:06.801Z",
       "command": "node scripts/admin/build-provider-connectors.js"
      }
     ],
@@ -2701,7 +2701,7 @@
     "short": "Derived",
     "why": "These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These stages rebuild them, ask for every card photograph at the size a card draws it, hold the index to the shards that complete its rows, and then hold three of the rebuilt files to the catalogue they came from; the rest are held by the node suite. Two of these stages came out of failures the suite itself reported rather than out of a decision: the internships copies the writer would write are repaired after the settle, and the unbacked ceiling is lowered to what the run measured - a move written into the commit message, so the commit that ships the data is the commit that says why.",
     "state": "warned",
-    "stageCount": 8,
+    "stageCount": 9,
     "stagesRan": 1,
     "stagesWrote": 1,
     "stages": [
@@ -2715,11 +2715,24 @@
       },
       "lastRanAt": "2026-12-21T20:51:44.550Z",
       "lastRanFrom": "frontend/data/run-report.json",
-      "lastWrittenAt": "2026-12-26T12:52:57.089Z",
+      "lastWrittenAt": "2026-12-27T12:07:06.801Z",
       "command": "node scripts/ci/run-report.js"
      },
      {
       "number": 33,
+      "name": "Every closed posting has two answers",
+      "file": "scripts/ci/opportunity-link-health.js",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "node scripts/ci/opportunity-link-health.js --require-boards"
+     },
+     {
+      "number": 34,
       "name": "Settle every file derived from the data",
       "file": "scripts/build/data-settle.js",
       "verdict": {
@@ -2732,7 +2745,7 @@
       "command": "node scripts/build/data-settle.js --allow-dirty"
      },
      {
-      "number": 34,
+      "number": 35,
       "name": "The settle left nothing unsettled",
       "file": "scripts/build/data-settle.js",
       "verdict": {
@@ -2745,7 +2758,7 @@
       "command": "node scripts/build/data-settle.js --check"
      },
      {
-      "number": 35,
+      "number": 36,
       "name": "Repair the internships copies the writer would write",
       "file": "scripts/ci/repair-internships.js",
       "verdict": {
@@ -2758,7 +2771,7 @@
       "command": "node scripts/ci/repair-internships.js"
      },
      {
-      "number": 36,
+      "number": 37,
       "name": "Lower the unbacked ceiling to what this run measured",
       "file": "scripts/ci/lower-unbacked-ceiling.js",
       "verdict": {
@@ -2771,7 +2784,7 @@
       "command": "node scripts/ci/lower-unbacked-ceiling.js"
      },
      {
-      "number": 37,
+      "number": 38,
       "name": "Every card photograph is asked for at card size",
       "file": "scripts/build/size-card-photos.js",
       "verdict": {
@@ -2784,7 +2797,7 @@
       "command": "node scripts/build/size-card-photos.js --enforce"
      },
      {
-      "number": 38,
+      "number": 39,
       "name": "Every row the index names is a row a shard can complete",
       "file": "scripts/ci/verify-catalogue-index.js",
       "verdict": {
@@ -2797,7 +2810,7 @@
       "command": "node scripts/ci/verify-catalogue-index.js"
      },
      {
-      "number": 39,
+      "number": 40,
       "name": "The derived files are what the catalogue produces",
       "file": "scripts/ci/verify-ladder-build.js",
       "verdict": {
@@ -2817,6 +2830,7 @@
     "envWhy": "",
     "commands": [
      "node scripts/ci/run-report.js",
+     "node scripts/ci/opportunity-link-health.js --require-boards",
      "node scripts/build/data-settle.js --allow-dirty",
      "node scripts/build/data-settle.js --check",
      "node scripts/ci/repair-internships.js",
@@ -2828,6 +2842,7 @@
     "heldBack": [],
     "walkCommands": [
      "node scripts/ci/run-report.js",
+     "node scripts/ci/opportunity-link-health.js --require-boards",
      "node scripts/build/data-settle.js --allow-dirty",
      "node scripts/build/data-settle.js --check",
      "node scripts/ci/repair-internships.js",
@@ -2919,7 +2934,7 @@
     "stagesWrote": 1,
     "stages": [
      {
-      "number": 40,
+      "number": 41,
       "name": "Verify data counts before committing",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -2932,7 +2947,7 @@
       "command": "node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json"
      },
      {
-      "number": 41,
+      "number": 42,
       "name": "Move the floor to what this run shipped",
       "file": "scripts/ci/data-floor.js",
       "verdict": {
@@ -2941,7 +2956,7 @@
       },
       "lastRanAt": "2026-12-26",
       "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-26T12:45:25.089Z",
+      "lastWrittenAt": "2026-12-27T12:07:06.789Z",
       "command": "node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json --dedupe-file database/registry/catalogue-duplicates-folded.json"
      }
     ],
@@ -2983,8 +2998,8 @@
         "detail": "now 5,476 · floor 5,476 · 0 above"
        },
        {
-        "name": "jobs",
-        "detail": "now 2,264 · floor 2,266 · 2 BELOW"
+        "name": "jobRows",
+        "detail": "not in counts.json · floor 2,266"
        },
        {
         "name": "internships",
@@ -3024,7 +3039,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 42,
+      "number": 43,
       "name": "The repository's own tests pass on this tree",
       "file": "scripts/run-tests.js",
       "verdict": {
@@ -3037,7 +3052,7 @@
       "command": "npm test"
      },
      {
-      "number": 43,
+      "number": 44,
       "name": "Keep the built tree",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -3082,7 +3097,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 44,
+      "number": 45,
       "name": "Commit Updated Catalog Data",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -3095,7 +3110,7 @@
       "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\n# The nightly commits as the bot, so its work is visible as the bot's: the owner asked\n# to see what the automation does. His own commits stay under his name; this is the one\n# commit per night that the pipeline makes on its own.\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\n# The commit that ships the data is the commit that says why a record moved with it.\nMESSAGE=\"chore(catalog): automated daily courses & internships sync\"\nif [ -s /tmp/ceiling-move.txt ]; then\nMESSAGE=\"$MESSAGE\"$'\\n\\n'\"$(cat /tmp/ceiling-move.txt)\"\nfi\ngit commit -m \"$MESSAGE\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n"
      },
      {
-      "number": 45,
+      "number": 46,
       "name": "Keep the run report on failure",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -3144,7 +3159,7 @@
    "withARecord": 3,
    "ranNoVerdict": 2,
    "withoutARecord": 9,
-   "stages": 45,
+   "stages": 46,
    "unplacedStages": 0
   },
   "provenance": [
@@ -3208,7 +3223,7 @@
     "detail": "keys in a map, not a row list",
     "writer": "scripts/ci/opportunity-link-health.js",
     "from": "the internship postings whose own pages answered 404 or gone",
-    "producer": "the nightly, in opportunities:health",
+    "producer": "the nightly, in the step \"Every closed posting has two answers\" (opportunity-link-health.js --require-boards)",
     "declared": true
    },
    {
@@ -3438,7 +3453,7 @@
    },
    {
     "file": "provider-coverage.json",
-    "rows": 9,
+    "rows": 6,
     "detail": "keys in a map, not a row list",
     "writer": "scripts/admin/build-provider-connectors.js",
     "from": "the provider registry",
