@@ -58,7 +58,12 @@ test('the time sits at the bottom of the bubble, and the date is a line of its o
 
 test('the product carries its own mark', () => {
   assert.match(src, /class="hyt-msg-ava is-product"[^]*?assets\/favicon\.svg/, 'the mark is the site\'s own favicon');
-  assert.match(src, /initialsOf\(label\)/, 'a person is drawn with their initials, from the same answer as the name');
+  /* The initials come from HYT_CARD_IDENTITY, which is the one place that decides them. This used to
+     read initialsOf(label), a rule of messages.js's own; scripts/ci/card-identity.js fails a file that
+     keeps a second initials rule, because two rules drew two monograms beside one name. The claim is
+     unchanged - a person is drawn with their initials, from the same answer as the name - so the
+     assertion follows the call, not the old function name. */
+  assert.match(src, /HYT_CARD_IDENTITY\.initials\(label\)/, 'a person is drawn with their initials, from the same answer as the name');
 });
 
 

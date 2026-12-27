@@ -202,14 +202,6 @@
     return 'Student';
   }
 
-  function initialsOf(label) {
-    var words = String(label || '').replace(/[^\p{L}\p{N} ]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return '?';
-    var first = words[0].charAt(0);
-    var second = words.length > 1 ? words[words.length - 1].charAt(0) : '';
-    return (first + second).toUpperCase();
-  }
-
   function clockOf(iso) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
@@ -506,7 +498,7 @@
       /* whether this one is the reader's own: the server answers it, because on a conversation
          between two accounts every row carries the same role */
       mine: row.mine === true,
-      name: row.sender_name || (row.sender_role === 'admin' ? 'HuntYourTrack Admin' : 'Account'),
+      name: row.sender_name || (row.sender_role === 'admin' ? 'HuntYourTrack Admin' : ''),
       role: row.sender_role || 'student',
       text: row.body || '',
       at: row.created_at,
@@ -885,7 +877,7 @@
     var label = personLabel(m, isAdmin);
     var ava = isAdmin
       ? markHtml()
-      : '<span class="hyt-msg-ava" aria-hidden="true">' + esc(initialsOf(label)) + '</span>';
+      : '<span class="hyt-msg-ava" aria-hidden="true">' + esc(HYT_CARD_IDENTITY.initials(label)) + '</span>';
     /* Your own message carries no name: it is you. The other side carries the name and the circle,
        and the time sits at the bottom of every bubble, beside the ticks on the ones you sent -
        WhatsApp's shape, which is what he asked for when he looked at this. */
@@ -940,12 +932,6 @@
      composer with the line being answered (see armReply). */
   var BACK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 
-  function initials(s) {
-    var parts = String(s == null ? '' : s).trim().split(/\s+/).slice(0, 2);
-    var out = parts.map(function (p) { return p.charAt(0).toUpperCase(); }).join('');
-    return out || '?';
-  }
-
   function lastMessageOf(t) {
     return t.messages.length ? t.messages[t.messages.length - 1] : null;
   }
@@ -983,7 +969,7 @@
       var preview = last ? (last.from === 'admin' ? 'You: ' : '') + clip(last.text, 90) : 'No messages yet';
       return '<li><button type="button" class="hyt-chat-row' + (active ? ' is-active' : '') + (unread ? ' is-unread' : '')
         + '" data-open="' + esc(t.id) + '"' + (active ? ' aria-current="true"' : '') + '>'
-        + '<span class="hyt-chat-avatar" aria-hidden="true">' + esc(initials(t.peer || (viewer === 'admin' ? rowTitle(t, viewer) : rowSub(t, viewer)))) + '</span>'
+        + '<span class="hyt-chat-avatar" aria-hidden="true">' + esc(HYT_CARD_IDENTITY.initials(t.peer || (viewer === 'admin' ? rowTitle(t, viewer) : rowSub(t, viewer)))) + '</span>'
         + '<span class="hyt-chat-row-main">'
         + '<span class="hyt-chat-row-top"><strong class="hyt-chat-row-name">' + esc(rowTitle(t, viewer)) + '</strong>'
         + '<span class="hyt-chat-row-when">' + when(t.updatedAt) + '</span></span>'
