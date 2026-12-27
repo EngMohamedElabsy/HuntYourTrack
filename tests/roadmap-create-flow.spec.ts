@@ -138,14 +138,15 @@ test(`[${LANE}] a write that does not land says so instead of claiming the accou
   await hits.first().click();
   await expect.poll(async () => page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]'))
     .map((n) => (n.textContent || '')).join(' ')), { timeout: 20000 }).toContain('did not reach your account');
-  const kept = await page.evaluate(() => {
-    const el = document.querySelector('#sf-figures');
-    return el ? (el as HTMLElement).innerText : '';
-  });
-  /* The tile's own words for a plan the account does not hold, measured on this tree after a
-     forced 500: "Saved This browser only Not on your account yet." The older caption this line
-     quoted ("In this browser") is gone from the surface, and the page was telling the truth all
-     along - the write failed on purpose and the status said so. */
+  const kept = await page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]'))
+    .map((n) => (n.textContent || '')).join(' '));
+  /* Where the sentence lives, and why it moved. The page used to say "This browser only" in three
+     places - this status region, the rail's saved label, and a figures tile - and the owner asked
+     for the repetition to go, so the four figures left the page. The sentence did not disappear
+     with them: a write that does not land still has to say so where a person is looking when it
+     fails, which is the status region this test already polls. The assertion is the claim, not the
+     tile: after a failed write the page says the plan is in this browser only instead of implying
+     the account has it. */
   expect(kept).toContain('This browser only');
 });
 
