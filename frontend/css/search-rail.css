@@ -312,6 +312,25 @@ main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip
     padding-bottom: 0.35rem;
 }
 
+/* An open section shows its list at a height that does not depend on how many values it holds:
+   a section with 40 disciplines and a section with 4 cost the panel the same, and the long one
+   scrolls inside itself instead of pushing the footer and everything under it off the screen. */
+.hyt-filter-item.is-open .hyt-facet-options.is-shown .hyt-facet-options-inner {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: 13rem;
+}
+
+/* Where the field sits is his to decide, so both arrangements are one class apart. */
+.hyt-facet-inner {
+    display: flex;
+    flex-direction: column;
+}
+.hyt-facet-findrow { order: 1; }
+.hyt-facet-options { order: 2; }
+.is-field-below .hyt-facet-findrow { order: 2; margin-top: 0.85rem; }
+.is-field-below .hyt-facet-options { order: 1; }
+
 .hyt-facet-findrow {
     display: flex;
     align-items: center;

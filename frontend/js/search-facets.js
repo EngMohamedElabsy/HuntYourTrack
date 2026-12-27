@@ -183,7 +183,11 @@
             head.setAttribute('aria-expanded', open ? 'false' : 'true');
             body.setAttribute('aria-hidden', open ? 'true' : 'false');
             item.classList.toggle('is-open', !open);
-            if (open) showOptions(false);
+            /* The list is there when the section opens. It used to wait for a keystroke or the
+               arrow, which left an open section showing a field and nothing to pick from - the
+               "strange thing" he pressed and saw. The list has a fixed height and scrolls inside
+               itself, which is what keeps the panel short however many values a section holds. */
+            showOptions(!open);
             /* the panel is only as tall as what is open inside it: with every section closed there
                is nothing to scroll and nothing to clear, so the room the dock needs is not reserved
                (see .hyt-facet-open-room in css/search-rail.css). Without this the closed panel on a
