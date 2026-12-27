@@ -889,7 +889,16 @@
       clearTimeout(reloadTimer);
       reloadTimer = setTimeout(load, 1200);
     });
-    document.addEventListener('hyt:roadmap-project', function () { load(); });
+    document.addEventListener('hyt:roadmap-project', function (e) {
+      /* A project that has just been created or opened arrives here with its id. It goes through
+         openDoc(), which is the one function that does the whole job of opening a project - the
+         chip, the current id and the read - so a tab is added where tabs are added rather than in
+         a third place that would drift from it. Measured 27 December: this listener called load(),
+         which refreshed the row list and never added a chip, so a project created by name had no
+         tab and nothing ever added one. */
+      var id = e && e.detail && e.detail.projectId ? String(e.detail.projectId) : '';
+      if (id) openDoc(id); else load();
+    });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
     /* No ladder of blind retries. Three timed re-reads asked the same question whether or not the
        first had answered, and the only case they were there for is a session that arrives a beat
