@@ -38,6 +38,25 @@ cd "$root"
 echo "[push] pinning the clone's identity"
 node scripts/ci/commit-identity.js
 
+# THE GENERATED ARTIFACTS ARE REBUILT HERE, BEFORE THE COMMIT LEAVES.
+# layouts/inline/404.css and frontend/404.html are generated from the stylesheets they inline, so
+# every change to system.css, landing.css or the 404 styles makes the copy stale, and the only
+# instrument that noticed was the pipeline's --check, after the push. On 27 December that happened
+# twice in one hour - a pen patch added tokens to system.css, then an admin stylesheet change - and
+# each time it cost a red Page verification run and a round trip to rebuild what nobody owned.
+# So the artifact is rebuilt here: it can never be older than the tree it ships with, and the
+# pipeline's check becomes a confirmation rather than the discovery.
+echo "[push] rebuilding the generated artifacts"
+node scripts/ci/inline-404-styles.js >/dev/null
+node scripts/build/pages.js >/dev/null
+if ! git diff --quiet -- layouts/inline/404.css frontend/404.html; then
+  echo "[push] the generated artifacts were stale; committing the rebuild"
+  git add layouts/inline/404.css frontend/404.html
+  git commit --quiet -m "Rebuild the inlined 404 copy and the page it fills
+
+The inlined 404 stylesheet and frontend/404.html are generated from the stylesheets they inline, so they go stale whenever one of those changes. Rebuilt here by scripts/ci/push-main.sh, which now does this before every push: the artifact is never older than the tree that ships it, and the pipeline's --check confirms rather than discovers."
+fi
+
 echo "[push] fetching $remote"
 git fetch "$remote" --quiet
 
