@@ -2921,6 +2921,9 @@
       window.HYT_CARDS.startLiveTimers();
     }
     decorateAll(grid);
+    /* the rows this draw produced: an empty result arms the grid again, a list of rows that is not
+       the first one drawn into it is redrawn without the stagger (js/student-frame.js, HYT_ROWS_IN) */
+    if (window.HYT_ROWS_IN) window.HYT_ROWS_IN.play(grid, slice.length > 0);
     renderPager(tab, pager, total, page, size);
   }
 
@@ -3175,6 +3178,7 @@
       window.HYT_CARDS.startLiveTimers();
     }
     decorateAll(grid);
+    if (window.HYT_ROWS_IN) window.HYT_ROWS_IN.play(grid, slice.length > 0);
     renderPager('all', pager, total, page, size);
   }
 
