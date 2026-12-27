@@ -92,10 +92,24 @@ else
     echo "[push] refused: the card-identity guard is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
     exit 1
   fi
-  if ! npm test --silent; then
-    echo "[push] refused: the node suite is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
+  # The suite runs in two halves, the way CI runs it. One long command does not finish inside a
+  # shell's time limit on a slow box, and a gate that cannot finish is a gate that gets overridden
+  # every time - so a push takes four minutes and actually ran the suite.
+  list=$(mktemp)
+  grep -vE '^[[:space:]]*(#|$)' tests/test-list.txt > "$list"
+  total=$(wc -l < "$list" | tr -d ' ')
+  mid=$(( (total + 1) / 2 ))
+  if ! node --test $(sed -n "1,${mid}p" "$list" | tr '\n' ' '); then
+    rm -f "$list"
+    echo "[push] refused: the first half of the node suite is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
     exit 1
   fi
+  if ! node --test $(sed -n "$((mid + 1)),\$p" "$list" | tr '\n' ' '); then
+    rm -f "$list"
+    echo "[push] refused: the second half of the node suite is red. Fix it, or push with HYT_PUSH_SKIP_CHECKS=1 and say why." >&2
+    exit 1
+  fi
+  rm -f "$list"
 fi
 
 echo "[push] pushing to $remote/$branch"
