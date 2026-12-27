@@ -426,8 +426,14 @@ function sync(merged, dedupeFile = '') {
     const currentIds = new Set(measureIds(path.join(DATA, 'courses-catalog.json')));
     const result = checkDeclaration({ root, file: path.resolve(dedupeFile), currentIds });
     if (result.problems.length) {
-      for (const problem of result.problems) console.error(`floor sync: dedupe: ${problem}`);
-      console.error('floor sync: a declaration that does not match what happened cannot explain a fall');
+      /* The same file the export gate writes, because a night that stops here is the same kind of
+         night: the reason exists in a console nobody may be able to read, and step 43 is where the
+         next unknown sits. One file, one meaning - it says which question was asked in `mode`. */
+      const printed = [];
+      const say = (line) => { printed.push(line); console.error(line); };
+      for (const problem of result.problems) say(`floor sync: dedupe: ${problem}`);
+      say('floor sync: a declaration that does not match what happened cannot explain a fall');
+      writeRefusal(printed, 'floor-sync');
       process.exit(1);
     }
     declaredFall = result.vanished;
@@ -462,14 +468,20 @@ function sync(merged, dedupeFile = '') {
     moved.push(`${name} ${recorded} -> ${actual}`);
   }
   if (refused.length) {
-    for (const line of refused) console.error(`FLOOR-SYNC ${line}`);
-    console.error('FLOOR-SYNC a count fell further than this run can explain, which is a connector losing rows and not a merge or a declared fold');
+    const printed = [];
+    const say = (line) => { printed.push(line); console.error(line); };
+    for (const line of refused) say(`FLOOR-SYNC ${line}`);
+    say('FLOOR-SYNC a count fell further than this run can explain, which is a connector losing rows and not a merge or a declared fold');
+    writeRefusal(printed, 'floor-sync');
     process.exit(1);
   }
   doc.counts = floors;
   doc.generated = today;
   fs.writeFileSync(FLOOR_FILE, `${JSON.stringify(doc, null, 2)}\n`);
   console.log(moved.length ? `floor synced: ${moved.join(', ')}` : 'floor unchanged: every count is where it was recorded');
+  /* A sync that passes leaves no refusal behind either: the file means a run was stopped, not that
+     one once was, and --sync can be run on its own against a tree a refused --no-loss already wrote. */
+  try { fs.unlinkSync(REFUSAL_FILE); } catch (err) { /* nothing to remove */ }
 }
 
 function raise() {

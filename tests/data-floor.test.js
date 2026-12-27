@@ -301,6 +301,35 @@ test('a refusal writes the lines it printed, and a passing run leaves no file be
     assert.equal(fs.existsSync(refusal), false, 'a passing run left the refusal behind');
 });
 
+/* AND THE SAME FOR THE FLOOR SYNC, which is step 43 and the place the next unknown sits: the run has
+   never got that far, and a night that stops there with no reason in the artifact costs the same
+   afternoon again. Same file, same verbatim lines, `mode` says which question was asked. */
+test('a floor sync that refuses also writes its reason, and a sync that passes clears it', () => {
+    const t = tree();
+    const refusal = path.join(path.dirname(t.floor), 'data-floor-failure.json');
+    const mergedFile = path.join(t.dir, 'merged.json');
+    fs.writeFileSync(mergedFile, JSON.stringify({ removed: 0 }));
+    const kept = truncateCatalogue(t.data, 4000);
+
+    const out = run(['--sync', '--merged-file', mergedFile], t.data, t.floor);
+    assert.equal(out.status, 1);
+    assert.ok(fs.existsSync(refusal), 'the floor sync refused and wrote no reason');
+    const doc = JSON.parse(fs.readFileSync(refusal, 'utf-8'));
+    assert.equal(doc.mode, 'floor-sync');
+    assert.match(doc.command, /--sync/);
+    const printed = String(out.stderr).split('\n');
+    for (const line of doc.lines) assert.ok(printed.includes(line), `the file says "${line}" and the console did not`);
+    assert.ok(doc.lines.some((line) => line.startsWith('FLOOR-SYNC courses:')), `the fall is not named in the file: ${doc.lines.join(' | ')}`);
+
+    /* a sync that explains the fall passes and clears the file */
+    const full = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
+    full.counts.courses.floor = kept;
+    fs.writeFileSync(t.floor, JSON.stringify(full, null, 2));
+    const ok = run(['--sync', '--merged-file', mergedFile], t.data, t.floor);
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.equal(fs.existsSync(refusal), false, 'a passing sync left the refusal behind');
+});
+
 test('the floor rises to a run that produced more than it', () => {
     const t = tree();
     const floor = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
