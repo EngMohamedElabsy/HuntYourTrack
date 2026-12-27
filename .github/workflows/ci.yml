@@ -1425,8 +1425,9 @@ jobs:
         # because every job that runs the suite has no databases and the only job with databases
         # ran none of it. This job brings MySQL and Mongo up for the boot smoke; the suite runs here,
         # while they are already up, and a skip is a failure rather than a line to scroll past.
-        # The suite runs as root because migrate-drop.test.js creates and drops a probe database,
-        # and the app account owns hyt_boot_smoke alone. The databases are this job's disposable
+        # Root, deliberately, and the app account's grant is not the fix: CI has to look in here like
+        # it looks on his laptop and in production, so a migration that needs a privilege the real
+        # account does not have must fail here rather than pass in CI and break on his machine. The databases are this job's disposable
         # ones, dropped at the end of the job like the rest of it.
         env:
           MYSQL_USER: root
