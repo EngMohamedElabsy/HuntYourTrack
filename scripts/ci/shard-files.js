@@ -254,8 +254,30 @@ function build(args) {
     for (const file of [...weights.keys()]) if (manualSet.has(file)) weights.delete(file);
     for (const key of [...groups.keys()]) if (manualSet.has(key.split('|')[0])) groups.delete(key);
     const missing = onDisk.filter((f) => !weights.has(f) && !manualSet.has(f));
+    /* A SPEC THAT HAS NEVER RUN HAS NO MEASURED DURATION, and the map cannot drop it: the wiring test
+       fails when a file in the tree is in no shard, so a new spec could never enter the map and never
+       run - a chicken-and-egg that stopped the first card-desc-retry patch. It is placed here on a
+       first-run default: the MEDIAN of the measured files, deliberately conservative rather than a
+       small round number, because a file that runs long in a light shard pushes that shard past its
+       ceiling and fails a run for a reason that has nothing to do with the code. The placement is
+       printed and recorded in the map as firstRun, so the next reader knows which entries are
+       estimates rather than measurements. The first real run replaces the estimate with its own
+       number, and the map stays generated - this is an input to the producer, never a hand edit. */
+    const firstRun = [];
     if (missing.length) {
-        throw new Error(`the reports do not carry a duration for ${missing.length} spec file(s), so a map built from them would drop them:\n  ${missing.join('\n  ')}`);
+        const measured = [...weights.values()].filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+        if (!measured.length) throw new Error('the reports carry no measured durations, so a first-run default cannot be taken from them');
+        /* The 75th percentile rather than the median: the median spec is 15ms because most spec files
+           are small assertions, and a new file that loads a page and drives it costs seconds. A default
+           taken from the median would put a heavy file into a shard that had no room for it. The 75th
+           percentile is still an estimate, which is why it is printed and recorded. */
+        const median = measured[Math.floor(measured.length * 0.75)];
+        for (const file of missing) {
+            weights.set(file, median);
+            groups.set(`${file}|first-run`, median);
+            firstRun.push(file);
+            console.log(`[shard-files] ${file} has never run: placed on a first-run default of ${Math.round(median)}ms, the 75th percentile measured spec`);
+        }
     }
     const buckets = balance(weights, groups, shards);
     const map = {
@@ -271,6 +293,7 @@ function build(args) {
             '--check refuses a manual entry that is not also excluded there.',
         ],
         shardCount: shards,
+        firstRun: firstRun,
         weightsFrom: [
             args.run ? `run ${args.run}` : 'a downloaded set of playwright JSON reports',
             seeded ? `plus ${seeded} file(s) carrying the weight they already had in this map, unchanged since it was measured` : '',
