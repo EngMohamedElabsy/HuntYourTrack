@@ -376,3 +376,4 @@ tests/verify-pages-live.test.js
 tests/verify-timestamp-source.test.js
 tests/writer-decodes-entities-on-the-way-out.test.js
 tests/z-index-intents.test.js
+tests/card-desc-retry.spec.ts

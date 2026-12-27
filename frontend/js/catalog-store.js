@@ -2054,7 +2054,21 @@
             desc.dataset.descAsked = '1';
             asked += 1;
             const id = desc.getAttribute('data-desc-for');
-            cardRecordFor(id).then(function (record) {
+            /* 27 December: the fill is asked once per box, and a box whose read failed was left
+               waiting with the flag already set, so nothing ever asked again and the card said it was
+               still loading for the rest of the session. A card with no description is a gap; a card
+               that says it is loading forever is a lie. One retry, then the box goes - identical in
+               the success case, strictly better in the failure case. The attempt is a function so the
+               retry runs the same path, and the shard's cached promise is dropped before it so the
+               second attempt is a real read rather than the first one's failure replayed. */
+            const ask = function (attempt) {
+                let pending;
+                try {
+                    pending = cardRecordFor(id);
+                } catch (e) {
+                    pending = Promise.reject(e);
+                }
+                return Promise.resolve(pending).then(function (record) {
                 const words = record ? clipCardDesc(plainText(record.description || record.desc || record.descEn)) : '';
                 /* The prose arrives from the record after the card is drawn, so the language is set
                    here too: the paragraph the index read leaves waiting is the one that carries it. */
@@ -2114,7 +2128,22 @@
                    waiting box it had a moment ago. Coalesced by the pass's own sizing/pending
                    flags, so ten records landing together cost one pass, not ten. */
                 try { if (typeof sizeCardsToBacks === 'function') sizeCardsToBacks(); } catch (e) {}
-            }).catch(function () { desc.removeAttribute('aria-busy'); });
+                }).catch(function () {
+                    desc.removeAttribute('aria-busy');
+                    if (attempt === 0) {
+                        /* Drop the shard's cached promise, or the retry would answer with the same
+                           failed read instead of asking again. */
+                        try {
+                            const api = window.HYT_COURSE_SHARD;
+                            if (api && typeof api.shardName === 'function') _shardDocs.delete(api.shardName(id));
+                        } catch (e) { /* no shard reader on this page: nothing cached to drop */ }
+                        return ask(1);
+                    }
+                    /* Asked twice and still nothing: the box goes rather than waiting forever. */
+                    if (desc.parentNode) desc.remove();
+                });
+            };
+            ask(0);
         });
         return asked;
     }
