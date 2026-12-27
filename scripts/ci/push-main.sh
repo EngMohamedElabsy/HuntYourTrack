@@ -89,6 +89,21 @@ if [ -n "$offenders" ]; then
   exit 1
 fi
 
+# ONE COMMIT, OR SAY SO. The rule is one push, one change, so that a red belongs to something. A
+# reset that silently did not take, or a rebase that replayed two commits, can turn that into a
+# discovery two minutes after the push instead of a refusal before it - which is what happened on
+# 28 December, when a harvest patch and a change to this script went up together. So the count is
+# checked here, the list is printed, and more than one commit needs HYT_PUSH_MULTIPLE=1 in so many
+# words rather than a person remembering to look.
+count=$(git rev-list --count "$remote/$branch..HEAD")
+if [ "$count" -gt 1 ] && [ "${HYT_PUSH_MULTIPLE:-}" != "1" ]; then
+  echo "[push] refused: this would push $count commits, and the rule is one push, one change so a red belongs to something:" >&2
+  git log --format='  %h %s' "$remote/$branch..HEAD" >&2
+  echo "[push] push them one at a time, or set HYT_PUSH_MULTIPLE=1 and say why in the report." >&2
+  exit 1
+fi
+
+
 # A RED SUITE MAY NOT LEAVE. The node suite and the card-identity guard run here, on the tree about
 # to be pushed, and a red refuses the push. On 27 December three checks went red on main at once -
 # a failure code raised but not in the catalogue, a second 'Account' label where the test allows one
@@ -177,5 +192,10 @@ else
   fi
 fi
 
-echo "[push] pushing to $remote/$branch"
+echo "[push] pushing $count commit(s) to $remote/$branch"
 git push "$remote" "$branch"
+# THE LOG SAYS WHAT LANDED, EVEN IF THIS PROCESS IS KILLED A SECOND LATER. The push is the one
+# irreversible step in this script; a killed run whose output stops at the tests cannot tell a
+# reader whether it pushed, and on 28 December exactly that left two commits on main that nobody
+# had decided to send together.
+echo "[push] pushed $(git rev-parse --short HEAD) to $remote/$branch (remote now $(git rev-parse --short "$remote/$branch" 2>/dev/null || echo unknown))"
