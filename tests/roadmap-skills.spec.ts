@@ -121,13 +121,43 @@ async function openPlan(page: Page, track: string, stepId: string) {
   /* The ladder is an offer now: a board that holds nothing shows the offer, and pressing it is what
      puts the steps on. An account that already holds this track's plan gets the steps without one,
      so wait for whichever the page gives and press the offer only when it is there. */
-  await page.waitForFunction(
-    () => !!document.querySelector('#hyt-graph .hyt-node.step')
-      || Array.from(document.querySelectorAll('#hyt-graph button'))
-        .some((b) => /Put all \d+ steps on my plan/.test(b.textContent || '')),
-    null,
-    { timeout: 25000 },
-  );
+  /* The wait is unchanged - either shape, twenty-five seconds - and what changed is what a failure
+     says. It used to end as a bare waitForFunction timeout, which could not tell an empty board
+     with no offer from a board whose steps never drew from a band drawn with its button dropped;
+     three attempts in one day ended that way and each one cost a separate investigation. On a
+     timeout the board is read and the failure names the shape it expected and the shape it saw. */
+  try {
+    await page.waitForFunction(
+      () => !!document.querySelector('#hyt-graph .hyt-node.step')
+        || Array.from(document.querySelectorAll('#hyt-graph button'))
+          .some((b) => /Put all \d+ steps on my plan/.test(b.textContent || '')),
+      null,
+      { timeout: 25000 },
+    );
+  } catch (err) {
+    const seen = await page.evaluate(() => {
+      const state = (window as any).HYT_ROADMAP && (window as any).HYT_ROADMAP.state;
+      return {
+        nodes: document.querySelectorAll('#hyt-graph .hyt-node.step').length,
+        offer: Array.from(document.querySelectorAll('#hyt-graph button'))
+          .some((b) => /Put all \d+ steps on my plan/.test(b.textContent || '')),
+        bands: document.querySelectorAll('#hyt-graph .hyt-band').length,
+        layout: state ? String(state.layout || '') : '(no state)',
+        ids: state && Array.isArray(state.ids) ? state.ids.length : -1,
+        buttons: Array.from(document.querySelectorAll('#hyt-graph button'))
+          .map((b) => (b.textContent || '').replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .slice(0, 6),
+      };
+    });
+    throw new Error(
+      'the board showed neither shape after the track was chosen - expected a step node on the plan'
+      + ' or the offer "Put all N steps on my plan"; saw none of either. Board at that moment:'
+      + ` nodes ${seen.nodes}, offer ${seen.offer}, bands ${seen.bands}, layout "${seen.layout}",`
+      + ` ids ${seen.ids}, buttons [${seen.buttons.join(' | ') || 'none'}]`
+      + ` (the wait itself ended: ${String((err as Error) && (err as Error).message || err).split('\n')[0]})`,
+    );
+  }
   const offer = page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ });
   if (await offer.count()) await offer.click();
   await page.waitForFunction(

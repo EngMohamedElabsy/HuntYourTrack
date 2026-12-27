@@ -3007,6 +3007,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     applyView();
   }
 
+  /* The container the bands put their buttons in. It is looked up once when the canvas is built,
+     and a canvas that is rebuilt leaves that reference pointing at a node that is no longer on the
+     page: a control appended to it is appended to nothing, with no error and nothing in the
+     console. That is how the ladder's offer went missing - a band drawn with no way to use it. So
+     the container is resolved from the canvas that is on the page now, every time the bands are
+     drawn, and a canvas that has lost it gets one back rather than losing the control. */
+  function bandCtaHost() {
+    var live = el.cv ? el.cv.querySelector('.hyt-cv-band-cta') : null;
+    if (live) { el.bandCta = live; return live; }
+    if (el.bandCta && el.bandCta.isConnected) return el.bandCta;
+    if (!el.cv) return null;
+    var made = document.createElement('div');
+    made.className = 'hyt-cv-band-cta';
+    el.cv.appendChild(made);
+    el.bandCta = made;
+    return made;
+  }
+
   /* ── notes on the canvas ──────────────────────────────────────────────────
      A note is a box the person drew and wrote in - the thing he asked for so he can paste a
      YouTube link beside the step he is on while he watches it. It is on the free canvas only:
@@ -6469,6 +6487,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function drawBands(res, model) {
     if (!el.bands) return;
+    /* Every control a band carries is appended to el.bandCta, so the reference is resolved here,
+       once, from the canvas that is on the page - see bandCtaHost. Without this the offer is drawn
+       into a container the page no longer holds and the band appears with no button in it. */
+    bandCtaHost();
     /* An empty plan draws no band, no kicker, no heading and no sentence: the canvas holds one
        control and nothing else. The tab strip already says where the reader is and the search
        field already says what it does, so a bordered card with a paragraph in it was the third
