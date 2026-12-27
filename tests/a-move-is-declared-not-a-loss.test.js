@@ -80,7 +80,12 @@ function truncateCatalogue(data, keep) {
 
 /** the Arabic list the guard checks a declaration against */
 function arabicList(t, ids) {
-    fs.writeFileSync(path.join(t.registry, 'database', 'nosql', 'courses-arabic.json'),
+    /* The guard reads the copy the export writes, frontend/data/courses-arabic.json. It read
+       database/nosql/courses-arabic.json until 27 December, a path nothing had written since
+       8 December, which is how a good run came to be refused for a declaration it could not verify. */
+    const dir = path.join(t.registry, 'frontend', 'data');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'courses-arabic.json'),
         JSON.stringify(ids.map((id) => ({ id, title: 'a course' }))));
 }
 

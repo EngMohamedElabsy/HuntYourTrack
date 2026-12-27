@@ -361,6 +361,7 @@ tests/the-bell-is-told-when-a-message-lands.test.js
 tests/the-built-tree-carries-what-the-suite-reads.test.js
 tests/the-chat-names-the-person.test.js
 tests/the-fold-declaration-reads-the-prune-record.test.js
+tests/the-guard-reads-the-list-the-export-writes.test.js
 tests/the-in-memory-course-search-folds-arabic.test.js
 tests/the-photo-step-down-has-one-copy.test.js
 tests/the-provider-control-knows-where-it-goes.test.js
@@ -379,4 +380,3 @@ tests/verify-pages-live.test.js
 tests/verify-timestamp-source.test.js
 tests/writer-decodes-entities-on-the-way-out.test.js
 tests/z-index-intents.test.js
-tests/card-desc-retry.spec.ts

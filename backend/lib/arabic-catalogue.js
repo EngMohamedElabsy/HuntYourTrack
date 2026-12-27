@@ -82,7 +82,15 @@ function withoutMovedToArabic(rows, arabicIds) {
    every run that reaches the Arabic branch, the same way the dropped-rows record is: what a run
    declares is what that run moved. */
 const MOVED_RECORD = path.join('database', 'registry', 'moved-to-arabic.json');
-const ARABIC_LIST = path.join('database', 'nosql', 'courses-arabic.json');
+/* THE LIST THE EXPORT WRITES. This pointed at database/nosql/courses-arabic.json until 27 December,
+ * and nothing had written that path since 8 December: the generator that produced it stopped, the
+ * shipped copy moved 1,757 rows past it, and export-mirrors.js had already named the leftover a
+ * deletion candidate. A guard that asks a file nobody writes is invisible until the night it
+ * matters, and on the night of 26 December it mattered: the run moved two courses on purpose,
+ * declared them, and the check refused the declaration because it looked in a file three weeks
+ * stale. The guard was right to refuse what it could not verify; what was wrong was where it looked.
+ * This is the copy scripts/export/frontend-data.js writes and the page serves. */
+const ARABIC_LIST = path.join('frontend', 'data', 'courses-arabic.json');
 
 function readMovedToArabic({ root }) {
   try {
@@ -118,7 +126,7 @@ function readArabicIds({ root }) {
 function writeMovedToArabic({ root, moved, day, into }) {
   const rows = [...new Set((moved || []).map((id) => String(id)).filter(Boolean))]
     .sort()
-    .map((id) => ({ id, movedAt: day, into: into || 'database/nosql/courses-arabic.json' }));
+    .map((id) => ({ id, movedAt: day, into: into || 'frontend/data/courses-arabic.json' }));
   const doc = {
     generated: day,
     note: 'Rows that left the English catalogue because the Arabic catalogue holds them. A course is in one list: the row has not vanished, it has moved. Written by the Arabic merge in scripts/ingestion/reverse-api-ingestion.js, one record per run, and read by scripts/ci/data-floor.js so a move is not mistaken for a loss.',
