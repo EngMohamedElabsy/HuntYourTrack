@@ -74,6 +74,7 @@ tests/claims-match-behaviour.test.js
 tests/color-mix-tokens.test.js
 tests/commit-identity.test.js
 tests/compact-card-details.test.js
+tests/connector-builder-check-writes-nothing.test.js
 tests/connectors-board-from-the-list.test.js
 tests/connectors-board-ref.test.js
 tests/correction-goes-with-the-row.test.js
