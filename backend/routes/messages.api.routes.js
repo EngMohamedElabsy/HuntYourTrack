@@ -427,7 +427,20 @@ router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
    * pill: the page stated the opposite of the database, and no notification could correct it while
    * the mark itself was a literal. The lite layer has answered with the report's status since the
    * thread was introduced (threadRow); this is the same rule on the SQL side. */
-  const threads = rows.map((r) => Object.assign({}, r, {
+  /* THE LIST MAY NOT OFFER WHAT THE READ WILL REFUSE. An administrator's list was built from
+     routed_to alone, so a seat without the scope that opens that queue - the view_numbers seat -
+     was shown desk conversations that GET /threads/:id answers 403 to, and the console offered a
+     row it could not open. The rule is not restated here: mayReadThread decides, with the report
+     state the join already returned, so the list and the read cannot drift apart. A second copy of
+     a permission is how the third copy gets written. */
+  const visible = isAdmin
+    ? rows.filter((r) => access.mayReadThread({
+        user: req.user,
+        thread: r,
+        reported: access.REPORTED_STATES.includes(String(r.report_status || '')),
+      }))
+    : rows;
+  const threads = visible.map((r) => Object.assign({}, r, {
     created_at: isoAt(r.created_at),
     updated_at: isoAt(r.updated_at),
     last_message_at: isoAt(r.last_message_at),
