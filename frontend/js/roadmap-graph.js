@@ -8482,24 +8482,48 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         ? 'Start a new project holding a copy of this plan; this one stays as it is'
         : 'Nothing to copy yet: this plan has no boxes.';
     }
-    if (!slot) return;
+    var dateSlot = document.getElementById('hyt-rm-plan-date');
     var F = window.HYT_ROADMAP_FILE;
-    if (!F || !ids) { slot.hidden = true; slot.textContent = ''; return; }
+    if (!F || !ids) {
+      if (slot) { slot.hidden = true; slot.textContent = ''; }
+      if (dateSlot) { dateSlot.hidden = true; dateSlot.textContent = ''; }
+      return;
+    }
+    if (!slot) return;
     slot.hidden = false;
     /* The extension is the part of the name that says what the file is, so it is the one part the
        slot may never cut off. Measured at 1440: the name is 321px and the slot 224px, and the
        ellipsis landed on ".json" - the student read "hyt-roadmap-ai-deeplearning-..." and the
        extension existed only in a tooltip. The name is now two pieces, the stem that shortens and
        the extension that does not, so the file is named as a file at every width. */
-    var name = F.fileName(state.track, new Date());
+    /* The name and the date were one line, and he asked for them apart. The name is the file, so it
+       keeps the whole name it will be saved under - extension and all - and only the day leaves it,
+       to be written under the plus. Both halves come from one date: the plan's own stamp, which is
+       the day it was written, and today only for a plan that has never been saved. A date under the
+       plus that disagreed with the date in the name would be two answers to one question. */
+    var when = new Date(Number(state.updatedAt) || Date.now());
+    var name = F.fileName(state.track, when);
     var ext = '.json';
-    if (name.slice(-ext.length) !== ext) {
-      slot.textContent = name;
+    var shown = name;
+    var dated = /^(.*)-(\d{4})-(\d{2})-(\d{2})(\.json)$/.exec(name);
+    if (dated) shown = dated[1] + dated[5];
+    if (dateSlot) {
+      if (dated) {
+        dateSlot.textContent = readableDate(dated[2] + '-' + dated[3] + '-' + dated[4]);
+        dateSlot.title = 'This plan was written on ' + dateSlot.textContent;
+        dateSlot.hidden = false;
+      } else {
+        dateSlot.textContent = '';
+        dateSlot.hidden = true;
+      }
+    }
+    if (shown.slice(-ext.length) !== ext) {
+      slot.textContent = shown;
     } else {
       slot.textContent = '';
       var stem = document.createElement('span');
       stem.className = 'hyt-rm-file-stem';
-      stem.textContent = name.slice(0, name.length - ext.length);
+      stem.textContent = shown.slice(0, shown.length - ext.length);
       var tail = document.createElement('span');
       tail.className = 'hyt-rm-file-ext';
       tail.textContent = ext;

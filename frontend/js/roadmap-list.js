@@ -112,9 +112,16 @@
     var active = currentId();
     /* The plus is the file row's own new-file control, so it is there even when no file is open:
        he asked for it beside the open files, where a file manager puts it. */
-    var plus = '<button type="button" class="hyt-doc-plus" id="hyt-open-docs-plus" title="New roadmap" aria-label="New roadmap">'
+    /* The plus, and the day this plan was written under it. The two travel together in one column so
+       the date sits under the button rather than beside it in the strip, and the row of chips keeps
+       the height it had. The date is written by the canvas, in the same function that names the
+       file, so the name and the date cannot come from two different days. */
+    var plus = '<span class="hyt-doc-plus-wrap">'
+      + '<button type="button" class="hyt-doc-plus" id="hyt-open-docs-plus" title="New roadmap" aria-label="New roadmap">'
       + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
-      + '</button>';
+      + '</button>'
+      + '<span class="hyt-doc-plus-date" id="hyt-rm-plan-date" hidden></span>'
+      + '</span>';
     docsHost.hidden = false;
     var html = openDocs.map(function (d) {
       var isOn = String(d.id) === active;

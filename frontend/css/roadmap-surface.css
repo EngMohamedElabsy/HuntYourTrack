@@ -2141,3 +2141,52 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
 .hyt-rail-saved:hover { border-color: var(--brand-500); }
 .hyt-rail-saved span { color: var(--color-muted-foreground); margin-left: 6px; }
 .hyt-rail-saved:active { cursor: grabbing; }
+
+/* ---------------------------------------------------------------------------
+   The top of the plan, after the 27 December voice note.
+
+   He asked for three things about the top of this page and nothing else: the row of figures above
+   the plan is gone, the date moved under the plus, and the stack of strips is shorter so the canvas
+   gets the height on a wide laptop. Every rule below is scoped to the roadmap surface's own
+   classes, so the student dashboard's copy of it keeps its own spacing.
+   --------------------------------------------------------------------------- */
+
+/* The plus and the day the plan was written, one column, so the date sits under the button and the
+   row of chips keeps its height. */
+.hyt-doc-plus-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .05rem;
+}
+
+/* The date, in the same quiet type as the other captions on the page. The name in the tab row is
+   the file's name and nothing else now, so this is the only place the day is printed. */
+.hyt-doc-plus-date {
+  display: block;
+  font-size: .66rem;
+  line-height: 1.1;
+  color: var(--color-muted-foreground);
+  text-align: center;
+  white-space: nowrap;
+}
+.hyt-doc-plus-date[hidden] { display: none; }
+
+/* One row of tabs, never two: on a laptop the wrap put "+ New Roadmap" on a line of its own and
+   made the pill read as a stack of buttons. Scoped to the width that has room for it - a phone
+   still wraps, because forcing one row there pushed the row off the side of the screen. */
+@media (min-width: 861px) {
+  .hyt-rm-tabs { flex-wrap: nowrap; margin: .45rem 0 .45rem; }
+  .hyt-rm-tabs .hyt-rm-tab { white-space: nowrap; }
+}
+
+
+/* The three "what to add" buttons keep their own short row; pulling them onto the search row made
+   the search row wrap instead, which was taller than the strip it replaced. */
+.hyt-add-types { margin: 0 0 .25rem; }
+.hyt-add-types-label { margin-right: .25rem; }
+
+/* Tighter vertical rhythm on the strips that stay: the canvas is the page. */
+.hyt-tools-bar { margin: .25rem 0 .3rem; }
+.hyt-join-bar { margin: 0 0 .4rem; }
