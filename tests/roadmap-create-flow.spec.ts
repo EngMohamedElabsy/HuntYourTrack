@@ -147,7 +147,11 @@ test(`[${LANE}] a write that does not land says so instead of claiming the accou
      fails, which is the status region this test already polls. The assertion is the claim, not the
      tile: after a failed write the page says the plan is in this browser only instead of implying
      the account has it. */
-  expect(kept).toContain('This browser only');
+  /* The status region's own sentence, which is where the claim lives now: a forced 500 leaves it
+     reading "Saved  That did not reach your account. The plan is saved in this browser." The tile
+     this line used to read said "This browser only"; the tile is gone and the sentence is not, so
+     the assertion follows the words to the surface that carries them. */
+  expect(kept).toContain('saved in this browser');
 });
 
 test(`[${LANE}] the page does not explain itself above the band`, async ({ page }) => {
