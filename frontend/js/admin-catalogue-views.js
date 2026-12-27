@@ -746,6 +746,58 @@
             + missingNote(c, rows.length, field, true);
     }
 
+    /* ── the analysis strip ────────────────────────────────────────────────────
+       The owner asked (12 December) for a chart and analysis of the catalogue by country, by company
+       and by column, as a strip on this page. It sits above the table, inside the page the bar shows,
+       because it summarises the rows the table below it filters: read second, it would be under a
+       62vh scroll box and missed.
+
+       It costs no read: every figure is counted from the rows the table already read, through
+       fieldCounts() - the one counter this module has - so the strip, the charts and the tab cannot
+       print two answers to one question. */
+    function analysisBars(c, total) {
+        var top = c.buckets.slice(0, 6);
+        var most = top.length ? top[0].n : 0;
+        return top.map(function (b) {
+            var pct = most ? Math.round((b.n / most) * 100) : 0;
+            return '<div class="hyt-cat-an-row">'
+                + '<span class="hyt-cat-an-name" title="' + esc(b.key) + '">' + esc(b.key) + '</span>'
+                + '<span class="hyt-cat-an-bar" role="img" aria-label="' + esc(b.key + ': ' + num(b.n) + ' of ' + num(total) + ' rows') + '">'
+                + '<i style="width:' + pct + '%"></i></span>'
+                + '<span class="hyt-cat-an-n">' + num(b.n) + '</span>'
+                + '</div>';
+        }).join('')
+            + (c.buckets.length > top.length ? '<p class="hyt-cat-an-rest">' + num(c.buckets.length - top.length) + ' more, ' + num(c.values) + ' in all</p>' : '')
+            + (c.missing ? '<p class="hyt-cat-an-rest">' + num(c.missing) + ' rows record nothing here</p>' : '');
+    }
+
+    function analysisHtml(v, rows) {
+        if (!rows || !rows.length) return '';
+        var cols = v.columns || [];
+        var countryCol = cols.filter(function (c) { return c.key === 'region'; })[0];
+        var companyCol = cols.filter(function (c) { return c.key === 'provider' || c.key === 'company'; })[0];
+        var total = rows.length;
+        var byCountry = countryCol ? analysisBars(fieldCounts(rows, 'region', { countries: true }), total) : '';
+        var byCompany = companyCol ? analysisBars(fieldCounts(rows, companyCol.key), total) : '';
+        if (!byCountry && !byCompany) return '';
+        var columns = cols.map(function (col) {
+            var c = fieldCounts(rows, col.key);
+            var filled = total - c.missing;
+            var pct = total ? Math.round((filled / total) * 1000) / 10 : 0;
+            return '<div class="hyt-cat-an-col">'
+                + '<span class="hyt-cat-an-col-label" title="' + esc(col.label) + '">' + esc(col.label) + '</span>'
+                + '<span class="hyt-cat-an-col-bar" role="img" aria-label="' + esc(col.label + ': ' + pct + '% of rows record a value') + '"><i style="width:' + pct + '%"></i></span>'
+                + '<span class="hyt-cat-an-col-value">' + num(c.values) + '</span>'
+                + '</div>';
+        }).join('');
+        return '<div class="hyt-cat-analysis" id="hyt-cat-analysis" aria-label="What this table holds, at a glance">'
+            + (byCountry ? '<div class="hyt-cat-an-block"><h3>By country</h3>' + byCountry + '</div>' : '')
+            + (byCompany ? '<div class="hyt-cat-an-block"><h3>By ' + esc(String(companyCol.label || 'company').toLowerCase()) + '</h3>' + byCompany + '</div>' : '')
+            + '<div class="hyt-cat-an-block"><h3>By column</h3>' + columns
+            + '<p class="hyt-cat-an-rest">the bar is the share of rows that record a value; the number is how many distinct values</p></div>'
+            + '</div>';
+    }
+
     function chartsHtml(v, rows) {
         var C = window.HYT_CHARTS;
         if (!rows || !C) return '';
@@ -1393,6 +1445,14 @@
         return String(verdict || '') !== 'dead';
     }
 
+    /* The bar a reader sees is the console's own (js/admin-cat-pages.js), which moves this
+       module's strip into it and adds three pages of its own. That module owns which tab is
+       underlined, because it is the one that finishes last; this one says which view it is
+       showing and leaves the marking alone, so the underline and the panel cannot disagree. */
+    function announce() {
+        try { document.dispatchEvent(new CustomEvent('hyt:cat-view', { detail: { key: state.view } })); } catch (e) {}
+    }
+
     function show(key) {
         /* People is the one table on this page this module does not draw. Its markup is the
            console's own accounts table, so switching to it steps this panel aside and shows that
@@ -1403,11 +1463,7 @@
             var mine = document.getElementById('hyt-cat-view-panel');
             if (mine) mine.hidden = true;
             if (own) own.hidden = false;
-            document.querySelectorAll('.hyt-cat-view-tab').forEach(function (b) {
-                var on = b.getAttribute('data-view') === 'people';
-                b.classList.toggle('is-active', on);
-                b.setAttribute('aria-selected', on ? 'true' : 'false');
-            });
+            announce();
             var figures0 = document.getElementById('admin-cat-figures');
             if (figures0) figures0.style.display = 'none';
             try { renderAdminUsersTable(); } catch (e) { /* the table keeps what it drew */ }
@@ -1428,12 +1484,9 @@
         var panel = document.getElementById('hyt-cat-view-panel');
         if (!panel) return;
         panel.hidden = false;
-        document.querySelectorAll('.hyt-cat-view-tab').forEach(function (b) {
-            var on = b.getAttribute('data-view') === v.key;
-            b.classList.toggle('is-active', on);
-            b.setAttribute('aria-selected', on ? 'true' : 'false');
-            panel.setAttribute('aria-labelledby', b.id);
-        });
+        announce();
+        var currentTab = document.getElementById('hyt-cat-view-' + v.key);
+        if (currentTab) panel.setAttribute('aria-labelledby', currentTab.id);
         syncViewUrl(v);
 
         panel.innerHTML = numbersHtml(v, state.data[v.key] === undefined ? null : filtered(v, state.data[v.key]))
@@ -1477,6 +1530,23 @@
         /* The page is a slice of the filtered, searched and ordered list, so the range the bar
            prints and the rows in the table cannot disagree, and a page number left over from a
            longer list is pulled back inside the new one. */
+        /* The strip lives outside the panel on purpose: the console's bar module lifts the table to
+           the top of the panel, so anything drawn inside it ends up under the table. It sits between
+           the figures card and the table, which is where a summary of the rows belongs. */
+        var strip = document.getElementById('hyt-cat-analysis');
+        var html = analysisHtml(v, rows);
+        if (html) {
+            if (!strip) {
+                strip = document.createElement('div');
+                var figs = document.getElementById('admin-cat-figures');
+                var anchor = figs && figs.parentNode ? figs.parentNode : panel.parentNode;
+                if (figs && figs.nextSibling) anchor.insertBefore(strip, figs.nextSibling);
+                else anchor.appendChild(strip);
+            }
+            strip.outerHTML = html;
+        } else if (strip) {
+            strip.remove();
+        }
         panel.innerHTML = numbersHtml(v, rows)
             + figuresHtml(v, rows)
             + extraNotesHtml(v, all)

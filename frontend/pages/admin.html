@@ -2027,6 +2027,15 @@
         window.openPeopleTable = openPeopleTable;
 
         function setCatalogTable(which, opts) {
+            /* One owner for this page's tables. When js/admin-catalogue-views.js is on the page it
+               draws the bar and the panels, so a switch goes to it: this inline bar is removed by
+               that module at boot, and a call here that also revealed a panel would leave the panel
+               and the module's underline disagreeing - the panel right and the bar wrong, which is
+               exactly what a first paint at 375 showed. */
+            if (window.HYT_CAT_VIEWS && typeof window.HYT_CAT_VIEWS.show === 'function') {
+                window.HYT_CAT_VIEWS.show(which);
+                return;
+            }
             const next = CAT_TABLES.indexOf(which) >= 0 ? which : 'people';
             _catTable = next;
             CAT_TABLES.forEach((k) => {
