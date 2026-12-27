@@ -32,8 +32,28 @@ function isEmpty(value) {
  */
 const SOURCED_FIELDS = new Set(['level']);
 
-/** one row with this entry's facts on the fields that are empty; never overwrites, never invents */
-function applyEnrichment(row, entry) {
+/**
+ * One row with this entry's facts on the fields that are empty; never invents.
+ *
+ * THE ONE FIELD THAT MAY BE OVERWRITTEN IS THE DESCRIPTION, AND ONLY BY A PAGE READ. A description
+ * written by hand for a curated row - "Foundational civil and structural engineering mechanics
+ * covering stress, strain, trusses, and material behavior." - is a summary, and a description read off
+ * the course's own page is the text the course itself publishes. The decision is that the page wins,
+ * unless a correction exists: a correction is a decision a person made, and it outranks both. So the
+ * caller says which ids a correction has already decided (options.decided), and those are left alone.
+ *
+ * Measured on the committed tree when this was added: 1,459 entries carry a description fact, 1,458
+ * rows already hold that text and are labelled 'page', 1 row is empty and none differs - so the rule
+ * changes nothing here. It bites when a fetch writes a curated summary over a row a page has read,
+ * which is what happened on 25 December to course-eng-civil-01: the merge kept the curated record and
+ * the applier, which never overwrote, left the summary in place while the enrichment document still
+ * recorded the page's paragraph.
+ *
+ * @param {object} row
+ * @param {object} entry
+ * @param {{decided?: Set<string>}} [options]
+ */
+function applyEnrichment(row, entry, options = {}) {
     const out = Object.assign({}, row);
     const applied = [];
     if (!entry || !entry.fields) return { row: out, applied };
@@ -51,6 +71,17 @@ function applyEnrichment(row, entry) {
            characters again. A blanking the next step undoes is not a blanking. The rule lives in
            backend/lib/placeholder-descriptions.js, which the writer already asks. */
         if (field === 'description' && placeholderReason(fact.value)) continue;
+        if (field === 'description') {
+            const decided = options.decided && options.decided.has(String(row.id || ''));
+            const already = !isEmpty(row[field]) && String(row[field]) === String(fact.value);
+            if (!decided && !already) {
+                /* the page's own text wins over a summary; a correction has already decided and is
+                   in options.decided, and a row already carrying this text changes nothing */
+                out[field] = String(fact.value);
+                applied.push(field);
+                continue;
+            }
+        }
         if (!isEmpty(row[field])) continue;
         out[field] = Array.isArray(fact.value) ? fact.value.slice() : String(fact.value);
         applied.push(field);
@@ -82,13 +113,13 @@ function indexById(doc) {
  * Apply a whole document to a list of rows, in place, the way the seed does.
  * @returns {{applied: Map<string, string[]>, entries: number}}
  */
-function applyToRows(rows, doc) {
+function applyToRows(rows, doc, options = {}) {
     const byId = indexById(doc);
     const applied = new Map();
     for (const row of rows) {
         const entry = byId.get(String(row.id));
         if (!entry) continue;
-        const result = applyEnrichment(row, entry);
+        const result = applyEnrichment(row, entry, options);
         if (!result.applied.length) continue;
         for (const field of result.applied) row[field] = result.row[field];
         applied.set(String(row.id), result.applied);
