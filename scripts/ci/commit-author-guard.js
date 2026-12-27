@@ -31,7 +31,7 @@ const { execFileSync } = require('node:child_process');
  * address all passed. The gmail address is not on this list: it appears on main only because GitHub
  * writes it as the author of an API merge, not because anyone commits with it. */
 const CANONICAL_AUTHOR_NAME = 'EngMohamedElabsy';
-const CANONICAL_AUTHOR_EMAIL = '251619937+engmohamedelabsy@users.noreply.github.com';
+const CANONICAL_AUTHOR_EMAIL = '251619937+EngMohamedElabsy@users.noreply.github.com';
 
 /* Teammates who write and push their own commits. Their addresses are approved as addresses, since
  * their names are theirs to spell. */
@@ -53,11 +53,18 @@ const APPROVED_TEAMMATE_EMAILS = new Set([
   'abdulrahman.masoud.work@gmail.com',
 ]);
 
+/* THE CANONICAL PAIR IS COMPARED EXACTLY, CASE INCLUDED, because a near-miss is worse than a bot
+   name: a bot name is obviously a bot, and "EngMohamedelabsy" looks like the owner getting his own
+   name wrong. On 27 December a lane's patch carried exactly that spelling - lowercase e - and this
+   guard passed it, because the name was compared case-insensitively and the canonical address was
+   stored in lower case. Every variant a clone can produce is refused by the same exact comparison:
+   a lowercase first letter, a missing capital E, a hyphen, a space. The refusal names the string,
+   so the fix is to reset the author rather than to guess what is wrong. */
 function isApprovedAuthor(authorName, authorEmail, committerEmail, isMerge) {
-  const email = authorEmail.toLowerCase();
-  if (email === CANONICAL_AUTHOR_EMAIL) {
-    return authorName.toLowerCase() === CANONICAL_AUTHOR_NAME.toLowerCase();
+  if (authorEmail === CANONICAL_AUTHOR_EMAIL) {
+    return authorName === CANONICAL_AUTHOR_NAME;
   }
+  const email = authorEmail.toLowerCase();
   if (OWNER_PRIMARY_EMAILS.has(email)) {
     /* THE EXCEPTION IS FOR THE MERGE GITHUB MAKES, AND ONLY THAT MERGE.
        It used to be the committer alone, and that was too wide: a commit authored with the personal

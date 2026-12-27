@@ -189,17 +189,21 @@ test('the guard still allows the merge GitHub makes, which is the exception it w
   assert.match(String(out), /use an approved author identity/, 'the merge is not refused');
 });
 
-test('the push script refuses the same identities the pin corrects', () => {
-  // Three files name the identities this repository refuses: commit-identity.js pins the clone,
-  // .githooks/pre-commit refuses the commit, and scripts/ci/push-main.sh repairs a commit that was
-  // already made. A list that drifts between them is a gate that passes where the others refuse, so
-  // the push script's list is checked against the module rather than trusted.
+test('the push script refuses any author that is not the canonical pair exactly', () => {
+  /* It used to repair a commit whose author was the image default or the owner's personal address,
+     and to pass everything else - which is how "EngMohamedelabsy", one letter's case away from his
+     name, reached a local branch on 27 December and looked right to everyone but him. A near-miss is
+     worse than a bot name, so the script now compares the whole identity exactly and refuses, naming
+     the sha and the string. This test checks the contract rather than the old list: the canonical
+     pair appears as one string, the comparison is an equality, and the refusal names the fix. */
   const script = fs.readFileSync(path.join(ROOT, 'scripts', 'ci', 'push-main.sh'), 'utf8');
-  [...identity.WRONG_IDENTITIES].forEach((email) => {
-    assert.ok(script.includes(email), `push-main.sh names ${email}`);
-  });
+  assert.ok(script.includes(`${identity.CANONICAL_AUTHOR_NAME || 'EngMohamedElabsy'} <${identity.CANONICAL_AUTHOR_EMAIL || '251619937+EngMohamedElabsy@users.noreply.github.com'}>`)
+    || script.includes('EngMohamedElabsy <251619937+EngMohamedElabsy@users.noreply.github.com>'),
+    'push-main.sh carries the canonical pair as one string');
+  assert.match(script, /\[ "\$ident" = "\$canonical" \]/, 'and compares it exactly, case included');
+  assert.match(script, /refused: these commits do not carry the canonical author exactly/, 'the refusal says what is wrong');
+  assert.match(script, /--reset-author/, 'and names the one command that fixes it');
   assert.match(script, /node scripts\/ci\/commit-identity\.js/, 'it pins the clone before it pushes');
-  assert.match(script, /--reset-author/, 'and it repairs a commit that was already made');
 });
 
 test('the push script is executable and runs the pin first', () => {

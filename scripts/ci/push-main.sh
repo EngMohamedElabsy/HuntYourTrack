@@ -67,14 +67,26 @@ fi
 
 # The identities this repository refuses on a hand-made commit, in lower case. Kept in step with
 # scripts/ci/commit-identity.js and scripts/ci/commit-author-guard.js by tests/commit-identity.test.js.
-wrong=$(git log --format='%H %ae' "$remote/$branch..HEAD" | awk '{
-  e = tolower($2);
-  if (e == "agent@instinct.com" || e == "mohamedelabsy.biz@gmail.com") print $1;
-}')
+# EVERY COMMIT ABOUT TO BE PUSHED MUST CARRY THE CANONICAL PAIR EXACTLY. This used to reset a commit
+# whose author was the image default or the owner's personal address, and to pass anything else - so a
+# lane's patch carrying "EngMohamedelabsy", one letter's case away from his name, landed and looked
+# right to everyone but him. A near-miss is worse than a bot name: a bot name is obviously a bot. The
+# comparison is exact, so a lowercase first letter, a missing capital E, a hyphen or a space all fail
+# here and the message names the sha, the string, and the one command that fixes it.
+canonical='EngMohamedElabsy <251619937+EngMohamedElabsy@users.noreply.github.com>'
+offenders=$(git log --format='%H|%an <%ae>' "$remote/$branch..HEAD" | while IFS='|' read -r sha ident; do
+  [ "$ident" = "$canonical" ] || printf '%s\t%s\n' "$sha" "$ident"
+done)
 
-if [ -n "$wrong" ]; then
-  echo "[push] resetting the author of $(echo "$wrong" | wc -l | tr -d ' ') commit(s) that carry a refused identity"
-  git rebase "$remote/$branch" --exec 'git commit --amend --no-edit --reset-author --quiet'
+if [ -n "$offenders" ]; then
+  echo "[push] refused: these commits do not carry the canonical author exactly:" >&2
+  echo "$offenders" | while IFS="$(printf '\t')" read -r sha ident; do
+    echo "  $sha  $ident" >&2
+  done
+  echo "[push] the canonical pair is: $canonical" >&2
+  echo "[push] fix with: git rebase $remote/$branch --exec 'git commit --amend --no-edit --reset-author --quiet'" >&2
+  echo "[push] (and pin the clone first: node scripts/ci/commit-identity.js)" >&2
+  exit 1
 fi
 
 # A RED SUITE MAY NOT LEAVE. The node suite and the card-identity guard run here, on the tree about
