@@ -57,6 +57,7 @@ const WORKFLOW_FILE = path.join(ROOT, '.github', 'workflows', 'ci.yml');
 /* Tests that cannot run without a database, and where they do run instead. A reason has to say
    what is missing, so the next person can tell a deliberate exclusion from a forgotten file. */
 const EXCLUDED = {
+  'the-bell-write-rolls-back-db.test.js': 'needs MySQL and MongoDB: it forces the second notification insert to fail and then counts the rows in three tables either side of the rollback, so the assertion is about a real transaction rather than about a stub; tests/run-api-if-databases.js runs it in the npm test chain whenever both answer',
   'backend-modular-api.test.js': 'asserts a health check answers 200, which needs a server and a database; tests/run-api-if-databases.js runs it in the npm test chain whenever both answer',
   'api-flows-db.test.js': 'needs MySQL and MongoDB; it is not behind tests/run-api-if-databases.js, so it runs when a person points it at a live pair',
   'mongo-db-name.test.js': 'needs a running MongoDB to read the database name from the connection; not behind tests/run-api-if-databases.js',
