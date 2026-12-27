@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
-import { chooseTrack, typeTrack } from './support/track-pick';
+import { anotherTrack, chooseTrackWithLadder, typeTrack } from './support/track-pick';
 
 /* He named a project, chose a track, and the page told him two things at once: the status said the
  * track was set while the checklist said a track was still missing, and the project was not on the
@@ -12,10 +12,9 @@ import { chooseTrack, typeTrack } from './support/track-pick';
 
 const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
-/* Named, not taken off the menu: the track these cases are about, and the one they check the page
-   refuses while a project that already has a track is open. */
-const TRACK = 'agriculture';
-const OTHER_TRACK = 'data-science';
+/* Neither track is named: the first is the first one the menu offers that draws a ladder, and the
+   second is another one from the same menu, which is all this case needs - it checks that the page
+   refuses a track that is not the open project's, whatever that track is called. */
 
 test.setTimeout(150_000);
 
@@ -68,7 +67,7 @@ test('a named project with a track saves itself and is still there after a reloa
   /* by keystroke: the page writes a track only for a change a person made (isTrusted), so a
      programmatic selection is drawn and announced and never written - measured, no request left the
      page and this wait timed out. See tests/support/track-pick.ts. */
-  await chooseTrack(page, TRACK);
+  const TRACK = await chooseTrackWithLadder(page);
   const post = await saved;
   expect(post.ok(), 'choosing the track saved the project').toBe(true);
   await page.waitForTimeout(1200);
@@ -97,7 +96,7 @@ test('a named project with a track saves itself and is still there after a reloa
   await page.screenshot({ path: shot('project-roundtrip-1.png') });
 
   /* a second project on a second track: an ordering or id bug shows here */
-  const second = { v: OTHER_TRACK };
+  const second = { v: await anotherTrack(page, TRACK) };
   /* the page still has the first project's track chosen, so the second Create has everything the
      account needs and saves on the press itself */
   const saved2 = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/roadmap/projects'), { timeout: 20000 });

@@ -6971,6 +6971,42 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The one control an empty plan carries, on the canvas itself rather than inside the scaled
      world, so it is a control at reading size in the middle of an empty board. Two views draw an
      empty plan (Layers and the chain) and both draw this, so it is one function. */
+  /* The ladder's own offer, for the canvas view.
+   *
+   * The offer is a band control and the band is drawn on the layers; the canvas draws no band at
+   * all, so an empty board whose track carries a ladder had nothing to offer it with and fell back
+   * to the plain "Add your first box" state. Measured 27 December on a project created by name and
+   * then given its track: offer 0, no band, empty state. The canvas's empty state now carries the
+   * same offer - same words, same handler as the band's button - so the ladder is offered wherever
+   * the person is standing. Nothing about the layout or the write changes: only what the empty
+   * state draws.
+   */
+  function drawLadderOfferCta() {
+    var hostBox = document.getElementById('hyt-graph');
+    if (!hostBox || hostBox.querySelector('.hyt-empty-cta')) return;
+    var count = ladderBoxCount();
+    if (!count) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'hyt-empty-cta';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary btn-sm';
+    btn.textContent = 'Put all ' + count + ' steps on my plan';
+    btn.addEventListener('click', function () {
+      if (!state.track) return;
+      seedTrack(state.track);
+      state.seeded = null;
+      state.mine = true;
+      renderRail();
+      render();
+      if (ladderForTrack(state.track)) stackChain();
+      freshView();
+      save();
+    });
+    wrap.appendChild(btn);
+    hostBox.appendChild(wrap);
+  }
+
   function drawEmptyCta() {
     var hostBox = document.getElementById('hyt-graph');
     if (!hostBox || hostBox.querySelector('.hyt-empty-cta')) return;
@@ -7244,8 +7280,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       el.cv = null;
       /* Every empty state that tells a person to add a box lets them add one. Free canvas was the
          one view that carried the sentence without the button, so a new plan in the canvas had
-         nothing on it to press at all. Same control, same handler as the other two views. */
-      drawEmptyCta();
+         nothing on it to press at all. Same control, same handler as the other two views.
+         An empty board whose track carries a ladder is offered that ladder here, because the band
+         that normally carries the offer is a layers control and this view draws no band. */
+      if (ladderBoxCount()) drawLadderOfferCta(); else drawEmptyCta();
       /* An empty canvas is a short host, and the sentence and the button are placed against it, so
          they floated up over the join bar. The empty board keeps the height of a board. */
       /* Tall enough for the sentence that sits above the control. The sentence is placed at 45% of

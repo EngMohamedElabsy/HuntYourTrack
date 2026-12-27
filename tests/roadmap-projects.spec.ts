@@ -1,7 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import { signIn as signInShared } from './support/sign-in';
 import { shot } from './support/shots';
-import { chooseTrack, trackOptions } from './support/track-pick';
+import { chooseTrackWithLadder, trackOptions } from './support/track-pick';
 
 /* The plan picker is a combobox, not a <select>: #hyt-roadmap-pick is an <input role="combobox">
  * and the plans live in #hyt-roadmap-pick-list as [role="option"] rows. A query for
@@ -27,11 +27,9 @@ const LITE = 'http://127.0.0.1:4322';
 const API = LITE + '/api/v1';
 const SITE = 'http://127.0.0.1:4321';
 const PW = 'HuntYourTrack2026!';
-/* The track these cases are about, named rather than taken off the menu. The menu is the
-   catalogue's, so tracks[1] is whatever the data offers that day - it was "agriculture" when this
-   was written and it is not this spec's subject. A named track also fails in one line, and in the
-   right words, if the catalogue ever stops offering it. */
-const TRACK = 'agriculture';
+/* No track is named here: the ladder is what these cases are about, and chooseTrackWithLadder
+   takes the first track the menu offers that actually draws one. A named track fails at the name
+   rather than measuring a ladder, and it went red the day the fold moved "agriculture"'s courses. */
 const STAMP = Date.now();
 
 async function call(path: string, opts: { method?: string; token?: string; body?: any } = {}) {
@@ -99,7 +97,7 @@ async function startProject(page: Page, name: string) {
        after a navigation it is the remembered one, and this waits for it rather than racing it */
     if (!(await page.locator('#hyt-rm-track').inputValue())) {
       /* by keystroke, because the page writes a track only for a change a person made */
-      await chooseTrack(page, TRACK);
+      await chooseTrackWithLadder(page);
       await page.waitForTimeout(700);
     }
   }
@@ -172,7 +170,7 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
        change event, and the page writes a track only for a change a person made (isTrusted), so
        the choice was announced - "Track: Agriculture." - and never written: measured on main, no
        request left the page and the account row kept track "". See tests/support/track-pick.ts. */
-    await chooseTrack(page, TRACK);
+    await chooseTrackWithLadder(page);
     await expect(missing).toBeHidden({ timeout: 20000 });
     /* the project is on the account, so it is on the Projects tab - the shelf that replaced the
        chips row on this page */
