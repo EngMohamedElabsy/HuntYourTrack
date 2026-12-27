@@ -547,6 +547,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           return [Math.max(0, Math.round(Number(p[0]))), Math.max(0, Math.round(Number(p[1])))];
         }),
         width: Math.max(0.5, Math.min(40, Number(k.width) || 2.5)),
+        nib: PEN_NIBS[k.nib] ? k.nib : 'pen',
         stroke: isPaint(k.stroke) ? String(k.stroke) : 'var(--color-foreground)'
       };
     }).filter(function (k) { return k.points.length > 1; });
@@ -2226,7 +2227,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         e.preventDefault();
         e.stopPropagation();
         var penAt = worldPoint(e.clientX, e.clientY);
-        addShapeAt(shapeArmed, penAt, null);
+        addShapeAt(shapeArmed, penAt);
         setShapeTool('');
         return;
       }
@@ -3690,31 +3691,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
-  function addShapeAt(kind, p, paint) {
+  /* A plain shape, at the default size and in the default ink: the pen draws now, so the only road
+     to a shape is the shapes door, and what it places is the same default it has always placed. */
+  function addShapeAt(kind, p) {
     var id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
     var w = kind === 'ellipse' ? 150 : 180;
     var h = kind === 'ellipse' ? 150 : 110;
     if (isOpenShape(kind)) { w = 200; h = OPEN_SHAPE_H; }
-    /* A pen shape comes down at the size the sheet was set to, in the colour it was set to, and a
-       dragged one at the size of the drag: the drag is the shape's box, and never smaller than the
-       handles need. Everything the pen does not name stays the plain default. */
-    if (paint) {
-      var preset = PEN_SIZES[paint.size] || PEN_SIZES.m;
-      if (isOpenShape(kind)) { w = preset.run; h = OPEN_SHAPE_H; }
-      else if (kind === 'ellipse') { w = preset.box; h = preset.box; }
-      else { w = preset.box; h = Math.round(preset.box * 0.61); }
-    }
     var shape = {
       id: id, kind: kind, x: Math.max(0, Math.round(p.x)), y: Math.max(0, Math.round(p.y)),
-      w: w, h: h, stroke: (paint && paint.stroke) || 'var(--color-foreground)', bg: 'transparent',
-      width: paint ? (PEN_SIZES[paint.size] || PEN_SIZES.m).width : 2, style: 'solid',
+      w: w, h: h, stroke: 'var(--color-foreground)', bg: 'transparent',
+      width: 2, style: 'solid',
       edges: 'round', opacity: 100,
       head: kind === 'arrow' ? 'end' : 'none'
     };
-    if (paint && paint.box) {
-      shape.w = Math.max(SHAPE_MIN, Math.round(paint.box.w));
-      shape.h = Math.max(isOpenShape(kind) ? SHAPE_MIN : SHAPE_MIN, Math.round(paint.box.h));
-    }
     /* drawn over a step: the shape keeps its offset from that step, and follows it */
     var over = boxUnder(shape);
     if (over) {
@@ -3844,6 +3834,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      that sit on a straight line between their neighbours are dropped. A thousand-point curve and a
      sixty-point curve that look the same save as the sixty - and the last point is always kept, so
      a long stroke is still drawn end to end. */
+  /* what a stroke actually draws at: the chosen width, times what the nib weighs. A saved stroke
+     without a nib is a pen, and its width is its own - which is what every stroke drawn before the
+     nibs existed is. */
+  function inkWidthFor(nibName, width) {
+    var w = Number(width);
+    if (!isFinite(w) || w <= 0) w = 2.5;
+    return Math.round(w * nibFor(nibName).weight * 100) / 100;
+  }
+
   function inkPath(points) {
     if (!points || !points.length) return '';
     var d = 'M' + points[0][0] + ' ' + points[0][1];
@@ -3877,10 +3876,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var path = document.createElementNS(NS, 'path');
     path.setAttribute('class', 'hyt-ink-live');
     path.setAttribute('fill', 'none');
+    var nib = nibFor(penChoice.nib);
     path.setAttribute('stroke', penChoice.stroke);
-    path.setAttribute('stroke-width', String(PEN_SIZES[penChoice.size].width));
-    path.setAttribute('stroke-linecap', 'round');
-    path.setAttribute('stroke-linejoin', 'round');
+    path.setAttribute('stroke-width', String(inkWidthFor(penChoice.nib, penChoice.width)));
+    path.setAttribute('stroke-opacity', String(nib.opacity));
+    path.setAttribute('stroke-linecap', nib.cap);
+    path.setAttribute('stroke-linejoin', nib.join);
     path.setAttribute('d', 'M' + at.x + ' ' + at.y);
     if (el.inkLayer) el.inkLayer.appendChild(path);
     inkStroke = { id: e.pointerId, cv: cv, points: [[at.x, at.y]], path: path };
@@ -3919,7 +3920,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.strokes = (state.strokes || []).concat([{
       id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
       points: points,
-      width: PEN_SIZES[penChoice.size].width,
+      width: penChoice.width,
+      nib: penChoice.nib,
       stroke: penChoice.stroke
     }]);
     save(); render();
@@ -3946,8 +3948,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       p.setAttribute('data-ink', k.id);
       p.setAttribute('d', inkPath(k.points));
+      var nib = nibFor(k.nib);
       p.setAttribute('stroke', k.stroke || 'var(--color-foreground)');
-      p.setAttribute('stroke-width', String(k.width || 2.5));
+      p.setAttribute('stroke-width', String(inkWidthFor(k.nib, k.width)));
+      p.setAttribute('stroke-opacity', String(nib.opacity));
+      p.setAttribute('stroke-linecap', nib.cap);
+      p.setAttribute('stroke-linejoin', nib.join);
     });
     Object.keys(strokeEls).forEach(function (id) {
       if (!seen[id]) { strokeEls[id].remove(); delete strokeEls[id]; }
@@ -3991,13 +3997,33 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      pen's own arrow, then draw it with a click or drag it out. Both roads end in the same saved
      `shapes` list, so a pen shape is not a second kind of object - it is the same shape with its
      paint decided before it landed. */
-  var PEN_SIZES = {
-    s: { width: 1.5, box: 130, run: 160, label: 'Small' },
-    m: { width: 2.5, box: 180, run: 200, label: 'Medium' },
-    l: { width: 4, box: 240, run: 260, label: 'Large' }
+  /* The nibs: what the line looks like, drawn as themselves in the sheet. A nib is a character and
+     the width is a separate row that applies to whichever nib is chosen - the way every note app
+     keeps the two apart, because a nib that pins its own size means switching pencil to marker also
+     jumps the width in the middle of a drawing. The weight here multiplies the chosen width; the
+     rest is how the line ends and how solid it is, which is what makes a pencil read as a pencil
+     rather than as a thinner pen. */
+  var PEN_NIBS = {
+    pen: { label: 'Pen', weight: 1, opacity: 1, cap: 'round', join: 'round' },
+    pencil: { label: 'Pencil', weight: 0.7, opacity: 0.8, cap: 'round', join: 'round' },
+    marker: { label: 'Marker', weight: 1.5, opacity: 0.95, cap: 'butt', join: 'bevel' },
+    calligraphy: { label: 'Calligraphy', weight: 1.25, opacity: 1, cap: 'square', join: 'miter' },
+    brush: { label: 'Brush', weight: 1.1, opacity: 0.88, cap: 'round', join: 'round' }
   };
+  var PEN_NIB_ORDER = ['pen', 'pencil', 'marker', 'calligraphy', 'brush'];
+  /* the names the shapes door and the shape's own menu use; they were here before the nibs and
+     they stay where they were */
   var SHAPE_LABELS = { rect: 'Rectangle', diamond: 'Diamond', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
-  var penChoice = { size: 'm', stroke: 'var(--color-foreground)' };
+  var PEN_WIDTH = { min: 1, max: 20, step: 0.5 };
+  function nibFor(name) { return PEN_NIBS[name] || PEN_NIBS.pen; }
+  function nibIcon(name) {
+    if (name === 'pencil') return '<path d="M3.6 20.4 5.3 15.2 15.7 4.8a2 2 0 0 1 2.8 0l1.7 1.7a2 2 0 0 1 0 2.8L9.8 19.7Z"/><path d="m14.3 6.2 3.5 3.5"/>';
+    if (name === 'marker') return '<path d="M6.2 17.8 10.4 6.2l8.2 3-2.6 8.6Z"/><path d="M6.2 17.8 4.6 20.4l3.2-1"/><path d="M10.4 6.2l8.2 3"/>';
+    if (name === 'calligraphy') return '<path d="M4.2 19.8 13.6 4.6l6.2 3.6-9.4 15.2Z"/><path d="m8.9 12.2 6.2 3.6"/><path d="M13.6 4.6 10 20"/>';
+    if (name === 'brush') return '<path d="M18.6 4.4c-3.2 1.1-6.6 3.3-9.2 6-1.6 1.6-2.7 3.4-3.3 5.2l2.3 2.3c1.8-.6 3.6-1.7 5.2-3.3 2.7-2.6 4.9-6 6-9.2Z"/><path d="M6.1 15.6c-.9.9-1.4 2.3-1.5 4.3 2-.1 3.4-.6 4.3-1.5"/>';
+    return '<path d="M12 2.6 17.4 9v5.6L12 21.4 6.6 14.6V9Z"/><path d="M12 10.6v6"/>';
+  }
+  var penChoice = { nib: 'pen', width: 2.5, stroke: 'var(--color-foreground)' };
   /* The pen's own settings, remembered in this browser: a person who draws in teal with a large nib
      should not have to say so again on every visit. They are a tool preference, not part of the plan,
      so they live beside it rather than inside it - two plans drawn in the same hand should not carry
@@ -4008,7 +4034,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var raw = window.localStorage.getItem(PEN_CHOICE_KEY);
       if (!raw) return;
       var v = JSON.parse(raw);
-      if (v && PEN_SIZES[v.size]) penChoice.size = v.size;
+      if (v && PEN_NIBS[v.nib]) penChoice.nib = v.nib;
+      if (v && isFinite(v.width)) penChoice.width = Math.max(PEN_WIDTH.min, Math.min(PEN_WIDTH.max, Number(v.width)));
       if (v && isPaint(v.stroke)) penChoice.stroke = v.stroke;
     } catch (e) { /* private mode, or a value from an older shape: the default stands */ }
   }
@@ -4036,11 +4063,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     d.hidden = true;
     d.innerHTML =
       '<p class="hyt-pen-title">Pen</p>' +
-      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-width-label">Width</span>' +
-        '<span class="hyt-pen-sizes" role="group" aria-labelledby="hyt-pen-width-label">' +
-          ['s', 'm', 'l'].map(function (k) {
-            return '<button type="button" class="hyt-pen-size" data-pen-size="' + k + '" aria-pressed="' + (k === 'm' ? 'true' : 'false') + '" aria-label="' + PEN_SIZES[k].label + '">' + k.toUpperCase() + '</button>';
+      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-nib-label">Nib</span>' +
+        '<span class="hyt-pen-nibs" role="group" aria-labelledby="hyt-pen-nib-label">' +
+          PEN_NIB_ORDER.map(function (k) {
+            return '<button type="button" class="hyt-pen-nib" data-pen-nib="' + k + '" aria-pressed="' + (k === 'pen' ? 'true' : 'false') + '" aria-label="' + PEN_NIBS[k].label + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">' + nibIcon(k) + '</svg></button>';
           }).join('') +
+        '</span>' +
+      '</div>' +
+      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-width-label">Width</span>' +
+        '<span class="hyt-pen-widths">' +
+          '<input type="number" class="hyt-pen-width" data-pen-width min="' + PEN_WIDTH.min + '" max="' + PEN_WIDTH.max + '" step="' + PEN_WIDTH.step + '" value="2.5" aria-label="Stroke width in pixels">' +
+          '<span class="hyt-pen-px" aria-hidden="true">px</span>' +
+          '<button type="button" class="hyt-pen-gear" data-pen-gear aria-label="Set the width exactly" aria-expanded="false">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg>' +
+          '</button>' +
+          '<input type="range" class="hyt-pen-slider" data-pen-slider min="' + PEN_WIDTH.min + '" max="' + PEN_WIDTH.max + '" step="' + PEN_WIDTH.step + '" value="2.5" aria-label="Stroke width" hidden>' +
         '</span>' +
       '</div>' +
       '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-colour-label">Colour</span>' +
@@ -4051,6 +4088,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           '<input type="color" class="hyt-pen-picker" aria-label="Another colour" value="' + STROKE_SWATCHES[0] + '" />' +
         '</span>' +
       '</div>' +
+      '<div class="hyt-pen-sample" aria-hidden="true">' +
+        '<svg viewBox="0 0 296 40" width="296" height="40"><path class="hyt-pen-sample-line" d="M10 22 C 46 8, 82 30, 118 18 S 190 8, 226 22 S 268 30, 288 14" fill="none"/></svg>' +
+      '</div>' +
       '<div class="hyt-pen-actions">' +
         '<button type="button" class="btn btn-primary hyt-pen-draw" data-pen-action="draw">Draw</button>' +
         '<button type="button" class="hyt-pen-close" data-pen-action="close" aria-label="Close the pen">&times;</button>' +
@@ -4059,8 +4099,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     d.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target : null;
       if (!t) return;
-      var sizeBtn = t.closest('[data-pen-size]');
-      if (sizeBtn) { penChoice.size = sizeBtn.getAttribute('data-pen-size'); rememberPenChoice(); paintPenSheet(); return; }
+      var nibBtn = t.closest('[data-pen-nib]');
+      if (nibBtn) { penChoice.nib = nibBtn.getAttribute('data-pen-nib'); rememberPenChoice(); paintPenSheet(); return; }
+      var gearBtn = t.closest('[data-pen-gear]');
+      if (gearBtn) {
+        var slider = d.querySelector('[data-pen-slider]');
+        if (slider) {
+          slider.hidden = !slider.hidden;
+          gearBtn.setAttribute('aria-expanded', slider.hidden ? 'false' : 'true');
+        }
+        return;
+      }
       var colourBtn = t.closest('[data-pen-colour]');
       if (colourBtn) { penChoice.stroke = colourBtn.getAttribute('data-pen-colour'); rememberPenChoice(); paintPenSheet(); return; }
       var act = t.closest('[data-pen-action]');
@@ -4073,6 +4122,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       closePen();
     });
     d.addEventListener('input', function (e) {
+      var widthField = e.target && e.target.closest ? e.target.closest('[data-pen-width],[data-pen-slider]') : null;
+      if (widthField) {
+        var w = Number(widthField.value);
+        if (isFinite(w)) {
+          penChoice.width = Math.max(PEN_WIDTH.min, Math.min(PEN_WIDTH.max, w));
+          rememberPenChoice();
+          paintPenSheet();
+        }
+        return;
+      }
       if (e.target && e.target.classList && e.target.classList.contains('hyt-pen-picker')) {
         penChoice.stroke = e.target.value;
         rememberPenChoice();
@@ -4087,9 +4146,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      answer the shape will be drawn with - there is no second copy of the choice to drift */
   function paintPenSheet() {
     var d = penSheet();
-    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-size]'), function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-pen-size') === penChoice.size ? 'true' : 'false');
+    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-nib]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-pen-nib') === penChoice.nib ? 'true' : 'false');
     });
+    var numField = d.querySelector('[data-pen-width]');
+    if (numField && document.activeElement !== numField) numField.value = String(penChoice.width);
+    var slider = d.querySelector('[data-pen-slider]');
+    if (slider) slider.value = String(penChoice.width);
+    /* the sample is the line itself: same nib, same width, same colour, so the sheet answers what
+       a nib does before a stroke is drawn with it */
+    var line = d.querySelector('.hyt-pen-sample-line');
+    if (line) {
+      var nib = nibFor(penChoice.nib);
+      line.setAttribute('stroke', penChoice.stroke);
+      line.setAttribute('stroke-width', String(inkWidthFor(penChoice.nib, penChoice.width)));
+      line.setAttribute('stroke-opacity', String(nib.opacity));
+      line.setAttribute('stroke-linecap', nib.cap);
+      line.setAttribute('stroke-linejoin', nib.join);
+    }
     Array.prototype.forEach.call(d.querySelectorAll('[data-pen-colour]'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-pen-colour') === penChoice.stroke ? 'true' : 'false');
     });

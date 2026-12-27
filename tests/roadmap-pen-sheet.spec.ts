@@ -11,12 +11,15 @@ import { announceOrigin } from './support/origin';
  * of it that asserted the old behaviour is what quietly turned the pen back into a sheet-opener in
  * the red list: a spec that encodes yesterday's shape is a spec that argues against today's.
  *
- * Three cases:
+ * Four cases:
  *   A. a press on the pen arms the ink and opens no sheet; the arrow opens the sheet; the sheet is
- *      inside the window at 1440 and at 375, and it carries width and colour and no Shape row
- *   B. the sheet's choices reach the ink: Large and a colour land as a 4px stroke in that colour,
+ *      inside the window at 1440 and at 375, and it carries five nibs, one width and the colours,
+ *      and no Shape row
+ *   B. the sheet's choices reach the ink: the nib and the width land as one stroke with both on it,
  *      and survive a reload
- *   C. the shapes door beside the pen still places the plain default
+ *   C. a nib changes the line without touching the width, and the width changes it without touching
+ *      the nib: the two controls are separate, which is the whole point of five nibs and one width
+ *   D. the shapes door beside the pen still places the plain default
  */
 
 const SITE = process.env.ROADMAP_PEN_TEST_ORIGIN || LITE_ORIGIN;
@@ -103,7 +106,9 @@ for (const [width, height] of [[1440, 900], [375, 812]] as const) {
     console.log(`sheet ${width} ` + JSON.stringify(rect));
 
     /* width and colour, and no Shape row: shapes are the door beside the pen */
-    expect(await sheet.locator('[data-pen-size]').count()).toBe(3);
+    expect(await sheet.locator('[data-pen-nib]').count()).toBe(5);
+    expect(await sheet.locator('[data-pen-width]').count()).toBe(1);
+    expect(await sheet.locator('.hyt-pen-sample-line').count()).toBe(1);
     expect(await sheet.locator('[data-pen-colour]').count()).toBeGreaterThan(2);
     expect(await sheet.locator('[data-pen-shape]').count()).toBe(0);
 
@@ -118,46 +123,133 @@ for (const [width, height] of [[1440, 900], [375, 812]] as const) {
   });
 }
 
-test(`[${LANE}] the sheet's width and colour reach the ink, and survive a reload`, async ({ page }) => {
+/* the board is taller than the window once it holds a stroke, and a press aimed below the fold
+   lands outside the window and draws nothing: the board's top is put near the top of the window
+   before every press. scrollIntoViewIfNeeded is not enough - a board taller than the window counts
+   as visible and it does nothing. */
+async function boardTop(page: any) {
+  await page.evaluate(() => {
+    const g = document.getElementById('hyt-graph');
+    if (g) window.scrollTo(0, g.getBoundingClientRect().top + window.scrollY - 80);
+  });
+  await page.waitForTimeout(150);
+}
+
+/* one stroke drawn across the board, and what the plan says it is */
+async function drawStroke(page: any, row: number) {
+  await boardTop(page);
+  const board = (await page.locator('#hyt-graph').boundingBox())!;
+  const x0 = board.x + 180, y0 = board.y + 200 + row * 90;
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  for (let i = 1; i <= 24; i += 1) await page.mouse.move(x0 + i * 7, y0 + Math.sin(i / 4) * 24);
+  await page.mouse.up();
+  const n = row + 1;
+  await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(n, { timeout: 10000 });
+  return page.evaluate((index: number) => {
+    const R = (window as any).HYT_ROADMAP;
+    const list = (R && R.state && R.state.strokes) || [];
+    const st = list[index];
+    /* .hyt-ink is the stroke's own <path>, not a wrapper around one */
+    const path = document.querySelectorAll('#hyt-graph .hyt-ink')[index] as Element | null;
+    return {
+      width: st ? st.width : null,
+      nib: st ? st.nib : null,
+      stroke: st ? st.stroke : null,
+      drawn: path ? path.getAttribute('stroke-width') : null,
+      opacity: path ? path.getAttribute('stroke-opacity') : null,
+      cap: path ? path.getAttribute('stroke-linecap') : null,
+      points: st ? st.points.length : 0,
+    };
+  }, row);
+}
+
+test(`[${LANE}] the nib and the width reach the ink, and survive a reload`, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const at = await emptyRoadmap(page);
 
   await page.locator('#hyt-pen-caret').click();
   const sheet = page.locator('#hyt-pen-sheet');
-  await sheet.locator('[data-pen-size="l"]').click();
+  /* the width is a number, typed exactly, and it belongs to no nib in particular */
+  await sheet.locator('[data-pen-width]').fill('6');
+  await sheet.locator('[data-pen-nib="marker"]').click();
+  await expect(sheet.locator('[data-pen-nib="marker"]')).toHaveAttribute('aria-pressed', 'true');
   await sheet.locator('[data-pen-colour]').nth(1).click();
   const chosen = await sheet.locator('[data-pen-colour][aria-pressed="true"]').getAttribute('data-pen-colour');
+  /* the sample draws the line before the stroke does: the marker's weight on the chosen width */
+  expect(await sheet.locator('.hyt-pen-sample-line').getAttribute('stroke-width')).toBe('9');
   await sheet.locator('[data-pen-action="draw"]').click();
   await expect(sheet).toBeHidden();
 
-  const board = (await page.locator('#hyt-graph').boundingBox())!;
-  const x0 = board.x + 220, y0 = board.y + 240;
-  await page.mouse.move(x0, y0);
-  await page.mouse.down();
-  for (let i = 1; i <= 24; i += 1) await page.mouse.move(x0 + i * 7, y0 + Math.sin(i / 4) * 30);
-  await page.mouse.up();
-  await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(1, { timeout: 10000 });
-
-  const ink = await page.evaluate(() => {
-    const list = ((window as any).HYT_ROADMAP.state.strokes) || [];
-    const s = list[list.length - 1];
-    return { count: list.length, width: s.width, stroke: s.stroke, points: s.points.length };
-  });
+  const ink = await drawStroke(page, 0);
   console.log('ink ' + JSON.stringify(ink) + ' chosen ' + chosen);
-  expect(ink.count).toBe(1);
-  expect(ink.width).toBe(4);
+  expect(ink.width).toBe(6);
+  expect(ink.nib).toBe('marker');
   expect(ink.stroke).toBe(chosen);
+  expect(ink.drawn).toBe('9');
+  expect(ink.opacity).toBe('0.95');
+  expect(ink.cap).toBe('butt');
 
   await page.reload();
   await expect(page.locator('#hyt-graph .hyt-ink')).toHaveCount(1, { timeout: 25000 });
   const back = await page.evaluate(() => {
     const list = ((window as any).HYT_ROADMAP.state.strokes) || [];
-    const s = list[list.length - 1];
-    return { width: s.width, stroke: s.stroke };
+    const st = list[list.length - 1];
+    const path = document.querySelector('#hyt-graph .hyt-ink');
+    return { width: st.width, nib: st.nib, stroke: st.stroke, drawn: path ? path.getAttribute('stroke-width') : null };
   });
-  expect(back.width).toBe(4);
-  expect(back.stroke).toBe(chosen);
+  console.log('back ' + JSON.stringify(back));
+  expect(back.width).toBe(6);
+  expect(back.nib).toBe('marker');
+  expect(back.drawn).toBe('9');
+
+  /* and the sheet comes back set the way it was left */
+  await page.locator('#hyt-pen-caret').click();
+  await expect(page.locator('#hyt-pen-sheet')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('#hyt-pen-sheet [data-pen-nib="marker"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.locator('#hyt-pen-sheet [data-pen-width]').inputValue()).toBe('6');
   expect(at.x).toBeGreaterThan(0);
+});
+
+test(`[${LANE}] a nib changes the line and the width changes the line, and neither changes the other`, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const at = await emptyRoadmap(page);
+
+  /* one width, two nibs: the same number draws a thinner line as a pencil and a fatter one as a
+     marker, and the number itself is untouched by either */
+  await page.locator('#hyt-pen-caret').click();
+  const sheet = page.locator('#hyt-pen-sheet');
+  await sheet.locator('[data-pen-width]').fill('4');
+  await sheet.locator('[data-pen-nib="pen"]').click();
+  await sheet.locator('[data-pen-action="draw"]').click();
+  await expect(sheet).toBeHidden();
+  const asPen = await drawStroke(page, 0);
+
+  await page.locator('#hyt-pen-caret').click();
+  await sheet.locator('[data-pen-nib="pencil"]').click();
+  expect(await sheet.locator('[data-pen-width]').inputValue()).toBe('4');
+  await sheet.locator('[data-pen-action="draw"]').click();
+  await expect(sheet).toBeHidden();
+  const asPencil = await drawStroke(page, 1);
+
+  /* then one nib, two widths */
+  await page.locator('#hyt-pen-caret').click();
+  await sheet.locator('[data-pen-width]').fill('12');
+  await expect(sheet.locator('[data-pen-nib="pencil"]')).toHaveAttribute('aria-pressed', 'true');
+  await sheet.locator('[data-pen-action="draw"]').click();
+  await expect(sheet).toBeHidden();
+  const wider = await drawStroke(page, 2);
+
+  console.log('nibs ' + JSON.stringify({ asPen, asPencil, wider }));
+  expect(asPen.width).toBe(4);
+  expect(asPencil.width).toBe(4);
+  expect(asPen.drawn).toBe('4');
+  expect(asPencil.drawn).toBe('2.8');
+  expect(wider.drawn).toBe('8.4');
+  expect(wider.nib).toBe('pencil');
+  /* a pencil is lighter than a pen at the same width; the width is what the person set, not the
+     weight the nib draws at */
+  expect(Number(asPencil.opacity)).toBeLessThan(Number(asPen.opacity));
 });
 
 test(`[${LANE}] the shapes door still places the plain default`, async ({ page }) => {

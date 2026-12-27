@@ -157,11 +157,12 @@ test(`[${LANE}] the pen arms ink, and its sheet has width and colour and no Shap
   await expect(sheet).toBeVisible({ timeout: 10000 });
   /* the Shape row is gone: the shapes door beside the pen is the only way to a shape */
   expect(await sheet.locator('[data-pen-shape]').count()).toBe(0);
-  expect(await sheet.locator('[data-pen-size]').count()).toBe(3);
+  expect(await sheet.locator('[data-pen-nib]').count()).toBe(5);
+  expect(await sheet.locator('[data-pen-width]').count()).toBe(1);
   expect(await sheet.locator('[data-pen-colour]').count()).toBeGreaterThan(2);
   await expect(sheet.locator('[data-pen-action="draw"]')).toHaveText('Draw');
 
-  await sheet.locator('[data-pen-size="l"]').click();
+  await sheet.locator('[data-pen-width]').fill('6');
   await sheet.locator('[data-pen-colour]').nth(1).click();
   const chosen = await sheet.locator('[data-pen-colour][aria-pressed="true"]').getAttribute('data-pen-colour');
   await sheet.locator('[data-pen-action="draw"]').click();
@@ -176,7 +177,7 @@ test(`[${LANE}] the pen arms ink, and its sheet has width and colour and no Shap
 
   const ink = await readInk(page);
   console.log('sized ' + JSON.stringify({ width: ink.width, stroke: ink.stroke, chosen }));
-  expect(ink.width).toBe(4);
+  expect(ink.width).toBe(6);
   expect(ink.stroke).toBe(chosen);
 });
 
@@ -318,7 +319,8 @@ test(`[${LANE}] the pen remembers its colour and width across a reload`, async (
   await page.locator('#hyt-pen-caret').click();
   const sheet = page.locator('#hyt-pen-sheet');
   await expect(sheet).toBeVisible();
-  await sheet.locator('[data-pen-size="l"]').click();
+  await sheet.locator('[data-pen-width]').fill('7');
+  await sheet.locator('[data-pen-nib="brush"]').click();
   await sheet.locator('[data-pen-colour]').nth(2).click();
   const chosen = await sheet.locator('[data-pen-colour][aria-pressed="true"]').getAttribute('data-pen-colour');
   await sheet.locator('[data-pen-action="close"]').click();
@@ -328,6 +330,7 @@ test(`[${LANE}] the pen remembers its colour and width across a reload`, async (
   await page.waitForTimeout(1200);
   await page.locator('#hyt-pen-caret').click();
   await expect(page.locator('#hyt-pen-sheet')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('#hyt-pen-sheet [data-pen-size="l"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#hyt-pen-sheet [data-pen-nib="brush"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.locator('#hyt-pen-sheet [data-pen-width]').inputValue()).toBe('7');
   await expect(page.locator(`#hyt-pen-sheet [data-pen-colour="${chosen}"]`)).toHaveAttribute('aria-pressed', 'true');
 });
