@@ -1955,15 +1955,16 @@
                 var jobs = t.jobs != null ? Number(t.jobs) : null;
                 var providers = t.providers != null ? Number(t.providers) : null;
                 var collected = (courses != null && hand != null) ? courses - hand : null;
-                /* The rows the export files hold, which is the catalogue the harvest writes: the
-                   collected courses, the internships and the jobs. The hand-typed rows and the
-                   courses taken out are named beside it rather than folded in, because neither
-                   one is a row the export carries. */
-                var total = (collected != null && interns != null && jobs != null) ? collected + interns + jobs : null;
-                var served = t.coursesServed != null ? Number(t.coursesServed) : null;
+                /* The console's aggregate counts the collected catalogue, showable courses added
+                   by hand, internships and jobs. The combined course table supplies both course
+                   counts; taken-out rows are named beside this total rather than counted in it. */
+                var total = (collected != null && hand != null && interns != null && jobs != null)
+                    ? collected + hand + interns + jobs : null;
+                var servedRaw = t.coursesServed;
+                var served = servedRaw != null && String(servedRaw).trim() !== '' ? Number(servedRaw) : null;
                 var hidden = t.coursesHidden != null ? Number(t.coursesHidden) : null;
                 var kinds = [
-                    { label: 'courses', value: collected, tone: 'a' },
+                    { label: 'courses', value: (collected != null && hand != null) ? collected + hand : null, tone: 'a' },
                     { label: 'internships', value: interns, tone: 'b' },
                     { label: 'jobs', value: jobs, tone: 'c' }
                 ].filter(function (x) { return x.value != null; });
@@ -1989,18 +1990,18 @@
                 _catFigureSig = sig;
                 host.innerHTML = ''
                     + '<div class="hyt-cat-fig-big">'
-                    +   '<span class="hyt-cat-fig-label">Rows the export files hold</span>'
+                    +   '<span class="hyt-cat-fig-label">Rows the console holds</span>'
                     +   '<strong class="hyt-cat-fig-value">' + n(total) + '</strong>'
-                    +   (bar ? '<div class="hyt-cat-fig-bar" role="img" aria-label="Rows the export files hold, by kind">' + bar + '</div>' : '')
+                    +   (bar ? '<div class="hyt-cat-fig-bar" role="img" aria-label="Rows the console holds, by kind">' + bar + '</div>' : '')
                     +   (keys ? '<div class="hyt-cat-fig-keys">' + keys + '</div>' : '')
                     + '</div>'
                     + '<div class="hyt-cat-fig-side">'
                     +   '<div class="hyt-cat-fig-cell"><span>Courses in this table</span><strong>' + n(courses) + '</strong></div>'
-                    /* The one figure here that is the database's rather than the export's: what
-                       the public catalogue is serving now. It drops by one when a course is taken
-                       out, which is what a reader checks it against. */
-                    +   '<div class="hyt-cat-fig-cell"><span>Courses the site serves now</span><strong>' + n(served)
-                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + n(hidden) + ' taken out' + '</em>' : '') + '</strong></div>'
+                    /* The server's count here is its collected catalogue, not the public list that
+                       also appends showable manual-postings rows. The label names that narrower
+                       source, so it does not contradict the combined Courses table count. */
+                    +   (served != null && isFinite(served) ? '<div class="hyt-cat-fig-cell"><span>Courses in the catalogue export</span><strong>' + n(served)
+                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + n(hidden) + ' taken out' + '</em>' : '') + '</strong></div>' : '')
                     +   '<div class="hyt-cat-fig-cell"><span>Providers</span><strong>' + n(providers) + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Kinds</span><strong>' + (kinds.length || '\u2014') + '</strong></div>'
                     + '</div>';
