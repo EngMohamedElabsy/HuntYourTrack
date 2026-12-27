@@ -10,11 +10,11 @@
   "generic": 160
  },
  "reasons": {
-  "no_picture_published": 308,
+  "no_picture_published": 303,
   "dead_posting": 34,
   "board_furniture_refused": 160,
   "dropped_inherited": 0,
-  "could_not_be_read": 70
+  "could_not_be_read": 75
  },
  "entries": {
   "job:https://job-boards.eu.greenhouse.io/tamara/jobs/4951622101": {
@@ -13298,7 +13298,8 @@
    "at": "2026-12-20",
    "none": true,
    "status": 200,
-   "dropped": ""
+   "dropped": "",
+   "unreadable": true
   },
   "job:https://jobs.ashbyhq.com/mistral.ai/22fee4f2-f6c9-4516-a0cd-92d6aeb21a52": {
    "url": "https://app.ashbyhq.com/api/images/org-theme-social/a407e227-97ff-42c5-a3d6-05bfcd9b7f3d/faadf0e7-59d3-4537-bbed-d4729e535140/522bcfa6-d049-4c96-9bdd-106a6700a731.png",
@@ -18886,7 +18887,8 @@
    "at": "2026-12-20",
    "none": true,
    "status": 200,
-   "dropped": ""
+   "dropped": "",
+   "unreadable": true
   },
   "job:https://jobs.smartrecruiters.com/sanacommerce/744000160798049": {
    "url": "https://c.smartrecruiters.com/sr-company-images-prod-aws-dc5/5a27df6be4b0a423f1c179ee/default_social_logo/300x300?r=s3-eu-central-1&_1762874770758",
@@ -18912,7 +18914,8 @@
    "at": "2026-12-20",
    "none": true,
    "status": 200,
-   "dropped": ""
+   "dropped": "",
+   "unreadable": true
   },
   "job:https://jobs.smartrecruiters.com/sanacommerce/744000157388349": {
    "url": "",
@@ -18924,7 +18927,8 @@
    "at": "2026-12-20",
    "none": true,
    "status": 200,
-   "dropped": ""
+   "dropped": "",
+   "unreadable": true
   },
   "job:https://jobs.smartrecruiters.com/sanacommerce/744000156178969": {
    "url": "",
@@ -18936,7 +18940,8 @@
    "at": "2026-12-20",
    "none": true,
    "status": 200,
-   "dropped": ""
+   "dropped": "",
+   "unreadable": true
   },
   "job:https://jobs.smartrecruiters.com/sanacommerce/744000153116559": {
    "url": "https://c.smartrecruiters.com/sr-company-images-prod-aws-dc5/5a27df6be4b0a423f1c179ee/c6b91dad-a73e-4294-8ad6-0669b91f781b_social_logo/300x300?r=s3-eu-central-1&_1773060231328",

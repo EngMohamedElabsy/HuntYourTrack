@@ -194,12 +194,21 @@ const hostOf = (url) => { try { return new URL(url).hostname.toLowerCase(); } ca
         return true;
     });
     const refresh = flag('refresh');
-    const todo = filtered.filter((item) => item.url && (refresh || !registry.entries[item.key]));
+    /* THE QUEUE IS "NOT ANSWERED YET", AND A PAGE THAT REFUSED THE READ HAS NOT ANSWERED. An entry
+     * says answered when the page was read: it holds a picture, or `none: true` because the page
+     * publishes none. An entry marked `unreadable` says the opposite - the page refused the read, or
+     * its picture could not be measured - and that is a question still open, so the next run asks it
+     * again instead of counting it as done. A page that was read and publishes nothing carries no
+     * marker, so those stay answered and a run that exists to fill a field does not re-read them. */
+    const answered = (entry) => !!entry && entry.unreadable !== true;
+    const unanswered = Object.values(registry.entries).filter((entry) => entry && entry.unreadable === true).length;
+    const todo = filtered.filter((item) => item.url && (refresh || !answered(registry.entries[item.key])));
+    const queue = todo.length;
     const limit = Number(opt('limit', '0'));
     let remaining = limit > 0 ? todo.slice(0, limit) : todo.slice();
 
     if (flag('plan') || !remaining.length) {
-        console.log(`[posting-images] ${remaining.length} posting page(s) to read of ${all.length} in the files; ${Object.keys(registry.entries).length} already answered`);
+        console.log(`[posting-images] ${remaining.length} posting page(s) to read of ${all.length} in the files; ${all.length - queue} answered, ${queue} unanswered (${unanswered} of those in the registry)`);
         return;
     }
 
@@ -474,12 +483,23 @@ const hostOf = (url) => { try { return new URL(url).hostname.toLowerCase(); } ca
             );
             if (!decided || !decided.kind) {
                 noPicture += 1;
+                /* NO PICTURE IS TWO FACTS, AND `unreadable` IS WHAT TELLS THEM APART. A page that was
+                 * read and publishes no picture is an answer; a page whose picture could not be
+                 * measured is a question nobody got to ask. Written the same way, the second read as
+                 * the first and the posting was frozen as a plate forever: measured on 27 December
+                 * 2026, three pages whose picture could not be measured were indistinguishable in this
+                 * file from the 235 that publish none, so no later run would look at them again. The
+                 * marker is the one the unreadable settle below already writes and the one the queue
+                 * reads, so the two paths cannot mean different things by it. The reason string stays:
+                 * "could not be measured" and "a session error" are different evidence. */
+                const couldNotBeMeasured = !entry.inherited;
                 registry.entries[item.key] = {
                     url: '', kind: '', page: entry.pageUrl,
                     reason: entry.inherited
                         ? `the page publishes no picture, and the image the row already carried is not one (${entry.url})`
                         : 'the picture the page publishes could not be measured',
                     company: item.company, source: origin, at: today(), none: true, status: 200,
+                    ...(couldNotBeMeasured ? { unreadable: true } : {}),
                     dropped: entry.inherited ? entry.url : ''
                 };
                 continue;
