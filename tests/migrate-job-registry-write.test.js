@@ -3,11 +3,15 @@
  * The migrate Job does not try to rewrite a read-only app tree.
  *
  * WHY. `backend/db/migrate.js` ends by calling the registry repair
- * (`scripts/ci/repair-registry-certificate.js`), which REWRITES three files in the app tree:
- * `frontend/data/courses-catalog.json`, `database/registry/courses-catalog.json` and
- * `database/nosql/courses-catalog.json`. The migrate Job runs with `readOnlyRootFilesystem: true`, so
- * that write is an EROFS crash - on exactly the run that found something to repair. Every other run
- * writes nothing, which is why the Job passed and the gap stayed invisible.
+ * (`scripts/ci/repair-registry-certificate.js`), which REWRITES two files in the app tree:
+ * `frontend/data/courses-catalog.json` and `database/registry/courses-catalog.json`. (It named a
+ * third, `database/nosql/courses-catalog.json`, until 27 December, when the one-writer change took
+ * the nosql mirror out of every COPIES list: the shipped copy is the record and the registry copy is
+ * its input, so the repair has two writers rather than three. The claim below is unchanged by that -
+ * both files it still writes are inside the tree the Job mounts read-only.) The migrate Job runs with
+ * `readOnlyRootFilesystem: true`, so that write is an EROFS crash - on exactly the run that found
+ * something to repair. Every other run writes nothing, which is why the Job passed and the gap
+ * stayed invisible.
  *
  * In the Job the repair is also unnecessary: CI fails when one of the copies drifts, so the image's
  * copies are already repaired. The deployment says so with `HYT_SKIP_REGISTRY_REPAIR=1` instead of
@@ -47,7 +51,10 @@ test('the migrate Job sets it, and the repair still runs everywhere else', () =>
 
 test('the files the repair writes are the reason this is needed', () => {
   const repair = fs.readFileSync(path.join(ROOT, 'scripts', 'ci', 'repair-registry-certificate.js'), 'utf8');
-  const copies = ["'frontend', 'data'", "'database', 'registry'", "'database', 'nosql'"];
+  /* Two, since the one-writer change on 27 December dropped the nosql mirror from COPIES. The
+     assertion is that the repair writes the app tree, not that it writes three copies: a read-only
+     root filesystem crashes on the first write whichever count it is. */
+  const copies = ["'frontend', 'data'", "'database', 'registry'"];
   for (const copy of copies) {
     assert.ok(repair.includes(copy), `the repair rewrites a file under ${copy.replace(/, /g, '/').replace(/'/g, '')}, so a read-only tree cannot run it`);
   }
