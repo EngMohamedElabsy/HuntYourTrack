@@ -857,6 +857,14 @@
      itself: the page steps aside by the panel's right edge plus one gap, whatever size the reader
      gave it. A fixed 320 beside a panel that could be 232 or 420 wide is how the reserved space
      and the drawn surface came apart. */
+  /* The last number this wrote. Reading the panel and writing a custom property on the document
+     element are a read and a write on the same layout, and the callers are resize and paint paths,
+     so every call paid for a forced synchronous layout - and then invalidated it for the next one
+     even when the answer had not moved. Writing only when the number changes breaks that loop and
+     keeps the measurement, which is there on purpose: the space the page reserves on its right edge
+     has to equal the width of the list when it opens, or the list sits over the heading, so the
+     panel is still measured. */
+  var _pinnedPad = null;
   function syncPinnedPad() {
     if (!panel) return;
     var r = panel.getBoundingClientRect();
@@ -872,7 +880,10 @@
        reserve the same space by construction. */
     var open = railToken('--rail-list-w', 0) || railToken('--rail-list-open-w', 0) || r.width;
     var right = Math.max(r.right, r.left + open);
-    document.documentElement.style.setProperty('--rail-pin-pad', Math.round(right + gap) + 'px');
+    var next = Math.round(right + gap) + 'px';
+    if (next === _pinnedPad) return;
+    _pinnedPad = next;
+    document.documentElement.style.setProperty('--rail-pin-pad', next);
   }
 
   function storedPx(key) {
