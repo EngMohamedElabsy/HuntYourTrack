@@ -4736,7 +4736,12 @@
                    "Sort: Course Count" and "Sort: Alphabetical A-Z" printed the same first rows
                    whichever one was chosen. */
                 const sortF = (document.getElementById('admin-provider-sort') || {}).value || 'courses';
-                const byNameOf = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+                /* One collator for the whole sort, built once. Passing an options object to
+                   localeCompare on every comparison makes the engine build a collator per call,
+                   and this list is 5,476 rows deep: the same fault that made the users table block
+                   for four seconds until it shared one. */
+                const provNameCollator = new Intl.Collator('en', { sensitivity: 'base' });
+                const byNameOf = (a, b) => provNameCollator.compare(String(a.name || ''), String(b.name || ''));
                 const courseCount = (p) => (d.providerCourses[p.slug] || []).length;
                 rows.sort(sortF === 'az'
                     ? byNameOf
