@@ -32,7 +32,15 @@ async function open(page: any, email: string) {
 async function addCourses(page: any, terms: string[]) {
   for (const term of terms) {
     await page.locator('#hyt-rm-q').fill(term);
-    const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
+    /* THE LIST HAS TO BE OPEN, NOT MERELY POPULATED. On the shard, "many boxes" failed with the
+       hit resolving forty-three times and reporting hidden every time: the page hides the results
+       box when a hit is taken and leaves the buttons it held inside it, so a locator that asks only
+       for the first .hyt-rm-hit can match a row from the term before, inside a box nobody opened.
+       The box's own visibility is the state the press needs, so that is what is waited for, and the
+       row is waited for inside it. No longer timeout, no retry. */
+    const results = page.locator('#hyt-rm-results');
+    await expect(results).toBeVisible({ timeout: 20000 });
+    const hit = results.locator('.hyt-rm-hit').first();
     /* `if (await hit.count())` is true as soon as the results container has a matching node, before
        the row carries a course, and the click then lands on a row that is replaced under it.
        Measured, the whole helper added nothing and the case ran against an empty page: ids 0 at
