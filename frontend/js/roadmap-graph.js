@@ -105,8 +105,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       } catch (e) { /* old browser */ }
       return false;
     }
+    noteAdopt(site || 'adoptAnswer', incoming.projectId, state.projectId);
     state = incoming;
     return true;
+  }
+
+  /* WHICH PATH PUT A PROJECT ID ON THE PAGE, WHEN A PRESS AND THE PAGE DISAGREE ABOUT WHICH PLAN IS
+     OPEN. Two cases in tests/roadmap-project-files.spec.ts report that disagreement in opposite
+     directions - the leave case leaves an id behind after the press, the press case opens a newer
+     project than the chip that was pressed - and neither reproduces on demand: the ids in a log say
+     what the page ended on, never which write or read put it there. So with window.__HYT_ADOPT_LOG
+     set before the page loads - a flag no page sets, only a spec - every adoption of a project id is
+     recorded with the path that made it, the id adopted, the id the page held before, the leave
+     revision and the moment. Nothing is recorded, and nothing is exposed, when the flag is absent.
+     Every name in here is this file's own: state and leaveRevision are the module's, declared above,
+     and the callers pass their own locals rather than reaching into another function's. */
+  var adoptLog = [];
+  function noteAdopt(path, adopted, from) {
+    if (!window.__HYT_ADOPT_LOG) return;
+    try {
+      adoptLog.push({ t: Date.now(), path: String(path || ''), adopted: String(adopted == null ? '' : adopted),
+        from: String(from == null ? '' : from), leave: leaveRevision, held: String(state.projectId || '') });
+      if (adoptLog.length > 60) adoptLog.shift();
+      window.__HYT_ADOPT_LOG_ENTRIES = adoptLog;
+    } catch (e) { /* a diagnostic must never break the page */ }
   }
   /* the saved course being dragged right now, if any: what lets the page take a drop the board
      cannot see */
@@ -967,7 +989,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            for the plan being left can land after the person opened another one; adopting it set the
            page back to the old project - measured on roadmap-project-files' "the press decides which
            roadmap opens": the press opened the second roadmap and the id stayed on the first. */
-        if (!sentProject || String(state.projectId || '') === sentProject) adoptProjectAnswer(answer);
+        if (!sentProject || String(state.projectId || '') === sentProject) adoptProjectAnswer(answer, sentProject ? 'save-answer' : 'create-answer');
         planSource = 'account';
         setSaveState('server');
         /* The figures above the canvas say where the plan is kept, and they are drawn from
@@ -998,10 +1020,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* The account answers a save with the project it landed on, which is how a plan written without
      a project id - the path every older caller takes - learns the id of the row it created. */
-  function adoptProjectAnswer(answer) {
+  function adoptProjectAnswer(answer, path) {
     if (!answer || !answer.projectId) return;
     var id = String(answer.projectId);
     if (String(state.projectId || '') === id) return;
+    noteAdopt(path || 'save-answer', id, state.projectId);
     state.projectId = id;
     if (answer.name && !state.folderName) state.folderName = String(answer.name).slice(0, 80);
     lastSavedSnap = planSnapshot();
@@ -1427,7 +1450,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            the poll for an empty projectId ran its full thirty seconds. clearProject already marks
            the choice for the reads; this is the write that was not asking. The row is on the
            account either way - this declines to re-open it, not to save it. */
-        if (issuedLeave !== leaveRevision) return { ok: true, projectId: String(project.projectId), left: true };
+        if (issuedLeave !== leaveRevision) {
+          noteAdopt('create-answer-after-leave (declined)', project.projectId, state.projectId);
+          return { ok: true, projectId: String(project.projectId), left: true };
+        }
+        noteAdopt('post-create-answer', project.projectId, state.projectId);
         state.projectId = String(project.projectId);
         state.draft = false;
         /* the row's name is taken only while it is still the name the person is on */
@@ -1475,6 +1502,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     planRevision += 1;
     personRevision += 1;
     leaveRevision += 1;
+    noteAdopt('leave', '', state.projectId);
     if (!state.projectId) return false;
     state.projectId = '';
     state.draft = false;
@@ -1539,6 +1567,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return false;
       }
       incoming.projectId = String(project.projectId);
+      noteAdopt('openProject', incoming.projectId, wasPid);
       incoming.track = project.track || incoming.track || '';
       /* the same project, and the page already knows the track it was given: that is newer news */
       if (wasTrack && wasPid && wasPid === String(project.projectId)) incoming.track = wasTrack;
@@ -9532,11 +9561,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            timestamp moves during boot - so the load now never writes. A real change pushes when it
            happens; the cost of removing this is that an edit made with the server unreachable stays
            local until the next change, which is stated in the patch body. */
+        var readBeforeId = String(state.projectId || '');
         var incoming = adopt(remoteDoc, blank());
         rememberRecordedWidth(incoming);
         incoming.track = state.track || incoming.track;
         /* the row this plan is: a save from this page lands on it, not on whatever is newest */
         incoming.projectId = read.projectId ? String(read.projectId) : '';
+        noteAdopt('boot-track', incoming.projectId, readBeforeId);
         if (!incoming.folderName && read.name) incoming.folderName = String(read.name).slice(0, 80);
         /* THE PERSON WROTE WHILE THIS WAS OUT. The answer is older news than their work: it is
            dropped and the board keeps what they wrote, and the next change they make pushes it. */
@@ -9610,10 +9641,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           if (!known) {
             announce('Your saved plan is open here, as it was saved. Its track is "' + labelForTrack(latest.track) + '", which this page has no step ladder for, so no steps are listed. Pick a track from the menu to see one.');
           }
+          var latestBeforeId = String(state.projectId || '');
           var incoming = adopt(latest.roadmap, blank());
           rememberRecordedWidth(incoming);
           incoming.track = latest.track;
           incoming.projectId = latest.projectId ? String(latest.projectId) : '';
+          noteAdopt('boot-latest', incoming.projectId, latestBeforeId);
           if (!incoming.folderName && latest.name) incoming.folderName = String(latest.name).slice(0, 80);
           if (!adoptAnswer(incoming, latestAskedAt, 'boot-latest')) return;
           rememberTrack(latest.track);
@@ -9653,6 +9686,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   window.HYT_ROADMAP = {
     get state() { return state; },
+    /* read-only: what adopted or opened a project id, when window.__HYT_ADOPT_LOG asked for it */
+    adoptLog: function () { return (window.__HYT_ADOPT_LOG && window.__HYT_ADOPT_LOG_ENTRIES) || []; },
     /* read-only: whether the board holds nothing at all - the one answer the page, the tools row
        and the figures all ask */
     boardEmpty: boardEmpty,

@@ -117,6 +117,10 @@ async function make(token: string, track: string, name: string, folder = '') {
 }
 
 test('the strip carries the open roadmap, and the picker is a select in it', async ({ page }) => {
+  /* WHAT ADOPTED OR OPENED THE PROJECT ID, IF THIS CASE GOES RED. The page records it only when
+     window.__HYT_ADOPT_LOG is set before the page loads - a flag no page sets, only a spec - so the
+     next red names the write or the read that moved the page instead of only the id it ended on. */
+  await page.addInitScript(() => { (window as any).__HYT_ADOPT_LOG = true; });
   const { token, track } = await freshStudent(page);
   const alpha = await make(token, track, 'Alpha plan');
   const beta = await make(token, track, 'Beta plan');
@@ -170,9 +174,21 @@ test('the strip carries the open roadmap, and the picker is a select in it', asy
      none of them is the one you are in any more */
   const openBefore = await chips.count();
   await chooseFirstRoadmap(page);
-  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
+  try {
+    await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
+  } catch (err) {
+    /* the ids alone cannot say which write or read put the id back: the page's own log can */
+    console.log('ADOPT ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.adoptLog())));
+    throw err;
+  }
   await expect(page.locator('#hyt-open-docs .hyt-doc.is-on')).toHaveCount(0);
   await expect(chips).toHaveCount(openBefore);
+  /* AND THE RECORD THAT WILL BE READ IF THIS CASE EVER GOES RED IS PROVED TO FIRE HERE. An
+     instrument nobody has seen write is a claim, not coverage: this asserts the page logged the
+     leave, so the dump on the next red is known to hold at least the press that started it. */
+  const leaveLogged = await page.evaluate(() => ((window as any).HYT_ROADMAP.adoptLog() || [])
+    .some((e: any) => e && e.path === 'leave'));
+  expect(leaveLogged, 'the page recorded the leave the next red will read').toBe(true);
   /* and the plan and its tools are still the page you are on */
   await expect(page.locator('#hyt-graph')).toBeVisible();
   await expect(page.locator('#hyt-tidy')).toBeVisible();
@@ -265,6 +281,10 @@ test('the picker says the read failed instead of claiming the account is empty',
 });
 
 test('the press decides which roadmap opens, whatever the strip does before the release', async ({ page }) => {
+  /* WHAT ADOPTED OR OPENED THE PROJECT ID, IF THIS CASE GOES RED. The page records it only when
+     window.__HYT_ADOPT_LOG is set before the page loads - a flag no page sets, only a spec - so the
+     next red names the write or the read that moved the page instead of only the id it ended on. */
+  await page.addInitScript(() => { (window as any).__HYT_ADOPT_LOG = true; });
   const { token, track } = await freshStudent(page);
   const first = await make(token, track, 'Pressed plan');
   const second = await make(token, track, 'Other plan');
@@ -310,6 +330,8 @@ test('the press decides which roadmap opens, whatever the strip does before the 
       return opened;
     }, { timeout: 30000 }).toBe(first);
   } catch (err) {
+    /* which adoption or open moved the page after the press: the page's own log, in order */
+    console.log('ADOPT ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.adoptLog())));
     throw new Error(`the press opened ${opened} instead of ${first}; the strip's host heard press=${String(heard)} `
       + `and the chip was connected when it was dispatched: ${chipWasConnected}`);
   }
