@@ -3,6 +3,7 @@ tests/a-check-puts-back-only-what-it-wrote.test.js
 tests/a-correction-reaches-every-copy.test.js
 tests/a-course-belongs-to-one-list.test.js
 tests/a-course-is-one-card.test.js
+tests/a-curated-description-never-overwrites-a-sourced-one.test.js
 tests/a-guard-answers-a-missing-credential.test.js
 tests/a-link-arrives-as-a-card.test.js
 tests/a-merge-line-names-its-caller.test.js

@@ -35,6 +35,7 @@ const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
 const { writeCatalogueCopies } = require('../../backend/lib/catalogue-copies');
 const { excerptOf } = require('../../backend/lib/course-text');
+const { descriptionFor } = require('../../backend/lib/curated-descriptions');
 const { mergeArabicCatalogue, withoutMovedToArabic, writeMovedToArabic } = require('../../backend/lib/arabic-catalogue');
 const { providerNameIndex, providerHeldNames, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
@@ -1222,6 +1223,24 @@ for (const seedRow of [...CANONICAL_OPEN_COURSES, ...VERIFIED_INTERNSHIP_SOURCES
     for (const field of SEED_LITERAL_FIELDS) delete seedRow[field];
 }
 
+/* The curated rows carry a description a person wrote. It is a summary, and the text a course's own
+   page publishes outranks it - the rule backend/lib/course-enrichment.js states, applied here too
+   because this merge is the second place a hand-written text can overwrite a sourced one. The ids are
+   held so the merge below can tell a curated row from any other, and the corrections document is read
+   so a decision a person recorded still outranks both texts. */
+const CURATED_COURSE_IDS = new Set(CANONICAL_OPEN_COURSES.map((course) => String(course.id || '')));
+function decidedCourseIds() {
+    try {
+        const doc = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'database', 'registry', 'course-corrections.json'), 'utf8'));
+        return new Set((doc.corrections || []).map((c) => String(c.id)));
+    } catch (err) {
+        /* the seed fails on an absent corrections document because it is an input to the write; this
+           run only needs to know whether a decision exists, and a missing file decides nothing */
+        console.warn(`[Catalog] the corrections document could not be read (${err.message}); no curated description is treated as decided`);
+        return new Set();
+    }
+}
+
 function isGenuineInternshipTitle(title = '') {
     const t = String(title).toLowerCase();
     if (/\b(senior|sr\.?|lead|principal|staff|director|manager|head of|vp|chief|architect|iii|iv|mid-level|5\+ years)\b/.test(t)) {
@@ -1673,6 +1692,8 @@ async function runIngestionPipeline(options = {}) {
     // pipeline exists to prevent, and a branch that discards one has to say which branch and which row:
     // the id, the provider and the title are the three things a person needs to go and look.
     const seenUrls = new Map();
+    const keptByUrl = new Map();
+    const DECIDED = decidedCourseIds();
     const merged = [];
     const discarded = [];
     const describeRow = (c) => `${c && c.id ? c.id : '(no id)'} [${(c && (c.provider || c.platform)) || 'unknown provider'}] "${String((c && c.title) || '').slice(0, 80)}"`;
@@ -1686,10 +1707,24 @@ async function runIngestionPipeline(options = {}) {
             continue;
         }
         if (seenUrls.has(c.enrollmentUrl)) {
+            /* THE PAGE WINS OVER A HAND-WRITTEN SUMMARY, HERE TOO. The curated rows are merged first,
+               so the provider's own row for the same course is the one dropped as a duplicate - and
+               with it the text the course publishes. On 28 December that left the registry copy holding
+               a hand-written summary while the database held the sourced text, and the export refused
+               to write the catalogue. The curated row keeps its identity; the description is the
+               source's unless a correction decided this id. */
+            const keptRow = keptByUrl.get(c.enrollmentUrl);
+            const curated = keptRow && CURATED_COURSE_IDS.has(String(keptRow.id || ''));
+            const chosen = descriptionFor(keptRow, c, { curated, decided: curated && DECIDED.has(String(keptRow.id || '')) });
+            if (keptRow && chosen && chosen !== String(keptRow.description || '').trim()) {
+                keptRow.description = chosen;
+                console.log(`[Catalog] ${keptRow.id}: the curated summary steps back for the text the course publishes`);
+            }
             discarded.push(`${describeRow(c)}: the same enrollmentUrl as ${seenUrls.get(c.enrollmentUrl)}`);
             continue;
         }
         seenUrls.set(c.enrollmentUrl, String(c.id || '(no id)'));
+        keptByUrl.set(c.enrollmentUrl, c);
         merged.push(c);
     }
     if (discarded.length) {
