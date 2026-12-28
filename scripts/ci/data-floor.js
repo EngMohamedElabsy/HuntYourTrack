@@ -73,15 +73,12 @@ const DROPPED_RECORD = path.join('database', 'registry', 'removed-rows-dropped.j
 // uses the defaults, which are the files the site serves and the floor that ships beside them.
 const DATA = process.env.DATA_DIR || path.join(root, 'frontend', 'data');
 const FLOOR_FILE = process.env.DATA_FLOOR_FILE || path.join(root, 'database', 'registry', 'data-floor.json');
-/* THE REFUSAL IS A FILE, BECAUSE THE LOG IS NOT ALWAYS READABLE. When this guard refuses a run its
-   reason exists only in the step's console output, and on 27 December that was the one thing nobody
-   could read: GitHub serves a job log to a signed-in browser or an admin token, so a night that
-   stopped here cost a day of guessing at which of two questions had fired. The workflow uploads its
-   failure artifact whatever else happens, so the refusal writes the same lines it prints into this
-   file and the artifact carries them. Written on the refusal path only, and removed when a run
-   passes, so the file's presence means this run was refused - not that one once was. It lives beside
-   the floor it refused against, which is also what keeps a test's tree clean. */
-const REFUSAL_FILE = path.join(path.dirname(FLOOR_FILE), 'data-floor-failure.json');
+/* THE REFUSAL IS A FILE, BECAUSE THE LOG IS NOT ALWAYS READABLE. The export's floor writes the same
+   file for the same reason, and the two gates take its name from backend/lib/refusal.js rather than
+   each carrying their own. It lives beside the floor it refused against, which is also what keeps a
+   test's tree clean. */
+const { refusalPath, writeRefusal, clearRefusal } = require('../../backend/lib/refusal');
+const REFUSAL_DIR = path.dirname(FLOOR_FILE);
 const INGESTION_REPORT = path.join(root, 'database', 'registry', 'ingestion-run-report.json');
 
 function readJson(file) {
@@ -270,35 +267,6 @@ function lowestAllowed(floor) {
   return Math.max(floor - NO_LOSS_SLACK_ROWS, Math.ceil(floor * (1 - NO_LOSS_SLACK_PERCENT / 100)));
 }
 
-/**
- * Write what the guard printed, verbatim, where the run's failure artifact can pick it up.
- *
- * The lines are the ones the console got, in the order it got them, because a reader holding the
- * console's key should be able to read this file without a second one. Nothing is reformatted and
- * nothing is summarised: a summary would be a second copy of the rule, and the point of this file is
- * that there is one copy of it.
- *
- * @param {string[]} lines every line the refusal printed, tag and all
- * @param {string} mode 'no-loss' or 'exact', the question that was asked
- */
-function writeRefusal(lines, mode) {
-  const doc = {
-    about: 'What scripts/ci/data-floor.js refused this run and why, in the lines it printed. Written only when the guard refuses and removed when it passes, so this file exists exactly on the runs that were stopped here.',
-    generated: new Date().toISOString(),
-    mode,
-    command: process.argv.slice(1).map((part) => path.relative(root, part) || part).join(' '),
-    lines
-  };
-  try {
-    fs.mkdirSync(path.dirname(REFUSAL_FILE), { recursive: true });
-    fs.writeFileSync(REFUSAL_FILE, `${JSON.stringify(doc, null, 1)}\n`);
-  } catch (err) {
-    /* A refusal that cannot be written down is still a refusal: the console has it, and a guard that
-       threw here would turn a data fault into a file-system fault. */
-    console.error(`[data-floor] the refusal could not be written to ${REFUSAL_FILE} (${err.code || err.message})`);
-  }
-}
-
 /** the ids a shipped file holds, for comparing what disappeared */
 function measureIds(file) {
   /* an absolute path is a tree the caller owns (a test), a relative one is this checkout */
@@ -394,12 +362,12 @@ function check(exact = false, dedupeFile = '') {
       say('fix the connector that went quiet. Nothing here lowers the record - the count a green');
       say('run raises is raised by that run, and only a person lowers it, in a commit that says why.');
     }
-    writeRefusal(printed, exact ? 'exact' : 'no-loss');
+    writeRefusal({ dir: REFUSAL_DIR, mode: exact ? 'exact' : 'no-loss', command: process.argv.slice(1).map((part) => path.relative(root, part) || part).join(' '), lines: printed });
     process.exit(1);
   }
   /* A run that passes leaves no refusal behind, so the file's presence in the failure artifact means
      this run was refused rather than that one once was. */
-  try { fs.unlinkSync(REFUSAL_FILE); } catch (err) { /* nothing to remove */ }
+  clearRefusal(REFUSAL_DIR);
   console.log(`data volumes hold: ${Object.keys(counts).length} counts, ${shards} description shard(s), ${jobShards} job description shard(s)`);
 }
 
@@ -433,7 +401,7 @@ function sync(merged, dedupeFile = '') {
       const say = (line) => { printed.push(line); console.error(line); };
       for (const problem of result.problems) say(`floor sync: dedupe: ${problem}`);
       say('floor sync: a declaration that does not match what happened cannot explain a fall');
-      writeRefusal(printed, 'floor-sync');
+      writeRefusal({ dir: REFUSAL_DIR, mode: 'floor-sync', command: process.argv.slice(1).map((part) => path.relative(root, part) || part).join(' '), lines: printed });
       process.exit(1);
     }
     declaredFall = result.vanished;
@@ -472,7 +440,7 @@ function sync(merged, dedupeFile = '') {
     const say = (line) => { printed.push(line); console.error(line); };
     for (const line of refused) say(`FLOOR-SYNC ${line}`);
     say('FLOOR-SYNC a count fell further than this run can explain, which is a connector losing rows and not a merge or a declared fold');
-    writeRefusal(printed, 'floor-sync');
+    writeRefusal({ dir: REFUSAL_DIR, mode: 'floor-sync', command: process.argv.slice(1).map((part) => path.relative(root, part) || part).join(' '), lines: printed });
     process.exit(1);
   }
   doc.counts = floors;
@@ -481,7 +449,7 @@ function sync(merged, dedupeFile = '') {
   console.log(moved.length ? `floor synced: ${moved.join(', ')}` : 'floor unchanged: every count is where it was recorded');
   /* A sync that passes leaves no refusal behind either: the file means a run was stopped, not that
      one once was, and --sync can be run on its own against a tree a refused --no-loss already wrote. */
-  try { fs.unlinkSync(REFUSAL_FILE); } catch (err) { /* nothing to remove */ }
+  clearRefusal(REFUSAL_DIR);
 }
 
 function raise() {
