@@ -425,34 +425,7 @@
         if (pending) return;
         pending = setTimeout(function () { pending = null; try { overviewChartOnly(); } catch (e) {} }, 60);
       }).observe(board, { childList: true });
-      holdBoardHeight(board);
     }
-  }
-
-  /* THE BOARD DOES NOT LOSE HEIGHT WHILE IT REDRAWS. The chart grid is filled after the reads
-     answer, emptied as part of a repaint, and filled again: measured at 375x480 on 28 December,
-     #student-charts reads 487px at load, 108px about 1.6s in, and 487px again by 2.5s, and nothing
-     else on the overview moves - so the page lost and regained 379px underneath a reader who had
-     already started scrolling. This holds the height the board last had for a moment after it
-     shrinks, so the page under the reader does not move, and releases the hold once the redraw is
-     back. It is the same trade the short-painting card took: a reserved gap for a moment is better
-     than a page that moves under the finger. */
-  function holdBoardHeight(board) {
-    if (!window.ResizeObserver) return;
-    /* The tallest the board has ever been, held as its floor. Pinning the maximum rather than
-       watching for a shrink is deliberate: a shrink is observed after the frame that lost the
-       height, so a release-on-settle version still lets the page move for a frame or two, and the
-       reader feels exactly that. A floor cannot be late. The cost is the same as the card that
-       paints at its final height: if the board ever legitimately holds fewer cards, the page keeps
-       the gap rather than moving under the reader. */
-    var held = 0;
-    new ResizeObserver(function (entries) {
-      var h = entries[0].contentRect.height;
-      if (h > held) {
-        held = h;
-        board.style.minHeight = Math.round(h) + 'px';
-      }
-    }).observe(board);
   }
 
   /* The two chart cards that belong under the plan: what was saved, and the applications by
