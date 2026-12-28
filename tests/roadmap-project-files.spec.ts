@@ -117,13 +117,6 @@ async function make(token: string, track: string, name: string, folder = '') {
 }
 
 test('the strip carries the open roadmap, and the picker is a select in it', async ({ page }) => {
-  /* THIS CASE WENT RED ON A MOBILE SHARD AND WOULD NOT REPRODUCE: on c02067a7 the open project id read
-     "p5" after "Leave this plan" was pressed, and it stayed green here on an idle box, under six busy
-     loops, with every write's answer delayed four seconds, and behind the case that precedes it on
-     the shard. So the page is asked to record who adopts a project id, and the failure dump below
-     names the writer instead of only the value. The flag is set here and nowhere else; with it unset
-     the page records nothing. */
-  await page.addInitScript(() => { (window as any).__HYT_ADOPT_LOG = true; });
   const { token, track } = await freshStudent(page);
   const alpha = await make(token, track, 'Alpha plan');
   const beta = await make(token, track, 'Beta plan');
@@ -177,18 +170,7 @@ test('the strip carries the open roadmap, and the picker is a select in it', asy
      none of them is the one you are in any more */
   const openBefore = await chips.count();
   await chooseFirstRoadmap(page);
-  try {
-    await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
-  } catch (error) {
-    /* "p5" is not a sentence anyone can act on. This is: which path adopted the id, what it adopted,
-       what the page held before it, and the leave revision at the moment it happened. */
-    const log = await page.evaluate(() => {
-      const api = (window as any).HYT_ROADMAP;
-      return api && typeof api.adoptLog === 'function' ? api.adoptLog() : [];
-    });
-    console.log('ADOPT ' + JSON.stringify(log));
-    throw error;
-  }
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
   await expect(page.locator('#hyt-open-docs .hyt-doc.is-on')).toHaveCount(0);
   await expect(chips).toHaveCount(openBefore);
   /* and the plan and its tools are still the page you are on */

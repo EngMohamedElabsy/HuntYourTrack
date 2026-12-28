@@ -967,9 +967,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            for the plan being left can land after the person opened another one; adopting it set the
            page back to the old project - measured on roadmap-project-files' "the press decides which
            roadmap opens": the press opened the second roadmap and the id stayed on the first. */
-        if (!sentProject || String(state.projectId || '') === sentProject) {
-          adoptProjectAnswer(Object.assign({}, answer, { __path: sentProject ? 'save-answer' : 'create-answer' }));
-        }
+        if (!sentProject || String(state.projectId || '') === sentProject) adoptProjectAnswer(answer);
         planSource = 'account';
         setSaveState('server');
         /* The figures above the canvas say where the plan is kept, and they are drawn from
@@ -998,31 +996,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      and is his work, and it has to reach the account like any other edit. */
   function isDraftProject() { return !state.projectId && state.draft === true; }
 
-  /* WHICH WRITE PUT THE PAGE BACK INTO A PLAN, WHEN IT HAPPENS AGAIN. A mobile red on
-     tests/roadmap-project-files.spec.ts:119 reported the open project id as a plan after "Leave this
-     plan" was pressed, and it has not been reproduced on an idle box, under load, or with every
-     write's answer delayed. So the next occurrence has to name itself: with window.__HYT_ADOPT_LOG
-     set before the page loads - a flag no page sets, only a spec - every adoption of a project id is
-     recorded with the path that made it, the id it adopted, the id the page held before it, and the
-     moment. Nothing is recorded, and nothing is exposed, when the flag is absent. */
-  var adoptLog = [];
-  function noteAdopt(path, adopted, from) {
-    if (!window.__HYT_ADOPT_LOG) return;
-    try {
-      adoptLog.push({ t: Date.now(), path: String(path || ''), adopted: String(adopted == null ? '' : adopted),
-        from: String(from == null ? '' : from), leave: leaveRevision, pending: String(state.projectId || '') });
-      if (adoptLog.length > 40) adoptLog.shift();
-      window.__HYT_ADOPT_LOG_ENTRIES = adoptLog;
-    } catch (e) { /* a diagnostic must never break the page */ }
-  }
-
   /* The account answers a save with the project it landed on, which is how a plan written without
      a project id - the path every older caller takes - learns the id of the row it created. */
   function adoptProjectAnswer(answer) {
     if (!answer || !answer.projectId) return;
     var id = String(answer.projectId);
     if (String(state.projectId || '') === id) return;
-    noteAdopt(answer.__path || 'save-answer', id, state.projectId);
     state.projectId = id;
     if (answer.name && !state.folderName) state.folderName = String(answer.name).slice(0, 80);
     lastSavedSnap = planSnapshot();
@@ -1448,11 +1427,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            the poll for an empty projectId ran its full thirty seconds. clearProject already marks
            the choice for the reads; this is the write that was not asking. The row is on the
            account either way - this declines to re-open it, not to save it. */
-        if (issuedLeave !== leaveRevision) {
-          noteAdopt('create-answer-after-leave (declined)', project.projectId, state.projectId);
-          return { ok: true, projectId: String(project.projectId), left: true };
-        }
-        noteAdopt(sentProject ? 'post-answer' : 'post-create-answer', project.projectId, state.projectId);
+        if (issuedLeave !== leaveRevision) return { ok: true, projectId: String(project.projectId), left: true };
         state.projectId = String(project.projectId);
         state.draft = false;
         /* the row's name is taken only while it is still the name the person is on */
@@ -1493,7 +1468,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     planRevision += 1;
     personRevision += 1;
     leaveRevision += 1;
-    noteAdopt('leave', '', state.projectId);
     if (!state.projectId) return false;
     state.projectId = '';
     state.draft = false;
@@ -1557,7 +1531,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         announce('Your change was saved first. Open that roadmap again when you are ready and it will come up as it is.');
         return false;
       }
-      noteAdopt('openProject', project.projectId, state.projectId);
       incoming.projectId = String(project.projectId);
       incoming.track = project.track || incoming.track || '';
       /* the same project, and the page already knows the track it was given: that is newer news */
@@ -9673,8 +9646,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   window.HYT_ROADMAP = {
     get state() { return state; },
-    /* read-only: what adopted a project id, when window.__HYT_ADOPT_LOG asked for it */
-    adoptLog: function () { return (window.__HYT_ADOPT_LOG && window.__HYT_ADOPT_LOG_ENTRIES) || []; },
     /* read-only: whether the board holds nothing at all - the one answer the page, the tools row
        and the figures all ask */
     boardEmpty: boardEmpty,
