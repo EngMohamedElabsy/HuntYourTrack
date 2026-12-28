@@ -188,7 +188,9 @@ test('a file that also appears in the ingestion tree is reported, not just the t
   const root = tree({ ...inStep(), 'frontend/data/provider-logos.json': '{}', 'database/mongodb/provider-logos.json': '{}' });
   const lines = pairCoverage(root);
   assert.strictEqual(lines.length, 1);
-  assert.match(lines[0], /provider-logos\.json exists in frontend\/data and database\/nosql and is declared nowhere/);
+  /* database/nosql is database/mongodb since the tree rename of 28 December: the third tree the
+     guard names is the ingestion one, under the name the tree gives it now. */
+  assert.match(lines[0], /provider-logos\.json exists in frontend\/data and database\/mongodb and is declared nowhere/);
 });
 
 /* And the tree in this checkout, through the same call: the declaration and the files on disk have

@@ -24,7 +24,11 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 test('the root Dockerfile is the application image, not a static web server', () => {
   const dockerfile = read('Dockerfile');
-  assert.match(dockerfile, /ENTRYPOINT \["\/app\/scripts\/docker-entrypoint\.sh"\]/, 'the image runs the entrypoint that migrates and checks the schema');
+  /* The entrypoint moved with the tree rename of 28 December: the seven loose files at the root of
+     scripts/ went into folders named for the job, and docker-entrypoint.sh is scripts/docker/
+     docker-entrypoint.sh now. The claim is unchanged - the image runs the entrypoint that migrates
+     and checks the schema - and only the path it lives at moved. */
+  assert.match(dockerfile, /ENTRYPOINT \["\/app\/scripts\/docker\/docker-entrypoint\.sh"\]/, 'the image runs the entrypoint that migrates and checks the schema');
   assert.match(dockerfile, /CMD \["node", "backend\/server\.js"\]/, 'the image runs the process that serves the site and the API');
   assert.match(dockerfile, /COPY backend \.\/backend/, 'the API is in the image');
   assert.match(dockerfile, /COPY frontend \.\/frontend/, 'the site is in the image');

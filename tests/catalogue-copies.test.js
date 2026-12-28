@@ -105,7 +105,9 @@ test('a copy that cannot be written names the copies it would have left behind',
     }),
     (err) => {
       assert.match(err.message, /blocked\/courses-catalog\.json could not be written/);
-      assert.match(err.message, /already written: database\/nosql\/courses-catalog\.json/);
+      /* database/nosql is database/mongodb since the tree rename of 28 December; the copy the message
+         names is the same copy, at the name the tree gives it now. */
+      assert.match(err.message, /already written: database\/mongodb\/courses-catalog\.json/);
       assert.match(err.message, /would have been left behind: blocked\/courses-catalog\.json/);
       return true;
     },
