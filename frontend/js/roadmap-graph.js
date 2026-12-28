@@ -1522,14 +1522,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      roadmap and the page went back to the one before it. The guard is taken here, where the open is
      issued, because adopting the answer is the write that used to move the page. */
   var openIssue = 0;
-  /* THE PROJECT THE ACCOUNT ALREADY HOLDS FOR THIS TRACK, IF THERE IS EXACTLY ONE. The first-run
+  /** THE PROJECT THE ACCOUNT ALREADY HOLDS FOR THIS TRACK, IF THERE IS EXACTLY ONE. The first-run
      flow writes the plan as a project and hands the page roadmap.html?track=<track>; the page then
      asked the track's own plan, found nothing, seeded the ladder again and saved - so a student who
      had just finished the questions found his Projects list holding the same plan twice, under two
      names. The account's own list is the only thing that can answer "is this plan already here", so
      the page asks it before it writes anything. Two projects on a track is a person with two plans,
      and that person decides which one is open; the page does not guess. Answers with the project id,
-     or '' when there is not exactly one. */
+     or '' when there is not exactly one.
+     @param {string} track
+     @param {(found: string) => void} done */
   function soleTrackProject(track, done) {
     var base = apiBase();
     var wanted = String(track || '');
@@ -1538,7 +1540,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (body) {
         var rows = (body && body.roadmaps) || [];
-        var same = rows.filter(function (x) { return x && x.projectId && String(x.track || '') === wanted; });
+        var same = rows.filter(/** @param {any} x */ function (x) {
+          return x && x.projectId && String(x.track || '') === wanted;
+        });
         done(same.length === 1 ? String(same[0].projectId) : '');
       })
       .catch(function () { done(''); });
@@ -9535,27 +9539,36 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                  soleTrackProject above: exactly one project on this track is this plan, and the page
                  opens it instead of writing another. Anything else - none, or two - seeds as it
                  always did, because a person with two plans decides which one is open. */
-              var seedLadder = function (want) {
-                seedTrack(want);
-                state.seeded = null;
-                state.mine = true;
-                if (!String(state.folderName || '').trim()) state.folderName = labelForTrack(want);
-                renderRail();
-                render();
-                lastSavedSnap = null;
-                opening = false;
-                save();
-                freshView();
-                planSource = 'account';
-              };
               if (hasToken() && state.track) {
-                soleTrackProject(state.track, function (already) {
+                soleTrackProject(state.track, /** @param {string} already */ function (already) {
                   if (already) { openProject(already); return; }
-                  seedLadder(wanted);
+                  /** @type {any} */
+                  var st = state;
+                  seedTrack(wanted);
+                  st.seeded = null;
+                  st.mine = true;
+                  if (!String(st.folderName || '').trim()) st.folderName = labelForTrack(wanted);
+                  renderRail();
+                  render();
+                  lastSavedSnap = null;
+                  opening = false;
+                  save();
+                  freshView();
+                  planSource = 'account';
                 });
                 return;
               }
-              seedLadder(wanted);
+              seedTrack(wanted);
+              state.seeded = null;
+              state.mine = true;
+              if (!String(state.folderName || '').trim()) state.folderName = labelForTrack(wanted);
+              renderRail();
+              render();
+              lastSavedSnap = null;
+              opening = false;
+              save();
+              freshView();
+              planSource = 'account';
               return;
             }
           } else {
@@ -9573,13 +9586,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            is taken here, before anything is written, so the write lands on that project. Nothing is
            saved from here: an id is not a change. */
         if (!state.projectId && hasToken() && state.track) {
-          soleTrackProject(state.track, function (already) {
+          soleTrackProject(state.track, /** @param {string} already */ function (already) {
             if (!already || state.projectId) return;
             state.projectId = already;
-            if (!String(state.folderName || '').trim() && String(remoteDoc.name || '').trim()) {
-              state.folderName = String(remoteDoc.name).slice(0, 80);
-            }
-            document.dispatchEvent(new CustomEvent('hyt:roadmap-project', { detail: { projectId: state.projectId, name: state.folderName } }));
+            var nm = String((/** @type {any} */ (state)).folderName || '');
+            document.dispatchEvent(new CustomEvent('hyt:roadmap-project', { detail: { projectId: state.projectId, name: nm } }));
             document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
           });
         }
