@@ -31,7 +31,12 @@ const sortOf = async (page: any, key: string) => page.evaluate(([sel, k]) => {
 test('the headers are the one ordering control, and the order survives a redraw', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await signIn(page, 'youssef.kamal@example.com');
-  await page.goto(LITE_ORIGIN + '/pages/admin.html#people');
+  /* The accounts table is the People table on the People & Catalog page now, not a page of its
+     own: the console opens on it (its People tab is the one the section opens with), and
+     #people is the People & Access page, which holds the seats and the provision form. This
+     address used to be #people, and the table it means moved; the spec follows the table. */
+  await page.goto(LITE_ORIGIN + '/pages/admin.html#catalog');
+  await expect(page.locator('.hyt-cat-view-tab[data-view="people"]')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator(TABLE + ' tbody tr').first()).toBeVisible({ timeout: 60000 });
 
   /* one control, and it is not a select in the bar */
