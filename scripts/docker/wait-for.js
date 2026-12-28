@@ -13,12 +13,12 @@ const deadline = Date.now() + timeoutMs;
 
 async function probe() {
   if (which === 'mysql') {
-    const { one } = require('../backend/db/mysql');
+    const { one } = require('../../backend/db/mysql');
     await one('SELECT 1 AS ok');
     return;
   }
   if (which === 'mongo') {
-    const mongo = require('../backend/db/mongo');
+    const mongo = require('../../backend/db/mongo');
     const db = await mongo.connect();
     await db.command({ ping: 1 });
     return;

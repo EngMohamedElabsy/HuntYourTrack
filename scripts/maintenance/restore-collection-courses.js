@@ -32,8 +32,8 @@ const FRONTEND_CATALOGUE = path.join(ROOT, 'frontend', 'data', 'courses-catalog.
 const REGISTRY_CATALOGUE = path.join(ROOT, 'database', 'registry', 'courses-catalog.json');
 
 const { stripPlatformAnnouncements } = require('./ingestion/platform-announcements');
-const { stripSharedOpenings } = require('../backend/lib/card-openings');
-const { excerptOf } = require('../backend/lib/course-text');
+const { stripSharedOpenings } = require('../../backend/lib/card-openings');
+const { excerptOf } = require('../../backend/lib/course-text');
 const {
   categoryFromDomainTypes,
   languageLabel,

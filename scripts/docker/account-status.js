@@ -16,8 +16,8 @@
  * too, so all three say the same thing about the same state.
  */
 
-const mysql = require('../backend/db/mysql');
-const { readSeats } = require('../backend/lib/account-seats');
+const mysql = require('../../backend/db/mysql');
+const { readSeats } = require('../../backend/lib/account-seats');
 
 async function main() {
   try {

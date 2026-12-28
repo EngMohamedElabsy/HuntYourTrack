@@ -44,8 +44,8 @@ function decide({ courses, mirrors = {}, unreadable = [] }) {
 }
 
 async function facts() {
-  const { one } = require('../backend/db/mysql');
-  const mongo = require('../backend/db/mongo');
+  const { one } = require('../../backend/db/mysql');
+  const mongo = require('../../backend/db/mongo');
   let courses = null;
   const mirrors = {};
   const unreadable = [];

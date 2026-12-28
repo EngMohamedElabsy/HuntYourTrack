@@ -16,8 +16,8 @@
  *   node scripts/docker/verify-schema.js      -> 0 when every migration is applied, 1 with the list when not
  */
 const mysql = require('mysql2/promise');
-const env = require('../backend/config/env');
-const { loadPlan } = require('../backend/db/migration-plan');
+const env = require('../../backend/config/env');
+const { loadPlan } = require('../../backend/db/migration-plan');
 
 async function main() {
   const plan = loadPlan().map((entry) => entry.file);
