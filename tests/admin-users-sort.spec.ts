@@ -37,7 +37,12 @@ test('the headers are the one ordering control, and the order survives a redraw'
      address used to be #people, and the table it means moved; the spec follows the table. */
   await page.goto(LITE_ORIGIN + '/pages/admin.html#catalog');
   await expect(page.locator('.hyt-cat-view-tab[data-view="people"]')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator(TABLE + ' tbody tr').first()).toBeVisible({ timeout: 60000 });
+  /* The table draws a sentence in a row of its own while the account list is on its way - "Reading
+     the account list from the server..." - so "the first row is visible" is true before any
+     account is in the table, and this spec then read one row that was that sentence. It waits for
+     a name cell instead: the row this spec measures is a person. */
+  await expect(page.locator(TABLE + ' tbody tr td[data-label="User"] .user-name').first())
+    .toBeVisible({ timeout: 60000 });
 
   /* one control, and it is not a select in the bar */
   await expect(page.locator('#admin-users-sort')).toHaveCount(0);
