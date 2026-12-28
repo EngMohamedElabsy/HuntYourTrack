@@ -16,7 +16,19 @@ import { test, expect } from '@playwright/test';
 
 const STUDENT = { id: 'u1', name: 'Student One', email: 'student1@huntyourtrack.local', role: 'student' };
 
-async function openDashboard(page: import('@playwright/test').Page) {
+/* A RICH ACCOUNT, BECAUSE THE SCROLL CASE NEEDS A PAGE TALLER THAN THE VIEWPORT. It used to open a
+   stubbed account with nothing on it, and the dashboard that draws is shorter than a 375x900
+   viewport: the case then skipped itself at both widths, and a skip reads as a pass. The rows below
+   are what the panels list, so the page scrolls for real and the gesture is measured on a page a
+   reader can actually meet. Nothing else in this file depends on the account being empty. */
+const SAVES = Array.from({ length: 40 }, (_, i) => ({
+  id: 'save-' + (i + 1), item_type: 'course', title: 'Saved course ' + (i + 1), provider: 'Coursera', saved_at: '2026-12-0' + ((i % 9) + 1),
+}));
+const APPLICATIONS = Array.from({ length: 6 }, (_, i) => ({
+  id: 'app-' + (i + 1), title: 'Application ' + (i + 1), status: 'submitted', created_at: '2026-12-0' + ((i % 9) + 1),
+}));
+
+async function openDashboard(page: import('@playwright/test').Page, rich = false) {
   await page.addInitScript((user) => {
     localStorage.setItem('hyt_token', 'aaa.bbb.ccc');
     localStorage.setItem('hyt_session_user', JSON.stringify(user));
@@ -25,8 +37,8 @@ async function openDashboard(page: import('@playwright/test').Page) {
     const url = route.request().url();
     const json = (body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (url.includes('/auth/me')) return json(Object.assign({ user: STUDENT }, STUDENT));
-    if (url.includes('/applications')) return json({ applications: [] });
-    if (url.includes('/saves')) return json({ saves: [] });
+    if (url.includes('/applications')) return json({ applications: rich ? APPLICATIONS : [] });
+    if (url.includes('/saves')) return json({ saves: rich ? SAVES : [] });
     /* THE TWO ROADMAP READS ANSWER WHAT THE SERVER ANSWERS. They used to fall through to `{}`, and
        the dashboard reads GET /roadmap to decide whether a plan exists: `{}` is a roadmap object with
        nothing in it, so the figure said "Roadmaps 1 - Saved on your account" and the panel drew
@@ -49,7 +61,7 @@ async function openDashboard(page: import('@playwright/test').Page) {
 }
 
 test('a scroll on the dashboard stays where it is put', async ({ page }) => {
-  await openDashboard(page);
+  await openDashboard(page, true);
 
   const dims = await page.evaluate(() => {
     const el = document.querySelector('.ltr-layout') as HTMLElement;
@@ -66,8 +78,15 @@ test('a scroll on the dashboard stays where it is put', async ({ page }) => {
      that is merely shorter than it used to be. Skip here rather than lower the assertion, which
      keeps its meaning on every page tall enough to scroll. */
   const room = dims.scrollHeight - dims.clientHeight;
-  test.skip(room < 320,
-    `the scroll range is ${room}px; this test needs 320 (220 of travel plus 100 for the wheel)`);
+  if (room < 320) {
+    /* A PHONE MAY NOT SKIP THIS. The overview fits a 1440x900 desktop viewport - measured with a
+       40-row account on 28 December - and there is nothing to measure on a page that does not
+       scroll. A phone is the width this case exists for: at 375 the page has a range and the
+       gesture has somewhere to go, so a phone run that finds no range is a red, not a quiet skip. */
+    expect(page.viewportSize()!.width,
+      'only a desktop viewport may be too short to scroll; at phone width this case has a page to measure').toBeGreaterThan(560);
+    test.skip(true, `the scroll range is ${room}px; this test needs 320 (220 of travel plus 100 for the wheel)`);
+  }
 
   // a programmatic scroll, which is what the failing routine was undoing
   const top = await page.evaluate(async () => {
