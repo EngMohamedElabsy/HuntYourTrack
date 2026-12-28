@@ -283,7 +283,6 @@
       "tests/provider-page-count-over-empty-grid.spec.ts",
       "tests/roadmap-edit-safety.spec.ts",
       "tests/roadmap-kept-truth.spec.ts",
-      "tests/roadmap-kpi-clip.spec.ts",
       "tests/roadmap-project-files.spec.ts",
       "tests/roadmap-proof-picture.spec.ts",
       "tests/roadmap-skills.spec.ts",
