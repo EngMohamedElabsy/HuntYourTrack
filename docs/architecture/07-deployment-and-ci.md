@@ -66,6 +66,14 @@ For an intermittent Node test timeout, see [the CI stall notes](node-ci-stall.md
 Playwright shards run two tests at a time, and what more workers actually cost, see
 [the worker-count measurement](playwright-worker-count.md).
 
+## The third thing that stops a hand-made branch: a cancelled pipeline
+
+`.github/workflows/ci.yml` gives every ref its own concurrency group. Until 28 December 2026 every
+pull request and lane branch shared one group, `ci`, so pushing a second branch cancelled the first
+branch's run: a pull request could never finish while another was open, and a cancelled run looks
+like a red to anyone reading the checks while telling them nothing. If a pipeline comes back
+cancelled rather than failed, that is why, and it is fixed at the source rather than worked around.
+
 ## Diagram
 
 `deployment.pdf`: the static host, the Actions runner, the compose host, the unapplied
