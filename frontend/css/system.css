@@ -2707,6 +2707,22 @@ html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{backgr
   --hyt-level-hard: var(--level-advanced);
   --hyt-level-mid: var(--level-intermediate);
   --hyt-level-easy: var(--level-beginner);
+  /* The course card's own fills, 28 December 2026. The card block in screens.css spends these rather
+     than writing a hex at the point of use: one name per fill the card paints, and the white that
+     sits on every one of them. Fixed values on purpose - they are the colours he picked, and a theme
+     that repainted them would stop being the card he asked for. */
+  --hyt-card-ink-solid: #ffffff;
+  --hyt-card-indigo-fill: #5b21b6;
+  --hyt-card-indigo-soft: #818cf8;
+  --hyt-card-track-fill: #9333ea;
+  --hyt-card-skill-fill: #0f766e;
+  --hyt-card-rose-fill: #be185d;
+  --hyt-card-teal-fill: #0d9488;
+  --hyt-card-danger-fill: #dc2626;
+  --hyt-card-skill-grad-from: #6f6ff4;
+  --hyt-card-skill-grad-to: #8a80f7;
+  --hyt-card-track-grad-from: #4f46e5;
+  --hyt-card-track-grad-to: #6d5cf5;
 }
 [data-theme="dark"] {
   --hyt-acquired-green: #34d399;

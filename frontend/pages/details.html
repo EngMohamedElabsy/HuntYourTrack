@@ -178,7 +178,11 @@
                 /* The price words come from the formatter or from nowhere: a page that invents its
                    own "Free" is the defect this exists to stop, so a missing formatter prints no
                    price rather than a guessed one. */
-                cost: (item) => (L && L.cost ? L.cost(item) : '')
+                cost: (item) => (L && L.cost ? L.cost(item) : ''),
+                /* A faculty arrives as "computer-science" and is printed as "Computer Science". The
+                   formatter owns that; the facade's fallback is the value as stored, never a second
+                   humaniser written here - that is the defect the labels test exists to catch. */
+                facultyLabel: (v) => (L && L.facultyLabel ? L.facultyLabel(v) : plain(v))
             };
         })();
 
@@ -1081,7 +1085,7 @@
                         </div>
                         ${(isCourse || (item.desc || item.descEn || '') !== desc) ? `<p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0;">
                             ${isCourse
-                                ? `${taughtSentence}Offered by <strong>${credit}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.`
+                                ? `${taughtSentence}`
                                 : `${item.desc || item.descEn || ''}`}
                         </p>` : ''}
                         ${isCourse && (item.attribution || item.license) ? `<p class="details-attribution">${item.attribution
@@ -1095,22 +1099,39 @@
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                     <article class="details-hero-card ms-fade-up">
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
-                            ${(isJob || isProject || isCourse || type === 'internship') ? `<span class="section-badge">${isJob ? 'Job posting' : (isProject ? 'Project' : (isCourse ? 'Course' : (kindUnknown ? 'Listing' : 'Verified Internship')))}</span>` : ''}
-                            ${provider ? `<span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
-                            <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>` : ''}
+                            ${/* 20:51: no COURSE badge on the details header - the breadcrumb says it, and a
+                                  page that is only ever one kind of record does not need to announce which. */''}
+                            ${provider ? `<span class="details-provider-mark" title="${provider}">${(function () {
+                                try {
+                                    const src = (window.HYT_LOGOS && typeof window.HYT_LOGOS.getLogoForProvider === 'function')
+                                        ? window.HYT_LOGOS.getLogoForProvider(provider, item.platform || '') : '';
+                                    return src ? `<img src="${src}" alt="${provider}" loading="lazy" decoding="async">` : `<span class="details-provider-name">${provider}</span>`;
+                                } catch (e) { return `<span class="details-provider-name">${provider}</span>`; }
+                            })()}</span>
+                            <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
+                            ${/* 20:41: the platform's wordmark, in full, at the right of the header under the
+                                  follow control - the details page is where the full mark lives, and the word
+                                  in their own lettering says which platform the course sits on. */
+                              (function () {
+                                  try {
+                                      if (!window.HYT_LOGOS || typeof window.HYT_LOGOS.logoPairFor !== 'function') return '';
+                                      const pair = window.HYT_LOGOS.logoPairFor(String(item.platform || provider || '').trim(), '');
+                                      const src = pair && (pair.wordmark || pair.symbol);
+                                      const label = String(item.platform || '').trim();
+                                      return src ? `<span class="details-platform-line"><img class="details-platform-wordmark" src="${src}" alt="${label}"></span>` : '';
+                                  } catch (e) { return ''; }
+                              })()}` : ''}
                         </div>
 
-                        <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 0.75rem;">${title}</h1>
+                        <h1 class="details-title" style="font-size: clamp(1.35rem, 2.1vw, 1.8rem); margin: 0 0 0.75rem; line-height: 1.25;">${title}</h1>
                         ${isJob
-                            ? `<div data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">${descHtml}</div>`
-                            : (hasDesc ? `<p data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
+                            ? `<div data-desc-id="${item.id}" style="font-size: 1.06rem; color: var(--color-muted-foreground); line-height: 1.72; margin: 0 0 1.25rem;">${descHtml}</div>`
+                            : (hasDesc ? `<p data-desc-id="${item.id}" style="font-size: 1.06rem; color: var(--color-muted-foreground); line-height: 1.72; margin: 0 0 1.25rem;">
                             ${desc}
                         </p>` : '')}
 
-                        <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; color: var(--color-foreground); font-weight: 600;">
-                            <span>${isJob ? LBL.jobType(item.employmentType) : (isCourse ? (item.duration || '') : (item.termEn || item.term || ''))}</span>
-                            <span>${isJob ? (item.location || '') : (isCourse ? LBL.language(item.language) : (item.locationEn || item.location || ''))}</span>
-                        </div>
+                        ${/* 20:51: the time and the language are facts, so they live in the facts block with
+                              the rest of them rather than as a line of their own under the prose. */''}
                         ${/* The same action in the header, for the widths where the panel is below the
                               article: measured 2198px of an 812px viewport at 375 before this control
                               existed, against 393px of 900 at 1440. It calls the same handler as the
@@ -1265,7 +1286,7 @@
                             // where a search result lands: the sentence the courses list carries has to be
                             // here too, or the single row reads as a live listing with an Enroll button.
                             // No date on it, because this page holds no date it can prove.
-                            : window.HYT_SOURCE_LINE.sentence(isProject, provider) + '. A snapshot of the catalogue, not a promise that the ' + (isProject ? 'project' : 'course') + ' is still open.' + creditsAgeSentence)
+                            : window.HYT_SOURCE_LINE.sentence(isProject, provider)  + creditsAgeSentence)
                             : 'Verified opportunity')}
                     </p>
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
@@ -1403,6 +1424,20 @@
                 // stated one says nothing here rather than claiming "All Levels"
                 if (item.level) t.push(['Level', item.level]);
                 if (item.certificate) t.push(['Credential', item.certificate]);
+                /* 20:41, his list: the details section carries the record's own facts as labelled
+                   rows - language, region, platform, faculty, cost, who publishes it and where it
+                   came from. Each row exists only when the record states it. */
+                if (item.language && LBL.language(item.language)) t.push(['Language', LBL.language(item.language)]);
+                if (item.region) t.push(['Region', item.region]);
+                if (item.platform) t.push(['Platform', item.platform]);
+                if (item.faculty && LBL.facultyLabel(item.faculty)) t.push(['Faculty', LBL.facultyLabel(item.faculty)]);
+                /* The price words are the formatter's: one field, two meanings, and the page is not
+                   the place that decides which one a record is. */
+                if (LBL.cost(item)) t.push(['Cost', LBL.cost(item)]);
+                if (item.provider) t.push(['Provider', item.provider]);
+                if (item.duration) t.push(['Study time', item.duration]);
+                if (item.enrollmentUrl) t.push([isProject ? 'Project page' : 'Course page', `<a href="${item.enrollmentUrl}" target="_blank" rel="noopener noreferrer">Open on ${item.platform || item.provider || 'the provider'}</a>`]);
+                if (item.source_url && item.source_url !== item.enrollmentUrl) t.push(['Source', `<a href="${item.source_url}" target="_blank" rel="noopener noreferrer">The provider's own page</a>`]);
                 // only where the panel has no prose: the side card already links the course page,
                 // and a second identical link on every other course is noise
                 if (!hasDesc && item.enrollmentUrl) t.push([isProject ? 'Project page' : 'Course page', `<a href="${item.enrollmentUrl}" target="_blank" rel="noopener noreferrer">Open the provider's page</a>`]);
