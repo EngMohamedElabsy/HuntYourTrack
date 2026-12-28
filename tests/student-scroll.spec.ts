@@ -27,6 +27,17 @@ async function openDashboard(page: import('@playwright/test').Page) {
     if (url.includes('/auth/me')) return json(Object.assign({ user: STUDENT }, STUDENT));
     if (url.includes('/applications')) return json({ applications: [] });
     if (url.includes('/saves')) return json({ saves: [] });
+    /* THE TWO ROADMAP READS ANSWER WHAT THE SERVER ANSWERS. They used to fall through to `{}`, and
+       the dashboard reads GET /roadmap to decide whether a plan exists: `{}` is a roadmap object with
+       nothing in it, so the figure said "Roadmaps 1 - Saved on your account" and the panel drew
+       progress rows instead of the empty state. The case below then failed looking for the "New
+       roadmap" button on a page that believed the account already had a plan. The server answers
+       `empty: true` when there is none (backend/routes/roadmap.api.routes.js:169, and the lite route
+       mirrors it at backend/lite/routes.js:905), so the stub says the same thing. */
+    if (url.includes('/roadmaps')) return json({ roadmaps: [], count: 0, totals: { percent: null } });
+    if (url.includes('/roadmap')) {
+      return json({ success: true, track: null, projectId: null, name: '', roadmap: null, updatedAt: null, updatedAtMs: null, empty: true });
+    }
     return json({});
   });
   await page.goto('/pages/student.html');
@@ -106,6 +117,13 @@ test('dashboard actions go to their own panels and the phone CV action clears th
 test('all CV stage labels fit at 375 in both themes', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await openDashboard(page);
+  /* THE PANEL IS MEASURED WHERE A READER MEETS IT. The CV strip lives in the dashboard's CV section,
+     which is not the active one on load, so its labels are in the document with no box at all and
+     every getClientRects() below came back empty - the case failed on "readableLines 0" against a
+     strip it had never opened. It opens the section the way a person does, with the CV figure's own
+     link, and waits for the section to be the active one before measuring. */
+  await page.locator('#sf-figures').getByRole('link', { name: 'CV overlap', exact: true }).click();
+  await expect(page.locator('[data-ws-section="cv"].active')).toBeVisible();
   const strip = page.locator('#sf-cv-panel .sf-cv-stages');
   for (const theme of ['light', 'dark']) {
     await page.evaluate((mode) => document.documentElement.setAttribute('data-theme', mode), theme);
