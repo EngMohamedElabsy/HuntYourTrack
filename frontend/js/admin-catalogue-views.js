@@ -1475,6 +1475,13 @@
     }
 
     function show(key) {
+        /* The older word for a table is mapped here as well as in wantedView(), because this is the
+           one way in: the console's own bar and its section router call show() with the name they
+           hold, and ?table=items is one of those names. Without this the word reached defOf(),
+           which does not know it and answers with VIEWS[0] - so the link landed on the courses
+           table only because courses happened to be first, and a reordering of VIEWS would have
+           sent it somewhere else with nothing failing. */
+        key = TABLE_ALIAS[key] || key;
         /* People is the one table on this page this module does not draw. Its markup is the
            console's own accounts table, so switching to it steps this panel aside and shows that
            one, and switching to any other view steps it back. */
