@@ -443,37 +443,32 @@
   function overviewChartOnly() {
     var charts = document.getElementById('student-charts');
     if (!charts) return;
+    /* ONLY A CARD THAT HAS SOMEWHERE ELSE TO BE IS TAKEN OFF THE BOARD. This removed the "What you
+       saved" and "Applications" cards unconditionally, on the understanding that the overview's
+       left column had already received them. It has not: #sf-overview-left is not in student.html
+       at all, and the mover that was meant to fill it has gone with it, so the removal was the card's only
+       destination - the page drew the applications table into the board, this deleted it, the next
+       redraw drew it again, and the board grew and shrank by that card's 357px twice a second while
+       the reader was on the page. Measured at 375 on 28 December: the reader's position fell
+       798 -> 419 at 400ms, 900ms and 1800ms. A card with no home elsewhere stays where the page
+       put it. */
+    var left = document.getElementById('sf-overview-left');
+    var homed = function (title) {
+      if (!left) return false;
+      return [].slice.call(left.querySelectorAll('.hyt-panel-card h2, .hyt-panel-card h3')).some(function (h) {
+        return String(h.textContent || '').trim().indexOf(title) === 0;
+      });
+    };
     [].slice.call(charts.children).forEach(function (card) {
-      var title = (card.querySelector('h2, h3, .hyt-chart-title') || {}).textContent || '';
-      if (/^\s*(What you saved|Applications)\b/i.test(title)) card.remove();
+      var title = String((card.querySelector('h2, h3, .hyt-chart-title') || {}).textContent || '').trim();
+      var named = /^(What you saved|Applications)\b/i.exec(title);
+      if (named && homed(named[1])) card.remove();
     });
     /* The Following list is not moved into this board: the page rewrites the board's children on
        every save, which would take the list with it. It keeps its own place beside the board, and
        the overview's grid puts the two side by side. */
   }
 
-  function overviewColumnCards() {
-    var charts = document.getElementById('student-charts');
-    var left = document.getElementById('sf-overview-left');
-    if (!charts || !left) return;
-    /* The applications card is titled "Applications" now that it is a table rather than a bar
-       chart, and this mover is what lifts it out of the chart grid and into the left column. The
-       list has to name the card it moves, or the card stays in a hidden host and never draws. */
-    var TITLES = ['What you saved', 'Applications'];
-    TITLES.forEach(function (title) {
-      var fresh = [].slice.call(charts.querySelectorAll('.hyt-panel-card')).filter(function (card) {
-        var head = card.querySelector('h2,h3');
-        return head && String(head.textContent || '').trim().indexOf(title) === 0;
-      })[0];
-      if (!fresh) return;
-      [].slice.call(left.querySelectorAll('.hyt-panel-card')).forEach(function (card) {
-        var head = card.querySelector('h2,h3');
-        if (card !== fresh && head && String(head.textContent || '').trim().indexOf(title) === 0) card.remove();
-      });
-      if (fresh.parentNode !== left) left.appendChild(fresh);
-    });
-    balanceOverviewColumns();
-  }
 
 
   /* ------------------------------------------------------- saved, grouped by type
@@ -923,15 +918,6 @@
     if (h > 0) root.style.setProperty('--hyt-dock-space', h + 'px');
   }
 
-  /* The page redraws its chart grid after a save; the two cards this column carries are moved
-     back into it when that happens, so the column is refilled rather than left short. */
-  function watchOverviewColumns() {
-    var charts = document.getElementById('student-charts');
-    if (!charts || charts.dataset.sfWatched || !window.MutationObserver) return;
-    charts.dataset.sfWatched = '1';
-    new MutationObserver(function () { try { overviewColumnCards(); } catch (e) {} })
-      .observe(charts, { childList: true });
-  }
 
   /* Both columns end on the same line, at whatever width the window is.
    *
@@ -963,7 +949,6 @@
   /* ------------------------------------------------------------------- start */
   function run() {
     try { measureDockSpace(); } catch (e) {}
-    try { watchOverviewColumns(); } catch (e) {}
     window.addEventListener('resize', function () { try { balanceOverviewColumns(); } catch (e) {} });
     /* the page draws its chart cards after its own reads answer, which is after this runs: balance
        again once they are there, and once more after a beat, rather than trusting one moment */
