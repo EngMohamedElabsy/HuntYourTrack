@@ -560,7 +560,7 @@
       <aside class="hyt-role-rail" aria-label="What needs you">
       <div class="hyt-panel-card" id="student-followed-updates-card" style="margin-bottom:1.15rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;gap:.6rem;flex-wrap:wrap;">
-          <h2 style="font-size:1.05rem;margin:0;">Following</h2>
+          <h2 id="student-followed-updates-title" style="font-size:1.05rem;margin:0;">Following</h2>
           <a href="./providers.html" class="btn btn-outline btn-sm">Browse Providers →</a>
         </div>
         <div id="student-followed-updates-list" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.88rem;"></div>
@@ -1312,6 +1312,14 @@
            The card is the record of people you follow; with nobody followed there is no record to
            show, and the Browse Providers button it carried is in the dock and on that page. */
         if (card) card.style.display = rows.length ? '' : 'none';
+        /* The number the heading carries. When the "Who you follow" card was switched off, the
+           reason given was that the Following list's heading carried the same count - and it did
+           not, so the number left the page entirely and a student had no reading of how many
+           people they follow on the overview. This is that sentence made true, in the heading that
+           already exists, rather than the card coming back: one number, one place, and the list it
+           counts directly under it. */
+        const title = document.getElementById('student-followed-updates-title');
+        if (title) title.textContent = rows.length ? 'Following (' + rows.length + ')' : 'Following';
         if (!rows.length) { listEl.innerHTML = ''; followRowsSig = ''; return; }
         /* A redraw of the same rows is not a redraw: rebuilding the list closes the group a reader
            opened and throws away the courses it had already loaded, which is how a row that had
