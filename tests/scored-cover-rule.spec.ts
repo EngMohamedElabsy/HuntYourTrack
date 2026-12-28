@@ -141,9 +141,17 @@ test.describe('a card cover', () => {
       if (!el.isConnected) throw new Error('the card replaced its media band after the refusal, so the node this case refused is no longer on the page');
       const img = el.querySelector('img.hyt-card-thumb');
       const src = img ? (img.getAttribute('src') || '') : '';
+      /* THE THIRD ANSWER IS THE ONE THIS CARD GIVES, and it is a plate, not a blank. Measured on
+         28 December: the refused picture is removed and the band keeps its own .hyt-cover-base -
+         the monogram plate with the record's initials and the COURSE badge, photographed at 375
+         before this line was written. The case used to accept only an img swapped to the plate
+         (data-designed), a data: src, or is-nocover, so a card that dropped the picture and kept
+         the plate failed a check about painting a fallback while it was painting one. */
+      const base = el.querySelector('.hyt-cover-base') as HTMLElement | null;
       return (!!img && img.getAttribute('data-designed') === '1')
         || /^data:image\/svg\+xml/i.test(src)
-        || el.classList.contains('is-nocover');
+        || el.classList.contains('is-nocover')
+        || (!img && !!base && base.getBoundingClientRect().height > 0);
     }), { timeout: 15000, message: 'the card never painted its fallback after the picture was refused' }).toBe(true);
     expect(aborted).toBeGreaterThan(0);
     const after = await page.evaluate((id) => {
@@ -151,16 +159,18 @@ test.describe('a card cover', () => {
       if (!card) return null;
       const img = card.querySelector('img.hyt-card-thumb');
       const band = card.querySelector('.hyt-card-media');
+      const base = card.querySelector('.hyt-cover-base') as HTMLElement | null;
       return {
         src: img ? (img.getAttribute('src') || '') : '',
         designed: img ? img.getAttribute('data-designed') : null,
         noCover: !!band && band.classList.contains('is-nocover'),
+        plate: !!base && base.getBoundingClientRect().height > 0,
       };
     }, target!.id);
     expect(after).not.toBeNull();
     expect(await band!.evaluate((el) => el.isConnected), 'the card this case refused is still the one on the page').toBe(true);
     expect(after!.src.includes(target!.host)).toBe(false);
-    expect(after!.designed === '1' || PLATE.test(after!.src) || after!.noCover).toBe(true);
+    expect(after!.designed === '1' || PLATE.test(after!.src) || after!.noCover || after!.plate).toBe(true);
   });
 
   test("the image map carries no stored copy, because none is stored", async ({ page }) => {
