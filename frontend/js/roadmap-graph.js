@@ -9540,7 +9540,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                  opens it instead of writing another. Anything else - none, or two - seeds as it
                  always did, because a person with two plans decides which one is open. */
               if (hasToken() && state.track) {
+                var askedLeave = leaveRevision;
                 soleTrackProject(state.track, /** @param {string} already */ function (already) {
+                  /* THE PERSON MAY HAVE LEFT WHILE THE ACCOUNT WAS ANSWERING. A leave is newer news
+                     than this read, and opening a project over it puts the reader back in the plan
+                     they just closed: measured on tests/roadmap-project-files.spec.ts:119, where the
+                     leave was pressed, this answer landed ten milliseconds later and the id came
+                     back. The same rule the boot read and openProject already apply. */
+                  if (askedLeave !== leaveRevision || personPickedProject) return;
                   if (already) { openProject(already); return; }
                   /** @type {any} */
                   var st = state;
@@ -9586,8 +9593,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            is taken here, before anything is written, so the write lands on that project. Nothing is
            saved from here: an id is not a change. */
         if (!state.projectId && hasToken() && state.track) {
+          var readLeave = leaveRevision;
           soleTrackProject(state.track, /** @param {string} already */ function (already) {
-            if (!already || state.projectId) return;
+            if (!already || state.projectId || personPickedProject || readLeave !== leaveRevision) return;
             state.projectId = already;
             var nm = String((/** @type {any} */ (state)).folderName || '');
             document.dispatchEvent(new CustomEvent('hyt:roadmap-project', { detail: { projectId: state.projectId, name: nm } }));
