@@ -1,6 +1,6 @@
 # sha256 of every .puml at the moment its images were rendered
 # written by: bash docs/architecture/tools/render-diagrams.sh --write
-beab8b026f04407653e114cd2eed4e97fabb58606bdac764266a43f559264afe  component.puml
+8c1dfdf90f011c94b70b14912eba14174baf2b9411ce150ee761542e5406bcd6  component.puml
 547cf52fc522cb6500442333d424fbfe8fac813b493c838f5d6e3f666094fcd5  deployment.puml
-3fc6461d71ddda765c4cedbf4a25134493479f62117f6aa45eb317a3905d37ea  erd.puml
-0c8e146d49ecfa8389d3c39b175dd3b604294871a58dd2dfc53a19edca13c10c  ingestion-sequence.puml
+d808defd95927959b47455430f806de5a5e2b47220ed333d7975a8f99748512f  erd.puml
+c81884511c607d87fc89a65ea5b149ee72ff45759b3eff9f463585158e5cb25e  ingestion-sequence.puml

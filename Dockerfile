@@ -13,7 +13,7 @@
 # One process serves both the site and the API: backend/server.js mounts /api/v1 and serves
 # frontend/ itself, so there is no second web server and no proxy to configure.
 #
-# The container runs the full stack and says so: scripts/docker-entrypoint.sh refuses to start
+# The container runs the full stack and says so: scripts/docker/docker-entrypoint.sh refuses to start
 # unless DATABASE_MODE=full, because this image exists to serve the database, not the shipped
 # dataset. `npm run start:lite` on a checkout is the way to run the dataset-only demo.
 
@@ -62,5 +62,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-ENTRYPOINT ["/app/scripts/docker-entrypoint.sh"]
+ENTRYPOINT ["/app/scripts/docker/docker-entrypoint.sh"]
 CMD ["node", "backend/server.js"]
