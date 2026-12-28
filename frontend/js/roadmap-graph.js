@@ -7406,6 +7406,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      looked like nothing happened. The page follows the new card instead. */
   function showWhatArrived(id) {
     var tries = 0;
+    /* A TRY COUNT IS NOT A SETTLE BUDGET. The board lays its bands out over more than two frames:
+       measured on a mobile shard on 28 December, the page followed the card while it was still high
+       up, the bands then grew and left it at y=1549 in an 812-tall screen, and both tries were spent
+       before that happened - the press looked dead with the card on the board. So the loop runs on a
+       deadline instead, and stops the moment the card is inside the screen, so it never drags a
+       person back who has scrolled away. */
+    var deadline = Date.now() + 1500;
     /* the board is still settling when the card arrives - a band grows, a column measures - so the
        card can move after the page has followed it. It is checked again on the next frame, twice,
        rather than trusted to have landed inside the screen on the first scroll. */
@@ -7416,7 +7423,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var vh = window.innerHeight || 0;
       var vw = window.innerWidth || 0;
       if (r.top >= 8 && r.bottom <= vh - 8 && r.left >= 0 && r.right <= vw) return;
-      if (tries >= 2) return;
+      if (tries >= 8 || Date.now() > deadline) return;
       tries += 1;
       /* the card is inside the board's own scrolling box, so scrollIntoView scrolls that box and
          leaves the page where it was. The page is moved by the number the card's own position
@@ -7441,6 +7448,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* the board finishes settling after the arrival animation, and the page can be moved once more
        by whatever lays the band out; one late check, after that, is the last word. */
     setTimeout(settle, 320);
+    /* the last word, after the arrival animation and the band layout that follows it */
+    setTimeout(settle, 900);
   }
 
   function add(id, at) {
