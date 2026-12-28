@@ -109,10 +109,19 @@ test('dashboard actions go to their own panels and the phone CV action clears th
   await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible();
   await page.goto('/pages/student.html#overview');
   if (page.viewportSize()!.width === 375) {
+    /* THE LINK IS IN THE CV SECTION, WHICH IS NOT THE ONE OPEN ON LOAD. Measured at 375 on
+       28 December: "Add your CV" exists in the document with href #cv, inside
+       [data-ws-section="cv"], and has no box while that section is closed - the reader reaches it
+       by opening the section, which is what the CV overlap figure does. The case asked for it on
+       the overview and timed out on a link the page had all along, so it opens the section first
+       and measures the clearance there. */
+    await figures.getByRole('link', { name: 'CV overlap', exact: true }).click();
+    await expect(page.locator('[data-ws-section="cv"].active')).toBeVisible();
     const gap = await page.getByRole('link', { name: 'Add your CV' }).evaluate(el =>
       document.getElementById('hyt-dock')!.getBoundingClientRect().top - el.getBoundingClientRect().bottom
     );
     expect(gap).toBeGreaterThan(4);
+    await page.goto('/pages/student.html#overview');
   }
   for (const [name, destination] of [['Saved', 'saved'], ['Roadmaps', 'roadmap'], ['CV overlap', 'cv']]) {
     await figures.getByRole('link', { name, exact: true }).click();
