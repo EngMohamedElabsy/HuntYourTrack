@@ -2,7 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 
 /* The admin console's catalog table, measured in a browser at 1280.
  *
- * The table holds 10,563 rows on this build. It used to show them twenty-five at a time behind
+ * The table holds 33,087 rows on this build. It used to show them twenty-five at a time behind
  * first/previous/next/last; the owner asked for the whole table in one scroll with no page
  * buttons, so the rows are painted as a window over the list and the scroll position is the
  * state. What a reader would notice if it broke is measured here rather than read off the
@@ -19,7 +19,7 @@ const rows = (page: Page) => page.locator('#hyt-cat-view-panel .hyt-cat-view-tab
 const rangeOf = async (page: Page) => {
   const text = (await page.locator('#hyt-cat-view-range').innerText()).trim();
   const m = RANGE.exec(text);
-  expect(m, 'the bar does not print a window like "Rows 1–24 on screen of 10,563 in this table": ' + text).not.toBeNull();
+  expect(m, 'the bar does not print a window like "Rows 1–24 on screen of 33,087 in this table": ' + text).not.toBeNull();
   const n = (s: string) => Number(s.replace(/,/g, ''));
   return { text, from: n(m![1]), to: n(m![2]), total: n(m![3]) };
 };
@@ -146,6 +146,28 @@ test('zoom persists across a reload, and its smallest level does not clip a row'
   await expect(page.locator('.hyt-zoom-btn[data-zoom="85"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#hyt-cat-view-range')).toContainText('on screen of', { timeout: 60000 });
   expect((await rowBox()).height, 'the reloaded table is not at the zoom that was chosen').toBeLessThan(normal.box.height);
+});
+
+/* A link that names a table opens that table, whatever order the module's own list is in.
+ *
+ * The console answers to two words for the same table: its bar's ?view=, and the older ?table=
+ * that links made before the console was rebuilt still carry. That mapping lives in the module
+ * (TABLE_ALIAS). It is asserted here by name rather than by position, because the fault it guards
+ * against is exactly a word that misses the map and lands on VIEWS[0] - the table that happens to
+ * be first - which is how ?table=items reached the courses table before anything named it. */
+test('a link that names a table opens that table', async ({ page }) => {
+  const named = [['items', 'courses'], ['courses', 'courses'], ['providers', 'providers']] as const;
+  for (const [word, view] of named) {
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.goto('/pages/admin.html?table=' + word + '#catalog');
+    /* The panel names the table it is showing through the tab that labels it: show() writes
+       aria-labelledby from the view it actually settled on, so a word that missed the map reads
+       here as another table's name. (aria-selected alone is not enough: the tab the page opens on
+       keeps it, so a later switch to the wrong table would not clear it.) */
+    await expect(page.locator('#hyt-cat-view-panel'),
+      '?table=' + word + ' did not open the ' + view + ' table')
+      .toHaveAttribute('aria-labelledby', 'hyt-cat-view-' + view, { timeout: 60000 });
+  }
 });
 
 test('a linked view opens on the filters and zoom it names', async ({ page }) => {
