@@ -746,6 +746,14 @@
           display: flex;
           flex-direction: column;
         }
+        /* AND THE BOX THE GRAPH SITS IN TAKES WHAT IS LEFT, whatever else the panel holds. The graph
+           is the flex item that grew, but its own box was left at content size, so anything the panel
+           drew below the board - a line, a results box - came out of the board's height instead of
+           out of the room it should have shared: measured on a desktop shard on 28 December, the
+           canvas ended at 839 in a 900 screen while the panel had the 900 to give. Growing the wrap
+           too makes the board fill the panel at any panel height, which is what full screen means,
+           and it does not depend on the number 900 anywhere. */
+        #hyt-plan-panel.is-full > .hyt-graph-wrap { flex: 1 1 0%; min-height: 0; }
         #hyt-plan-panel.is-full #hyt-graph > .hyt-graph-wrap { flex: 1 1 0%; min-height: 0; }
         #hyt-plan-panel.is-full #hyt-graph .hyt-cv { height: 100% !important; }
         /* the sentence that explained the feature sat on the one surface he asked to be nothing but
