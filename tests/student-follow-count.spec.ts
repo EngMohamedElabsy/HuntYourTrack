@@ -97,27 +97,40 @@ async function seedFollows(page: import('@playwright/test').Page, rows: { target
   await page.waitForFunction(() => window.HYT_FOLLOWS && window.HYT_CATALOG
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0,
   null, { timeout: 60000 });
-  /* the card is drawn once the account's own follows have been asked for, or once that read has
-   * failed and the browser copy is what is left */
+  /* The Following list is drawn once the account's own follows have been asked for, or once that
+   * read has failed and the browser copy is what is left. It used to wait for the "Who you follow"
+   * card in the charts grid; that card was switched off (frontend/pages/student.html, the block
+   * guarded by `if (false && follows.length)`) and the wait outlived it, which is why every case in
+   * this file failed on every head for twenty seconds before doing anything. */
   await page.waitForFunction(() => {
-    const host = document.getElementById('student-charts');
-    return !!host && host.style.display !== 'none' && /Who you follow/.test(host.textContent || '');
+    const card = document.getElementById('student-followed-updates-card');
+    const list = document.getElementById('student-followed-updates-list');
+    return !!card && card.style.display !== 'none' && !!list && list.children.length > 0;
   }, null, { timeout: 20000 });
 }
 
-function countCard(page: import('@playwright/test').Page) {
+/* The heading above the Following rows, and how many rows are under it. This replaces the reader
+ * that looked inside the removed "Who you follow" card. */
+function headingCount(page: import('@playwright/test').Page) {
   return page.evaluate(() => {
-    const host = document.getElementById('student-charts');
-    const card = Array.from((host || document).querySelectorAll('.hyt-chart-card'))
-      .find((el) => /Who you follow/.test(el.textContent || ''));
+    const title = document.getElementById('student-followed-updates-title');
+    const list = document.getElementById('student-followed-updates-list');
     return {
-      text: card ? (card.textContent || '').replace(/\s+/g, ' ').trim() : '',
-      figure: card ? ((card.querySelector('.hyt-vfigure b, b') || {}).textContent || '').trim() : ''
+      heading: title ? (title.textContent || '').replace(/\s+/g, ' ').trim() : '',
+      rows: list ? list.children.length : 0
     };
   });
 }
 
-test('the overview counts the follows the account holds, by kind, and says where the number came from', async ({ page }) => {
+test('the overview\'s Following heading carries the number of people followed', async ({ page }) => {
+  /* This case used to read the "Who you follow" card: the number split by kind, and the sentence
+   * saying where the number came from. That card was switched off - frontend/pages/student.html,
+   * the block guarded by `if (false && follows.length)` - because it duplicated the Following list
+   * beside it, and both of its claims went with it: the page no longer counts follows by kind and
+   * no longer says where the number came from. What the page does claim, since the heading was
+   * given the count on 28 December, is the number itself above the rows. That is what this case
+   * measures now; the by-kind and provenance assertions were deleted with the card rather than
+   * left pointing at a surface that is gone. */
   await signUp(page);
 
   await seedFollows(page, [
@@ -125,28 +138,16 @@ test('the overview counts the follows the account holds, by kind, and says where
     { target: 'Microsoft', type: 'employer' },
     { target: 'Design', type: 'track' }
   ]);
-  const three = await countCard(page);
-  expect(three.figure, 'the card counts three follows').toBe('3');
-  expect(three.text).toContain('providers');
-  expect(three.text).toContain('employers');
-  expect(three.text).toContain('tracks');
-  expect(three.text, 'the card says where the number came from').toMatch(/GET \/follows|This browser/);
-  /* The count is not a dead end: it links to the rows it counts, which are the panel where a
-   * follow is left. */
-  const href = await page.evaluate(() => {
-    const card = Array.from(document.querySelectorAll('#student-charts .hyt-chart-card'))
-      .find((el) => /Who you follow/.test(el.textContent || ''));
-    const a = card && card.querySelector('a');
-    return a ? a.getAttribute('href') : '';
-  });
-  expect(href, 'the count points at the rows it counts').toBe('#student-followed-updates-card');
-  await expect(page.locator('#student-followed-updates-card')).toHaveCount(1);
+  const three = await headingCount(page);
+  expect(three.heading, 'the heading carries the count').toBe('Following (3)');
+  expect(three.rows, 'and the rows it counts are under it').toBeGreaterThan(0);
 
   /* A different list is a different number: the count is read from the account's follows, not
    * drawn from a constant. */
   await seedFollows(page, [{ target: 'Coursera', type: 'provider' }]);
-  const one = await countCard(page);
-  expect(one.figure, 'one follow reads as one').toBe('1');
+  const one = await headingCount(page);
+  expect(one.heading, 'one follow reads as one').toBe('Following (1)');
+  expect(one.rows).toBeGreaterThan(0);
 });
 
 test('a row in the overview can be unfollowed from there, through the one follow control', async ({ page }) => {
