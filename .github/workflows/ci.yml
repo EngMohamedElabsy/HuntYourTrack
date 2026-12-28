@@ -157,6 +157,21 @@ jobs:
           PUSH_AFTER_SHA: ${{ github.event.after }}
         run: node scripts/ci/commit-author-guard.js
 
+      # THE JAVASCRIPT NOW HAS TO SAY WHAT SHAPE ITS DATA IS, and the check lives here
+      # because it is a standard, not a feature: tsconfig.checkjs.json is named that way
+      # so it does not take over an editor's defaults, it reads backend/**/*.js and
+      # frontend/js/**/*.js, and TypeScript reports what it can prove wrong. The tree
+      # does not pass that check today, so the count is pinned per file and error code
+      # instead of demanded at zero: a gate that is red on arrival is a gate everybody
+      # learns to ignore, which is the failure this suite already paid for once.
+      #
+      # The baseline is the count measured on the head this landed on - 3,247 - and it
+      # only goes down. It is deliberately NOT per message: a message is a sentence
+      # about two types and changes whenever either is edited, so it would go red on
+      # edits that broke nothing.
+      - name: The JavaScript type-checks no worse than it did
+        run: node scripts/ci/checkjs.js
+
       - name: Verify Modular File Tree & Asset Links
         run: |
           node -e "
