@@ -43,7 +43,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts.test;
-const runner = fs.readFileSync(path.join(ROOT, 'scripts', 'run-tests.js'), 'utf8');
+const runner = fs.readFileSync(path.join(ROOT, 'scripts', 'test', 'run-tests.js'), 'utf8');
 const LIST_FILE = path.join(ROOT, 'tests', 'test-list.txt');
 const listLines = fs.readFileSync(LIST_FILE, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean);
 
@@ -93,7 +93,7 @@ const listedSegment = listLines.map((line) => line.replace(/^tests\//, ''));
 const listed = new Set(listedSegment);
 
 test('the suite runs from the list file, and this guard reads the same list', () => {
-  assert.match(script, /^node scripts\/run-tests\.js$/, 'npm test runs the runner that reads the list');
+  assert.match(script, /^node scripts\/test\/run-tests\.js$/, 'npm test runs the runner that reads the list');
   assert.match(runner, /test-list\.txt/, 'the runner reads tests/test-list.txt');
   assert.ok(listLines.length > 100, `the list still names the suite (${listLines.length} entries)`);
   for (const line of listLines) {

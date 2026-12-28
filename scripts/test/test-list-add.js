@@ -20,7 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const LIST_FILE = path.join(ROOT, 'tests', 'test-list.txt');
 
 const args = process.argv.slice(2).filter((a) => a && !a.startsWith('-'));

@@ -102,7 +102,7 @@ fixed today is written down with its file and line.
 **B6. A migration may assume the shape it reads, but never restate a shape another file owns.** When
 it must touch a column it cannot be sure about, it modifies when present and adds when absent, so it
 is right on a database that skipped a file and a no-op on a second run. The pairs and the reasoning
-are in [../database/sql/README.md](../database/sql/README.md).
+are in [../database/mysql/README.md](../database/mysql/README.md).
 
 ## Asked for, not yet in the tracker
 
@@ -533,7 +533,7 @@ The stylesheet holds a card height per breakpoint - 578 at desktop, 552 under 90
 
 ### 2026-12-26 - A diagnostic under checks/ is not a migration, and the guard says so both ways
 
-The cascade guard's rule is that every .sql under database/sql is named in the replay order, because a replay covering part of the schema is a wrong answer rather than a weaker one. 0010 (57e73e557b) brought database/sql/checks/duplicate-threads.sql - a query that answers whether the doubling it describes is a conversation created twice or one conversation holding the same words twice - and the guard has been calling a correct tree a schema nobody runs ever since. The node 1/2 job has been red on that step for sixty runs, invisible because a louder red (the page-assert guard) sat in front of it.
+The cascade guard's rule is that every .sql under database/mysql is named in the replay order, because a replay covering part of the schema is a wrong answer rather than a weaker one. 0010 (57e73e557b) brought database/mysql/checks/duplicate-threads.sql - a query that answers whether the doubling it describes is a conversation created twice or one conversation holding the same words twice - and the guard has been calling a correct tree a schema nobody runs ever since. The node 1/2 job has been red on that step for sixty runs, invisible because a louder red (the page-assert guard) sat in front of it.
 
 - **Where:** `scripts/ci/verify-cascade-bindings.js`, `tests/sql-checks-are-not-migrations.test.js`, `tests/test-list.txt`
 - **Proved:** scripts/ci/verify-cascade-bindings.js: OK, 21 bindings, 77 of 77 named files. tests/sql-checks-are-not-migrations.test.js 3 of 3.

@@ -67,7 +67,7 @@ The inventory asked for on 24 December: every file in `frontend/data` and `datab
 | `database/registry/closed-job-postings.json` | `scripts/ingestion/ats-jobs-ingestion.js` (655) | one writer |
 | `database/registry/closed-postings.json` | `scripts/ci/opportunity-link-health.js` (458)<br>`scripts/ci/restore-closed-postings.js` | two writers: the pass archives, the repair restores; the shipped copy follows this one |
 | `database/registry/company-logo-sources.json` | `scripts/covers/harvest-company-logos.js` (170, 177) | one writer |
-| `database/registry/course-corrections.json` | `scripts/restore-collection-courses.js` (286) | one writer |
+| `database/registry/course-corrections.json` | `scripts/maintenance/restore-collection-courses.js` (286) | one writer |
 | `database/registry/course-enrichment.json` | `scripts/enrichment/build-course-enrichment.js` (244) | one writer |
 | `database/registry/courses/` | `scripts/enrichment/apply-course-enrichment.js` (213, 215)<br>`scripts/enrichment/recompute-course-skills.js` (35)<br>`scripts/enrichment/read-course-pages.js` (56, 57)<br>`scripts/enrichment/apply-provider-skills.js` (110)<br>`scripts/build/skill-courses.js` (136)<br>`scripts/build/build-master-registry.js` (218) | **ambiguous - 11 scripts write it** |
 | `database/registry/courses-catalog.json` | `scripts/enrichment/recompute-course-skills.js` (35)<br>`scripts/export/frontend-data.js` (688, 763)<br>`scripts/ci/rebuild-country-files.js` (53) | **ambiguous - 3 scripts write it** - The record. Its one writer by design is `scripts/ingestion/reverse-api-ingestion.js`; the enrichment and repair entries rewrite fields in place, and `size-card-photos.js` is the third hand named in its own header. |
@@ -98,7 +98,7 @@ The inventory asked for on 24 December: every file in `frontend/data` and `datab
 | `database/registry/seed-kinds.json` | `scripts/ci/verify-seed-kinds.js` (167) | one writer |
 | `database/registry/skill-list.json` | - | no direct writer found by this scan - the name also appears in 2 files that write something; candidates to check: `backend/lib/data-inputs.js`, `backend/seed/seed.js` |
 | `database/registry/sync-diff.json` | - | no direct writer found by this scan - the name also appears in 5 files that write something; candidates to check: `backend/lib/data-pipeline.js`, `backend/lib/export-mirrors.js`, `backend/lib/pipeline-steps.js` |
-| `database/registry/team-issues.json` | `scripts/generate-team-metrics.js` (201, 202) | one writer |
+| `database/registry/team-issues.json` | `scripts/reports/generate-team-metrics.js` (201, 202) | one writer |
 | `database/registry/tracks/` | - | no direct writer found by this scan - the name also appears in 18 files that write something; candidates to check: `backend/app.js`, `backend/lib/dataset-files.js`, `backend/lite/store.js` |
 | `database/registry/unbacked-catalogue-rows.json` | `scripts/ci/verify-unbacked-rows.js` (90) | one writer |
 | `database/registry/unplaced-universities.json` | - | no direct writer found by this scan |

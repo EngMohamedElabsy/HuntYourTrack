@@ -2,7 +2,7 @@
 /**
  * The same search box, on the lite data layer.
  *
- * The full stack matches Arabic names through a generated column (database/sql/core/055) and the
+ * The full stack matches Arabic names through a generated column (database/mysql/core/055) and the
  * folding module. Lite has no database: it filters the state file in JavaScript. If only one layer
  * folded the term, the same box would answer Arabic on one build and not on the other, which is a
  * bug nobody can explain to the person holding the phone.

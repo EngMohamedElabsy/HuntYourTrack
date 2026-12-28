@@ -43,7 +43,7 @@ async function main() {
   const existing = await one('SELECT id, role, admin_head_id FROM app_users WHERE email = ?', [email]);
 
   /* A platform has one head, and the schema says so: uq_accounts_single_root is unique over "is an
-     administrator with no head" (database/sql/admin/051_admin_head_transfer.sql), so a second admin
+     administrator with no head" (database/mysql/admin/051_admin_head_transfer.sql), so a second admin
      inserted with no head is refused with ER_DUP_ENTRY. That is how the full-mode boot job stopped
      on 23 December - the seed creates the demo console seat as the head, and this script then tried
      to make ops@ci.example a second one: "[admin] failed: Duplicate entry '1' for key

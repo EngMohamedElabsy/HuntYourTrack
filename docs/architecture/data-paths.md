@@ -10,7 +10,7 @@ each of them, hop by hop, with the place the shape of the data changes named at 
 
 ### A1. The row is written
 
-A course arrives in `courses` (`database/sql/provider/`) from a provider connector
+A course arrives in `courses` (`database/mysql/provider/`) from a provider connector
 (`provider_connectors`, `provider_connector_runs`, `connector_sources`), from a hand-added row, or
 from the Arabic catalogue (`arabic_courses`). Its skills are separate rows in `course_skills`; its
 attributes in `course_attributes`. Moderation state rides on the same row: `visibility` and

@@ -30,15 +30,15 @@ case "${DATABASE_MODE:-}" in
 esac
 
 echo "[entrypoint] waiting for MySQL at ${MYSQL_HOST:-mysql}:${MYSQL_PORT:-3306}/${MYSQL_DB:-huntyourtrack}"
-node scripts/wait-for.js mysql
+node scripts/docker/wait-for.js mysql
 
 echo "[entrypoint] waiting for MongoDB at ${MONGO_URI:-mongodb://mongodb:27017}"
-node scripts/wait-for.js mongo
+node scripts/docker/wait-for.js mongo
 
 if [ "${HYT_SKIP_MIGRATE:-0}" = "1" ]; then
   echo "[entrypoint] HYT_SKIP_MIGRATE=1: migrations are run by a separate job"
 else
-  echo "[entrypoint] applying migrations in the order database/sql/manifest.json lists"
+  echo "[entrypoint] applying migrations in the order database/mysql/manifest.json lists"
   node backend/db/migrate.js
 fi
 
@@ -47,7 +47,7 @@ fi
 # never ran. Starting anyway is how a deploy ends up serving a site that 500s on the newest
 # features and looks fine everywhere else.
 echo "[entrypoint] checking this database matches the migrations in this image"
-node scripts/verify-schema.js
+node scripts/docker/verify-schema.js
 
 case "${HYT_SEED_ON_BOOT:-first}" in
   skip)
@@ -58,7 +58,7 @@ case "${HYT_SEED_ON_BOOT:-first}" in
     node backend/seed/seed.js
     ;;
   *)
-    if node scripts/needs-seed.js; then
+    if node scripts/docker/needs-seed.js; then
       echo "[entrypoint] first boot: seeding the catalogue"
       node backend/seed/seed.js
     else
@@ -77,7 +77,7 @@ node scripts/admin/ensure-admin.js
 # accounts are missing would never get its demo seats back here. This reports, and it exits 0
 # whatever it finds: re-seeding a database in use is worse than saying what is missing.
 echo "[entrypoint] saying what accounts this database holds"
-node scripts/account-status.js
+node scripts/docker/account-status.js
 
 echo "[entrypoint] starting: $*"
 exec "$@"

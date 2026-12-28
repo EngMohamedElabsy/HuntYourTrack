@@ -14,7 +14,7 @@
  * only its `skills` change, so nothing else in a shipped row moves.
  *
  * What it writes: the same three copies scripts/enrichment/apply-course-enrichment.js keeps in
- * step - database/registry/courses-catalog.json (the source the seed loads), database/nosql, and
+ * step - database/registry/courses-catalog.json (the source the seed loads), database/mongodb, and
  * frontend/data/courses-catalog.json (what the pages read).
  *
  *   node scripts/enrichment/recompute-course-skills.js            report only
@@ -122,7 +122,7 @@ if (!write) {
 
 writeRows(REGISTRY, registryRows);
 
-/* Two copies: the registry (the seed's input) and the shipped excerpt. database/nosql/courses-catalog.json
+/* Two copies: the registry (the seed's input) and the shipped excerpt. database/mongodb/courses-catalog.json
    was the third and is retired (60c3d498, #3181); the constant that named it stayed in this file after
    the deletion, so the first --write would have recreated it. */
 

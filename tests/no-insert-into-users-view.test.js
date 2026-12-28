@@ -45,7 +45,7 @@ test('no code inserts into the users view', () => {
 });
 
 test('users is a view over accounts, which is why the insert above cannot work', () => {
-  const schema = fs.readFileSync(path.join(ROOT, 'database/sql/core/016_accounts.sql'), 'utf8');
+  const schema = fs.readFileSync(path.join(ROOT, 'database/mysql/core/016_accounts.sql'), 'utf8');
   assert.match(schema, /CREATE VIEW users AS/, 'users is a view');
   assert.match(schema, /RENAME TABLE app_users TO accounts/, 'accounts is the one table');
   const view = schema.slice(schema.indexOf('CREATE VIEW users AS'));

@@ -2,7 +2,7 @@
 /**
  * A seed that stopped halfway is not a seeded database.
  *
- * WHY. The entrypoint decides whether to seed by running scripts/needs-seed.js, and that check read
+ * WHY. The entrypoint decides whether to seed by running scripts/docker/needs-seed.js, and that check read
  * one MySQL table. The seed fills MySQL and then the MongoDB mirror behind it, so a run that died
  * between the two left a database that this check called seeded and the site saw as half empty:
  * course pages and Arabic editions 404 while the home page counts look right. Found while auditing
@@ -13,7 +13,7 @@
  */
 const test = require('node:test');
 const assert = require('node:assert');
-const { decide, MIRROR_COLLECTIONS } = require('../scripts/needs-seed');
+const { decide, MIRROR_COLLECTIONS } = require('../scripts/docker/needs-seed');
 
 test('an empty database needs seeding', () => {
   assert.equal(decide({ courses: 0 }).needsSeed, true);

@@ -36,7 +36,7 @@ those boards are mostly software and data roles. The note under the score is wha
 
 | `backend/cv/analyse.js` | turns the match into the report: skills found, skills missing, postings that fit |
 | `backend/cv/sample.js` | the sample CV the page offers, so the feature can be tried with no file |
-| `database/nosql/ats_keywords.json` | the curated ATS lexicon that extends the built-in track keywords |
+| `database/mongodb/ats_keywords.json` | the curated ATS lexicon that extends the built-in track keywords |
 | `frontend/js/cv-engine.js`, `cv-text.js`, `cv-match.js` | draw the report in `pages/cv-match.html` |
 
 ## The routes

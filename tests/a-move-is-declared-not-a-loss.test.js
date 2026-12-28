@@ -45,7 +45,7 @@ function tree() {
     }
     const registry = path.join(dir, 'registry');
     fs.mkdirSync(path.join(registry, 'database', 'registry'), { recursive: true });
-    fs.mkdirSync(path.join(registry, 'database', 'nosql'), { recursive: true });
+    fs.mkdirSync(path.join(registry, 'database', 'mongodb'), { recursive: true });
     const floor = path.join(dir, 'data-floor.json');
     fs.copyFileSync(REAL_FLOOR, floor);
     const head = path.join(dir, 'before-catalogue.json');
@@ -81,7 +81,7 @@ function truncateCatalogue(data, keep) {
 /** the Arabic list the guard checks a declaration against */
 function arabicList(t, ids) {
     /* The guard reads the copy the export writes, frontend/data/courses-arabic.json. It read
-       database/nosql/courses-arabic.json until 27 December, a path nothing had written since
+       database/mongodb/courses-arabic.json until 27 December, a path nothing had written since
        8 December, which is how a good run came to be refused for a declaration it could not verify. */
     const dir = path.join(t.registry, 'frontend', 'data');
     fs.mkdirSync(dir, { recursive: true });

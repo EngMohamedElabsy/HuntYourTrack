@@ -11,7 +11,7 @@
  *
  * So the types are read from the migrations rather than from memory: every CREATE TABLE and every
  * ALTER TABLE ... ADD / MODIFY / CHANGE is replayed in the order the migrate runner applies them
- * (database/sql first, then database/sql/core, each in filename order), and every statement in the
+ * (database/mysql first, then database/mysql/core, each in filename order), and every statement in the
  * delete route is then checked against the type it is actually binding to.
  *
  *   node scripts/ci/verify-cascade-bindings.js
@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SQL_ROOT = path.join(ROOT, 'database', 'sql');
+const SQL_ROOT = path.join(ROOT, 'database', 'mysql');
 const ROUTE = path.join(ROOT, 'backend', 'routes', 'auth.api.routes.js');
 
 const NUMERIC = /^(TINY|SMALL|MEDIUM|BIG)?INT|^DECIMAL|^NUMERIC|^FLOAT|^DOUBLE|^BIT/i;
@@ -45,7 +45,7 @@ function migrationFiles() {
     .map((file) => path.join(dir, file));
   const fallback = () => [...scan(SQL_ROOT), ...scan(path.join(SQL_ROOT, 'core'))];
   if (!fs.existsSync(manifestPath)) {
-    ORDER = 'filename order (database/sql, then database/sql/core; no manifest.json)';
+    ORDER = 'filename order (database/mysql, then database/mysql/core; no manifest.json)';
     const files = fallback();
     assertComplete(files);
     return files;
@@ -54,16 +54,16 @@ function migrationFiles() {
   try {
     manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   } catch (err) {
-    throw new Error(`database/sql/manifest.json exists but does not parse: ${err.message}`);
+    throw new Error(`database/mysql/manifest.json exists but does not parse: ${err.message}`);
   }
   const list = Array.isArray(manifest)
     ? manifest
     : (manifest.files || manifest.migrations || manifest.order || manifest.sequence || []);
   /* An entry is either a path or the manifest's own shape, {"seq": 1, "folder": "core",
      "file": "001_users_rbac.sql"}, where the folder is part of the location: dropping it looks for
-     database/sql/001_users_rbac.sql, finds nothing, and the guard then reports that it cannot read
+     database/mysql/001_users_rbac.sql, finds nothing, and the guard then reports that it cannot read
      the order at all. The folder is joined when it is there, and an entry without one is resolved
-     where it exists - from the repository root ("database/sql/core/001_schema.sql"), from the SQL
+     where it exists - from the repository root ("database/mysql/core/001_schema.sql"), from the SQL
      root ("core/001_schema.sql") or by filename alone. */
   const named = list
     .map((entry) => {
@@ -81,17 +81,17 @@ function migrationFiles() {
     });
   const readable = named.filter((file) => fs.existsSync(file));
   if (!readable.length) {
-    throw new Error('database/sql/manifest.json exists but names no readable .sql file; '
+    throw new Error('database/mysql/manifest.json exists but names no readable .sql file; '
       + 'the guard cannot replay the real order, so it will not pretend the schema is known');
   }
-  ORDER = `database/sql/manifest.json (${readable.length} of ${named.length} named files)`;
+  ORDER = `database/mysql/manifest.json (${readable.length} of ${named.length} named files)`;
   assertComplete(readable);
   return readable;
 }
 
 let ORDER = 'unknown';
 
-/** Every .sql file under database/sql has to be in the order that was replayed.
+/** Every .sql file under database/mysql has to be in the order that was replayed.
  *
  * The tree is moving its SQL into role folders. On that tree the filename fallback finds only the
  * files still sitting where it looks, replays a schema missing the rest, and can still pass the
@@ -108,12 +108,12 @@ function assertComplete(files) {
     }
   };
   walk(SQL_ROOT);
-  /* database/sql/checks holds diagnostics, not schema.
+  /* database/mysql/checks holds diagnostics, not schema.
    *
    * A file in there is a query a person runs to answer a question about a database - checks/
    * duplicate-threads.sql decides whether the doubling it describes is a conversation created twice
    * or one conversation holding the same words twice - and it must never be replayed as a migration.
-   * The rule above is that every .sql under database/sql is in the replay order, and that rule is
+   * The rule above is that every .sql under database/mysql is in the replay order, and that rule is
    * right for schema; applied to a diagnostic it says the guard is describing a schema nobody runs,
    * which is not what happened.
    *
@@ -122,20 +122,38 @@ function assertComplete(files) {
    * and a checks/ file that IS named in the replay order is a failure - the migrator would run a
    * diagnostic as if it were schema, on every database built from scratch. */
   const CHECKS_DIR = path.join(SQL_ROOT, 'checks');
+  /* database/mysql/seed holds rows a person loads to look at the product with, not schema either.
+   *
+   * demo-students.sql writes three student seats and ends with the queries that read its own rows
+   * back. It is re-runnable and it is data; replaying it as a migration would write those seats into
+   * every database built from scratch, before the catalogue it points at exists. It sits under mysql/
+   * because that is the database it writes to and a reader looks for SQL there.
+   *
+   * The exemption is narrow in both directions for the same reason as checks/: a seed file missing
+   * from the replay order is fine, and a seed file named in the replay order is a failure. */
+  const SEED_DIR = path.join(SQL_ROOT, 'seed');
   const isDiagnostic = (f) => path.resolve(f).startsWith(path.resolve(CHECKS_DIR) + path.sep);
+  const isSeed = (f) => path.resolve(f).startsWith(path.resolve(SEED_DIR) + path.sep);
+  const isNotSchema = (f) => isDiagnostic(f) || isSeed(f);
   const replayed = new Set(files.map((f) => path.resolve(f)));
-  const schema = all.filter((f) => !isDiagnostic(f));
+  const schema = all.filter((f) => !isNotSchema(f));
   const missing = schema.filter((f) => !replayed.has(path.resolve(f)));
   if (missing.length) {
-    throw new Error(`${schema.length} schema .sql file(s) live under database/sql and the replayed order names ${replayed.size}; `
+    throw new Error(`${schema.length} schema .sql file(s) live under database/mysql and the replayed order names ${replayed.size}; `
       + `missing: ${missing.map((f) => path.relative(ROOT, f)).join(', ')}. `
-      + 'Add them to database/sql/manifest.json, or the guard is describing a schema nobody runs.');
+      + 'Add them to database/mysql/manifest.json, or the guard is describing a schema nobody runs.');
+  }
+  const replayedSeeds = all.filter((f) => isSeed(f) && replayed.has(path.resolve(f)));
+  if (replayedSeeds.length) {
+    throw new Error(`${replayedSeeds.map((f) => path.relative(ROOT, f)).join(', ')} is a seed under `
+      + 'database/mysql/seed and is named in the replay order. Seed rows are not migrations: the migrator would '
+      + 'write them into every database built from scratch. Remove it from database/mysql/manifest.json.');
   }
   const replayedDiagnostics = all.filter((f) => isDiagnostic(f) && replayed.has(path.resolve(f)));
   if (replayedDiagnostics.length) {
     throw new Error(`${replayedDiagnostics.map((f) => path.relative(ROOT, f)).join(', ')} is a diagnostic under `
-      + 'database/sql/checks and is named in the replay order. Diagnostics are not migrations: the migrator would '
-      + 'run it as schema on every database built from scratch. Remove it from database/sql/manifest.json.');
+      + 'database/mysql/checks and is named in the replay order. Diagnostics are not migrations: the migrator would '
+      + 'run it as schema on every database built from scratch. Remove it from database/mysql/manifest.json.');
   }
 }
 

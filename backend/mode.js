@@ -163,7 +163,7 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
     /* Neither a null nor a client object is proof that a database answered. The connector returns
        null when it could not open a connection, and the driver opens one on the first operation, so
        a probe that stops at the object passes while nothing is listening on that port: full mode
-       then starts, logs "mongodb UNREACHABLE", and serves the JSON in database/nosql instead of the
+       then starts, logs "mongodb UNREACHABLE", and serves the JSON in database/mongodb instead of the
        collection. That is the silent fallback this file exists to refuse. The ping is the operation
        that forces server selection, so the probe does it. */
     if (!db) throw lastMongoError() || new Error('the connector could not open a connection');

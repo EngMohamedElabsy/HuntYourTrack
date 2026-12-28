@@ -65,7 +65,7 @@ test('the deploy path names no retired file, and the k8s manifests are checked a
 /* The refusal, run rather than read: the entrypoint exits before it waits for anything, so this
  * needs no database. */
 test('the entrypoint refuses a mode that would serve the shipped dataset', () => {
-  const run = (env) => spawnSync('sh', [path.join(ROOT, 'scripts', 'docker-entrypoint.sh'), 'true'], {
+  const run = (env) => spawnSync('sh', [path.join(ROOT, 'scripts', 'docker', 'docker-entrypoint.sh'), 'true'], {
     cwd: ROOT,
     encoding: 'utf-8',
     env: { PATH: process.env.PATH, ...env },

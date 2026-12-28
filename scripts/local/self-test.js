@@ -148,11 +148,11 @@ async function main() {
   /* ------------------------------------------------------------------ 3 */
   out('');
   out('[3/7] migrations');
-  // The migrations and their order come from database/sql/manifest.json, the same list the runner
+  // The migrations and their order come from database/mysql/manifest.json, the same list the runner
   // reads, so this check cannot disagree with what `npm run migrate` would do.
   const migrations = loadPlan().map((entry) => entry.file);
   if (!mysqlUp) {
-    skip('migrations', `${migrations.length} migrations in database/sql, not readable without MySQL`);
+    skip('migrations', `${migrations.length} migrations in database/mysql, not readable without MySQL`);
   } else {
     try {
       const { queryAll } = require('../../backend/db/mysql');

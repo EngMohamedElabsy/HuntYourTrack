@@ -14,7 +14,7 @@
  *   - type the Latin name, which keeps working;
  *   - type a name with the standalone hamza dropped (هنا for هناء) or with the space inside it
  *     closed up (عبدالله for عبد الله), and find the same person, which is what
- *     database/sql/core/070_accounts_full_name_ar_fold.sql made true.
+ *     database/mysql/core/070_accounts_full_name_ar_fold.sql made true.
  *
  * `npm test` has to stay runnable with nothing running, so this file lives behind
  * tests/run-api-if-databases.js, which skips it when the ports are closed.
@@ -118,7 +118,7 @@ test('an Arabic name finds its person, in either spelling', async () => {
 });
 
 test('the standalone hamza and the space inside a name do not hide a person', async () => {
-  /* Both spellings below missed before database/sql/core/070_accounts_full_name_ar_fold.sql:
+  /* Both spellings below missed before database/mysql/core/070_accounts_full_name_ar_fold.sql:
      هناء was stored and هنا was typed, عبد الله was stored and عبدالله was typed, and each pair
      answered an empty list. The column is generated, so the fix is the migration rebuilding the
      expression, not a change to this test's query. */

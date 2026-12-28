@@ -5,7 +5,7 @@
  * WHY. `backend/db/migrate.js` ends by calling the registry repair
  * (`scripts/ci/repair-registry-certificate.js`), which REWRITES two files in the app tree:
  * `frontend/data/courses-catalog.json` and `database/registry/courses-catalog.json`. (It named a
- * third, `database/nosql/courses-catalog.json`, until 27 December, when the one-writer change took
+ * third, `database/mongodb/courses-catalog.json`, until 27 December, when the one-writer change took
  * the nosql mirror out of every COPIES list: the shipped copy is the record and the registry copy is
  * its input, so the repair has two writers rather than three. The claim below is unchanged by that -
  * both files it still writes are inside the tree the Job mounts read-only.) The migrate Job runs with

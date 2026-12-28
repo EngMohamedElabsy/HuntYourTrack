@@ -102,7 +102,7 @@ for (const spec of FILES) {
 
 
 test('opportunity documents, old SQL rows, and API projection name a site-independent file', () => {
-  /* database/nosql is deliberately not read here. The copy of opportunities.json that lived there was
+  /* database/mongodb is deliberately not read here. The copy of opportunities.json that lived there was
      retired with the rest of that mirror (139a00d0e, "One opportunities list, not two: the nosql copy
      goes"), so reading it asserted nothing about the data: it only ever failed on the missing file.
      The two copies that ship are the two below, and they are the ones a page or the API can read. */

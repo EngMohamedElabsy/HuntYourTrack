@@ -25,7 +25,7 @@
  *                                              the reason: this is what the seed filters on, so a
  *                                              re-harvest that writes the row again is filtered
  *   database/registry/courses-catalog.json     the survivor with the carried fields and mergedFrom;
- *   database/nosql/courses-catalog.json        the dropped row gone from both copies the fetch writes
+ *   database/mongodb/courses-catalog.json        the dropped row gone from both copies the fetch writes
  *   database/registry/merged-course-ids.json   regenerated from the survivors' mergedFrom and the
  *                                              corrections document, so it cannot disagree with them
  *   frontend/js/course-ids.js                  the browser copy of that map, regenerated with it

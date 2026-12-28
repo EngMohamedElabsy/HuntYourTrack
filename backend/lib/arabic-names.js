@@ -4,8 +4,8 @@
  *
  * The search compares a normalised query term to `accounts.full_name_ar_norm`, a column the
  * database derives from `accounts.full_name_ar`: created by
- * database/sql/core/055_accounts_full_name_ar.sql, rebuilt with the rule below by
- * database/sql/core/070_accounts_full_name_ar_fold.sql. Both sides fold the same spellings,
+ * database/mysql/core/055_accounts_full_name_ar.sql, rebuilt with the rule below by
+ * database/mysql/core/070_accounts_full_name_ar_fold.sql. Both sides fold the same spellings,
  * because the same name is typed more than one way and a record will hold whichever form the
  * person who filled it used:
  *

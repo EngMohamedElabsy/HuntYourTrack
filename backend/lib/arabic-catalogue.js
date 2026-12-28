@@ -82,7 +82,7 @@ function withoutMovedToArabic(rows, arabicIds) {
    every run that reaches the Arabic branch, the same way the dropped-rows record is: what a run
    declares is what that run moved. */
 const MOVED_RECORD = path.join('database', 'registry', 'moved-to-arabic.json');
-/* THE LIST THE EXPORT WRITES. This pointed at database/nosql/courses-arabic.json until 27 December,
+/* THE LIST THE EXPORT WRITES. This pointed at database/mongodb/courses-arabic.json until 27 December,
  * and nothing had written that path since 8 December: the generator that produced it stopped, the
  * shipped copy moved 1,757 rows past it, and export-mirrors.js had already named the leftover a
  * deletion candidate. A guard that asks a file nobody writes is invisible until the night it

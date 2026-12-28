@@ -128,7 +128,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `closed-job-postings.json` | `scripts/ingestion/ats-jobs-ingestion.js` (candidate: write-call scan) |  |
 | `closed-postings.json` | `scripts/ci/opportunity-link-health.js`, `scripts/ci/restore-closed-postings.js` | the pass archives a closed row, the repair restores one and records it under `restored` |
 | `company-logo-sources.json` | `scripts/covers/harvest-company-logos.js` (candidate: write-call scan) |  |
-| `course-corrections.json` | `scripts/restore-collection-courses.js` (candidate: write-call scan) | a repair tool a person runs when a collection loses its courses, not a pipeline step |
+| `course-corrections.json` | `scripts/maintenance/restore-collection-courses.js` (candidate: write-call scan) | a repair tool a person runs when a collection loses its courses, not a pipeline step |
 | `course-enrichment.json` | `scripts/enrichment/build-course-enrichment.js` (candidate: write-call scan) |  |
 | `courses/` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/build/skill-courses.js`, `scripts/ci/coursera-linkcheck.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
 | `courses-catalog.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js` |  |
@@ -159,7 +159,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `seed-kinds.json` | `scripts/ci/verify-seed-kinds.js` (candidate: write-call scan) |  |
 | `skill-list.json` | no writer found | no script writes it; not established whether hand-authored |
 | `sync-diff.json` | no writer found | no script writes it; not established whether hand-authored |
-| `team-issues.json` | `scripts/generate-team-metrics.js` (candidate: write-call scan) |  |
+| `team-issues.json` | `scripts/reports/generate-team-metrics.js` (candidate: write-call scan) |  |
 | `tracks/` | `scripts/build/build-master-registry.js` (candidate: write-call scan) |  |
 | `unbacked-catalogue-rows.json` | `scripts/ci/verify-unbacked-rows.js` (candidate: write-call scan) |  |
 | `unplaced-universities.json` | no writer found | no script writes it; not established whether hand-authored |

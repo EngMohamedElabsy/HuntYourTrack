@@ -52,7 +52,7 @@ const ACCESS_CLAIM = /free audit|verified option|financial aid|free certificate/
 // duration ("P4Y") is not text a page states to a reader. The reader rejects these too; this is the
 // second gate, because a record written by an older reader is still in the state file.
 const NOT_A_VALUE = /\uFFFD|&(?:#\d+|#x[0-9a-f]+|[a-z]+);|<[a-z/!]|\bnull\b|\bundefined\b|\[object Object\]|^P(?:\d+(?:\.\d+)?[YMWD])+(?:T.*)?$/i;
-// the widths of the columns these values are stored in (database/sql/core/001_schema.sql):
+// the widths of the columns these values are stored in (database/mysql/core/001_schema.sql):
 // level VARCHAR(60), duration VARCHAR(120), certificate VARCHAR(160). A value longer than its
 // column is not a fact the catalogue can hold, and the seed fails on it rather than truncating.
 const LIMITS = { description: [60, 4000], level: [2, 60], duration: [2, 120], certificate: [2, 160] };

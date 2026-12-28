@@ -94,7 +94,7 @@ test('a website that is neither the old address nor the new one is reported, not
 test('the provider link check is in the npm test chain, so deleting it fails by name', () => {
     assert.ok(fs.existsSync(path.join(ROOT, 'scripts', 'ci', 'verify-provider-links.js')),
         'scripts/ci/verify-provider-links.js is gone: a re-crawl can put 110 dead links back and nothing fails');
-    const { CI_STEPS } = require('../scripts/run-tests.js');
+    const { CI_STEPS } = require('../scripts/test/run-tests.js');
     assert.ok(CI_STEPS.some((step) => step.join(' ') === 'scripts/ci/verify-provider-links.js'),
         'the guard exists but npm test does not run it, so a reverted correction would pass CI');
     assert.ok(fs.existsSync(path.join(ROOT, 'database', 'registry', 'provider-link-corrections.json')),

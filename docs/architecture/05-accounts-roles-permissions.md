@@ -12,7 +12,7 @@ Four account types, one session mechanism, seven admin scopes.
 | `provider` | a course provider's own seat, bound to one provider slug | `pages/provider.html` |
 
 `accounts.role` is an ENUM of those four. The `provider` value came with
-`database/sql/provider/030_provider_accounts.sql`, which also added `accounts.provider_slug` and extended
+`database/mysql/provider/030_provider_accounts.sql`, which also added `accounts.provider_slug` and extended
 `messages.sender_role`. That migration leaves provider rows out of the legacy `users` view on purpose: the
 view maps role with `CASE admin 3, employer 2, ELSE 1`, and a provider would have read as a student.
 

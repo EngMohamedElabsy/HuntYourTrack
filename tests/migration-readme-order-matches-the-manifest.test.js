@@ -1,7 +1,7 @@
 'use strict';
 /*
- * The run order is written down twice: database/sql/manifest.json, and a table in
- * database/sql/core/README.md. A second copy of a value that nothing checks drifts - that is the
+ * The run order is written down twice: database/mysql/manifest.json, and a table in
+ * database/mysql/core/README.md. A second copy of a value that nothing checks drifts - that is the
  * whole lesson of the data files (counts.json against data-floor.json, provider-coverage.json's
  * three totals), and the run order for the database is a worse thing to have drift than a count.
  *
@@ -15,8 +15,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const MANIFEST = path.join(ROOT, 'database', 'sql', 'manifest.json');
-const README = path.join(ROOT, 'database', 'sql', 'core', 'README.md');
+const MANIFEST = path.join(ROOT, 'database', 'mysql', 'manifest.json');
+const README = path.join(ROOT, 'database', 'mysql', 'core', 'README.md');
 
 const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const coreSeq = new Map();

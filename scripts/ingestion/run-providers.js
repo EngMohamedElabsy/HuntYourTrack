@@ -262,7 +262,7 @@ function shardNameOf(id) {
 
 /**
  * Write the catalogue the ingestion owns: the registry copy, with the full description. It writes
- * no other copy. database/nosql/courses-catalog.json was retired on purpose (60c3d498, #3181) and
+ * no other copy. database/mongodb/courses-catalog.json was retired on purpose (60c3d498, #3181) and
  * this function went on writing it anyway, so the first run that reached its commit would have put
  * a 61 MB file back into the tree it was deleted from. It no longer writes
  * frontend/data/courses-catalog.json or the description shards either. Those are projections of the database, and `npm run data:export` is their one publisher:

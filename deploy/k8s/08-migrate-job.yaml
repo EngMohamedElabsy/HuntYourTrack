@@ -41,7 +41,7 @@ spec:
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c"]
           args:
-            - node scripts/wait-for.js mysql && node scripts/wait-for.js mongo && node backend/db/migrate.js && node backend/seed/seed.js && node scripts/admin/ensure-admin.js
+            - node scripts/docker/wait-for.js mysql && node scripts/docker/wait-for.js mongo && node backend/db/migrate.js && node backend/seed/seed.js && node scripts/admin/ensure-admin.js
           envFrom:
             - configMapRef:
                 name: hyt-config

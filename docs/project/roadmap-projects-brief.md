@@ -199,7 +199,7 @@ What it does, in the order a person meets it:
 
 Files:
 
-- `database/sql/student/065_projects.sql`, `database/sql/manifest.json`
+- `database/mysql/student/065_projects.sql`, `database/mysql/manifest.json`
 - `backend/routes/roadmap.api.routes.js` — `projectId` on the read and the write, `POST
   /roadmap/projects`, `PATCH /roadmap/projects/:id`, `DELETE /roadmap/projects/:id`
 - `backend/lite/routes.js` — the same three routes against the state file, with old track-keyed

@@ -81,7 +81,7 @@ working default or only matters in a mode the cluster does not run. Add them to
 | --- | --- | --- |
 | `GEMINI_API_KEY` | unset | turns on the optional AI summary in `POST /api/v1/cv/analyze`. Without it the CV analysis still runs and returns the ATS score and matches. |
 | `MODE_PROBE_MS` | 4000 | how long startup waits when it has to decide between full and lite mode |
-| `WAIT_TIMEOUT_MS` | 60000 | how long `scripts/wait-for.js` waits for a database |
+| `WAIT_TIMEOUT_MS` | 60000 | how long `scripts/docker/wait-for.js` waits for a database |
 | `MONGO_DB` | falls back to `MONGO_DB_NAME` | older alias, provided for compatibility |
 | `DATA_DIR` | `frontend/data` | where the lite layer reads its JSON |
 | `LITE_STATE_FILE`, `LITE_DEMO_PASSWORD`, `LITE_ADMIN_EMAIL`, `LITE_ADMIN_PASSWORD` | `.data/lite-state.json` and the demo defaults | lite mode only; the cluster runs `DATABASE_MODE=full` |
@@ -108,7 +108,7 @@ working default or only matters in a mode the cluster does not run. Add them to
   real Secret must be created with `kubectl create secret generic`, as its header
   says, before anything that references it will work.
 - **The ingestion job's file writes do not survive the pod.** That script writes
-  JSON into `database/nosql/`, `frontend/data/` and `frontend/assets/logos/`; in
+  JSON into `database/mongodb/`, `frontend/data/` and `frontend/assets/logos/`; in
   the cluster those are `emptyDir` mounts, so the durable output of a run is the
   MongoDB upsert. Mount a `ReadWriteMany` volume at the same paths if you want the
   files kept.

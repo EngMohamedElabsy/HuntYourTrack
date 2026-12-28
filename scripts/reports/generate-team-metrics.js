@@ -11,9 +11,9 @@
  * was last written on 10 December and still described the board of that day. A page a pipeline
  * writes and nobody diffs is a page that is right once.
  *
- *   node scripts/generate-team-metrics.js            fetch the issues, write the record and the page
- *   node scripts/generate-team-metrics.js --render   write the page from the record already on disk
- *   node scripts/generate-team-metrics.js --check    render from the record and diff the committed page
+ *   node scripts/reports/generate-team-metrics.js            fetch the issues, write the record and the page
+ *   node scripts/reports/generate-team-metrics.js --render   write the page from the record already on disk
+ *   node scripts/reports/generate-team-metrics.js --check    render from the record and diff the committed page
  *
  * The record (database/registry/team-issues.json) is what makes --check possible: the page's numbers
  * come from issues, issues live on GitHub, and a check that reads GitHub is a check that goes red on
@@ -25,7 +25,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const RECORD = path.join(ROOT, 'database', 'registry', 'team-issues.json');
 const PAGE = path.join(ROOT, 'docs', 'project', 'TEAM_METRICS.md');
 /* gh's default window is 30 and it was never stated, so the page silently described "the newest 30
@@ -57,12 +57,12 @@ function readRecord() {
     record = JSON.parse(fs.readFileSync(RECORD, 'utf8'));
   } catch (err) {
     console.error(`database/registry/team-issues.json could not be read (${err.message}).`);
-    console.error('Write it with: node scripts/generate-team-metrics.js');
+    console.error('Write it with: node scripts/reports/generate-team-metrics.js');
     process.exit(1);
   }
   if (!record || !Array.isArray(record.issues) || !record.fetchedAt) {
     console.error('database/registry/team-issues.json holds no issue window and no fetch time.');
-    console.error('Write it with: node scripts/generate-team-metrics.js');
+    console.error('Write it with: node scripts/reports/generate-team-metrics.js');
     process.exit(1);
   }
   return record;
@@ -185,7 +185,7 @@ function main() {
     }
     console.error('[metrics:check] docs/project/TEAM_METRICS.md is not what database/registry/team-issues.json says');
     for (const line of lineDiff(markdown, current)) console.error(`  ${line}`);
-    console.error('  rewrite it with: node scripts/generate-team-metrics.js --render');
+    console.error('  rewrite it with: node scripts/reports/generate-team-metrics.js --render');
     process.exit(1);
   }
 

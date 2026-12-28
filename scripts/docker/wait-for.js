@@ -2,8 +2,8 @@
 /**
  * Block until one service answers, for the container entrypoint.
  *
- *   node scripts/wait-for.js mysql
- *   node scripts/wait-for.js mongo
+ *   node scripts/docker/wait-for.js mysql
+ *   node scripts/docker/wait-for.js mongo
  *
  * Exits 0 as soon as the service answers, 1 after WAIT_TIMEOUT_MS (default 60s).
  */

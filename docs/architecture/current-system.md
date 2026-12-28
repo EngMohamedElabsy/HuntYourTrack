@@ -52,7 +52,7 @@ open the domain you want from [mermaid/](mermaid/) - that is where the keys and 
 are, and where a table can be read without hunting across the page.
 
 `accounts` draws here as a box with no columns. That is a known gap in [tools/make-erd.py](tools/make-erd.py),
-which does not emit it as an entity even though `database/sql/core/016_accounts.sql` creates it; it is not a
+which does not emit it as an entity even though `database/mysql/core/016_accounts.sql` creates it; it is not a
 broken schema, and it shows the same way in all twelve version diagrams.
 
 ```mermaid

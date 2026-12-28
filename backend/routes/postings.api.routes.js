@@ -18,7 +18,7 @@
  * keeps one read path.
  *
  * WHO the employer is, is the COMPANY and not the caller. A company can have more than one seat
- * (backend/lib/employer-membership.js, database/sql/employer/056_employer_memberships.sql), so
+ * (backend/lib/employer-membership.js, database/mysql/employer/056_employer_memberships.sql), so
  * every query below keys on the company the caller works for, and the row records which seat wrote
  * it in created_by_user_id. Keying on req.user.id is what made a second person on the same account
  * see an empty workspace.
@@ -319,7 +319,7 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
   /* The decision names the admin who made it, not just an id. */
   const deciderIds = [...new Set(api.map((p) => p.approval && p.approval.by).filter(Boolean).map(String))];
   const deciders = deciderIds.length
-    /* `users` is the compatibility view over `accounts` (database/sql/core/016_accounts.sql) and it
+    /* `users` is the compatibility view over `accounts` (database/mysql/core/016_accounts.sql) and it
        has full_name, not name: the old column name made this read an error whenever a decision
        existed, which is every row on the page after the first approval. */
     ? await queryAll(`SELECT id, full_name, email FROM users WHERE id IN (${deciderIds.map(() => '?').join(',')})`, deciderIds)
@@ -347,7 +347,7 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
  * backend/lite/routes.js answers, so the page is wired to one shape in both data layers.
  *
  * The rows come from `applications` and only from it: `applications.posting_id`
- * (database/sql/student/027_application_posting_target.sql) is where a posting application lives, and
+ * (database/mysql/student/027_application_posting_target.sql) is where a posting application lives, and
  * POST /applications is the only thing that writes one. The legacy opportunity_applications table is
  * not unioned in: nothing in this project reads it, the shipped pages never write it, and the legacy
  * endpoint that does now refuses a posting id (backend/controllers/opportunities.controller.js).

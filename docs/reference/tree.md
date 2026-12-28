@@ -8,9 +8,9 @@ each run did in `database/registry/`). Read a folder by which of the three it be
 | --- | --- |
 | `backend/` | the server: routes, controllers, the SQL and Mongo layers, the seed, lite mode, the CV engine. |
 | `frontend/` | the site, and the only folder GitHub Pages serves. Nothing that is not served belongs in it. |
-| `database/` | the data: `sql/` the migrations, `registry/` the harvest record and the hand-kept inputs, `nosql/` the JSON the API falls back to when Mongo is unreachable, `seed/` the seed's own inputs, `checks/` the evidence files a check reads. |
+| `database/` | the data, named by the store it is for: `mysql/` the migrations in role folders, the manifest that orders them and the seed rows that go with them, `mongodb/` the JSON the API falls back to when Mongo is unreachable, `registry/` the harvest record and the hand-kept inputs, `checks/` the evidence files a check reads. |
 | `scripts/` | everything run from a command line, grouped by the job it does. |
-| `tests/` | the tests, enumerated by `tests/test-list.txt` and run by `scripts/run-tests.js`. |
+| `tests/` | the tests, enumerated by `tests/test-list.txt` and run by `scripts/test/run-tests.js`. |
 | `docs/` | the written record: architecture by schema version, design, project log, reference. |
 | `layouts/` | the page shell the build expands. It is source for `scripts/build/pages.js` and it must not ship, which is why it is not under `frontend/`. |
 | `scripts/roadmap/` | the Python generator for the roadmap data. |
@@ -20,21 +20,22 @@ each run did in `database/registry/`). Read a folder by which of the three it be
 
 ## The root of `scripts/`
 
-Seven files sit at the root of `scripts/` and are not in a folder, on one rule: what is called from
-outside the folder tree stays where the caller looks.
+Nothing sits at the root of `scripts/`. A script is in a folder named for the job it does, and the
+four that are called from outside the folder tree are in one too: `docker/` holds the entrypoint and
+the four steps it calls on every boot, `test/` holds the suite runner and the list tool.
 
-- `docker-entrypoint.sh` is the image's `ENTRYPOINT`, and `needs-seed.js`, `verify-schema.js`,
-  `wait-for.js` and `account-status.js` are the steps it calls on every boot.
-- `run-tests.js` is what `npm test` runs and what four tests require.
-- `generate-team-metrics.js` is its own workflow job.
+A reader who opens `scripts/` sees what the pipeline does, not what happened to be run last.
 
-## The twelve folders in `scripts/`
+## The fifteen folders in `scripts/`
 
 A new script belongs in the folder whose sentence it fits. If it fits none of them, the folder is
 wrong, not the script.
 
 | folder | what belongs in it |
 | --- | --- |
+| `docker/` | the image's entrypoint and the steps it calls on every boot: wait for both databases, apply the migrations, check the schema is complete, seed once, report what accounts exist. |
+| `test/` | the suite runner `npm test` calls and the tool that keeps `tests/test-list.txt` sorted. |
+| `reports/` | the team metrics the metrics workflow publishes. |
 | `admin/` | commands an operator runs against a live database: backfills, connector builds, the manual admin, the provider CSV. |
 | `build/` | generators that write a shipped file from the record: pages, course and provider shards, card images, the flags sprite, the CV index, job titles, the master registry, the derived data. |
 | `ci/` | the checks and gates CI runs, and the one-shot repairs used during an incident, kept beside the check that now holds the rule. |
@@ -45,7 +46,7 @@ wrong, not the script.
 | `lib/` | code shared between scripts that is not a script itself. |
 | `local/` | what only makes sense on someone's machine: bringing the stack up, gating the databases, the test accounts, the loopback, the refresh. |
 | `logos/` | the logo pipeline: pairs, marks, the recorded verdicts, symbol cuts, wordmark halves. |
-| `maintenance/` | housekeeping against the data that no run depends on, such as purging orphan publications. |
+| `maintenance/` | housekeeping against the data that no run depends on: purging orphan publications, putting back the courses a collection blurb took out. |
 | `verify/` | proofs that a seeded database matches the record: the records check, the connector seed proof, the verified pages. |
 
 ## Where data lives, and the three places it looks like it does not

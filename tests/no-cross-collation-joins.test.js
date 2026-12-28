@@ -13,7 +13,7 @@
  *    ten tables are utf8mb4_unicode_ci because their CREATE TABLE pins that collation,
  *    the rest take utf8mb4's default utf8mb4_0900_ai_ci because they pin only the
  *    charset. Comparing one side to the other raises ER_CANT_AGGREGATE_2COLLATIONS.
- *    The collations here are read from database/sql, not hard-coded, so this test
+ *    The collations here are read from database/mysql, not hard-coded, so this test
  *    follows the schema files instead of drifting away from them.
  *
  * This proves neither query correct nor the shape of any result. It only proves the
@@ -29,7 +29,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const BACKEND = path.join(ROOT, 'backend');
-const SCHEMA_DIR = path.join(ROOT, 'database', 'sql');
+const SCHEMA_DIR = path.join(ROOT, 'database', 'mysql');
 
 /* The four tables whose `user_id` holds the account's uuid string, not its numeric id. */
 const UUID_USER_ID_TABLES = [

@@ -8,7 +8,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { readList, shardOf, shardFrom, steps } = require('../scripts/run-tests');
+const { readList, shardOf, shardFrom, steps } = require('../scripts/test/run-tests');
 
 test('the two shards are the list, once each', () => {
   const files = readList();

@@ -11,9 +11,9 @@
  * are missing.
  *
  * The comparison is the same one backend/db/migrate.js makes when it decides what to apply: the
- * plan from database/sql/manifest.json, and the file names recorded in schema_migrations.
+ * plan from database/mysql/manifest.json, and the file names recorded in schema_migrations.
  *
- *   node scripts/verify-schema.js      -> 0 when every migration is applied, 1 with the list when not
+ *   node scripts/docker/verify-schema.js      -> 0 when every migration is applied, 1 with the list when not
  */
 const mysql = require('mysql2/promise');
 const env = require('../backend/config/env');

@@ -150,7 +150,7 @@ test('both writers apply the rule, and the migration closes the rows that came b
   assert.match(lite, /state\.threads\.find\(\(t\) => t\.pairKey === pairKey\)/,
     'and reuses the thread that key already names');
 
-  const migration = fs.readFileSync(path.join(ROOT, 'database/sql/core/034_platform_thread_key.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(ROOT, 'database/mysql/core/034_platform_thread_key.sql'), 'utf8');
   assert.match(migration, /SET pair_key = CONCAT\('platform:', participant_a\)/, 'the migration keys the rows that existed');
   assert.match(migration, /WHERE participant_b IS NULL/, 'only the rows with no second account');
   assert.match(migration, /AND pair_key IS NULL/, 'and only the ones with no key of their own, so a written key is never overwritten');

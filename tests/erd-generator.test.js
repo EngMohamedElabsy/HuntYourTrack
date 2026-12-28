@@ -68,14 +68,14 @@ function write(root, relPath, text) {
  * every shape the generator has to follow. */
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-erd-'));
-  write(root, 'database/sql/manifest.json', JSON.stringify({
+  write(root, 'database/mysql/manifest.json', JSON.stringify({
     migrations: [
       { folder: 'core', file: '001_base.sql' },
       { folder: 'core', file: '002_accounts.sql' },
       { folder: 'core', file: '003_notes.sql' },
     ],
   }));
-  write(root, 'database/sql/core/001_base.sql', `
+  write(root, 'database/mysql/core/001_base.sql', `
 CREATE TABLE IF NOT EXISTS \`app_users\` (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   email       VARCHAR(255)    NOT NULL,
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS \`users\` (
   PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 `);
-  write(root, 'database/sql/core/002_accounts.sql', `
+  write(root, 'database/mysql/core/002_accounts.sql', `
 RENAME TABLE app_users TO accounts;
 RENAME TABLE users TO users_legacy;
 DROP TABLE users_legacy;
@@ -115,7 +115,7 @@ SELECT id, email FROM accounts;
 CREATE VIEW users AS
 SELECT id FROM accounts WHERE email IS NOT NULL;
 `);
-  write(root, 'database/sql/core/003_notes.sql', `
+  write(root, 'database/mysql/core/003_notes.sql', `
 CREATE TABLE IF NOT EXISTS \`follows\` (
   id        BIGINT UNSIGNED NOT NULL,
   author_id BIGINT UNSIGNED NULL,

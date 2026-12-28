@@ -263,7 +263,7 @@ test('a plural in the posting matches a singular in the vocabulary, and the othe
 });
 
 test('the jobs list is read beside the shared vocabulary, and the shared file is not grown for jobs', () => {
-  const shared = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'nosql', 'ats_keywords.json'), 'utf-8'));
+  const shared = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'mongodb', 'ats_keywords.json'), 'utf-8'));
   const sharedTerms = Object.values(shared).flat().map((term) => String(term).toLowerCase());
   for (const jobsTerm of ['observability', 'data pipeline', 'backend', 'qc']) {
     assert.ok(!sharedTerms.includes(jobsTerm), `${jobsTerm} belongs to the jobs list, not to the file CV scoring reads`);
@@ -291,7 +291,7 @@ test('the schema widens jobs.location to what the collector may send', () => {
   // One over-long value used to lose the whole jobs step of the seed (ER_DATA_TOO_LONG), so the
   // column and the collector's own cap have to agree. This reads the migrations rather than a
   // live database, so it runs in CI without one.
-  const sqlRoot = path.join(__dirname, '..', 'database', 'sql');
+  const sqlRoot = path.join(__dirname, '..', 'database', 'mysql');
   const manifest = JSON.parse(fs.readFileSync(path.join(sqlRoot, 'manifest.json'), 'utf8'));
   let width = 300; // the value in 001_schema.sql
   for (const entry of manifest.migrations) {

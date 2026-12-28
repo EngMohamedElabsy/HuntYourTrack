@@ -3,7 +3,7 @@
    On the night of 26 December the no-loss check refused a run that had done nothing wrong: the
    fetch moved two Arabic-primary courses out of the English catalogue on purpose, declared them in
    database/registry/moved-to-arabic.json, and readArabicIds went looking for them in
-   database/nosql/courses-arabic.json - a path nothing had written since 8 December, 1,757 rows
+   database/mongodb/courses-arabic.json - a path nothing had written since 8 December, 1,757 rows
    behind the copy that ships. The guard was right to refuse a declaration it could not verify. What
    was wrong was where it looked.
 
@@ -36,7 +36,7 @@ function rootWith(files) {
 test('the guard reads the shipped Arabic list and not the nosql leftover', () => {
   const root = rootWith({
     'frontend/data/courses-arabic.json': [{ id: 'shipped-1' }, { id: 'shipped-2' }],
-    'database/nosql/courses-arabic.json': [{ id: 'leftover-1' }],
+    'database/mongodb/courses-arabic.json': [{ id: 'leftover-1' }],
   });
   const ids = readArabicIds({ root });
   assert.ok(ids, 'the list is there, so the guard has an answer rather than null');
@@ -60,5 +60,5 @@ test('the shipped list is in the tree and the retired copy is gone', () => {
   assert.ok(fs.existsSync(shipped), 'the file the guard reads exists in this checkout');
   const rows = JSON.parse(fs.readFileSync(shipped, 'utf8'));
   assert.ok(Array.isArray(rows) && rows.length > 0, 'and it holds rows rather than being an empty shell');
-  assert.ok(!fs.existsSync(path.join(ROOT, 'database', 'nosql', 'courses-arabic.json')), 'the leftover the guard used to read was deleted, so it cannot come back as the answer');
+  assert.ok(!fs.existsSync(path.join(ROOT, 'database', 'mongodb', 'courses-arabic.json')), 'the leftover the guard used to read was deleted, so it cannot come back as the answer');
 });

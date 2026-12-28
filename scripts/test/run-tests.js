@@ -18,7 +18,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const LIST_FILE = path.join(ROOT, 'tests', 'test-list.txt');
 
 /** Every path in the list, in file order. Blank lines and `#` comments are ignored. */

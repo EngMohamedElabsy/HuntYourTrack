@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Recompute the skills the shipped postings carry, with the collector's own rule.
  *
- * The vocabulary the posting collector reads is a file (database/nosql/ats_keywords.json and
- * database/nosql/ats-jobs-skills.json). A posting's `skills` are written once, when the posting is
+ * The vocabulary the posting collector reads is a file (database/mongodb/ats_keywords.json and
+ * database/mongodb/ats-jobs-skills.json). A posting's `skills` are written once, when the posting is
  * collected, so extending the vocabulary leaves every posting already shipped with the skills it was
  * given under the old list: on 23 December the CV check knew 321 skills and the postings beside it
  * carried 166, most of them technical, and a marketing CV was matched against a corpus that could

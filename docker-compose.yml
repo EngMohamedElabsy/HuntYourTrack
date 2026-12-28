@@ -37,7 +37,7 @@
 #
 # There is one compose file and one image. The earlier five-service stack (a second nginx
 # frontend, an ingestion worker, MySQL and MongoDB) is gone rather than kept beside this one: it
-# mounted database/sql into MySQL's initdb, which does not recurse into the role folders, and its
+# mounted database/mysql into MySQL's initdb, which does not recurse into the role folders, and its
 # backend image had no migrate step - so it came up with an empty schema and could not work. One
 # file that works beats two where one of them silently does not.
 #
@@ -132,7 +132,7 @@ services:
       DEMO_PASSWORD: ${DEMO_PASSWORD:-HuntYourTrack2026!}
       # The account that can administer the stack. Required, not defaulted: a deployment nobody can
       # sign in to as an admin is not deployable, and a default password would be worse than none.
-      # scripts/docker-entrypoint.sh creates it on first boot and leaves an existing one alone.
+      # scripts/docker/docker-entrypoint.sh creates it on first boot and leaves an existing one alone.
       ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env (at least 12 characters)}
       ADMIN_NAME: ${ADMIN_NAME:-Platform Admin}

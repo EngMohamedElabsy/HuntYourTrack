@@ -10,11 +10,11 @@
   limiting, the catalog endpoints, the CV endpoints and the social, messaging and trust endpoints.
 - **MySQL 8.0.** 50 objects (48 tables and the 2 compatibility views), which is what `npm run migrate`
   reports on an empty database, plus `schema_migrations`, which the migrator writes itself, so a live
-  database holds 51. The migrations live in one folder per role under `database/sql/` and run in the order
-  `database/sql/manifest.json` lists them. The first-generation routers still query the eight tables the
+  database holds 51. The migrations live in one folder per role under `database/mysql/` and run in the order
+  `database/mysql/manifest.json` lists them. The first-generation routers still query the eight tables the
   first generation created, so a full install needs all of them. See
   [architecture/03-data-stores.md](../architecture/03-data-stores.md) and
-  [database/sql/README.md](../../database/sql/README.md).
+  [database/mysql/README.md](../../database/mysql/README.md).
 - **MongoDB 7.0.** Course detail documents, localizations, message threads, the event log, saved
   searches, taxonomies, the collector's own `courses` and `opportunities` copies, `sync_log` and
   `ingestion_logs`.
@@ -82,7 +82,7 @@ docker compose up -d --build
 ```
 
 Three services: `app` (`Dockerfile`), `mysql` (8.0.36) and `mongodb` (7.0.14). The app waits for both
-health checks, runs `scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot) and serves on
+health checks, runs `scripts/docker/docker-entrypoint.sh` (wait, migrate, seed on first boot) and serves on
 <http://localhost:3000>. A second `docker compose up` duplicates nothing: migrations are recorded in
 `schema_migrations` and the seed only runs when the catalog is empty.
 
@@ -92,13 +92,13 @@ README's [Run it locally](../README.md#run-it) section, together with the up and
 
 There is one image and one compose file: `Dockerfile` at the root builds the app that serves the
 site and the API, and `docker-compose.yml` is the only stack. The earlier five-service file is gone -
-it mounted `database/sql` into MySQL's initdb (which does not recurse into the role folders) and its
+it mounted `database/mysql` into MySQL's initdb (which does not recurse into the role folders) and its
 backend image had no migrate step, so it could not come up with a working schema.
 
 The container refuses to start on anything but `DATABASE_MODE=full`. The code's default is `full`;
 the only way to reach the shipped dataset without asking for it is an unknown value, which leaves the
 start-up probe, and a container doing that looks healthy while keeping every write in a file inside
-itself. `scripts/docker-entrypoint.sh` names the two ways out instead of starting.
+itself. `scripts/docker/docker-entrypoint.sh` names the two ways out instead of starting.
 
 ### C. Kubernetes (`deploy/k8s/`)
 

@@ -15,7 +15,7 @@
  *   screener  reads the queue and decides applications. Cannot publish or edit.
  *
  * A company is an employer account. Postings already carry employer_user_id pointing at it, so a
- * seat is a row in employer_members (database/sql/employer/056_employer_memberships.sql) rather
+ * seat is a row in employer_members (database/mysql/employer/056_employer_memberships.sql) rather
  * than a second company table, and every employer query keys on the company id, never on the id of
  * the person making the request.
  */

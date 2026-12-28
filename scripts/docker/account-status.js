@@ -3,7 +3,7 @@
  * What accounts this database holds, said out loud, and never a gate.
  *
  * The container entrypoint runs this after `ensure-admin`, for the state a green run can still be in:
- * a volume that already holds the catalogue is "already seeded" to scripts/needs-seed.js, which
+ * a volume that already holds the catalogue is "already seeded" to scripts/docker/needs-seed.js, which
  * decides from the catalogue alone, so a database whose accounts are missing never gets its demo
  * seats back on a `docker compose up`. Re-seeding a database somebody is using is worse than saying
  * what is missing, so this prints and exits 0 whatever it finds.

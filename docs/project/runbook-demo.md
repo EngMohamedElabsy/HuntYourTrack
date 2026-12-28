@@ -219,5 +219,5 @@ The Mongo `event_log` carries one document per write the server accepted: `save.
 Every step in B was executed on 13 December 2026 against this tree on a clean database: migrate,
 seed, ensure-admin, server, then the four writes and one admin decision, each read back with the
 `mysql` client and `mongosh` (see `docs/project/demo-script.md` for the beats). The compose path (A)
-was read from `docker-compose.yml`, `Dockerfile` and `scripts/docker-entrypoint.sh` and its steps are
+was read from `docker-compose.yml`, `Dockerfile` and `scripts/docker/docker-entrypoint.sh` and its steps are
 the same ones that ran natively; it was not executed with a Docker daemon.

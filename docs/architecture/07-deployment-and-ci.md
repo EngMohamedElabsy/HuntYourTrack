@@ -16,7 +16,7 @@ Three services on one bridge network:
 
 | Service | Image | Host port | Notes |
 | --- | --- | --- | --- |
-| `app` | built from `Dockerfile`, Node 20 | 3000 | waits for both health checks, runs `scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot), then serves the site and the API |
+| `app` | built from `Dockerfile`, Node 20 | 3000 | waits for both health checks, runs `scripts/docker/docker-entrypoint.sh` (wait, migrate, seed on first boot), then serves the site and the API |
 | `mysql` | `mysql:8.0.36` | 3306 to 3306 (`MYSQL_PORT_PUBLISHED`) | volume `mysql-data` |
 | `mongodb` | `mongo:7.0.14` | 27017 to 27017 (`MONGO_PORT_PUBLISHED`) | volume `mongo-data` |
 

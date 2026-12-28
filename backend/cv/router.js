@@ -27,9 +27,9 @@ const TRACK_KEYWORDS = {
 };
 
 // The curated ATS lexicon that shipped with the project
-// (database/nosql/ats_keywords.json) extends the built-in lists above.
+// (database/mongodb/ats_keywords.json) extends the built-in lists above.
 try {
-  const curated = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', '..', 'database', 'nosql', 'ats_keywords.json'), 'utf8'));
+  const curated = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', '..', 'database', 'mongodb', 'ats_keywords.json'), 'utf8'));
   for (const [track, keywords] of Object.entries(curated)) {
     if (!TRACK_KEYWORDS[track] || !Array.isArray(keywords)) continue;
     TRACK_KEYWORDS[track] = Array.from(new Set([

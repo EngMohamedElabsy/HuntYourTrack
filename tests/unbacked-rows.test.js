@@ -55,8 +55,8 @@ test('the unbacked-rows guard is in the npm test chain, so deleting it fails by 
         'scripts/ci/verify-unbacked-rows.js is gone: the catalogue can grow rows nothing in the repository can re-read and nothing fails');
     /* The steps the runner actually executes, not the script as a string: a filename mentioned in a
        comment, in a standalone node call or in another step of the chain satisfies a substring test
-       while the file never runs. scripts/run-tests.js is the list npm test reads. */
-    const { CI_STEPS, readList } = require('../scripts/run-tests.js');
+       while the file never runs. scripts/test/run-tests.js is the list npm test reads. */
+    const { CI_STEPS, readList } = require('../scripts/test/run-tests.js');
     assert.ok(CI_STEPS.some((step) => step.join(' ') === 'scripts/ci/verify-unbacked-rows.js'),
         'the guard exists but npm test does not run it');
     const listed = readList().map((p) => p.replace(/^tests\//, ''));

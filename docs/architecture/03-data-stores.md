@@ -4,13 +4,13 @@ There are three stores, and the product reads all three.
 
 ## MySQL: the relational side
 
-- Migrations live in one folder per role under `database/sql/`: `core/` (15 files), `provider/` (14),
+- Migrations live in one folder per role under `database/mysql/`: `core/` (15 files), `provider/` (14),
   `employer/` (9), `student/` (16), `admin/` (7). 61 files in total at `503607a7`.
-- `database/sql/manifest.json` is the order they run in, and `backend/db/migrate.js` is what runs them. The
+- `database/mysql/manifest.json` is the order they run in, and `backend/db/migrate.js` is what runs them. The
   folders are a taxonomy; the manifest is the schedule.
 - `schema_migrations` is written by the migrator itself, one row per applied file, keyed on the file name.
   A migration may move between folders but is never renamed.
-- `database/sql/tables.json` says which folder owns each table.
+- `database/mysql/tables.json` says which folder owns each table.
 - Two generations of schema still answer. `016_accounts.sql` renames the old `users` table aside, creates
   `accounts` as the one account table, and exposes `app_users` and `users` as views over it, so both
   generations keep reading the names they know.

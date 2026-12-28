@@ -8,7 +8,7 @@ const path = require('path');
 const https = require('https');
 const { sendJSON, handleError, handleBadRequest } = require('../middleware/error.middleware');
 
-const KEYWORDS_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'ats_keywords.json');
+const KEYWORDS_PATH = path.join(__dirname, '..', '..', 'database', 'mongodb', 'ats_keywords.json');
 
 function loadKeywords() {
     if (fs.existsSync(KEYWORDS_PATH)) {

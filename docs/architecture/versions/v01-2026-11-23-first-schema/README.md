@@ -18,7 +18,7 @@ Added: `course_enrollments`, `opportunity_applications`, `student_profiles`, `us
 
 ## What this version is
 
-The first SQL file, `database/sql/01_schema_init.sql`, with five tables: users, student profiles, sessions, course enrolments and applications. Everything before it is design.
+The first SQL file, `database/mysql/01_schema_init.sql`, with five tables: users, student profiles, sessions, course enrolments and applications. Everything before it is design.
 
 ## Design, UI/UX and screenshot material in this version
 

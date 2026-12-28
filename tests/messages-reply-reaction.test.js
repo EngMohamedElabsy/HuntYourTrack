@@ -195,7 +195,7 @@ test('two people react to one message, each reaction naming its author, and one 
 
 test('a reaction is stored as a row, and the full-stack schema carries the same two rules', () => {
   const root = path.join(__dirname, '..');
-  const migration = fs.readFileSync(path.join(root, 'database/sql/core/037_message_reply_and_reaction.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'database/mysql/core/037_message_reply_and_reaction.sql'), 'utf8');
   assert.match(migration, /ADD COLUMN reply_to_id BIGINT UNSIGNED NULL/, 'a message can point at the message it answers');
   assert.match(migration, /ON DELETE SET NULL/, 'and the answer survives the quoted message going away');
   assert.match(migration, /CREATE TABLE IF NOT EXISTS message_reactions/, 'reactions are their own rows');

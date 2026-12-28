@@ -227,7 +227,7 @@ Fixed after the audit, both layers now agreeing:
   for. The outbox holds every password-reset link.
 - `POST /threads/:id/read` — full mode now makes the same ownership check as `GET /threads/:id`.
 - `GET /employer/approvals` — full mode read `SELECT id, name, email FROM users`; the `users` view
-  (`database/sql/core/016_accounts.sql`) has `full_name`, so the decider name errored whenever a
+  (`database/mysql/core/016_accounts.sql`) has `full_name`, so the decider name errored whenever a
   decision existed. It reads `full_name` now.
 - The legacy registry bridge (`backend/routes/registry.routes.js`) no longer answers the
   unauthenticated writes and private reads it used to hold — `PATCH|DELETE /providers/:id`,

@@ -186,7 +186,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US150 | two card-back frames stop promising something the content does not deliver: "Who it's for" becomes "Field" because the chips are the record discipline, and "What you will learn" becomes "About this course" or "About this role" because the block holds the record own description and its core skills, not learning outcomes | `copy/us150-cardback-frames` | 2026-12-08 18:41 |
 | US151 | the details page section label "Who is this for? · Cross-Domain Career Paths Unlocked" answers a question with the wrong content, since the chips under it are career paths; the label now says "Cross-domain career paths unlocked" | `copy/us151-cross-domain-label` | 2026-12-08 18:43 |
 | US152 | the internship facts row is labeled Pay and is not printed at all when the record states no value, so 240 of 309 rows stop leading with "Stipend: Not stated"; the same applies to Location and Term in that list | `copy/us152-pay-row` | 2026-12-08 18:44 |
-| US153 | the employer posting flow gets its server side: one postings module and one decision vocabulary shared by the SQL table, the API routes and the lite routes, employer.html records a posting on the server before it claims anything, approvals.js reads the server queue and student.html merges approved postings; database/nosql/opportunities.json is replaced with the shipped 309 rows, because the old mirror held 31 rows and 9 ids that existed nowhere else | `fix/us138-server-flows` | 2026-12-08 18:46 |
+| US153 | the employer posting flow gets its server side: one postings module and one decision vocabulary shared by the SQL table, the API routes and the lite routes, employer.html records a posting on the server before it claims anything, approvals.js reads the server queue and student.html merges approved postings; database/mongodb/opportunities.json is replaced with the shipped 309 rows, because the old mirror held 31 rows and 9 ids that existed nowhere else | `fix/us138-server-flows` | 2026-12-08 18:46 |
 | US154 | the course facts tiles stop announcing missing values, and a facts block that has nothing to say is not printed at all, heading included, so the Microsoft internship no longer opens on an empty "At a Glance" card; the quick-facts list follows the same rule | `copy/us153-empty-blocks` | 2026-12-08 18:46 |
 | US155 | internship cards open on the same designed cover a course card takes: the logo-file pattern now catches fav-icon as well as favicons, so the Microsoft card stops painting its own mark as a photograph with the wordmark clipped, and the cover second line names what an internship is where a course names its track | `fix/us139-intern-cover` | 2026-12-08 18:53 |
 | US156 | the job facts tiles stop announcing a missing employment type and stop defaulting the workplace to "On site" when the row states none, which completes the missing-fact rule across all three kinds | `copy/us154-job-tiles` | 2026-12-08 18:54 |
@@ -251,7 +251,7 @@ against a clean worktree at `06ca26e`:
 | 0001 | yes | — |
 | 0002 | no | 0001's rewrite of `scripts/ingestion/ats-jobs-ingestion.js` |
 | 0003 | no | 0001's regenerated `frontend/data/jobs-live.json` |
-| 0004 | no | `database/sql/employer/019_widen_job_location.sql` (cut as 012, renumbered behind main's 018), added by 0002 |
+| 0004 | no | `database/mysql/employer/019_widen_job_location.sql` (cut as 012, renumbered behind main's 018), added by 0002 |
 | 0005 | no | 0001's ingestion script |
 | 0006 | no | the test-script line 0004 edits in `package.json` |
 | 0007 | no | `backend/seed/board-ref.js`, added by 0006 |
@@ -345,7 +345,7 @@ stored escaped HTML in `desc`, so a stored title prints as a title.
 
 ## The skills a posting names
 
-`database/nosql/ats-jobs-skills.json` holds 76 skill terms measured against the postings themselves,
+`database/mongodb/ats-jobs-skills.json` holds 76 skill terms measured against the postings themselves,
 and the jobs ingestion reads it beside `ats_keywords.json`. The two files answer different questions:
 the shared file is what CV scoring reads, and a CV check and a job posting are not the same question,
 so the job terms live in their own file and the shared one is untouched.
@@ -426,7 +426,7 @@ differently, which is recorded here as a known limit rather than carried as a de
 | US217 | the jobs series: the posting text from every field each ATS feed publishes, the board identity as a slug, the verdict on the connector row and in the shipped file, and the guard that fails the build on a count the data cannot back | `feat/jobs-series` | 2026-12-08 23:46 |
 | US218 | the flip card: a back that carries detail, a jacket for the card with no photograph, a row that sizes to the tallest back so a card keeps its box when it turns, and readable initials on the jacket | `feat/card-stack` | 2026-12-08 23:50 |
 
-**Nightly catalog sync paused** (`db66f99`). The 04:00 UTC `Daily Catalog & Internship Sync` committed over `database/nosql/`, `database/registry/`, `frontend/data/`, `frontend/assets/logos/` and `docs/project/DATA_RUN_REPORT.md`, which is where the catalog, the jobs file and the description shards live. Its own guard could not have stopped a thin night: `build-counts.js` rewrites `counts.json` from whatever the run fetched before `verify-data-counts.js` compares them, so a small run produces a small catalog with a matching count - the shape of the Dec 8 truncation. The `schedule:` block is commented out and `workflow_dispatch` is kept. Re-enabling waits on the database lane making that run safe against the shipped data (`npm run data:check` on a fresh database), not on reverting this commit.
+**Nightly catalog sync paused** (`db66f99`). The 04:00 UTC `Daily Catalog & Internship Sync` committed over `database/mongodb/`, `database/registry/`, `frontend/data/`, `frontend/assets/logos/` and `docs/project/DATA_RUN_REPORT.md`, which is where the catalog, the jobs file and the description shards live. Its own guard could not have stopped a thin night: `build-counts.js` rewrites `counts.json` from whatever the run fetched before `verify-data-counts.js` compares them, so a small run produces a small catalog with a matching count - the shape of the Dec 8 truncation. The `schedule:` block is commented out and `workflow_dispatch` is kept. Re-enabling waits on the database lane making that run safe against the shipped data (`npm run data:check` on a fresh database), not on reverting this commit.
 | US219 | a card description takes the slack the row gives it, whole lines only, and an unclamped description is left alone | `feat/air-description` | 2026-12-08 23:56 |
 | US220 | a card back description takes the space its column already has, and the pass re-runs on DOM changes so a re-render is measured too | `feat/back-slack` | 2026-12-08 23:59 |
 | US221 | the header search placeholder reads Search, and the accessible name says what it searches - courses, skills, internships and jobs | `fix/search-placeholder` | 2026-12-09 00:01 |

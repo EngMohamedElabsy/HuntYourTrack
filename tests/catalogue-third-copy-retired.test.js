@@ -1,6 +1,6 @@
 'use strict';
 /**
- * database/nosql/courses-catalog.json is retired, nothing may write it back, and every catalogue copy
+ * database/mongodb/courses-catalog.json is retired, nothing may write it back, and every catalogue copy
  * has one writer.
  *
  * 60c3d498 (#3181) deleted it: 61 MB, byte-identical to database/registry/courses-catalog.json, and
@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const RETIRED = 'database/nosql/courses-catalog.json';
+const RETIRED = 'database/mongodb/courses-catalog.json';
 const WRITER = path.join('backend', 'lib', 'catalogue-copies.js');
 
 /** every source file a writer could live in, walked rather than listed */

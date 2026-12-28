@@ -69,7 +69,7 @@ async function makeEmployerWithoutSeat() {
 
 /** The backfill statement, read from the migration a database actually runs. */
 function backfillStatement() {
-  const file = path.join(__dirname, '..', 'database', 'sql', 'employer', '071_employer_owner_seat.sql');
+  const file = path.join(__dirname, '..', 'database', 'mysql', 'employer', '071_employer_owner_seat.sql');
   const sql = fs.readFileSync(file, 'utf8')
     .split('\n')
     .filter((line) => !line.trim().startsWith('--'))

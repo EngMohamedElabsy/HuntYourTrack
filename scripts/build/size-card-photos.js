@@ -58,7 +58,7 @@ const FILES = [
    photographed course, one string apart - and the check was right. The size belongs to the catalogue,
    not to one of its copies.
 
-   The list held a third path, database/nosql/courses-catalog.json, for a year after 60c3d498 deleted
+   The list held a third path, database/mongodb/courses-catalog.json, for a year after 60c3d498 deleted
    that file. A copy that does not exist cannot be held to anything, and a writer that keeps naming it
    recreates it the first time someone runs the step on a tree where it has come back. */
 /* THE THIRD HAND ON THE RECORD. The harvest composes database/registry/courses-catalog.json and is

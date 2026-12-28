@@ -136,7 +136,7 @@ test('the duplicate guard is in the npm test chain, so deleting it fails by name
        a comment, in a standalone node call, or in any other step of the chain satisfies a substring
        test and proves nothing: the file would still never run, and this assertion would say it does.
        That exact shape shipped a test into package.json outside the list once already. */
-    const { CI_STEPS, readList } = require('../scripts/run-tests.js');
+    const { CI_STEPS, readList } = require('../scripts/test/run-tests.js');
     assert.ok(CI_STEPS.some((step) => step.join(' ') === 'scripts/ci/verify-course-duplicates.js'),
         'the guard exists but npm test does not run it, so a duplicate pair would pass CI');
     const listed = readList().map((p) => p.replace(/^tests\//, ''));
