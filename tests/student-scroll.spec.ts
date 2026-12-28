@@ -96,7 +96,18 @@ test('dashboard actions go to their own panels and the phone CV action clears th
   await openDashboard(page);
   const figures = page.locator('#sf-figures');
   await expect(figures.locator('a')).toHaveCount(4);
-  await expect(page.locator('.sf-roadmap-empty').getByRole('link', { name: 'New roadmap' })).toBeVisible();
+  /* THE EMPTY STATE THE PAGE ACTUALLY DRAWS. This asked for .sf-roadmap-empty, the markup
+     roadmapRows() produced - and roadmapRows() is defined in student-frame.js and called by
+     nothing since the dashboard's sections became pages, so that element is not in the document at
+     all. What a student with no roadmap meets is the roadmap workspace itself, opened from this
+     figure: an empty canvas that says "No boxes yet. Pick a block from the rail above..." and
+     offers "Add your first box". Photographed at 375 on 28 December, and it is a real surface with
+     the sentence and the button on it, so this case follows the page rather than asking for markup
+     that was replaced. */
+  await figures.getByRole('link', { name: 'Roadmaps', exact: true }).click();
+  await expect(page.locator('[data-ws-section="roadmap"].active')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible();
+  await page.goto('/pages/student.html#overview');
   if (page.viewportSize()!.width === 375) {
     const gap = await page.getByRole('link', { name: 'Add your CV' }).evaluate(el =>
       document.getElementById('hyt-dock')!.getBoundingClientRect().top - el.getBoundingClientRect().bottom
