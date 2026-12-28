@@ -243,7 +243,10 @@ test('a followed person appears beside a provider and only their shared Courses 
 
   await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
   const list = page.locator('#student-followed-updates-list');
-  const person = list.locator('.hyt-follow-row').filter({ has: page.getByRole('link', { name, exact: true }) });
+  /* The person's name is a <strong> inside the row's summary, not a link: a row that opens its
+   * courses underneath keeps the name as the whole line to press, and only a row with nothing to
+   * open keeps it as a link. Filtering by a link found no row at all. */
+  const person = list.locator('.hyt-follow-row').filter({ hasText: name });
   const providerRow = list.locator('.hyt-follow-row').filter({ hasText: provider.name });
   const companyRow = list.locator('.hyt-follow-row').filter({ hasText: company });
   /* The row asks the API when it is opened, so the assertion waits for the row to say it has
@@ -259,15 +262,18 @@ test('a followed person appears beside a provider and only their shared Courses 
     const reason = await body.getAttribute('data-reason');
     expect(state, `the row says ${state}${reason ? ' (' + reason + ')' : ''}`).toBe('ready');
   };
-  await providerRow.getByText('Published courses').click();
+  /* The row opens its courses from the summary line now: the "Published courses" small print was
+   * removed (frontend/pages/student.html, the rule above .hyt-follow-row) because the chevron says
+   * the same thing in no extra height, so the way in is the summary itself. */
+  await providerRow.locator('summary').click();
   await settled(providerRow);
   await expect(providerRow.getByRole('link', { name: providerCourse.title, exact: true })).toBeVisible();
-  await companyRow.getByText('Published courses').click();
+  await companyRow.locator('summary').click();
   await settled(companyRow);
   await expect(companyRow.getByRole('link', { name: 'Live career skills class', exact: true })).toHaveAttribute('href',
     'details.html?type=internship&id=' + encodeURIComponent(coursePosting));
   await expect(companyRow.getByText('Pending career skills class')).toHaveCount(0);
-  await person.getByText('Courses shared on profile').click();
+  await person.locator('summary').click();
   await settled(person);
   await expect(person.getByRole('link', { name: 'Introduction to gardens' })).toHaveAttribute('href', 'https://example.com/course');
   await expect(person.getByText('Published achievement, not a course')).toHaveCount(0);
@@ -276,8 +282,8 @@ test('a followed person appears beside a provider and only their shared Courses 
   }
 
   expect((await page.request.delete(api + '/profile/publish', { headers: publisher.headers })).ok()).toBeTruthy();
-  await person.getByText('Courses shared on profile').click();
-  await person.getByText('Courses shared on profile').click();
+  await person.locator('summary').click();
+  await person.locator('summary').click();
   await expect(person.getByText('No courses shared on profile')).toBeVisible();
   await person.getByRole('button', { name: 'Unfollow ' + name }).click();
   await expect(person).toHaveCount(0);
@@ -324,9 +330,8 @@ test('a row that could not read its courses offers a way back without a reload',
   await page.waitForURL('**/student.html*');
   await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
 
-  const row = page.locator('#student-followed-updates-list .hyt-follow-row')
-    .filter({ has: page.getByRole('link', { name, exact: true }) });
-  await row.getByText('Courses shared on profile').click();
+  const row = page.locator('#student-followed-updates-list .hyt-follow-row').filter({ hasText: name });
+  await row.locator('summary').click();
   const body = row.locator('.hyt-follow-courses');
   await expect(body).toHaveAttribute('data-state', 'failed', { timeout: 20000 });
   expect(await body.getAttribute('data-reason'), 'the row says what failed').toBe('http-500');
@@ -370,9 +375,8 @@ test('a read that never answers ends, instead of leaving the row reading for eve
   await page.waitForURL('**/student.html*');
   await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
 
-  const row = page.locator('#student-followed-updates-list .hyt-follow-row')
-    .filter({ has: page.getByRole('link', { name, exact: true }) });
-  await row.getByText('Courses shared on profile').click();
+  const row = page.locator('#student-followed-updates-list .hyt-follow-row').filter({ hasText: name });
+  await row.locator('summary').click();
   const body = row.locator('.hyt-follow-courses');
   /* the page's own deadline is 15 seconds; this waits past it and no longer */
   await expect(body).toHaveAttribute('data-state', 'failed', { timeout: 25000 });
