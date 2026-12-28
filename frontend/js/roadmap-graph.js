@@ -1536,7 +1536,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var base = apiBase();
     var wanted = String(track || '');
     if (!base || !window.fetch || !hasToken() || !wanted) { done(''); return; }
-    window.fetch(base + '/roadmaps', { headers: apiHeaders(), credentials: 'omit', cache: 'no-store' })
+    window.fetch(base + '/roadmaps', { headers: /** @type {any} */ (apiHeaders()), credentials: 'omit', cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (body) {
         var rows = (body && body.roadmaps) || [];
