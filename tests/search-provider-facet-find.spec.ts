@@ -24,20 +24,28 @@ const providerRows = (page: any) => page.locator('[data-facet="provider"] .hyt-f
    press: the row carries the section's name and a chevron, and the checkboxes live in the body it
    opens. Both presses are what a student does on this page, so the helper makes both and every
    assertion below is the one it was before - the reason this file exists did not change, only the
-   number of things standing between the page and the list. */
+   number of things standing between the page and the list.
+
+   THE SECTION'S OWN aria-expanded SAYS WHETHER IT IS OPEN. A closed section keeps its rows in
+   layout (grid-template-rows: 0fr, opacity: 0 - css/search-rail.css), so isVisible() is true for
+   a row inside a section nobody opened. Probing that was how this helper decided, and on a loaded
+   machine it read "open", pressed nothing, and every check that followed was intercepted by the
+   section's own head until the test ran out of its sixty seconds. It is the same race the
+   sub-track file had, and it is fixed the same way: ask the section, press it when it says
+   closed, and wait for it to say open. */
 const providerHead = (page: any) =>
   page.locator('button.hyt-facet-head[aria-controls="search-facet-body-provider"]');
 
 async function openRail(page: any) {
-  const rows = providerRows(page);
-  if (await rows.first().isVisible().catch(() => false)) return;
   const toggle = page.getByRole('button', { name: 'Filters', exact: true });
-  if (await toggle.isVisible().catch(() => false)) await toggle.click();
-  if (!(await rows.first().isVisible().catch(() => false))) {
-    await expect(providerHead(page), 'the provider section is a row that opens').toBeVisible({ timeout: 20000 });
-    await providerHead(page).click();
+  if (await toggle.isVisible().catch(() => false) && (await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+    await expect(toggle, 'the Filters button opens the rail').toHaveAttribute('aria-expanded', 'true', { timeout: 20000 });
   }
-  await expect(rows.first()).toBeVisible({ timeout: 20000 });
+  await expect(providerHead(page), 'the provider section is a row that opens').toBeVisible({ timeout: 20000 });
+  if ((await providerHead(page).getAttribute('aria-expanded')) !== 'true') await providerHead(page).click();
+  await expect(providerHead(page), 'the provider section is open').toHaveAttribute('aria-expanded', 'true', { timeout: 20000 });
+  await expect(providerRows(page).first()).toBeVisible({ timeout: 20000 });
 }
 /* Visibility, not the hidden attribute: the row draws itself with display:grid, which beats the
    browser's rule for [hidden], so a filter that only sets the attribute leaves every row painted.
