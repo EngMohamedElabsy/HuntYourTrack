@@ -916,6 +916,15 @@ jobs:
       - name: Every test file is on the list, once, in order
         run: node --test tests/test-suite-wiring.test.js
 
+      # A merge that names no issue closes nothing, and the board is only as true as what a merge
+      # told it. See scripts/ci/pr-closes-an-issue-guard.js for the measurement behind this.
+      - name: A pull request names the issue it closes
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/ci/pr-closes-an-issue-guard.js
+
   node-tests:
     # TWO SHARDS, NOT A LONGER DEADLINE. The suite hit its ten-minute deadline on 23 December as one
     # job. A longer deadline buys the growth a place to hide and adds its minutes to every run's
