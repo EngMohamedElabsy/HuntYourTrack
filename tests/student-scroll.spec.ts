@@ -28,7 +28,9 @@ const APPLICATIONS = Array.from({ length: 6 }, (_, i) => ({
   id: 'app-' + (i + 1), title: 'Application ' + (i + 1), status: 'submitted', created_at: '2026-12-0' + ((i % 9) + 1),
 }));
 
-async function openDashboard(page: import('@playwright/test').Page, rich = false) {
+/* The page as the dashboard paints it, without waiting for it to settle - the reader who starts
+   scrolling before it settles is the subject of one case below, and it needs the unsettled page. */
+async function primeDashboard(page: import('@playwright/test').Page, rich = false) {
   await page.addInitScript((user) => {
     localStorage.setItem('hyt_token', 'aaa.bbb.ccc');
     localStorage.setItem('hyt_session_user', JSON.stringify(user));
@@ -57,6 +59,10 @@ async function openDashboard(page: import('@playwright/test').Page, rich = false
     const el = document.querySelector('.ltr-layout');
     return !!el && el.scrollHeight > 0;
   }, null, { timeout: 30000 });
+}
+
+async function openDashboard(page: import('@playwright/test').Page, rich = false) {
+  await primeDashboard(page, rich);
   await page.waitForTimeout(800);
   /* THE PAGE SETTLES AFTER IT PAINTS, AND ITS HEIGHT MOVES WHILE IT DOES. Measured at 375x600 on
      28 December: the scroll range reads 580px right after load and 201px once the panels have
@@ -172,6 +178,38 @@ test('dashboard actions go to their own panels and the phone CV action clears th
   await expect(page.locator('#sf-dashboard-badges')).toBeInViewport();
 });
 
+
+test('the page does not move under a reader who starts scrolling before it settles', async ({ page }) => {
+  /* THE READER, NOT THE NUMBERS. The overview's chart board is filled after the reads answer and
+     redrawn as the page settles; measured at 375x480 on 28 December it read 487px at load, 108px
+     about 1.6s in and 487px again by 2.5s, so the page lost and regained 379px under a reader who
+     had already started scrolling. The board now holds the tallest height it has had as a floor,
+     and this case is the one that would notice if that stopped being true: it scrolls half a
+     second after load, while the redraw is still coming, and holds the page to that position. */
+  if (page.viewportSize()!.width > 560) {
+    test.skip(true, 'the overview fits a desktop viewport, so there is no scroll position to hold');
+  }
+  await page.setViewportSize({ width: 375, height: 480 });
+  await primeDashboard(page, true);
+  await page.waitForTimeout(500);
+  /* THE READER KEEPS SCROLLING, WHICH IS WHAT MAKES A SHRINKING PAGE VISIBLE TO THEM. A position
+     near the top survives a shorter page, because the browser only clamps what no longer fits, and
+     a single scroll at one instant misses the window entirely. So every sample re-asserts the
+     bottom - the finger still moving - and the number read back is where the page actually left
+     them. If the document loses height, that number falls; it must never fall. */
+  const seen: number[] = [];
+  for (let i = 0; i < 26; i++) {
+    await page.waitForTimeout(100);
+    seen.push(await page.evaluate(() => {
+      const el = document.querySelector('.ltr-layout') as HTMLElement;
+      el.scrollTop = el.scrollHeight;
+      return Math.round(el.scrollTop);
+    }));
+  }
+  expect(seen[0], 'the page had somewhere to scroll half a second after load').toBeGreaterThan(200);
+  const fell = seen.map((v, i) => ({ i, v, was: i ? seen[i - 1] : v })).filter((x) => x.v < x.was - 2);
+  expect(fell, 'the page moved up under the reader while it was still drawing').toEqual([]);
+});
 
 test('all CV stage labels fit at 375 in both themes', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
