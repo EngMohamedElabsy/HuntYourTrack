@@ -1432,6 +1432,15 @@
 
       async function loadFollowCourses(details, row) {
         const body = details.querySelector('.hyt-follow-courses');
+        /* WHICH DRAW THIS ROW CAME FROM, RECORDED ON THE ROW. followState.rows is drawn from the
+           browser's own list and then replaced by the account's, and the two do not carry the same
+           fields: a provider row from the browser's draw has no providerSlug, and the provider branch
+           below needs one. data-reason says only 'not-checked' for a row in that state, so a red
+           could not tell "the account did not return the slug" - a product fault - from "this row was
+           drawn before the account answered" - a wait. These three attributes say which. */
+        body.setAttribute('data-from', String(followState.source || ''));
+        body.setAttribute('data-row-type', String((row && row.type) || ''));
+        body.setAttribute('data-row-slug', row && row.providerSlug ? 'yes' : 'no');
         body.textContent = 'Loading…';
         setCoursesState(body, 'loading');
         try {

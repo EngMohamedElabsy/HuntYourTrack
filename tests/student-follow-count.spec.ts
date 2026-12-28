@@ -264,7 +264,13 @@ test('a followed person appears beside a provider and only their shared Courses 
        file names the fault instead of only the word. */
     const state = await body.getAttribute('data-state');
     const reason = await body.getAttribute('data-reason');
-    expect(state, `the row says ${state}${reason ? ' (' + reason + ')' : ''}`).toBe('ready');
+    /* AND WHICH DRAW THE ROW CAME FROM. A provider row drawn before the account answered has no
+       slug, and the row then reports not-checked - the same word the account failing to return a
+       slug produces. The attributes tell the two apart without changing what is asserted. */
+    const from = await body.getAttribute('data-from');
+    const rowType = await body.getAttribute('data-row-type');
+    const rowSlug = await body.getAttribute('data-row-slug');
+    expect(state, `the row says ${state}${reason ? ' (' + reason + ')' : ''} from the ${from} draw, type ${rowType}, slug ${rowSlug}`).toBe('ready');
   };
   /* The row opens its courses from the summary line now: the "Published courses" small print was
    * removed (frontend/pages/student.html, the rule above .hyt-follow-row) because the chevron says
