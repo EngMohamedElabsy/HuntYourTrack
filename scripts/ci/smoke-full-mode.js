@@ -113,7 +113,13 @@ function checks({ courseId, courseTitle, providerSlug, providerName }) {
       role: 'visitor',
       path: `/pages/details.html?id=${encodeURIComponent(courseId)}`,
       heading: new RegExp(escapeRe(courseTitle.slice(0, 40))),
-      text: /COURSE/,
+      /* No badge text is required here. The course details page carried a COURSE badge until
+         28 December 20:51, when he asked for it to come off: "no COURSE badge on the details
+         header - the breadcrumb says it, and a page that is only ever one kind of record does not
+         need to announce which" (frontend/pages/details.html:1102). The walk kept asking for a
+         word the page no longer prints, so it sat out its own 25s page timeout and failed a page
+         that had already drawn. The heading is the check that this page is the record asked for;
+         the badge was never the thing being verified. */
     },
     {
       name: 'search',
