@@ -4009,7 +4009,13 @@
                to force both of them on screen, which is what put the catalogue and the provider
                registry one under the other with a paging bar each. An argument names the table to
                land on, which is how an old #courses or #providers link arrives. */
-            setCatalogTable(CAT_TABLES.indexOf(which) >= 0 ? which : _catTable, { updateUrl: false });
+            /* With no argument there is nothing to switch. It used to fall back to _catTable - the
+               table this page opens on - and that write happened while the page was still reading
+               its own address, so a link that named a table (?table=items, ?table=providers) was
+               overwritten by the default before the bar ever looked at it, and every such link
+               landed on People. The bar reads the address itself (wireCatalogTableBar); a caller
+               that names a table still lands on it. */
+            if (CAT_TABLES.indexOf(which) >= 0) setCatalogTable(which, { updateUrl: false });
             ['admin-catalog-subpanel-connectors', 'admin-catalog-subpanel-system-health', 'admin-catalog-subpanel-health'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.style.display = 'block';
