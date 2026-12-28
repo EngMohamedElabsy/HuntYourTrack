@@ -104,7 +104,15 @@
     var destination = { saved: 'saved', roadmaps: 'roadmap', cv: 'cv', badge: 'sf-dashboard-badges' }[icon];
     var labelId = 'sf-figure-label-' + icon;
     var totalId = id || 'sf-figure-total-' + icon;
-    return '<a class="hyt-kpi-card sf-figure-link" href="#' + destination + '" aria-labelledby="' + labelId
+    /* THE ONE FIGURE WHOSE HREF NAMES A BLOCK RATHER THAN A SECTION. Saved, Roadmaps and CV overlap
+       name a section, so the workspace router opens it on the hash alone. Badges names the badges
+       block, which lives inside the achievements section, and the router does not know it: measured
+       at 375 on 28 December, the press set #sf-dashboard-badges, the section stayed inactive, the
+       block measured 0 by 0 and the page did not move - a figure painted like the other three that
+       took the reader nowhere. The attribute below is what the handler at the bottom of this file
+       reads to open the section first. */
+    var opensSection = icon === 'badge' ? ' data-ws-open="achievements"' : '';
+    return '<a class="hyt-kpi-card sf-figure-link" href="#' + destination + '"' + opensSection + ' aria-labelledby="' + labelId
       + '" aria-describedby="' + totalId + '">'
       + '<div class="hyt-kpi-icon-badge" aria-hidden="true">' + ICON[icon] + '</div>'
       + '<div class="hyt-kpi-label" id="' + labelId + '">' + esc(label) + '</div>'
@@ -1023,6 +1031,31 @@
     });
   }
   openAfterNavigation();
+
+  /* A figure whose href names a block inside a section: open the section through the router's own
+     entry point, then bring the block into view. The hash is left as the press wrote it, because it
+     names the block the reader asked for and rewriting it to the section would move the address out
+     from under them. Two passes at the scroll, because the section's own content is laid out in the
+     frame the class lands on. */
+  (function figureOpensBlock() {
+    document.addEventListener('click', function (event) {
+      var a = event.target && event.target.closest ? event.target.closest('a[data-ws-open]') : null;
+      if (!a) return;
+      var id = a.getAttribute('data-ws-open');
+      var block = document.getElementById(String(a.getAttribute('href') || '').replace(/^#/, ''));
+      var bring = function () {
+        if (!block) return;
+        try { block.scrollIntoView({ block: 'start' }); } catch (e) { /* no smooth scroll here */ }
+      };
+      setTimeout(function () {
+        if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+          window.HYT_WORKSPACE.select(id, { updateHash: false });
+        }
+        bring();
+        setTimeout(bring, 220);
+      }, 60);
+    });
+  })();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
   else run();
