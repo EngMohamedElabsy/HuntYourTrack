@@ -1445,6 +1445,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (heldPush) openGate();
         return { ok: true, projectId: state.projectId };
       });
+    /* THE CATCH IS ALSO WHERE A BUG IN THE HANDLER GOES TO LOOK LIKE A FAILED WRITE. On 28 December
+       a call added between the response and the adoption named a var of the plan-save function
+       instead of one of this one, so it threw ReferenceError before the id was adopted; the
+       rejection landed here as { why: 'unreachable' }, the badge said Saved, and the next write for
+       that plan carried no projectId, which put a second row on the account for the same project.
+       Keep the handler free of names from another function, and read this catch as "the write did
+       not land OR the handler broke". */
     }).catch(function () { return { ok: false, why: 'unreachable' }; });
     /* The in-flight write is handed to whoever asks while it runs, and dropped the moment it
        settles, so a later press is a new project rather than a stale answer. */
