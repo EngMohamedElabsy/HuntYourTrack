@@ -58,9 +58,29 @@ async function openDashboard(page: import('@playwright/test').Page, rich = false
     return !!el && el.scrollHeight > 0;
   }, null, { timeout: 30000 });
   await page.waitForTimeout(800);
+  /* THE PAGE SETTLES AFTER IT PAINTS, AND ITS HEIGHT MOVES WHILE IT DOES. Measured at 375x600 on
+     28 December: the scroll range reads 580px right after load and 201px once the panels have
+     settled, so a range measured at one moment describes a page that no longer exists a second
+     later - the case scrolled to a position the page could not hold and then found the wheel had
+     nowhere left to go. This waits for the height to stop changing before anything is measured,
+     and fails loudly rather than measuring a page that never settles. */
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.ltr-layout') as HTMLElement;
+    const w = window as unknown as { __hytLastH?: number; __hytStable?: number };
+    if (w.__hytLastH === el.scrollHeight) w.__hytStable = (w.__hytStable || 0) + 1;
+    else w.__hytStable = 0;
+    w.__hytLastH = el.scrollHeight;
+    return (w.__hytStable || 0) >= 2;
+  }, null, { timeout: 15000, polling: 150 });
 }
 
 test('a scroll on the dashboard stays where it is put', async ({ page }) => {
+  /* A PHONE SCREEN THAT IS SHORTER THAN THE DASHBOARD, WHICH IS THE DEVICE THIS CASE IS ABOUT.
+     At 375x900 the overview fits the screen exactly and the case had no range to measure - that is
+     why it used to skip. 375x480 is the same phone with a shorter screen (and the state a phone is
+     in while the keyboard is up): measured on 28 December, the range there is 580px against 0 at
+     900. Nothing about the product changes; the case finally has a page to scroll. */
+  if (page.viewportSize()!.width <= 560) await page.setViewportSize({ width: 375, height: 480 });
   await openDashboard(page, true);
 
   const dims = await page.evaluate(() => {
