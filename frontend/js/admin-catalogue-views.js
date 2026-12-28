@@ -1130,6 +1130,9 @@
     var _winRowH = 0;
     var _winStart = -1;
     var _winCount = 0;
+    /* the box height the last window was painted for, so a size change repaints it and an
+       unchanged one does not */
+    var _winViewH = -1;
 
     function paintCatWindow(v, list) {
         var panel = document.getElementById('hyt-cat-view-panel');
@@ -1140,6 +1143,7 @@
         var total = list.length;
         var rowH = _winRowH || 34;
         var viewH = scroll.clientHeight || 600;
+        _winViewH = scroll.clientHeight;
         var first = Math.max(0, Math.floor(scroll.scrollTop / rowH) - 5);
         var last = Math.min(total, first + Math.ceil(viewH / rowH) + 11);
         if (first === _winStart && last - first === _winCount && tbody.childNodes.length) {
@@ -1185,6 +1189,23 @@
             scroll.addEventListener('scroll', function () {
                 paintCatWindow(v, state.rows || []);
             }, { passive: true });
+            /* THE WINDOW IS AS TALL AS THE BOX IT IS IN, and the box is not that height yet when
+               the first paint measures it: the panel is built and painted in one pass, so the box
+               is measured before the rows it will hold have given it its CSS height. Measured on
+               bfa6a60b at 1280: the box stood 618px tall while the first paint had drawn 12 rows
+               into it and the bar said "Rows 1-12 on screen of 33,087", and nothing repainted
+               until the reader scrolled - a table with 400px of blank space under its last row.
+               The scroll position is not the only thing that moves the window: the box's size
+               does too, so the paint follows both. It repaints only when the height really
+               changed, or writing rows into the box would repaint it again for ever. */
+            if (typeof ResizeObserver === 'function') {
+                var observer = new ResizeObserver(function () {
+                    if (scroll.clientHeight === _winViewH) return;
+                    _winStart = -1;
+                    paintCatWindow(v, state.rows || []);
+                });
+                observer.observe(scroll);
+            }
         }
         paintCatWindow(v, list);
     }
