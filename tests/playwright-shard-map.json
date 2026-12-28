@@ -153,11 +153,13 @@
     "tests/theme-mode-only.spec.ts": 40.4,
     "tests/wizard-photo-reaches-account.spec.ts": 29.7,
     "tests/workspace-header-width.spec.ts": 2.7,
-    "tests/workspace-theme-follows-store.spec.ts": 15.4
+    "tests/workspace-theme-follows-store.spec.ts": 15.4,
+    "tests/roadmap-onboarding-join.spec.ts": 75
   },
   "shards": [
     [
-      "tests/responsive.spec.ts"
+      "tests/responsive.spec.ts",
+      "tests/roadmap-onboarding-join.spec.ts"
     ],
     [
       "tests/auth-overlay-redirect.spec.ts",

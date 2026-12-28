@@ -1522,6 +1522,32 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      roadmap and the page went back to the one before it. The guard is taken here, where the open is
      issued, because adopting the answer is the write that used to move the page. */
   var openIssue = 0;
+  /** THE PROJECT THE ACCOUNT ALREADY HOLDS FOR THIS TRACK, IF THERE IS EXACTLY ONE. The first-run
+     flow writes the plan as a project and hands the page roadmap.html?track=<track>; the page then
+     asked the track's own plan, found nothing, seeded the ladder again and saved - so a student who
+     had just finished the questions found his Projects list holding the same plan twice, under two
+     names. The account's own list is the only thing that can answer "is this plan already here", so
+     the page asks it before it writes anything. Two projects on a track is a person with two plans,
+     and that person decides which one is open; the page does not guess. Answers with the project id,
+     or '' when there is not exactly one.
+     @param {string} track
+     @param {(found: string) => void} done */
+  function soleTrackProject(track, done) {
+    var base = apiBase();
+    var wanted = String(track || '');
+    if (!base || !window.fetch || !hasToken() || !wanted) { done(''); return; }
+    window.fetch(base + '/roadmaps', { headers: /** @type {any} */ (apiHeaders()), credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        var rows = (body && body.roadmaps) || [];
+        var same = rows.filter(/** @param {any} x */ function (x) {
+          return x && x.projectId && String(x.track || '') === wanted;
+        });
+        done(same.length === 1 ? String(same[0].projectId) : '');
+      })
+      .catch(function () { done(''); });
+  }
+
   function openProject(id) {
     /* The person's choice outranks a read that was already in flight: the boot read adopts the
        account's newest plan for the track, and at a phone width it lands late enough that it used
@@ -9507,6 +9533,38 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             if (linkSeedTrack) {
               var wanted = linkSeedTrack;
               linkSeedTrack = '';
+              /* THE LADDER GOES ON ONLY WHEN THE PLAN IS NOT ALREADY THERE. The questions write the
+                 plan as a project and the link names the track; seeding here put the same ladder on
+                 a second project, which is the duplicate this page was reported for. See
+                 soleTrackProject above: exactly one project on this track is this plan, and the page
+                 opens it instead of writing another. Anything else - none, or two - seeds as it
+                 always did, because a person with two plans decides which one is open. */
+              if (hasToken() && state.track) {
+                var askedLeave = leaveRevision;
+                soleTrackProject(state.track, /** @param {string} already */ function (already) {
+                  /* THE PERSON MAY HAVE LEFT WHILE THE ACCOUNT WAS ANSWERING. A leave is newer news
+                     than this read, and opening a project over it puts the reader back in the plan
+                     they just closed: measured on tests/roadmap-project-files.spec.ts:119, where the
+                     leave was pressed, this answer landed ten milliseconds later and the id came
+                     back. The same rule the boot read and openProject already apply. */
+                  if (askedLeave !== leaveRevision || personPickedProject) return;
+                  if (already) { openProject(already); return; }
+                  /** @type {any} */
+                  var st = state;
+                  seedTrack(wanted);
+                  st.seeded = null;
+                  st.mine = true;
+                  if (!String(st.folderName || '').trim()) st.folderName = labelForTrack(wanted);
+                  renderRail();
+                  render();
+                  lastSavedSnap = null;
+                  opening = false;
+                  save();
+                  freshView();
+                  planSource = 'account';
+                });
+                return;
+              }
               seedTrack(wanted);
               state.seeded = null;
               state.mine = true;
@@ -9527,6 +9585,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             planSource = 'unread';
           }
           setSaveState('local'); return;
+        }
+        /* THE PLAN CAME BACK WITHOUT ITS PROJECT ID, AND THE ACCOUNT HOLDS IT AS A PROJECT. A plan
+           read by track is the track's plan, not the row the questions wrote, so the id can arrive
+           empty while the project sits on the account; the next save would then write a second copy
+           of it. Exactly one project on this track is this plan - see soleTrackProject - and the id
+           is taken here, before anything is written, so the write lands on that project. Nothing is
+           saved from here: an id is not a change. */
+        if (!state.projectId && hasToken() && state.track) {
+          var readLeave = leaveRevision;
+          soleTrackProject(state.track, /** @param {string} already */ function (already) {
+            if (!already || state.projectId || personPickedProject || readLeave !== leaveRevision) return;
+            state.projectId = already;
+            var nm = String((/** @type {any} */ (state)).folderName || '');
+            document.dispatchEvent(new CustomEvent('hyt:roadmap-project', { detail: { projectId: state.projectId, name: nm } }));
+            document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+          });
         }
         var accountEmpty = !(Array.isArray(remoteDoc.ids) && remoteDoc.ids.length) && !(Array.isArray(remoteDoc.cards) && remoteDoc.cards.length);
         if (accountEmpty && hasToken() && adoptGuestRoadmap(state.track)) { planSource = 'account'; return; }
