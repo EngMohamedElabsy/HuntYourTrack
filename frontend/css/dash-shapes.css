@@ -129,7 +129,7 @@
 .hyt-col.is-subject > i { background: var(--viz-accent); }
 .hyt-col.is-zero > i { height: 3px; background: var(--color-border); }
 .hyt-cols-axis { display: flex; gap: 5px; margin-top: .35rem; font-size: .66rem; color: var(--color-muted-foreground); }
-.hyt-cols-axis span { flex: 1 1 0; text-align: center; min-width: 0; white-space: normal; overflow-wrap: break-word; line-height: 1.15; hyphens: none; }
+.hyt-cols-axis span { flex: 1 1 0; text-align: center; min-width: 0; white-space: nowrap; overflow-wrap: break-word; line-height: 1.15; hyphens: none; }
 
 /* ring and donut */
 .hyt-ring-wrap { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
