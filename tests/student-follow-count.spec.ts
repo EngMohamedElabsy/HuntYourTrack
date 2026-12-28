@@ -245,8 +245,12 @@ test('a followed person appears beside a provider and only their shared Courses 
   const list = page.locator('#student-followed-updates-list');
   /* The person's name is a <strong> inside the row's summary, not a link: a row that opens its
    * courses underneath keeps the name as the whole line to press, and only a row with nothing to
-   * open keeps it as a link. Filtering by a link found no row at all. */
-  const person = list.locator('.hyt-follow-row').filter({ hasText: name });
+   * open keeps it as a link. Filtering by a link found no row at all - and filtering by the name as
+   * text found the wrong row, because another row's text can contain it. The Unfollow button names
+   * the account it leaves, so that is what identifies the row. */
+  const personRow = (target: import('@playwright/test').Locator, who: string) => target
+    .filter({ has: page.getByRole('button', { name: 'Unfollow ' + who, exact: true }) });
+  const person = personRow(list.locator('.hyt-follow-row'), name);
   const providerRow = list.locator('.hyt-follow-row').filter({ hasText: provider.name });
   const companyRow = list.locator('.hyt-follow-row').filter({ hasText: company });
   /* The row asks the API when it is opened, so the assertion waits for the row to say it has
@@ -330,7 +334,8 @@ test('a row that could not read its courses offers a way back without a reload',
   await page.waitForURL('**/student.html*');
   await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
 
-  const row = page.locator('#student-followed-updates-list .hyt-follow-row').filter({ hasText: name });
+  const row = page.locator('#student-followed-updates-list .hyt-follow-row')
+    .filter({ has: page.getByRole('button', { name: 'Unfollow ' + name, exact: true }) });
   await row.locator('summary').click();
   const body = row.locator('.hyt-follow-courses');
   await expect(body).toHaveAttribute('data-state', 'failed', { timeout: 20000 });
@@ -375,7 +380,8 @@ test('a read that never answers ends, instead of leaving the row reading for eve
   await page.waitForURL('**/student.html*');
   await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
 
-  const row = page.locator('#student-followed-updates-list .hyt-follow-row').filter({ hasText: name });
+  const row = page.locator('#student-followed-updates-list .hyt-follow-row')
+    .filter({ has: page.getByRole('button', { name: 'Unfollow ' + name, exact: true }) });
   await row.locator('summary').click();
   const body = row.locator('.hyt-follow-courses');
   /* the page's own deadline is 15 seconds; this waits past it and no longer */
