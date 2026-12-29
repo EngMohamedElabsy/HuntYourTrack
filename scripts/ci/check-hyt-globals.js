@@ -11,6 +11,8 @@
  * What counts as setting one: an assignment through any object reference -
  * `window.HYT_X = ...`, `root.HYT_X = ...` from a UMD wrapper, `window['HYT_X'] = ...`
  * - in frontend/js or in a page's inline script. A comparison is not an assignment.
+ * A getter installed with `Object.defineProperty(window, 'hytX', { get })` sets one
+ * too, and it has no assignment to match, so that form is read as well.
  *
  * It also prints the reverse: a name declared here that nothing sets. That is not a
  * failure (a global can be set by something outside this tree), but a declaration
@@ -23,7 +25,7 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '..', '..');
 const DECLARATIONS = path.join(root, 'types', 'hyt-globals.d.ts');
-const GLOBAL_NAME = /^HYT_[A-Z0-9_]+$/;
+const GLOBAL_NAME = /^(?:HYT[A-Za-z0-9_]*|hyt[A-Za-z0-9]*)$/;
 
 function listFiles(dir, ext) {
   const out = [];
@@ -38,9 +40,9 @@ function listFiles(dir, ext) {
 function declared() {
   const text = fs.readFileSync(DECLARATIONS, 'utf8');
   const names = new Set();
-  const re = /^\s+(HYT_[A-Z0-9_]+)\??:/gm;
+  const re = /^\s+([A-Za-z_$][\w$]*)\??:/gm;
   let m;
-  while ((m = re.exec(text))) names.add(m[1]);
+  while ((m = re.exec(text))) { if (GLOBAL_NAME.test(m[1])) names.add(m[1]); }
   return names;
 }
 
@@ -49,8 +51,9 @@ function assigned() {
     .concat(listFiles(path.join(root, 'frontend'), '.html'));
   const sites = new Map();
   const patterns = [
-    /(?:^|[^\w$.])[A-Za-z_$][\w$]*\.(HYT_[A-Z0-9_]+)\s*=(?!=)/g,
-    /\[\s*['"](HYT_[A-Z0-9_]+)['"]\s*\]\s*=(?!=)/g,
+    /(?:^|[^\w$.])[A-Za-z_$][\w$]*\.([A-Za-z_$][\w$]*)\s*=(?!=)/g,
+    /\[\s*['"]([A-Za-z_$][\w$]*)['"]\s*\]\s*=(?!=)/g,
+    /defineProperty\s*\(\s*[A-Za-z_$][\w$]*\s*,\s*['"]([A-Za-z_$][\w$]*)['"]/g,
   ];
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8');

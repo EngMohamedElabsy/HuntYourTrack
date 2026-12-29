@@ -15,6 +15,14 @@
  */
 declare global {
   interface Window {
+    /** frontend/js/galaxy.js:1797 */
+    HYTGALAXY?: { mount: (root: any) => void; };
+    /** frontend/js/guard.js:553 */
+    HYTGuard?: { ready: Promise<any>; getSession: () => any; };
+    /** frontend/js/admin-services.js:215 */
+    HYTServiceCards?: { esc: (s: any) => string; ago: (iso: any) => string; stateOf: (s: any) => string; card: (s: any) => string; confirmText: (service: any, s: any) => string; };
+    /** frontend/js/theme-reveal.js:198 */
+    HYTThemeReveal?: { run: (mutate: any, originEl: any) => boolean; adopt: (transition: any) => { transition: any; clean: any; }; skip: () => boolean; isRunning: () => boolean; };
     /** frontend/js/admin-accounts.js:413 */
     HYT_ACCOUNTS_PROMOTE?: (email: any) => void;
     /** frontend/js/achievements.js:1282 */
@@ -69,7 +77,7 @@ declare global {
     HYT_APPEARANCE_REFRESH?: () => void;
     /** frontend/js/approvals.js:255 */
     HYT_APPROVALS?: { POSTINGS_KEY: string; LOG_KEY: string; serverMode: () => boolean; queueMode: () => boolean; sync: () => any; decidedFromQueue: () => any; lastSyncedAt: () => number; readPosts: () => any; writePosts: (list: any) => void; stateOf: (post: any) => { status: any; atRecorded: boolean; at: any; by: any; byName: any; label: any; }; orgLabel: (post: any) => any; orgLine: (post: any) => string; posterLabel: (post: any) => any; pending: () => any; decided: () => any; counts: () => { pending: number; approved_permanent: number; approved_once: number; revoked: number; not_recorded: number; total: number; }; readLog: () => any[]; decide: (postId: any, action: any, by: any) => any; label: (status: any) => any; when: (iso: any) => string; isPending: (post: any) => boolean; };
-    /** frontend/js/catalog-store.js:5724 */
+    /** frontend/js/catalog-store.js:5819 */
     HYT_ARABIC_FOLD?: { hasArabic: (text: any) => boolean; fold: (value: any) => string; };
     /** inline script in frontend/pages/auth.html:20 */
     HYT_AUTH_EMBED?: true;
@@ -83,11 +91,11 @@ declare global {
     HYT_BOARD_WORDS?: { STATES: string[]; OPEN_STATES: string[]; stateOf: (posting: any) => "live" | "awaiting" | "stopped" | "expired" | "revoked"; counts: (postings: any) => { total: number; live: number; awaiting: number; stopped: number; expired: number; revoked: number; }; openPostings: (postings: any[]) => any[]; segments: (postings: any[]) => { label: string; value: number; }[]; postingsLine: (rows: any[]) => string; emptyQueueLine: (rows: any[]) => string; closingLabel: (count: number, firstDay: string) => string; postingWord: (n: any) => "postings" | "posting"; };
     /** frontend/js/boot-loader.js:459 */
     HYT_BOOT_LOADER?: { hide: () => void; show: () => void; element: () => any; minVisibleMs: () => number; };
-    /** frontend/js/catalog-store.js:7155 */
+    /** frontend/js/catalog-store.js:7250 */
     HYT_CARDS?: { courseCredit: (item: any) => { id: string; author: any; rest: string; where: string; full: any; names: any[]; provider: string; platform: string; }; formatCountdown: (endDateStr: any) => string; startLiveTimers: () => void; renderUnifiedCard: (item: any, kind?: string, opts?: {}) => string; drawnCardItem(kind: any, id: any): any; repaintCardCovers: () => number; opportunityImage: (item: any) => any; recordedRegion: (value: any) => string; jobIdentity: (j: any) => any; usableJob: (j: any) => boolean; renderLogoBox: (provider: any, platform: any, size?: number) => string; bind3DInteractions: () => void; renderNumberedPagination(pagEl: any, total: any, currentPage: any, pageSize: any, onPageFnName: any): void; bindHoverFlip(): void; toggleFlip(el: any): void; toggleBackAbout(el: any): void; showAllBack(el: any): void; handleFavToggle(type: any, id: any, btn: any): void; };
     /** frontend/js/catalog-store.js:340 */
     HYT_CARD_ART?: (kind: any, id: any) => { src: any; designed: boolean; stored: boolean; masked: boolean; track: any; fallback: any; } | { src: any; designed: boolean; track: any; stored?: undefined; masked?: undefined; fallback?: undefined; };
-    /** frontend/js/catalog-store.js:5343, frontend/js/catalog-store.js:5355 */
+    /** frontend/js/catalog-store.js:5424, frontend/js/catalog-store.js:5436 */
     HYT_CARD_DRAGGING?: true | false;
     /** frontend/js/card-identity.js:30 */
     HYT_CARD_IDENTITY?: { SKIP_WORDS: string[]; initials: (name: any, opts: any) => string; hue: (name: any) => number; identity: (record: any) => { name: string; kind: string; hasPicture: boolean; place: string; coverPass: boolean; initials: string; hue: number; markSrc: string; mark: { kind: string; src: string; text?: undefined; } | { kind: string; text: string; src?: undefined; }; showName: boolean; screenReaderName: string; }; drawsOnCover: (record: any) => boolean; };
@@ -97,21 +105,21 @@ declare global {
     HYT_CARD_MARKS?: any;
     /** frontend/js/catalog-store.js:2294 */
     HYT_CARD_MARK_FAIL?: (img: any) => void;
-    /** frontend/js/catalog-store.js:8026 */
+    /** frontend/js/catalog-store.js:8128 */
     HYT_CATALOG?: { getCurrentUser: () => any; isAuthenticated: () => boolean; syncCatalog: () => Promise<any>; requireAuthForAction(redirectPage: any): boolean; getAllCourses(): { id: string; title: string; provider: string; platform: string; track: string; faculty: string; duration: string; isFree: boolean; certificate: string; reviewsCount: number; language: string; enrollmentUrl: string; thumbnail: string; skills: string[]; description: string; }[]; loadArabicCatalogue: (kind: any) => any; includeArabicCatalogue: () => any; catalogueView(): string; catalogueLoaded(): boolean; catalogueComplete(): boolean; getArabicCourseById: (id: any) => any; getCourseById(id: any): { id: string; title: string; provider: string; platform: string; track: string; faculty: string; duration: string; isFree: boolean; certificate: string; reviewsCount: number; language: string; enrollmentUrl: string; thumbnail: string; skills: string[]; description: string; }; getAllJobs(): any; loadJobs(): any; getAllOpportunities(): any; getOpportunityById(id: any): any; getFavorites(): any; isFavorite(type: any, id: any): any; setServerFavorites(lists: any): { courses: any; opportunities: any; }; refreshFavorites(): Promise<{ courses: any; opportunities: any; }>; guestSaves(): { courses: any; internships: any; jobs: any[]; }; offerGuestSaves(): Promise<boolean>; renderGuestSavesCard(fresh: any, total: any): void; addGuestSaves(fresh: any): Promise<{ courses: any; internships: any; jobs: any; }>; syncFavButtons(root: any): void; syncBarSavedState(): void; toggleFavorite(type: any, id: any): boolean; getEnrolledCourses(): any[]; isEnrolled(courseId: any): boolean; enrollCourse(courseId: any): any[]; getOnboardingPrefs(): any; saveOnboardingPrefs(prefs: any): { faculty: any; path: string; recommendedTrack: any; skills: any; completedAt: string; }; pushOnboarding(prefs: any): Promise<any>; getNotifications(): { read: any; id: string; title: string; body: string; time: string; type: string; link: string; }[]; markAllNotificationsRead(): void; renderHeaderAuth(containerId: any): void; signOut(): void; };
     /** frontend/js/admin-catalogue-views.js:1772 */
     HYT_CAT_VIEWS?: { show: (key: any) => void; };
     /** frontend/js/dash-charts.js:447 */
     HYT_CHARTS?: { panel: (o: any) => string; bigNum: (value: any, caption: any, size: any) => string; countUp: (root: any) => void; scale: (values: any, lo: any, hi: any) => (v: any) => number; spark: (rows: any) => string; heatrow: (rows: any) => string; heatgrid: (rows: any, cols: any) => string; waterfall: (parts: any, o: any) => string; smallBars: (rows: any) => string; bullet: (o: any) => string; dumbbell: (rows: any) => string; stackedArea: (series: any, axis: any) => string; trend: (rows: any, o: any) => string; lollipop: (rows: any) => string; chips: (rows: any) => string; card: (o: any) => string; bars: (rows: any, opt: any) => string; columns: (rows: any, opt: any) => string; ring: (o: any) => string; donut: (segs: any, o: any) => string; stack: (segs: any) => string; empty: (text: any) => string; arm: (root: any) => void; legend: (segs: any) => string; swatch: (i: any) => any; hues: () => any[]; seriesColors: (segs: any) => any; topIndex: (rows: any) => number; figure: (f: any) => any; strip: (items: any) => string; stripAbsent: (it: any) => boolean; esc: (v: any) => string; n: (v: any) => string; };
-    /** frontend/js/roadmap-graph.js:8853, frontend/js/roadmap-surface.js:1019 */
+    /** frontend/js/roadmap-graph.js:8946, frontend/js/roadmap-surface.js:1019 */
     HYT_COPY_PLAN?: any;
     /** frontend/js/shared-core.js:53 */
     HYT_CORE?: { apiBase: () => string; escapeHtml: (value: any) => string; STORE: { TOKEN: string; SESSION_USER: string; USER: string; MOCK_USER: string; THEME: string; UI_PREFS: string; }; };
     /** frontend/js/count-up.js:389 */
     HYT_COUNT?: { selector: string; settledAttribute: string; parse: (text: any) => { head: string; tail: string; value: number; frac: number; group: boolean; }; animate: (el: any) => boolean; replay: (el: any) => boolean; scan: (root: any) => void; settle: (el: any) => boolean; settleAll: () => void; pending: () => number; };
-    /** frontend/js/catalog-store.js:8545 */
+    /** frontend/js/catalog-store.js:8647 */
     HYT_COUNTDOWN?: { start: () => void; stop: () => void; };
-    /** frontend/js/catalog-store.js:8551, frontend/js/catalog-store.js:8556, frontend/js/catalog-store.js:8559 */
+    /** frontend/js/catalog-store.js:8653, frontend/js/catalog-store.js:8658, frontend/js/catalog-store.js:8661 */
     HYT_COUNTDOWN_TICK?: NodeJS.Timeout | null;
     /** frontend/js/hero-galaxy.js:855, inline script in frontend/index.html:1271 */
     HYT_COUNTRY_COURSES?: any;
@@ -131,7 +139,7 @@ declare global {
     HYT_COURSE_SKILLS?: { key: (name: any) => string; earnedSet: (body: any) => {}; fetchEarned: () => any; pill: (name: any, state: any) => string; providerSkills: (row: any) => any[]; matchedSkills: (row: any) => any[]; listedSkills: (row: any) => { skills: any[]; source: string; }; trackPill: (track: any) => string; mark: (el: any, earned: any) => void; annotate: (scope: any) => any; skillsGroupOpen: (row: any) => boolean; provenance: (row: any) => string; provenanceSource: (row: any) => string; };
     /** frontend/js/home-covers.js:2 */
     HYT_CURATED_COVER_FILES?: { "course-sec-02": string; "course-cole-des-technologies-nu-8e5bc3": string; "course-lit-tipperary-4b74d8": string; "course-free-university-of-bozen-130182": string; "course-free-university-of-bozen-714a70": string; "course-middlesex-university-353db2": string; "course-lecturio-3637fb": string; "course-google-grow-01": string; "course-universiti-teknologi-pet-41a95e": string; };
-    /** inline script in frontend/pages/student.html:1428 */
+    /** inline script in frontend/pages/student.html:1437 */
     HYT_CV_BASIS?: string;
     /** frontend/js/shared-shell.js:2496 */
     HYT_DEMO_MARK?: { mark: () => boolean; isDemo: (user: any) => boolean; preview: () => boolean; };
@@ -161,19 +169,19 @@ declare global {
     HYT_FETCH_RESP?: (url: any, options: any) => any;
     /** frontend/js/settings-folds.js:47 */
     HYT_FOLDS?: { init: () => void; open: (name: any, fallback: any) => boolean; key: string; };
-    /** frontend/js/catalog-store.js:7400 */
+    /** frontend/js/catalog-store.js:7502 */
     HYT_FOLLOWS?: { getAll(): any; fromRow(row: any): { target: string; targetType: string; serverId: any; targetId: string; available: boolean; providerSlug: any; publishedCourses: any; }; sync(): Promise<boolean>; repaint(): void; isFollowing(targetName: any, targetType: any): any; matches(row: any, target: any, type: any): boolean; getFollowersCount(targetName: any): any; sendFollow(clean: any, targetType: any): Promise<any>; sendUnfollow(clean: any, targetType: any): Promise<boolean>; toggle(targetName: any, targetType: string, btn: any, displayName: any): any; };
-    /** frontend/js/catalog-store.js:8060 */
+    /** frontend/js/catalog-store.js:8162 */
     HYT_FOLLOW_FEED?: { sync(): Promise<void>; };
-    /** frontend/js/for-you.js:4080 */
-    HYT_FOR_YOU?: { version: string; profile: () => { v: number; targetRole: string; skills: any; country: string; city: string; remoteOk: boolean; level: string; languages: any; cv: any; updatedAt: string; }; saveProfile: (patch: any) => { v: number; targetRole: string; skills: any; country: string; city: string; remoteOk: boolean; level: string; languages: any; cv: any; updatedAt: string; }; syncFromAccount: () => any; clearProfile: () => void; context: () => any; contextFor: (extra: any) => { profile: any; empty: boolean; skills: {}; skillCount: number; targetRole: string; targetTokens: string[]; targetTracks: {}; targetFaculties: {}; country: string; city: string; remoteOk: boolean; }; cvFromCheck: (data: any, fileName: any) => { added: any[]; skills: any; gaps: any; }; catalogueFaculty: (value: any) => any; skillFrequency: (name: any) => any; scoreRecord: (record: any, kind: any, ctx: any) => { record: any; kind: any; fit: number; pct: number; hasSkillData: boolean; matched: any[]; gaps: any[]; reasons: any[]; fits: boolean; recommended: boolean; recReason: string; label: string; skillSignal: any; roleSignal: any; trackSignal: any; placeSignal: any; sortKey: number; }; scoreList: (records: any, kind: any, ctx: any) => any[]; renderedList: (tab: any) => any; decorateAll: (root: any) => void; refresh: () => void; radar: { tracks: (named: any, saved: any) => {}; pick: (byTrack: any, named: any, roleTracks: any, accountTrack: any) => { track: string; reason: string; roleTrack: any; } | { track: any; reason: string; roleTrack?: undefined; }; shape: (row: any, named: any) => { axes: string[]; values: number[]; have: string[]; marks: number[]; courses: any; }; thin: (track: any, total: any, skilled: any, axes: any) => string; card: (p: any, onlyTrack: any) => string; }; };
-    /** frontend/js/catalog-store.js:8298 */
+    /** frontend/js/for-you.js:4218 */
+    HYT_FOR_YOU?: { version: string; profile: () => { v: number; targetRole: string; skills: any; country: string; city: string; remoteOk: boolean; level: string; languages: any; cv: any; updatedAt: string; }; saveProfile: (patch: any) => { v: number; targetRole: string; skills: any; country: string; city: string; remoteOk: boolean; level: string; languages: any; cv: any; updatedAt: string; }; syncFromAccount: () => any; clearProfile: () => void; context: () => any; contextFor: (extra: any) => { profile: any; empty: boolean; skills: {}; skillCount: number; targetRole: string; targetTokens: string[]; targetTracks: {}; targetFaculties: {}; country: string; city: string; remoteOk: boolean; }; cvFromCheck: (data: any, fileName: any) => { added: any[]; skills: any; gaps: any; }; catalogueFaculty: (value: unknown) => string; skillFrequency: (name: unknown) => number; scoreRecord: (record: any, kind: any, ctx: any) => { record: { id?: string; skills?: string[]; title?: string; titleEn?: string; track?: string; faculty?: string; facultyTrack?: string; discipline?: string; country?: string; location?: string; locationEn?: string; remote?: boolean; language?: string; } | null; kind: "course" | "internship" | "job"; fit: number; pct: number; hasSkillData: boolean; matched: string[]; gaps: string[]; reasons: string[]; fits: boolean; recommended: boolean; recReason: string; label: string; skillSignal: number | null; roleSignal: number | null; trackSignal: number | null; placeSignal: number | null; sortKey: number; coherence: number; rarity: number; }; scoreList: (records: any, kind: any, ctx: any) => { record: { id?: string; skills?: string[]; title?: string; titleEn?: string; track?: string; faculty?: string; facultyTrack?: string; discipline?: string; country?: string; location?: string; locationEn?: string; remote?: boolean; language?: string; } | null; kind: "course" | "internship" | "job"; fit: number; pct: number; hasSkillData: boolean; matched: string[]; gaps: string[]; reasons: string[]; fits: boolean; recommended: boolean; recReason: string; label: string; skillSignal: number | null; roleSignal: number | null; trackSignal: number | null; placeSignal: number | null; sortKey: number; coherence: number; rarity: number; }[]; renderedList: (tab: any) => any; decorateAll: (root: any) => void; refresh: () => void; radar: { tracks: (named: any, saved: any) => {}; pick: (byTrack: any, named: any, roleTracks: any, accountTrack: any) => { track: string; reason: string; roleTrack: any; } | { track: any; reason: string; roleTrack?: undefined; }; shape: (row: any, named: any) => { axes: string[]; values: number[]; have: string[]; marks: number[]; courses: any; }; thin: (track: string, total: number, skilled: number, axes: number) => string; card: (p: any, onlyTrack: any) => string; }; };
+    /** frontend/js/catalog-store.js:8400 */
     HYT_HARDEN_CARDS?: (root: any) => void;
     /** frontend/js/header-auth.js:79 */
     HYT_HEADER_AUTH?: { render: () => void; signOut: () => void; currentUser: () => any; };
     /** frontend/js/admin-health-report.js:292 */
     HYT_HEALTH_REPORT?: { refresh: (quiet: any) => any; start: () => void; stop: () => void; };
-    /** frontend/js/catalog-store.js:6475 */
+    /** frontend/js/catalog-store.js:6570 */
     HYT_HOME?: { load: () => any; };
     /** frontend/js/home-rows.js:12 */
     HYT_HOME_ROWS?: { lengthFor: () => number; ceiling: number; load: () => any; coverFor: (id: any) => any; arrange: (list: any, kind: any) => any; rotate: (list: any, kind: any) => any; watchLength: (onChange: any) => void; covers: {}; };
@@ -189,7 +197,7 @@ declare global {
     HYT_JOB_FIT_COVER?: (scope: any) => void;
     /** frontend/js/jobs.js:1041 */
     HYT_JOB_FIT_SUMMARY?: (scope: any) => void;
-    /** frontend/js/for-you.js:1375, frontend/js/jobs.js:1079 */
+    /** frontend/js/for-you.js:1498, frontend/js/jobs.js:1079 */
     HYT_JOB_FLIP?: (btn: any) => void;
     /** frontend/js/job-identity.js:25 */
     HYT_JOB_IDENTITY?: { jobExternalId: (job: any) => string; normaliseUrl: (url: any) => string; MAX: number; };
@@ -199,13 +207,13 @@ declare global {
     HYT_JOB_OPEN_DETAILS?: (btn: any, href: any) => void;
     /** frontend/js/jobs.js:942 */
     HYT_JOB_SHOW_ALL?: (btn: any) => void;
-    /** frontend/js/catalog-store.js:8568 */
+    /** frontend/js/catalog-store.js:8670 */
     HYT_KIND_CHIP_PLACE?: { place: (root: any) => void; };
     /** frontend/js/labels.js:28 */
     HYT_LABELS?: { isBlank: (v: any) => boolean; raw: (v: any) => string; labelCase: (value: any) => string; trackLabel: (v: any) => any; facultyLabel: (v: any) => any; discipline: (v: any) => string; trackAudience: (v: any) => any; jobType: (v: any) => string | RegExp; jobTypeGroup: (v: any) => string | RegExp; jobTypeLabel: (v: any) => string | RegExp; workplace: (v: any) => "" | "Remote" | "On site"; experience: (v: any) => string; language: (v: any) => any; providerType: (v: any) => any; region: (v: any) => string; isRegionName: (v: any) => boolean; AREAS: string[]; statusLabel: (v: any) => any; text: (v: any) => string; date: (v: any) => string; dateTime: (v: any) => string; month: (v: any) => string; isRawLabel: (text: any) => boolean; cost: (item: any) => "" | "Free" | "Paid" | "Free to audit"; freeBasis: (item: any) => "" | "course" | "audit"; EMPTY: string[]; FREE_PLATFORMS: string[]; TRACK_LABEL: { general: string; business: string; fintech: string; 'ai-deeplearning': string; design: string; 'cloud-devops': string; 'mechanical-engineering': string; cybersecurity: string; 'software-engineering': string; engineering: string; health: string; 'data-science': string; science: string; 'medicine-healthcare': string; 'corporate-law': string; 'digital-marketing': string; 'civil-engineering': string; 'fullstack-web': string; 'embedded-systems': string; 'mobile-development': string; 'web-development': string; 'graphic-design': string; networking: string; cyberlaw: string; 'video-editing': string; 'global-languages': string; bioinformatics: string; 'ui-ux-design': string; 'english-communication': string; 'photoshop-illustration': string; 'public-health': string; 'electrical-engineering': string; 'renewable-energy': string; agritech: string; 'sustainable-agriculture': string; entrepreneurship: string; humanities: string; education: string; agriculture: string; }; FACULTY_LABEL: { 'computers-ai': string; design: string; engineering: string; medicine: string; business: string; law: string; agriculture: string; languages: string; science: string; general: string; health: string; data: string; commerce: string; }; JOB_TYPE_GROUPS: (string | RegExp)[][]; STATUS: { approved_permanent: string; approved_once: string; revoked: string; pending: string; submitted: string; shortlisted: string; accepted: string; rejected: string; suspended: string; active: string; closed: string; live: string; draft: string; }; };
     /** frontend/js/language-tags.js:23 */
     HYT_LANGUAGE_TAGS?: { TAGS: { english: string; spanish: string; arabic: string; french: string; portuguese: string; chinese: string; korean: string; japanese: string; german: string; indonesian: string; russian: string; italian: string; turkish: string; hindi: string; ukrainian: string; hebrew: string; catalan: string; swedish: string; polish: string; dutch: string; hungarian: string; thai: string; swahili: string; }; NEEDS_A_RULE: string[]; tagFor: (label: any) => any; labelFor: (tag: any) => string; labels: string[]; tags: any[]; };
-    /** inline script in frontend/pages/student.html:2357, inline script in frontend/pages/student.html:2592 */
+    /** inline script in frontend/pages/student.html:2366, inline script in frontend/pages/student.html:2601 */
     HYT_LAST_ATS?: { score: number; max: number; basis: any; skills: any; postings: number; saved: boolean; } | { score: any; max: number; basis: any; skills: any; postings: any; };
     /** frontend/js/api-data.js:37, frontend/js/catalog-store.js:1256 */
     HYT_LOADED_TOTALS?: { courses: number; providers: number; opportunities: number; } | {};
@@ -241,7 +249,7 @@ declare global {
     HYT_NAV_FIT?: { fit: (root: any) => void; one: (svg: any) => void; };
     /** inline script in frontend/index.html:523 */
     HYT_NAV_SESSION?: { refresh: () => void; };
-    /** frontend/js/catalog-store.js:7614 */
+    /** frontend/js/catalog-store.js:7716 */
     HYT_NOTIFICATIONS?: { getAll(): any; syncFromServer(): Promise<number>; watch(): void; visibleItems(): any; unreadVisible(): any; getForCurrentUser(): any; push(item: any): void; markAllRead(): Promise<boolean>; markRead(id: any): Promise<boolean>; readAllAndRender(panel: any): any; refreshBadges(): void; paintDock(): void; layer(): HTMLElement; panel(): HTMLElement; closePanel(): void; openPanel(anchor: any): void; toggleDropdown(btn: any): void; signedIn(): boolean; renderDropdown(dd: any): void; };
     /** frontend/js/catalog-store.js:55 */
     HYT_OG_IMAGES?: any;
@@ -255,7 +263,7 @@ declare global {
     HYT_PAGE_FRAME?: { dash: string; figures: (host: any, defs: any) => any; set: (host: any, key: any, value: any, caption: any) => void; empty: (host: any, opts: any) => any; clear: (host: any) => void; };
     /** frontend/js/pending-files.js:88 */
     HYT_PENDING_FILES?: { save: (name: any, file: any, options: any) => Promise<any>; take: (name: any) => Promise<any>; };
-    /** frontend/js/catalog-store.js:6488 */
+    /** frontend/js/catalog-store.js:6583 */
     HYT_PEOPLE?: { signedIn: () => boolean; render: (slot: any, q: any, heading: any, rows: any, options: any) => Promise<void>; heading: (label: any) => string; cards: (people: any) => string; line: (p: any) => string; avatar: (p: any, compact: any) => string; href: (p: any) => string; bind: (inputId: any, slotId: any) => Promise<void>; };
     /** frontend/js/admin-perms.js:410 */
     HYT_PERMS?: { renderSessionCard: () => void; pruneRail: () => void; watchRail: () => void; PERMS: { key: string; label: string; }[]; ALL: string[]; LABEL: {}; SECTION_PERM: { overview: string; numbers: string; users: string; provision: string; employees: string; catalog: string; pipeline: string; courses: string; providers: string; approvals: string; reports: string; messages: string; settings: string; charts: string; postings: string; health: string; test: string; }; accounts: () => any[]; current: () => any; currentId: () => string; setCurrent: (id: any) => void; permsOf: (acct: any) => any; can: (perm: any) => boolean; canSection: (section: any) => boolean; adminsWith: (perm: any) => any[]; recipientsLabel: (perm: any) => string; recipientsSource: () => "the server" | "this browser’s demo seats"; chips: (perms: any, opts: any) => string; accountForEmail: (email: any) => any; accountForNew: (email: any, name: any) => string; setPerms: (id: any, perms: any) => void; showDenied: (section: any) => void; openEditor: (id: any) => void; closeEditor: () => void; saveEditor: (id: any) => void; ensureDeniedSection: () => Element; };
@@ -275,7 +283,7 @@ declare global {
     HYT_PROVIDER_ACCOUNT?: Promise<any>;
     /** frontend/js/provider-account.js:54 */
     HYT_PROVIDER_CALL?: (path: any) => Promise<{ status: number; body: any; } | { status: number; body: any; }>;
-    /** frontend/js/catalog-store.js:6519 */
+    /** frontend/js/catalog-store.js:6614 */
     HYT_PROVIDER_SEARCH?: { load: () => any; isLoaded: () => boolean; search: (q: any) => any[]; };
     /** frontend/js/provider-shard.js:20 */
     HYT_PROVIDER_SHARD?: { hashId: (id: any) => number; shardName: (slug: any) => string; load: (slug: any, options: any) => Promise<{ record: object | null; generated: string; source: string; shard: string; }>; SHARD_COUNT: number; };
@@ -287,7 +295,7 @@ declare global {
     HYT_READ_ONLY?: true | false;
     /** frontend/js/catalog-store.js:736 */
     HYT_RECORD_KIND?: { kindWord: (item: any, flags: any) => "Job" | "Project" | "Course" | "Internship"; };
-    /** frontend/js/roadmap-graph.js:9687 */
+    /** frontend/js/roadmap-graph.js:9828 */
     HYT_ROADMAP?: { readonly state: { ids: any[]; track: string; layout: string; pos: {}; notes: {}; custom: {}; cardText: {}; proofMedia: any; cards: any[]; texts: any[]; shapes: any[]; frames: any[]; strokes: any[]; done: {}; placed: {}; mine: boolean; due: {}; proof: {}; subs: {}; nums: {}; seq: number; showNums: boolean; layers: number; edges: any[]; view: { x: number; y: number; k: number; }; updatedAt: number; projectId: string; draft: boolean; }; adoptLog: () => any; boardEmpty: (plan: any) => boolean; planFingerprint: (st: any) => string; items: () => any[]; toggleDone: (id: any) => void; progress: () => { done: number; total: number; }; doneList: () => { id: any; title: any; own: boolean; step: boolean; layer: any; layerName: any; at: any; proof: any; text: any; provider: any; }[]; layers: () => any; layerOf: (c: any) => any; focusOwnLayer: () => void; focus: (id: any) => void; texts: () => any[]; setFolderName: (name: any) => void; folderName: () => any; projectId: () => string; projectName: () => string; missing: () => { key: string; label: string; done: boolean; value: any; }[]; renderRail: () => void; startProject: (name: any, track: any) => { ok: boolean; why: string; } | { ok: boolean; why?: undefined; }; namePlan: (name: any) => { ok: boolean; why: string; name?: undefined; } | { ok: boolean; name: string; why?: undefined; }; saveProject: () => any; seedTrack: (track: any) => void; openProject: (id: any) => Promise<boolean>; clearProject: () => boolean; openTrack: (next: any, opts: any) => void; focused: () => string; layerComplete: (n: any) => boolean; family: () => any; trackLabel: (v: any) => any; coverage: () => { reached: number; total: number; }; relationsFor: (fromId: any, toId: any) => { rel: string; label: string; sentence: string; }[]; render: () => void; source: () => string; saveState: () => string; save: (opts: any) => void; undo: () => void; resetLayout: () => void; fitView: (opts: any) => void; freshView: () => void; addEdge: (from: any, to: any, opts: any) => boolean; removeEdge: (id: any, askUndo: any) => void; routeBetween: (A: any, B: any, others: any, tIn: any, bounds: any, tOut: any, avoid: any) => { d: any; a: any; b: any; samples: any; sideA: any; sideB: any; }; add: (id: any, at: any) => void; moveBox: (id: any, x: any, y: any) => boolean; removeBox: (id: any) => boolean; connectNumbered: () => boolean; renumber: () => boolean; exportFile: () => void; copyIntoNewProject: (plan: any) => boolean; importText: (text: any) => void; planForFile: () => any; };
     /** frontend/js/roadmap-done.js:128 */
     HYT_ROADMAP_DONE?: { render: () => void; };
@@ -309,7 +317,7 @@ declare global {
     HYT_ROWS_IN?: { play: (root: any, hasRows: any) => void; arm: () => void; };
     /** frontend/js/save-notice.js:241 */
     HYT_SAVE_NOTICE?: { say: (el: any, text: any, kind: any) => any; anchor: (detail: any) => any; clear: () => void; text: (detail: any) => string; };
-    /** frontend/js/catalog-store.js:5954 */
+    /** frontend/js/catalog-store.js:6049 */
     HYT_SEARCH?: { searchAndRank(items: any, query: any): any[]; setTrackVocabulary(titles: any): void; suggestCorrection: (query: any, items: any) => any; getAlternatives: (query: any, items: any, primary: any) => string[]; courseAnswer(rows: any, query: any, options: any): { items: any; via: string; suggestion?: undefined; } | { items: any; via: string; suggestion: string; }; canonicalProviderName: (value: any, variants: any) => string; searchWithSuggestion(items: any, query: any): { items: any; suggestion: any; alternatives: string[]; }; };
     /** frontend/js/search-facets.js:517 */
     HYT_SEARCH_FACETS?: { options: (rows: any) => void; apply: (rows: any, ignored?: any[]) => any; active: () => boolean; sort: (rows: any) => any; selected: (key: any) => boolean; write: () => void; };
@@ -331,7 +339,7 @@ declare global {
     HYT_SOURCE_LINE?: { sentence: (isProject: any, provider: any) => string; instructorLine: (credits: any, platform: any) => string; platformOfSource: (source: any) => string; };
     /** frontend/js/strip-marquee.js:152 */
     HYT_STRIP?: { offsets: () => { dir: any; x: any; width: any; }[]; gap: () => string; widest: () => string; };
-    /** inline script in frontend/pages/student.html:867 */
+    /** inline script in frontend/pages/student.html:876 */
     HYT_STUDENT_CHARTS?: () => void;
     /** frontend/js/student-frame.js:1070 */
     HYT_STUDENT_FRAME?: { refresh: () => void; refreshFigures: () => Promise<void>; filterSaved: (value: any) => void; groupSaved: () => void; };
@@ -341,13 +349,13 @@ declare global {
     HYT_SYNC_HEALTH?: { refresh: () => Promise<void>; runNow: () => void; };
     /** frontend/js/date-format.js:87 */
     HYT_TIME?: { instant: (value: any, where: any) => Date; day: (value: any, where: any) => string; stamp: (value: any, where: any) => string; dayKey: (value: any, where: any) => string; isDay: (s: any) => boolean; isZoneless: (s: any) => boolean; };
-    /** frontend/js/roadmap-graph.js:2177 */
+    /** frontend/js/roadmap-graph.js:2261 */
     HYT_TIP?: { show: (host: any) => void; hide: () => void; node: HTMLDivElement; };
     /** frontend/js/shared-shell.js:2513 */
     HYT_TOPBAR?: { render: (role: any, roleLabel: any, opts: any) => string; mount: (host: any, role: any, roleLabel: any, opts: any) => any; updateAccount: (o: any) => void; paintAvatar: (box: any, avatarUrl: any, initial: any) => void; };
     /** frontend/js/topbar-account.js:645 */
     HYT_TOPBAR_ACCOUNT?: { mount: (host: any, opts: any) => any; signOut: () => void; currentUser: () => any; ensureBell: (bar: any) => void; refresh: () => void; };
-    /** frontend/js/catalog-store.js:6545 */
+    /** frontend/js/catalog-store.js:6640 */
     HYT_TOPBAR_SEARCH?: { getRecent(): any; saveRecent(q: any): void; goToResults(q: any, mode: any): void; removeRecent(q: any): void; clearRecent(): void; mount(options?: {}): void; };
     /** frontend/js/site-totals.js:52 */
     HYT_TOTALS?: { endpoint: string; load: () => Promise<any>; map: (j: any) => { courses: number; providers: number; internships: number; jobs: number; jobsPageChecked: number; jobsAts: number; }; };
@@ -369,6 +377,122 @@ declare global {
     HYT_WORKSPACE?: { select: (sectionId: any, opts?: {}) => void; syncUserCluster: (user: any) => void; prepareAvatar: (file: any) => any; signOut(): void; } | { select: (id: any) => void; };
     /** frontend/js/workspace-dock.js:404 */
     HYT_WORKSPACE_INIT?: (config?: {}) => void;
+    /** frontend/js/components.js:413 */
+    hytApplyInApp?: (id: any, detailsUrl: any) => void;
+    /** frontend/js/components.js:438 */
+    hytCanRecordOnPrimary?: () => boolean;
+    /** frontend/js/catalog-store.js:8267 */
+    hytCardCoverFallback?: (media: any) => void;
+    /** inline script in frontend/index.html:179 */
+    hytCourseTrackScroll?: (dir: any) => void;
+    /** inline script in frontend/index.html:180 */
+    hytCourseTrackSync?: () => void;
+    /** frontend/js/cv-text.js:479 */
+    hytCvText?: { fromFile: (file: any) => Promise<{ text: string; kind: string; } | { text: string; kind: string; reason: string; }>; score: (cvText: any) => Promise<any>; apiBase: () => any; _textFromContent: (txt: any, tables: any) => string; };
+    /** frontend/js/catalog-store.js:1910 */
+    hytFacultyLabel?: (v: any) => any;
+    /** frontend/js/catalog-store.js:4271 */
+    hytFillBackSlack?: () => void;
+    /** frontend/js/catalog-store.js:5205 */
+    hytFillDescriptionSlack?: () => void;
+    /** frontend/js/filter-rail.js:518 */
+    hytFilterRail?: { sync: () => void; reset: (searchId: any, urlKeys: any) => void; room: () => void; reveal: (bar: any, btn: any) => void; };
+    /** frontend/js/catalog-store.js:5252 */
+    hytFitBackPanels?: () => void;
+    /** frontend/js/catalog-store.js:5206 */
+    hytFitDescriptionWords?: () => void;
+    /** frontend/js/region-mark.js:162 */
+    hytFlagEmoji?: { supported: boolean; forced: string; detect: () => boolean; };
+    /** frontend/js/galaxy.js:1530 */
+    hytGalaxyAnchorTest?: (mx: any, my: any, f: any) => { mx: any; my: any; factor: any; before: { x: number; y: number; }; after: { x: number; y: number; }; drift: number; nodeBefore: number; nodeAfter: number; sameNode: boolean; zoom: number; };
+    /** frontend/js/galaxy.js:1600 */
+    hytGalaxyBench?: (n: any) => { draws: any; mean_ms: number; median_ms: number; min_ms: number; max_ms: number; };
+    /** frontend/js/galaxy.js:1735 */
+    hytGalaxyFilterFaculty?: (slug: any) => void;
+    /** frontend/js/galaxy.js:1739 */
+    hytGalaxyFocus?: (slug: any) => void;
+    /** frontend/js/galaxy.js:1591 */
+    hytGalaxyKindCounts?: () => {};
+    /** frontend/js/galaxy.js:582 */
+    hytGalaxyNodeCount?: number;
+    /** frontend/js/galaxy.js:1012 */
+    hytGalaxyRepaint?: () => void;
+    /** frontend/js/galaxy.js:1738 */
+    hytGalaxyReset?: () => void;
+    /** frontend/js/galaxy.js:1574 */
+    hytGalaxySamples?: (kind: any, max: any) => { kind: any; count: number; radius_css: number; color: any; points: { x: number; y: number; }[]; };
+    /** frontend/js/galaxy.js:1547 */
+    hytGalaxySelect?: (needle: any, kind: any) => boolean;
+    /** frontend/js/galaxy.js:1560 */
+    hytGalaxySelectCourse?: (needle: any) => boolean;
+    /** frontend/js/galaxy.js:1617 */
+    hytGalaxyState?: () => { fields: number; tracks: number; subTracks: any; courses: any; placed: number; entries: any; opps: number; jobs: number; jobsOnGeneral: number; jobsByField: any; providers: any; nodes: any; zoom: number; bounds: any; unmatchedFaculty: {}; };
+    /** frontend/js/galaxy.js:1737 */
+    hytGalaxyZoom?: (dir: any) => void;
+    /** frontend/js/hero-galaxy.js:898 */
+    hytHeroDebug?: () => { W: number; H: number; R: number; cx: number; cy: number; zoom: number; countries: any; courses: number; providers: number; dots: number; unplaced: any[]; center: any; active: any; flying: boolean; lon0: number; lat0: number; reduce: any; };
+    /** frontend/js/hero-galaxy.js:909 */
+    hytHeroJobPoint?: (name: any) => { x: number; y: number; front: boolean; };
+    /** frontend/js/hero-galaxy.js:908 */
+    hytHeroJobs?: () => any[];
+    /** frontend/js/hero-galaxy.js:916 */
+    hytHeroReset?: () => void;
+    /** inline script in frontend/index.html:243 */
+    hytHomeMoreOpps?: () => void;
+    /** frontend/js/galaxy.js:1756 */
+    hytHunter?: {};
+    /** inline script in frontend/index.html:853 */
+    hytHunterSearchTimer?: NodeJS.Timeout;
+    /** frontend/js/i18n.js:451 */
+    hytI18n?: I18nManager;
+    /** frontend/js/catalog-store.js:44 */
+    hytLabelCase?: (value: any) => any;
+    /** frontend/js/logo-kind.js:36 */
+    hytLogoKind?: (fileOrSrc: string | null | undefined) => "wordmark" | "symbol" | "ambiguous" | null;
+    /** frontend/js/logo-kind.js:41 */
+    hytLogoKindOverrides?: { 'johns-hopkins-university.png': string; };
+    /** frontend/js/logo-kind.js:58 */
+    hytLogoShowMark?: (fileOrSrc: string | null | undefined) => boolean;
+    /** frontend/js/logo-kind.js:48 */
+    hytLogoShowName?: (fileOrSrc: string | null | undefined) => boolean;
+    /** frontend/js/popover-menu.js:745 */
+    hytMenu?: { attach: (select: any, opts: any) => any; attachAll: (root: any) => any[]; mount: (host: any, options: any) => any; reducedMotion: () => any; };
+    /** inline script in frontend/index.html:241 */
+    hytOppTrackScroll?: (dir: any) => void;
+    /** inline script in frontend/index.html:242 */
+    hytOppTrackSync?: () => void;
+    /** frontend/js/opportunities.js:808 */
+    hytOpportunities?: OpportunitiesManager;
+    /** frontend/js/provider.js:498, frontend/js/provider.js:743 */
+    hytProviderCoursesPage?: (n: any) => void;
+    /** frontend/js/search-facets.js:529, inline script in frontend/pages/courses.html:258, inline script in frontend/pages/internships.html:452 */
+    hytRailFilterOn?: () => boolean;
+    /** frontend/js/catalog-store.js:4941 */
+    hytRaiseRowHeight?: () => void;
+    /** frontend/js/components.js:445 */
+    hytRecordOnPrimary?: (event: any, type: any, id: any) => boolean;
+    /** frontend/js/region-mark.js:157 */
+    hytRegionMark?: (value: any) => string;
+    /** frontend/js/region-mark.js:158 */
+    hytRegionMarkReady?: any;
+    /** frontend/js/course-ids.js:13 */
+    hytResolveCourseId?: (id: any) => string;
+    /** frontend/js/shared-shell.js:464, frontend/js/topbar-account.js:663 */
+    hytSavedLabel?: (count: any) => string;
+    /** frontend/js/shared-shell.js:466, frontend/js/topbar-account.js:669 */
+    hytSetSavedLabels?: (count: any) => void;
+    /** frontend/js/i18n.js:475, inline script in frontend/index.html:341 */
+    hytSignOut?: (e: any) => void;
+    /** frontend/js/catalog-store.js:5208 */
+    hytSizeCardsToBacks?: () => void;
+    /** frontend/js/catalog-store.js:5253 */
+    hytSyncCardFaces?: (root?: Document) => void;
+    /** inline script in frontend/index.html:121 */
+    hytSyncCoursesLabel?: () => void;
+    /** frontend/js/catalog-store.js:5276 */
+    hytSyncLogoShapes?: (root: any) => void;
+    /** frontend/js/shared-shell.js:492 */
+    hytSyncSavedCount?: () => void;
   }
 }
 
