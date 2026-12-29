@@ -290,6 +290,7 @@ tests/node/posting-image.test.js
 tests/node/postings-normalize.test.js
 tests/node/profile-photo-sync.test.js
 tests/node/profile-public-achievements.test.js
+tests/node/profile-public-fields.test.js
 tests/node/profile-publish.test.js
 tests/node/profile-radar-catalogue.test.js
 tests/node/profile-share.test.js

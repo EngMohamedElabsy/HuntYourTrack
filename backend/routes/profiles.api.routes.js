@@ -20,6 +20,7 @@ const { asyncHandler, ApiError } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const SHARE = require('../../frontend/js/profile-share');
+const PUBLIC_FIELDS = require('../lib/profile-public-fields');
 const { normaliseForYou, forYouOut, FOR_YOU_COLUMNS } = require('../lib/for-you-profile');
 const { normaliseRender, renderOut } = require('../lib/for-you-render');
 
@@ -41,6 +42,15 @@ function accepted(payload) {
   if (!text || text.length > SHARE.MAX_PAYLOAD) return null;
   const decoded = SHARE.decode(text);
   if (!decoded || !decoded.ok || !decoded.profile || !decoded.profile.name) return null;
+  /* What a public link carries is decided here, not by whichever client built the payload. A field
+     outside the list is refused rather than dropped: dropping it silently would tell the student
+     their profile carries something it does not. */
+  const outside = PUBLIC_FIELDS.outsideTheList(PUBLIC_FIELDS.rawProfile(text));
+  if (outside.length) {
+    throw new ApiError(400,
+      `A published profile carries only the fields a reader is shown; remove: ${outside.slice(0, 5).join(', ')}.`,
+      { code: 'PROFILE_FIELD_NOT_PUBLIC' });
+  }
   return text;
 }
 
