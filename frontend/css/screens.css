@@ -4182,15 +4182,6 @@ body:not([data-hyt-courses="off"]) .hyt-card-body { min-height: 309px; }
 .hyt-job-card-body { display: flex; flex-direction: column; min-height: 100%; }
 .hyt-job-grid { gap: 1.35rem; }
 
-/* the recommended row: a flipped card sized to its own content, so it shrank and broke the
-   row rhythm. A fixed grid keeps every card the same width whichever face is up. */
-#student-recommended-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1rem;
-    align-items: stretch;
-}
-#student-recommended-grid .hyt-unified-card { width: 100%; min-width: 0; }
 
 /* he could not tell which company a job belonged to: the name sat in the same grey line as
    the city while the country and LIVE POSTING took the eye */
@@ -7547,7 +7538,6 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
 #opp-results-grid .hyt-unified-card,
 .hyt-unified-grid .hyt-unified-card,
 #student-saved-grid .hyt-unified-card,
-#student-recommended-grid .hyt-unified-card,
 #student-roadmap-grid .hyt-unified-card,
 [data-ws-section="roadmap"] .hyt-unified-card,
 [data-ws-section="saved"] .hyt-unified-card {
@@ -7560,31 +7550,26 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
 #opp-results-grid .hyt-unified-card .hyt-3d-inner,
 .hyt-unified-grid .hyt-unified-card .hyt-3d-inner,
 #student-saved-grid .hyt-unified-card .hyt-3d-inner,
-#student-recommended-grid .hyt-unified-card .hyt-3d-inner,
 [data-ws-section="saved"] .hyt-unified-card .hyt-3d-inner,
 [data-ws-section="roadmap"] .hyt-unified-card .hyt-3d-inner { height: 100% !important; min-height: 0 !important; }
 #opp-results-grid .hyt-unified-card .hyt-3d-front,
 .hyt-unified-grid .hyt-unified-card .hyt-3d-front,
 #student-saved-grid .hyt-unified-card .hyt-3d-front,
-#student-recommended-grid .hyt-unified-card .hyt-3d-front,
 [data-ws-section="saved"] .hyt-unified-card .hyt-3d-front,
 [data-ws-section="roadmap"] .hyt-unified-card .hyt-3d-front { height: 100% !important; min-height: 0 !important; display: flex; flex-direction: column; }
 #opp-results-grid .hyt-unified-card .hyt-3d-front .hyt-card-body,
 .hyt-unified-grid .hyt-unified-card .hyt-3d-front .hyt-card-body,
 #student-saved-grid .hyt-unified-card .hyt-3d-front .hyt-card-body,
-#student-recommended-grid .hyt-unified-card .hyt-3d-front .hyt-card-body,
 [data-ws-section="saved"] .hyt-unified-card .hyt-3d-front .hyt-card-body,
 [data-ws-section="roadmap"] .hyt-unified-card .hyt-3d-front .hyt-card-body { height: auto !important; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 #opp-results-grid .hyt-unified-card .hyt-card-actions,
 .hyt-unified-grid .hyt-unified-card .hyt-card-actions,
 #student-saved-grid .hyt-unified-card .hyt-card-actions,
-#student-recommended-grid .hyt-unified-card .hyt-card-actions,
 [data-ws-section="saved"] .hyt-unified-card .hyt-card-actions,
 [data-ws-section="roadmap"] .hyt-unified-card .hyt-card-actions { margin-top: auto !important; flex: 0 0 auto; }
 #opp-results-grid .hyt-unified-card .hyt-3d-front .hyt-card-media,
 .hyt-unified-grid .hyt-unified-card .hyt-3d-front .hyt-card-media,
 #student-saved-grid .hyt-unified-card .hyt-3d-front .hyt-card-media,
-#student-recommended-grid .hyt-unified-card .hyt-3d-front .hyt-card-media,
 [data-ws-section="saved"] .hyt-unified-card .hyt-3d-front .hyt-card-media,
 [data-ws-section="roadmap"] .hyt-unified-card .hyt-3d-front .hyt-card-media {
   flex: 0 0 auto !important;
@@ -7693,7 +7678,6 @@ html[data-theme] .hyt-level-chip::before { background: currentColor; }
 #opp-results-grid .hyt-unified-card:not(.is-showing-all),
 .hyt-unified-grid .hyt-unified-card:not(.is-showing-all),
 #student-saved-grid .hyt-unified-card:not(.is-showing-all),
-#student-recommended-grid .hyt-unified-card:not(.is-showing-all),
 [data-ws-section="roadmap"] .hyt-unified-card:not(.is-showing-all),
 [data-ws-section="saved"] .hyt-unified-card:not(.is-showing-all),
 .hyt-job-grid .hyt-job-card:not(.is-showing-all) {
