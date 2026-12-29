@@ -234,5 +234,36 @@ function duplicateIdentities(rows) {
     return [...by.values()].filter((ids) => ids.length > 1).map((ids) => ids.sort());
 }
 
+/**
+ * The keys two catalogue records are matched on when a fetch is merged into the catalogue, in the
+ * order they are trusted.
+ *
+ * THE ID COMES FIRST, AND THE URL SECOND, BECAUSE A COURSE KEEPS ITS ID WHEN THE SOURCE RENAMES IT.
+ * The merge used to key on `enrollmentUrl || id`, so a course Coursera renamed - same id, new slug,
+ * new title - was two different keys: the stored row survived under its old url and the fetched row
+ * was appended beside it. On 29 December that shipped one id twice, "Write Effective Copilot
+ * Prompts" and "Intelligent Assistant & Communication" under coursera-WeSA8eTKEfG3dBL_x6licQ, and
+ * the seed refused the registry it was handed. The opportunities merge in the same script had
+ * already been moved from `applyUrl || id` to the id for exactly this reason; this is the catalogue
+ * half of that fix.
+ *
+ * The url stays a key because a hand-added row and a harvested row for one course carry different
+ * ids and the same page, and those are one card. A row that matches on either key is the same
+ * course, which is the rule; matching on the id alone would let the url pair split.
+ *
+ * @param {object} row a catalogue row
+ * @returns {string[]} every key this row may be recognised by, the id first
+ */
+function catalogueMergeKeys(row) {
+    if (!row || typeof row !== 'object') return [];
+    const keys = [];
+    const id = String(row.id || '').trim();
+    if (id) keys.push(`id:${id}`);
+    const url = String(row.enrollmentUrl || '').trim();
+    if (url) keys.push(`url:${url}`);
+    return keys;
+}
+
 module.exports = {
-    duplicateIdentities, dedupeCatalogue, declarationOf, courseIdentity, newerSession, normalise };
+    duplicateIdentities, dedupeCatalogue, declarationOf, courseIdentity, newerSession, normalise,
+    catalogueMergeKeys };

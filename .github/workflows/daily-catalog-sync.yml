@@ -588,6 +588,13 @@ jobs:
           fi
 
       # A night that fails still leaves its explanation behind, including the fetch that failed.
+      #
+      # THE ROWS A FETCH REPLACED BELONG IN THIS ARTIFACT, because a replacement is what a failure is
+      # usually about. On 29 December the seed refused the tree for one id listed twice, and the row
+      # that explained it - a course renamed at the source, kept under its old page - had been printed
+      # to a job log nobody could read after the fact. The file below is written by the catalogue merge
+      # in scripts/ingestion/reverse-api-ingestion.js and names each replaced row by id, with its title
+      # and page before and after and why the fetched row won.
       - name: Keep the run report on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -597,4 +604,5 @@ jobs:
             docs/project/DATA_RUN_REPORT.md
             database/registry/ingestion-run-report.json
             database/registry/data-floor-failure.json
+            database/registry/catalogue-replaced-records.json
           if-no-files-found: warn

@@ -22,7 +22,8 @@ const { stripPlatformAnnouncements } = require('./platform-announcements');
    is backend/lib/card-openings.js, and it runs here, where the rows are written, so the next harvest
    cannot put back what the strip removes. */
 const { stripSharedOpenings } = require('../../backend/lib/card-openings');
-const { recordDropped } = require('../../backend/lib/catalogue-copies');
+const { recordDropped, recordReplaced } = require('../../backend/lib/catalogue-copies');
+const { catalogueMergeKeys } = require('../../backend/lib/catalogue-identity');
 const { labelGuidedProjects } = require('../../backend/lib/guided-projects');
 const { readPages } = require('./lib/page-reader');
 const { judgePageIdentity, pageIdentityEvidence } = require('./lib/page-identity');
@@ -139,17 +140,31 @@ const opportunityIdKey = (record) => record.id;
  * catalogue without anyone noticing.
  */
 function mergeRecords(existing, incoming, keyOf, { keepExisting = false, sides = ['existing', 'incoming'], label = 'Merge' } = {}) {
+    /* A RECORD MAY ANSWER TO MORE THAN ONE KEY, and the catalogue's does: its id and its page. The
+     * key used to be one string, `enrollmentUrl || id`, so a course that changed one of the two
+     * without the other was two records - which is the 29 December duplicate. `keyOf` returning an
+     * array means the record matches on any of them, and the first key both sides agree on is the one
+     * the record is merged and reported under. A single string still works and means one key. */
+    const keysOf = (record) => {
+        const key = keyOf(record);
+        if (Array.isArray(key)) return key.filter((k) => k !== undefined && k !== null && k !== '');
+        return key ? [key] : [];
+    };
     const out = existing.slice();
     const index = new Map();
-    out.forEach((record, i) => { const key = keyOf(record); if (key) index.set(key, i); });
+    out.forEach((record, i) => { for (const key of keysOf(record)) if (!index.has(key)) index.set(key, i); });
     const dropped = [];
     for (const record of incoming) {
-        const key = keyOf(record);
-        if (key && index.has(key)) {
+        const keys = keysOf(record);
+        const key = keys.find((k) => index.has(k));
+        if (key) {
             const at = index.get(key);
             const kept = keepExisting ? out[at] : record;
             const loser = keepExisting ? record : out[at];
             out[at] = kept;
+            /* The kept row takes over every key of both sides: a third record that still carries the
+               loser's page belongs to this row too, not to a new one. */
+            for (const k of [...keysOf(kept), ...keysOf(loser)]) index.set(k, at);
             /* Two copies of one record are not a loss: the shipped copies are written together and
                agree byte for byte, so naming every one of them would bury the line that matters in
                three hundred that do not. Only a record that actually differed is named. */
@@ -162,7 +177,7 @@ function mergeRecords(existing, incoming, keyOf, { keepExisting = false, sides =
                     loserSide: keepExisting ? sides[1] : sides[0],
                 });
             }
-        } else { if (key) index.set(key, out.length); out.push(record); }
+        } else { for (const k of keys) index.set(k, out.length); out.push(record); }
     }
     for (const { key, kept, loser, keptSide, loserSide } of dropped) {
         /* THE TAG USED TO BE THE WORD "Opportunities", HARDCODED HERE, while two callers shared this
@@ -1742,10 +1757,13 @@ async function runIngestionPipeline(options = {}) {
          * choose between because the two copies disagreed on a row. `dropped` is not waste - it is
          * the only place a hand edit to one copy, made between runs, is reported instead of being
          * overwritten in silence - so it is named here and logged rather than thrown away. */
+        /* The same keys the fetch merge uses, for the same reason: two copies of the catalogue that
+           disagree about a course's page are one course, and keying them on the page first would keep
+           both copies' rows and put one id in the tree twice. */
         const { records: existingCatalogue, dropped: conflictingCatalogue } = mergeRecords(
             readJsonArray(FRONTEND_CATALOG_FILE),
             readJsonArray(REGISTRY_CATALOG_FILE),
-            (c) => c.enrollmentUrl || c.id,
+            catalogueMergeKeys,
             { label: 'Catalog' }
         );
         if (conflictingCatalogue.length > 0) {
@@ -1756,9 +1774,22 @@ async function runIngestionPipeline(options = {}) {
         // source_url. The new record wins where it has something; the sourced value survives where
         // it does not.
         const sourcedFields = ['rating', 'reviewsCount', 'level', 'source_url'];
-        const previousByKey = new Map(existingCatalogue.map((c) => [c.enrollmentUrl || c.id, c]));
+        /* Keyed by both of a row's identities, not by its page first: a course renamed at the source
+           still has to find the row on disk, or the sourced fields read from the old page are lost the
+           first night the rename lands. Same rule as the merge below, from the same function. */
+        const previousByKey = new Map();
+        for (const c of existingCatalogue) {
+            for (const key of catalogueMergeKeys(c)) if (!previousByKey.has(key)) previousByKey.set(key, c);
+        }
+        const previousOf = (row) => {
+            for (const key of catalogueMergeKeys(row)) {
+                const hit = previousByKey.get(key);
+                if (hit) return hit;
+            }
+            return undefined;
+        };
         for (const course of merged) {
-            const previous = previousByKey.get(course.enrollmentUrl || course.id);
+            const previous = previousOf(course);
             if (!previous) continue;
             for (const field of sourcedFields) {
                 if ((course[field] === undefined || course[field] === '' || course[field] === null) && previous[field]) {
@@ -1799,14 +1830,38 @@ async function runIngestionPipeline(options = {}) {
         if (reclassified.corrected.length > 0) merged.push(...reclassified.corrected);
         // Every incoming record passes through keepStoredFields first, so a re-fetch cannot blank a
         // field it does not read. See the note above the helper for which fields may still be cleared.
-        const incoming = merged.map((record) => keepStoredFields(record, previousByKey.get(record.enrollmentUrl || record.id)));
+        const incoming = merged.map((record) => keepStoredFields(record, previousOf(record)));
         /* The same object return as above: this merge answers { records, dropped }, and the rows it
          * keeps are the ones that ship. `dropped` here is the list of rows this run's fetch and the
          * catalogue disagreed on - normaliseCourseLabels is a formatting step for rows that ship, so
          * it is applied to `records` only; the dropped pairs are already reported by mergeRecords. */
-        const { records: mergedCourses, dropped: replacedCourses } = mergeRecords(live, incoming, (c) => c.enrollmentUrl || c.id, { label: 'Catalog' });
+        /* THE CATALOGUE MERGES ON BOTH OF A ROW'S IDENTITIES, AND THE ID IS THE ONE THAT DECIDES.
+         * Keyed on `enrollmentUrl || id` alone, a course Coursera renamed - same id, new slug, new
+         * title - had two different keys, so both records survived: the stored row under its old page
+         * and the fetched row beside it. That is the duplicate that stopped the 29 December nightly at
+         * the seed, "Write Effective Copilot Prompts" and "Intelligent Assistant & Communication" under
+         * coursera-WeSA8eTKEfG3dBL_x6licQ. The opportunities merge in this same script was moved to the
+         * id for the 2026-12-13 failure; the catalogue half is here. The page stays a key because a
+         * hand-added row and a harvested row for one course carry different ids and one page.
+         */
+        const { records: mergedCourses, dropped: replacedCourses } = mergeRecords(live, incoming, catalogueMergeKeys, { label: 'Catalog' });
         if (replacedCourses.length > 0) {
             console.log(`[Catalog] ${replacedCourses.length} row(s) replaced by this run's fetch.`);
+            /* A replacement that changed the course's name or its page is a rename at the source, and
+               the run's artifact has to be able to name it: the job log is not a place anyone can read
+               after the fact. The row the fetch returned wins on the fields it states, the row the feed
+               no longer lists goes, and both sides are written down. */
+            const renamed = replacedCourses.filter(({ kept, loser }) => String(kept.title || '') !== String(loser.title || '')
+                || String(kept.enrollmentUrl || '') !== String(loser.enrollmentUrl || ''));
+            if (renamed.length > 0) {
+                recordReplaced(renamed.map(({ key, kept, loser }) => ({
+                    id: kept.id || loser.id || key,
+                    why: 'the source lists this id once and this run\'s fetch returned it under a different name or page; the fetched row wins on the fields it states',
+                    was: { title: loser.title || '', url: loser.enrollmentUrl || '' },
+                    now: { title: kept.title || '', url: kept.enrollmentUrl || '' },
+                })), { root: ROOT_DIR });
+                console.log(`[Catalog] ${renamed.length} of them changed the course's name or its page: ${renamed.slice(0, 5).map(({ kept, loser }) => `${kept.id || loser.id}: "${loser.title || ''}" -> "${kept.title || ''}"`).join(', ')}${renamed.length > 5 ? ', ...' : ''}`);
+            }
         }
         /* Every row, not only the ones this run fetched: a URL the link check saw answer /projects/
            is a Guided Project, and a row kept from the copy on disk kept saying course. That is how
