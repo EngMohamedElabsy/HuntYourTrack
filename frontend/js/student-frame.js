@@ -168,18 +168,13 @@
     if (existing) existing.parentNode.removeChild(existing);
 
     var saved = state.saved || [];
-    var byType = { course: 0, internship: 0, job: 0, provider: 0 };
-    saved.forEach(function (r) { var k = String(r.item_type || ''); if (byType[k] != null) byType[k] += 1; });
     var savedTotal = saved.length;
-    var parts = [];
-    if (byType.course) parts.push(byType.course + ' ' + plural(byType.course, 'course'));
-    if (byType.internship) parts.push(byType.internship + ' ' + plural(byType.internship, 'internship'));
-    if (byType.job) parts.push(byType.job + ' ' + plural(byType.job, 'job'));
-    if (byType.provider) parts.push(byType.provider + ' ' + plural(byType.provider, 'provider'));
-    /* Nothing saved is the figure itself, so the caption under it would repeat the zero. The other
-       three captions each carry a fact the figure does not - a share, a reason for the dash, a
-       denominator - and only this one had nothing of its own to say. */
-    var savedCaption = parts.length ? parts.join(', ') : '';
+    /* ONE SAVED NUMBER, AND NOT A COUNT PER KIND UNDER IT. The line under this figure used to read
+       "4 courses, 2 internships, 2 jobs", which is the split that belongs to My Track and to the
+       Saved page - the places a student goes to see what they did. The owner's correction of 29
+       December: on the dashboard they are one Saved number. The caption stays empty rather than
+       repeating the figure, the same way Roadmaps carries no line when it has no share to state. */
+    var savedCaption = '';
 
     var roadmap = state.roadmap;
     var plans = state.roadmaps && state.roadmaps.roadmaps ? state.roadmaps.roadmaps : null;

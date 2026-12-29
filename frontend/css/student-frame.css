@@ -1135,6 +1135,16 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
     align-self: start;
     position: static;
   }
+  /* Nothing in the rail, no second column: the summary takes the width the rail would have held.
+     Without this the board ended at two thirds of the page with an empty third beside it, because
+     the rail's card hides itself on an account that follows nobody and the column stayed. The
+     attribute comes from pages/student.html, from the same list that hides the card. */
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active:has(> .hyt-role-rail[data-empty="1"]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active:has(> .hyt-role-rail[data-empty="1"]) > #student-charts {
+    grid-column: 1 / -1 !important;
+  }
 }
 
 /* The bar on the saved chart is a bar, not a block. Seven columns across the overview's first

@@ -139,6 +139,10 @@ test('a failed saved-items read leaves a dash, not a zero', async ({ page }) => 
   savesFail = false;
   await page.reload();
   await expect(card.locator('.hyt-kpi-value')).toHaveText('1', { timeout: 20000 });
-  await expect(card.locator('.hyt-kpi-caption')).toContainText(/1 course/i);
+  /* The Saved figure is one number and carries no split under it: "1 course" was the count per
+     kind, which belongs to My Track and the Saved page (his correction of 29 December). The
+     caption is empty on purpose, and this holds that rather than dropping the line, so a split
+     line coming back to this card is caught here. */
+  await expect(card.locator('.hyt-kpi-caption')).toHaveText('');
 });
 
