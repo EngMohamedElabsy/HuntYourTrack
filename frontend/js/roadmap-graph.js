@@ -966,6 +966,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* Which plan this write is for. A PUT sent for the plan being left can answer after the person
        has opened another one, and adopting that answer put the page back on the old plan. */
     var sentProject = String(state.projectId || '');
+    /* THE LEAVE THIS WRITE WAS ISSUED UNDER. A create sent before the person left can answer after
+       they left, and its answer carries the id of the row it made; adopting that id puts the page
+       back into the plan they just closed - measured on a mobile shard, 29 December: "Leave this
+       plan" was pressed, a save that was already out answered, and the strip carried p5 where the
+       case expects none. The row on the account is right either way; the page is what must not
+       follow it. */
+    var sentLeave = leaveRevision;
     var body = JSON.stringify({ track: state.track || '', roadmap: plan, projectId: state.projectId || undefined });
     noteWrite(sentProject, sentProject ? 'a write for the plan the page knows' : 'a write that creates the row');
     var headers = apiHeaders();
@@ -989,7 +996,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            for the plan being left can land after the person opened another one; adopting it set the
            page back to the old project - measured on roadmap-project-files' "the press decides which
            roadmap opens": the press opened the second roadmap and the id stayed on the first. */
-        if (!sentProject || String(state.projectId || '') === sentProject) adoptProjectAnswer(answer, sentProject ? 'save-answer' : 'create-answer');
+        if (!sentProject || String(state.projectId || '') === sentProject) adoptProjectAnswer(answer, sentProject ? 'save-answer' : 'create-answer', sentLeave);
         planSource = 'account';
         setSaveState('server');
         /* The figures above the canvas say where the plan is kept, and they are drawn from
@@ -1020,8 +1027,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* The account answers a save with the project it landed on, which is how a plan written without
      a project id - the path every older caller takes - learns the id of the row it created. */
-  function adoptProjectAnswer(answer, path) {
+  function adoptProjectAnswer(answer, path, issuedLeave) {
     if (!answer || !answer.projectId) return;
+    /* A LEAVE IS NEWER NEWS THAN THIS ANSWER. The row this write made is on the account, and the
+       page declines to go back into it: the person closed that plan while the write was out, and
+       opening it again is the page overruling them. */
+    if (issuedLeave !== undefined && issuedLeave !== leaveRevision) {
+      noteAdopt(String(path || 'save-answer') + '-after-leave (declined)', answer.projectId, state.projectId);
+      return;
+    }
     var id = String(answer.projectId);
     if (String(state.projectId || '') === id) return;
     noteAdopt(path || 'save-answer', id, state.projectId);
