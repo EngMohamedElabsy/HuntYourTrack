@@ -34,7 +34,12 @@ const ts = require('typescript');
 const root = path.resolve(__dirname, '..', '..');
 const OUT = path.join(root, 'types', 'hyt-globals.d.ts');
 const NAMED_GLOBAL = new Set(['window', 'globalThis', 'self', 'root', 'win', 'w', 'g', 'global']);
-const GLOBAL_NAME = /^HYT_[A-Z0-9_]+$/;
+/* The globals the frontend sets come in two spellings: the upper-case HYT_* names, and the
+ * lower-case hyt* ones the older modules use (window.hytLogoKind, window.hytLabelCase,
+ * window.hytFilterRail and the rest). Both are globals the pages read, so both are declared -
+ * leaving the lower-case ones out left 154 errors across eight names that were simply not in the
+ * file, and TypeScript reported each of them as a property that does not exist. */
+const GLOBAL_NAME = /^(?:HYT[A-Za-z0-9_]*|hyt[A-Za-z0-9]*)$/;
 
 function listFiles(dir, ext) {
   const out = [];
