@@ -14,7 +14,7 @@ workflow. Each source reaches us by one of three routes, and each route is a dif
 | MIT OpenCourseWare | REST, keyless (`api.learn.mit.edu/api/v1/courses/`) | `providers/mit-learn.js` | nightly, step "Fetch provider catalogues" (`run-providers.js`) |
 | OpenLearn | linked-data SPARQL (`data.open.ac.uk/sparql`) | `providers/openlearn.js`, `providers/openlearn-dataset.js` | nightly, step "Fetch provider catalogues" |
 | Coursera Arabic rows | the same API, filtered by language | `reverse-api-ingestion.js` | nightly, same step as Coursera |
-| Almentor, Rwaq, Edraak, Hsoub Academy, MaharaTech | page reads (sitemap plus course pages) | `read-pages.js` and the curated list | nightly, inside the same pipeline step |
+| Almentor, Rwaq, Edraak, Hsoub Academy, MaharaTech | the curated Arabic list (1,757 rows: Almentor 1,346, Edraak 253, Rwaq 132, Hsoub Academy 9, MaharaTech 1), merged with the Coursera Arabic rows | `mergeArabicCatalogue` in `backend/lib/arabic-catalogue.js`, called from `reverse-api-ingestion.js` | nightly, inside the same pipeline step; nothing fetches these pages |
 | Job boards (Greenhouse, Lever, Ashby, Workable and the rest) | each board's own JSON feed | `ats-jobs-ingestion.js` | nightly, step "Refresh live jobs board" |
 
 The inventory of what each company offers as structured data - endpoint, fields, what access it
@@ -24,6 +24,57 @@ company, with an index that says which of them already run here.
 The workflow itself is `.github/workflows/daily-catalog-sync.yml`; the steps that collect are the
 four named in the table, in that order, and every one of them writes through the same catalogue
 writer.
+
+### Two scripts nothing runs, retired 26 December 2026
+
+`read-pages.js` was a general "read this list of URLs" runner writing
+`database/registry/page-reads/<source>.json`. The five providers it was written for reach the
+catalogue through the curated Arabic list now (the table above), and the one boundary that outlives
+that - no new fetching from Almentor course pages - makes a page reader for them the wrong tool.
+Nothing called it: not the nightly, not a check, not another script.
+
+`stale-probe-controls.js` asked each of its control postings twice, once by reading the page and once
+through the ingestion's own `probeForGone`, to hold three claims: a dead control is marked and a live
+one is not, a row carrying the feed's sighting sentence still reaches the probe, and a 403 is a board
+that refused rather than a posting that has gone. Those three claims are asserted in
+`tests/jobs-ingestion.test.js` (the live/gone/refused/timeout block), which runs in CI every night
+rather than when a person remembers. Its own controls had gone stale too: a live posting that closed
+reads as a stale control, not as a probe failure. A harness a person runs beside a test that runs is
+a second copy of one rule, so the harness went.
+
+## Nightly, on demand, or not at all
+
+Three of the scripts in this folder read other people's pages. Reading a page is not free and it is
+not ours: it costs the site a request and it costs us the site's patience. So a script that reads
+pages says here how often it is meant to run, and what it does when a site refuses.
+
+| script | what it is | how often | why |
+| :--- | :--- | :--- | :--- |
+| `harvest-posting-images.js` | producer: the picture each posting's own page publishes, written to `database/registry/posting-images.json` and onto the rows | on demand, bounded, after a job-board ingest that added postings | a page is read once and the answer is kept, so the work is the delta and never the file |
+| `read-postings.js` | probe: what a posting's page says about itself, written to `database/registry/page-reads/<source>.json` | a person runs it, per source, with `--limit` | nothing ships from its output; it is evidence a person reads |
+
+**The harvest is not a nightly crawl.** On 26 December 2026 the registry answered all 2,266 postings
+in `frontend/data/jobs-live.json` - 0 never read, 2,226 with a picture, 572 with a settled "this page
+publishes none" - so a nightly run would fetch 2,266 pages of other people's sites to learn nothing.
+What it does nightly-shaped work for is the postings a board ingest added since: `--plan` prints how
+many are left, and a bounded run reads only those (`--minutes 8 --chunk 200`). It is polite by
+construction rather than by intention: pages through the pipeline's own reader at 90 requests a
+minute, files at three a second to any one host, a host that answers 401, 403, 429, 451 or 503 is
+dropped for the rest of the run instead of retried, and the registry is written after every chunk so
+a run that is stopped keeps what it read. A picture the board publishes for every employer it lists
+is refused, at the one place a picture is chosen, so a later run cannot bring it back.
+
+**The probe is not a pipeline step.** `read-postings.js` reads the same pages to answer a different
+question - does the page still show the role and the company the row claims - and writes it where a
+person can read it, not where a build can. Two reasons it stays on demand: its output feeds nothing,
+and the nightly already refuses a page that does not show the posting, so the harvest cannot mistake
+a dead posting for one without a picture. Run it per source when the question is "are these postings
+still live": `node scripts/ingestion/read-postings.js --source=lever --limit=50`.
+
+The cards do not wait for either. `scripts/build/card-images.js` reads the registry as the record of
+what each posting's page published, so an answered posting draws its picture whether or not the row
+was ever stamped with it, and a posting the registry says publishes none draws its plate - which is
+the true thing to draw, because it was looked at.
 
 ## Provider connectors (`providers/`)
 
@@ -97,6 +148,28 @@ One line per provider on stdout, the same lines plus per-provider detail in
 `tests/providers.test.js` pins each provider to one recorded real response
 (`tests/fixtures/providers/`), plus the contract: isolation between providers, the retry count, the
 validation gate, the merge, and the terms refusal of the two blocked providers. It runs in `npm test`.
+
+## What the nightly no longer writes: provider marks
+
+The nightly used to fetch up to forty provider logos a night into `frontend/assets/logos/`, from
+Google's favicon proxy for any provider whose domain it could guess and from the Coursera partner logo
+URL when the API carried one. It stopped on 27 December 2026, for two reasons and both are the owner's:
+
+- **A favicon is not a provider's mark** (23 December). A 128px site icon standing in for an
+  institution's mark is the wrong thing drawn at the right size.
+- **It wrote no provenance.** A mark's source is one string in
+  `frontend/assets/logos/manifest.json`, and `scripts/ci/mark-source.js` refuses a drawn mark with no
+  manifest entry at all. The fetcher wrote none, so every night it manufactured files the repository's
+  own guard is written to reject the moment anything draws them.
+
+The 2,273 files already in the folder stay, and so does every `logo_file` that names one. They are what
+the mark rendering draws from and what the marks work measures legibility against, and
+`tests/image-paths.test.js` fails when a page references a path that does not exist - so their fate
+moves with the rows or not at all. When the three-axis floor settles where a mark comes from, that
+decision brings its own writer and its own provenance.
+
+**So: the logos folder looking empty is not a fault to fix.** Before re-enabling anything, read the
+comment where the fetcher was in `reverse-api-ingestion.js`, then read `scripts/ci/mark-source.js`.
 
 ## Coursera pipeline (`reverse-api-ingestion.js`)
 

@@ -48,6 +48,91 @@
     --shadow-xl: 0 20px 25px -5px rgb(var(--ink-black-rgb) / 6%), 0 10px 10px -5px rgb(var(--ink-black-rgb) / 2%);
 }
 
+/*
+ * The stacking order, one named place per intent. Nine intents, and inside an intent the
+ * stops keep the order the surfaces already had, so this pass renames and does not
+ * re-layer: every value below is the number that was on the declaration before it.
+ *
+ * A surface that cannot be named without saying what it sits above has not been given an
+ * intent yet. Those are listed in tests/z-index-intents.test.js as debt, not renamed here.
+ */
+:root {
+  /* behind */
+  --z-behind-1: -2;
+  --z-behind-2: -1;
+  /* base */
+  --z-base-1: 0;
+  --z-base-2: 1;
+  /* raise */
+  --z-raise-1: 2;
+  --z-raise-2: 3;
+  --z-raise-3: 4;
+  --z-raise-4: 5;
+  --z-raise-5: 6;
+  --z-raise-6: 8;
+  --z-raise-7: 9;
+  /* chrome */
+  --z-chrome-1: 30;
+  --z-chrome-2: 40;
+  --z-chrome-3: 45;
+  --z-chrome-4: 50;
+  --z-chrome-5: 55;
+  --z-chrome-6: 60;
+  --z-chrome-7: 70;
+  /* the phone drawer: chrome that slides in under the bar */
+  --z-chrome-8: 999;
+  /* the workspace top bar and the landing nav: the surface everything else is judged against */
+  --z-chrome-9: 1000;
+  /* a tooltip on an element inside the bar: it has to be above the bar it belongs to, which is a
+     float stop above chrome rather than a move into the float band */
+  --z-float-6: 1001;
+  /* float */
+  --z-float-1: 80;
+  --z-float-2: 90;
+  --z-float-3: 95;
+  /* overlay */
+  /* In this product the workspace top bar sits above the whole overlay intent: an overlay-1 modal
+     on a workspace page is covered by the chrome, and that is only correct for modals that belong
+     inside the page. Any modal that must cover the workspace bar belongs at overlay-2. */
+  --z-overlay-1: 100;
+  --z-overlay-2: 1100;
+  /* dock */
+  --z-dock-list: 149;
+  --z-dock: 150;
+  /* toast */
+  --z-toast-1: 200;
+  /* nav */
+  --z-nav-1: 300;
+  --z-nav-2: 305;
+  --z-nav-3: 310;
+  --z-nav-4: 312;
+  --z-nav-5: 320;
+  /* float, above the dock: the expanded-sidebar tooltip */
+  --z-float-4: 220;
+  /* the roadmap galaxy sheet */
+  --z-sheet: 240;
+  /* the phone control that opens the dock: a control that opens a surface must not sit under it,
+     and it must sit under anything that covers the page */
+  --z-dock-toggle: 160;
+  /* A scroll-progress indicator fixed to the window's top edge must be visible over the bar it
+     sits on. It is not chrome: chrome is what the page puts at its edges, and this is a reading
+     position drawn across them. Moving it into the chrome intent hides it behind the top bar. */
+  --z-reading-bar: 2000;
+  /* A tip the pointer summoned must be above the indicator it may cover. At the reading bar's own
+     value it was above only because the roadmap script appends it to the body later. */
+  --z-float-5: 2100;
+  /* A full-screen table takeover: it covers the page, so it covers the bar with it. */
+  --z-overlay-3: 9500;
+  /* The guard overlay and the permission modal: both cover the page and everything on it. */
+  --z-overlay-4: 9999;
+  /* Toasts sit above every modal: a message about what just happened must not be hidden by the
+     thing that happened. */
+  --z-toast-2: 10000;
+  /* The boot loader covers the app until the app is ready. This is the one place where the biggest
+     number is the honest answer rather than a guess at being first. */
+  --z-boot: 2147483000;
+}
+
 [data-theme="dark"] {
     --color-primary: var(--brand-500);
     --color-primary-dark: var(--brand-600);
@@ -305,13 +390,13 @@ html[lang="ar"] body {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 0;
+    z-index: var(--z-base-1);
     overflow: hidden;
 }
 
 main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wrapper, .modal {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base-2);
 }
 
 .aurora {
@@ -385,7 +470,7 @@ main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wra
     -webkit-mask: linear-gradient(var(--neutral-950) 0 0) content-box, linear-gradient(var(--neutral-950) 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    z-index: -1;
+    z-index: var(--z-behind-2);
     pointer-events: none;
 }
 
@@ -398,7 +483,7 @@ main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wra
     animation: aura-spin 6s linear infinite;
     filter: blur(18px);
     opacity: 0.35;
-    z-index: -2;
+    z-index: var(--z-behind-1);
     pointer-events: none;
 }
 
@@ -658,7 +743,7 @@ select.form-control option {
 
 [data-tooltip]::after {
     position: absolute;
-    z-index: 1001;
+    z-index: var(--z-float-6);
     left: 50%;
     bottom: calc(100% + 8px);
     width: max-content;
@@ -717,7 +802,7 @@ select.form-control option {
     position: fixed;
     bottom: 1.5rem;
     right: 1.5rem;
-    z-index: 10000;
+    z-index: var(--z-toast-2);
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -829,7 +914,7 @@ select.form-control option {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    z-index: 5;
+    z-index: var(--z-raise-4);
     pointer-events: none;
 }
 
@@ -907,7 +992,7 @@ select.form-control option {
     font-weight: 700;
     padding: 0.3rem 0.65rem;
     border-radius: var(--radius-md);
-    z-index: 2;
+    z-index: var(--z-raise-1);
 }
 
 [dir="rtl"] .opp-type-badge {
@@ -925,7 +1010,7 @@ select.form-control option {
     padding: 0.28rem 0.65rem;
     border-radius: var(--radius-pill);
     box-shadow: none;
-    z-index: 1;
+    z-index: var(--z-base-2);
     white-space: nowrap;
 }
 
@@ -1328,7 +1413,7 @@ select.form-control option {
 }
 
 .track-card-front {
-    z-index: 2;
+    z-index: var(--z-raise-1);
     transform: rotateY(0deg);
 }
 
@@ -1448,7 +1533,7 @@ select.form-control option {
     border-radius: var(--radius-2xl);
     box-shadow: var(--shadow-xs);
     backdrop-filter: blur(20px);
-    z-index: 100;
+    z-index: var(--z-overlay-1);
     max-height: 320px;
     overflow-y: auto;
     padding: 0.5rem;
@@ -1765,7 +1850,9 @@ img {
     inset: 0;
     background: rgb(var(--ink-black-rgb) / 70%);
     backdrop-filter: blur(8px);
-    z-index: 1000;
+    /* above the workspace top bar: this modal covers the page, so it has to cover the chrome.
+       At 1000 it shared a value with the bar and only DOM order kept it on top. */
+    z-index: var(--z-overlay-2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2130,7 +2217,70 @@ img {
 
 .hyt-msg-bubble { padding: .55rem .75rem 1.6rem; border-radius: var(--radius-xl); background: var(--color-background); border: 1px solid var(--color-border); font-size: .88rem; max-width: 92%; position: relative; }
 .hyt-msg-bubble.is-own { align-self: flex-end; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card)); border-color: color-mix(in srgb, var(--color-primary) 25%, var(--color-border)); }
-.hyt-msg-bubble-head { font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground, var(--neutral-500)); margin-bottom: .2rem; }
+/* Who wrote a message, and when. The head is the identity line: a circle, then the name with the
+   time under it. The word "Account" used to stand here as a fallback name - a field label in the
+   place a person's name belongs - and the owner named it the first time he looked at the chat. */
+.hyt-msg-bubble-head {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--color-muted-foreground, var(--neutral-500));
+  margin-bottom: .25rem;
+}
+
+.hyt-msg-id { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.hyt-msg-who { font-size: .78rem; font-weight: 700; color: var(--color-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-msg-when { font-size: .7rem; font-weight: 600; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* the same treatment the dock's avatar chip uses: a filled circle with initials, and the product's
+   own mark for the product's messages */
+.hyt-msg-ava {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.hyt-msg-ava.is-product { background: color-mix(in srgb, var(--color-foreground) 8%, transparent); }
+.hyt-msg-ava img { width: 16px; height: 16px; display: block; }
+
+/* The bottom of a bubble: the time, and on a message you sent the tick beside it. WhatsApp's shape,
+   which is what he asked for - the time left the name line when he said so, and the tick says only
+   what the server can back: one for sent, two lit for read. */
+.hyt-msg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .28rem;
+  margin-top: .25rem;
+  line-height: 1;
+}
+.hyt-msg-foot .hyt-msg-when { font-size: .68rem; font-weight: 600; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+.hyt-msg-tick { display: inline-flex; align-items: center; color: var(--color-muted-foreground); }
+.hyt-msg-tick svg + svg { margin-left: -7px; }
+.hyt-msg-tick.is-read { color: var(--color-primary); }
+
+
+/* the day, once: at the top of a thread and where the date changes. WhatsApp's shape, which is the
+   app he named - a date under every bubble would not be it. */
+.hyt-msg-day { display: flex; justify-content: center; margin: .55rem 0 .35rem; }
+.hyt-msg-day span {
+  padding: .18rem .6rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+  color: var(--color-muted-foreground);
+  font-size: .7rem;
+  font-weight: 700;
+}
 /* ── Support chat: the message is the control ──────────────────────────────────
    One composer per conversation at its foot, with the quoted message inside it; the reaction
    picker floats over the panel; the reply arrow appears only under a pointer or on keyboard
@@ -2177,13 +2327,49 @@ img {
    reach the panel instead of being swallowed as a pan. pan-y keeps the thread scrolling. */
 .hyt-msg-bubble { touch-action: pan-y; }
 .hyt-msg-bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* ---------------------------------------------------------------- a link in a message
+   One box in both states: the card drawn from the address and the card filled in from the page are
+   the same element with the same padding, radius and band, so a reader cannot tell whether the page
+   was read or the card was drawn. The band keeps its shape through anything the page's image does -
+   the site's letter is in it from the start, an image paints over it, and an image that never loads
+   leaves the letter showing, so a broken image is a finished card rather than a hole in a message. */
+.hyt-msg-card {
+  display: flex; flex-direction: column; width: 280px; max-width: 100%; min-width: 0;
+  margin-top: .5rem; overflow: hidden; text-decoration: none; color: inherit;
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  background: var(--color-card);
+}
+.hyt-msg-card-media {
+  position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-background));
+}
+.hyt-msg-card-mark {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 1.45rem; font-weight: 700; letter-spacing: .02em;
+  color: color-mix(in srgb, var(--color-primary) 62%, var(--color-muted-foreground, var(--neutral-500)));
+}
+.hyt-msg-card-img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.hyt-msg-card-body { display: flex; flex-direction: column; gap: .12rem; padding: .45rem .6rem .55rem; min-width: 0; }
+.hyt-msg-card-site {
+  font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--color-muted-foreground, var(--neutral-500));
+}
+.hyt-msg-card-title {
+  font-size: .84rem; font-weight: 600; color: var(--color-foreground); line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hyt-msg-card-desc {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: .78rem; color: var(--color-muted-foreground, var(--neutral-500));
+}
+.hyt-msg-card:hover { border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border)); }
 .hyt-msg-arrow {
   position: absolute; top: -11px; right: 6px; width: 26px; height: 26px; border-radius: var(--radius-circle); padding: 0;
   border: 1px solid var(--color-border); background: var(--color-card);
   color: var(--color-muted-foreground, var(--neutral-500));
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   opacity: 0; transform: scale(.9); transition: opacity .12s ease, transform .12s ease;
-  pointer-events: none; z-index: 2;
+  pointer-events: none; z-index: var(--z-raise-1);
 }
 .hyt-msg-bubble:hover .hyt-msg-arrow,
 .hyt-msg-bubble:focus-within .hyt-msg-arrow,
@@ -2224,7 +2410,7 @@ img {
 
 /* The picker, placed over the panel above (or below) the message it belongs to. */
 .hyt-msg-picker {
-  position: absolute; z-index: 40; display: flex; align-items: center; gap: .1rem;
+  position: absolute; z-index: var(--z-chrome-2); display: flex; align-items: center; gap: .1rem;
   padding: .28rem .32rem; border-radius: var(--radius-pill);
   border: 1px solid var(--color-border); background: var(--color-card);
   box-shadow: var(--shadow-lg);
@@ -2766,7 +2952,7 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
     .hyt-provider-marquee .hyt-provider-strip-track + .hyt-provider-strip-track { display: flex; }
 }
 /* eyebrow must sit clear of the section rule */
-.eyebrow { display: inline-block; background: var(--color-background, var(--neutral-0)); padding: 0 .6rem; position: relative; z-index: 1; }
+.eyebrow { display: inline-block; background: var(--color-background, var(--neutral-0)); padding: 0 .6rem; position: relative; z-index: var(--z-base-2); }
 
 /* footer actions sit together at the right edge, same row height */
 .hyt-card-org-row.hyt-card-org-row--actions { justify-content: flex-end; align-items: center; gap: 8px; min-height: 26px; }
@@ -2822,7 +3008,7 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
     height: 60px !important; gap: 0 !important; overflow: visible !important;
     flex-direction: row !important; justify-content: space-between !important; align-items: center !important;
     padding: 0 .3rem calc(.35rem + env(safe-area-inset-bottom)) !important;
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important; z-index: 200 !important;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important; z-index: var(--z-toast-1) !important;
   }
   /* every destination shares the bar: eight items on a 390 screen are ~48px each */
   .hyt-side-dock .hyt-dock-btn { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: none !important; }
@@ -2898,7 +3084,7 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
 /* Galaxy node card: rises from the bottom on a phone, sits at the side on a laptop.
    The close is under the content and always clear of the dock and the safe area. */
 .hyt-galaxy-sheet {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 240;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sheet);
   transform: translateY(110%); transition: transform .32s cubic-bezier(.22,1,.36,1);
   background: var(--color-card); color: var(--color-foreground);
   border: 1px solid var(--color-border); border-bottom: 0;
@@ -2955,8 +3141,8 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
 /* the designed cover is the base layer of every card image: an image that never loads
    leaves the cover showing, never an empty grey slot */
 .hyt-card-media.has-cover-base { position: relative; }
-.hyt-cover-base { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: .3rem; padding: .7rem .8rem; background: linear-gradient(135deg, color-mix(in srgb, var(--brand-600) 10.0%, transparent), color-mix(in srgb, var(--brand-600) 4.0%, transparent)); }
-.hyt-card-media .hyt-card-thumb { position: relative; z-index: 1; }
+.hyt-cover-base { position: absolute; inset: 0; z-index: var(--z-base-1); display: flex; flex-direction: column; justify-content: flex-end; gap: .3rem; padding: .7rem .8rem; background: linear-gradient(135deg, color-mix(in srgb, var(--brand-600) 10.0%, transparent), color-mix(in srgb, var(--brand-600) 4.0%, transparent)); }
+.hyt-card-media .hyt-card-thumb { position: relative; z-index: var(--z-base-2); }
 .hyt-card-media.has-cover-base .hyt-clean-cover-title { font-size: .92rem; line-height: 1.25; margin: 0; color: var(--color-foreground); }
 .hyt-card-media.has-cover-base .hyt-clean-cover-badge { font-size: .74rem; }
 .hyt-card-media.has-cover-base .hyt-clean-cover-track { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--color-muted-foreground); }
@@ -2965,14 +3151,14 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
 /* mobile header control: baseline for the pages that do not load landing.css
    (landing.css carries the fuller treatment and still wins where it applies) */
 .mobile-menu-btn { display: none; background: none; border: none; color: var(--color-foreground); cursor: pointer; min-width: 44px; min-height: 44px; padding: .5rem; border-radius: var(--radius-md); align-items: center; justify-content: center; touch-action: manipulation; }
-.mobile-drawer { display: none; position: fixed; top: 65px; left: 0; right: 0; background: var(--color-card, var(--neutral-0)); border-bottom: 2px solid var(--color-border, var(--neutral-200)); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-xs); z-index: 999; }
+.mobile-drawer { display: none; position: fixed; top: 65px; left: 0; right: 0; background: var(--color-card, var(--neutral-0)); border-bottom: 2px solid var(--color-border, var(--neutral-200)); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-xs); z-index: var(--z-chrome-8); }
 .mobile-drawer.open { display: flex; flex-direction: column; gap: .35rem; }
 .mobile-drawer .nav-link { display: block; padding: .6rem .25rem; font-size: .95rem; font-weight: 600; text-decoration: none; color: var(--color-foreground, var(--neutral-900)); }
 .mobile-drawer .nav-link.active { color: var(--color-primary, var(--brand-600)); }
 @media (max-width: 768px) { .mobile-menu-btn { display: inline-flex; } }
 
 /* hierarchy back control: drawn over the canvas, top-left, thumb sized on phones */
-.hyt-galaxy-back { white-space: nowrap; position: relative; top: 0; left: 0; margin-right: .5rem; z-index: 4; display: inline-flex; align-items: center; gap: .3rem; min-height: 32px; padding: 0 .65rem; border-radius: var(--radius-pill); border: 1px solid color-mix(in srgb, var(--neutral-400) 45.0%, transparent); background: color-mix(in srgb, var(--neutral-0) 92.0%, transparent); color: var(--color-foreground, var(--neutral-900)); font-size: .78rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-md); }
+.hyt-galaxy-back { white-space: nowrap; position: relative; top: 0; left: 0; margin-right: .5rem; z-index: var(--z-raise-3); display: inline-flex; align-items: center; gap: .3rem; min-height: 32px; padding: 0 .65rem; border-radius: var(--radius-pill); border: 1px solid color-mix(in srgb, var(--neutral-400) 45.0%, transparent); background: color-mix(in srgb, var(--neutral-0) 92.0%, transparent); color: var(--color-foreground, var(--neutral-900)); font-size: .78rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-md); }
 .hyt-galaxy-back:hover { border-color: var(--color-primary, var(--brand-600)); color: var(--color-primary, var(--brand-600)); }
 [data-theme="dark"] .hyt-galaxy-back { background: color-mix(in srgb, var(--neutral-900) 88.0%, transparent); color: var(--neutral-200); border-color: color-mix(in srgb, var(--neutral-400) 35.0%, transparent); }
 @media (max-width: 620px) { .hyt-galaxy-back { min-height: 40px; padding: 0 .8rem; font-size: .82rem; } }
@@ -3194,7 +3380,7 @@ html[data-tables="comfortable"] .hyt-users-table thead th,
 html[data-tables="comfortable"] table thead th {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: var(--z-raise-1);
     background: var(--color-card-solid);
 }
 html[data-tables="comfortable"] table tbody tr:nth-child(even) td {
@@ -3248,7 +3434,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: var(--z-behind-2);
   pointer-events: none;
   background:
     radial-gradient(1200px 600px at 12% -10%,
@@ -3370,7 +3556,7 @@ html[data-density] select {
     left: 12px;
     right: 12px;
     bottom: calc(var(--hyt-dock-inset, 12px) + env(safe-area-inset-bottom, 0px));
-    z-index: 95;
+    z-index: var(--z-float-3);
     /* one surface, two bars. The workspace dock below 960 is opaque, and its own rule says why:
        a dock that content passes under has to be a surface, not a wash, because the page behind
        it must not be readable through it. This bar was an 88% wash, so moving between the home
@@ -3767,11 +3953,52 @@ body.hyt-has-session #what-fits-you { display: none; }
 
 /* Reveal below the mark so the full name stays clear of the header controls. */
 @media (max-width: 768px) {
-  :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper:is(:hover, :focus-visible, .is-expanded) { z-index: 5; }
+  :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper:is(:hover, :focus-visible, .is-expanded) { z-index: var(--z-raise-4); }
   :is(.landing-nav, .hyt-ws-topbar, .auth-top-bar) .brand-wrapper .brand-title {
     padding-block: 0.25rem;
     background: var(--color-card);
     box-shadow: 0 0 0 0.25rem var(--color-card), var(--shadow-md);
     border-radius: var(--radius-sm);
   }
+}
+
+/* ---------------------------------------------------------------- the first-visit tour
+   A card beside whatever it is pointing at, not a scrim over the page: the page behind it stays
+   readable and pressable, and Escape or Skip ends it for good. */
+.hyt-tour {
+  position: fixed;
+  z-index: var(--z-float-2);
+  width: 300px;
+  padding: .8rem .9rem .75rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  box-shadow: var(--shadow-action);
+}
+
+.hyt-tour-count { margin: 0; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
+.hyt-tour-title { margin: .15rem 0 .25rem; font-size: .9rem; font-weight: 700; color: var(--color-foreground); }
+.hyt-tour-body { margin: 0; font-size: .82rem; line-height: 1.35; color: var(--color-muted-foreground, var(--neutral-500)); }
+.hyt-tour-foot { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: .6rem; }
+.hyt-tour-skip { border: 0; background: none; padding: .2rem .3rem; color: var(--color-muted-foreground, var(--neutral-500)); font: inherit; font-size: .8rem; cursor: pointer; }
+.hyt-tour-skip:hover { text-decoration: underline; }
+.hyt-tour-next { border: 0; border-radius: var(--radius-pill); padding: .3rem .8rem; background: var(--color-primary); color: var(--color-primary-foreground, var(--neutral-0)); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+/* Rows arrive in the order they were read: a grid drawn for the first time lifts its cards in, 70ms
+   apart, and a grid redrawn from a filter or a page change does not. The rule is one keyframe and a
+   delay read from a variable the script sets; which grids play, and when, is js/student-frame.js
+   (HYT_ROWS_IN), because that decision needs to know whether the grid was empty before the draw.
+   Nothing here changes a card's size, colour or shape at rest - it is a transform and an opacity
+   that end where the card already was. */
+@keyframes hyt-row-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-rows-in] > * {
+  animation: hyt-row-in .3s var(--motion-ease-out, cubic-bezier(.23, 1, .32, 1)) both;
+  animation-delay: calc(var(--row-i, 0) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rows-in] > * { animation: none; }
 }

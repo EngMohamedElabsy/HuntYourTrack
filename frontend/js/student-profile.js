@@ -1273,6 +1273,41 @@
         } catch (err) { /* a field that cannot take focus still holds its value */ }
     }
 
+    /* What the profile is still missing, in the student's own words and in one card.
+     *
+     * Every row is something this page can fix, and the row goes to the control that fixes it: a
+     * checklist that names things a person cannot act on from here is a list of their faults. A row
+     * that is already done is not drawn at all - a page of ticks says nothing a reader did not
+     * already know - and a profile with nothing missing draws no card.
+     *
+     * It reads the model the page has just drawn, so a photo added, a row added or a track chosen
+     * takes its own line off the card in the same paint.
+     */
+    function checklistCard(model) {
+        var rows = [];
+        if (!model.photo) rows.push({ what: 'Add a photo', where: '#pf-photo-form', hint: 'so a reader knows who they are reading' });
+        if (!(model.courses || []).length && !(model.achievements || []).length && !(model.certificates || []).length) {
+            rows.push({ what: 'Add something you finished', where: '#pf-add-form', hint: 'a course, a certificate or an award' });
+        }
+        if (!(model.links || []).length) rows.push({ what: 'Add a link', where: '#pf-add-form', hint: 'your GitHub, your portfolio, a project' });
+        if (!model.track) rows.push({ what: 'Choose a track', where: 'roadmap.html', hint: 'the path the rest of the profile follows' });
+        if (!rows.length) return null;
+
+        var card = h('section', 'sys-card pf-checklist');
+        card.appendChild(h('h2', 'sys-card__title', rows.length === 1 ? 'One thing left on your profile' : rows.length + ' things left on your profile'));
+        var list = h('ul', 'pf-checklist-list');
+        rows.forEach(function (row) {
+            var li = h('li', 'pf-checklist-row');
+            var link = h('a', 'pf-checklist-link', row.what);
+            link.href = row.where;
+            li.appendChild(link);
+            li.appendChild(h('span', 'pf-checklist-hint', row.hint));
+            list.appendChild(li);
+        });
+        card.appendChild(list);
+        return card;
+    }
+
     function renderMain() {
         var host = document.getElementById('pf-col-main');
         var identity = document.getElementById('pf-identity');
@@ -1295,6 +1330,14 @@
            own host, which sits above the figures in the page. */
         if (identity) {
             if (state.mode === 'self') identity.appendChild(selfBar());
+            /* The checklist is the first thing on the owner's own profile: it is what to do next,
+               and everything under it - the photo card, the add form - is one of the things it
+               points at. Below them it read as an afterthought and repeated what the empty states
+               had already said. */
+            if (state.mode === 'owner') {
+                var checklist = checklistCard(state.model);
+                if (checklist) identity.appendChild(checklist);
+            }
             identity.appendChild(profileCard(state.model));
             /* The snapshot line belongs at the foot of the header, under the card, not as a caption
                between the name and the person: what a reader opens is who this is, and when the link
@@ -1338,28 +1381,14 @@
     /* ── the owner's side: send, photo, add ─────────────────────────────────── */
 
     function encodeImage(img, maxDim, quality) {
-        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        var w = Math.max(1, Math.round(img.width * scale));
-        var h2 = Math.max(1, Math.round(img.height * scale));
-        var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h2;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h2);
-        return canvas.toDataURL('image/jpeg', quality);
+        return window.HYT_PHOTO.encodeImage(img, maxDim, quality);
     }
 
-    /* An image, decoded. `cors` asks for the anonymous cross-origin mode, which is what makes a
-       canvas that has drawn it readable again: without it a photo hosted somewhere else taints the
-       canvas and toDataURL throws, so an account whose photo is a link could never be thumbnailed. */
+    /* An image, decoded, and a canvas encode: both come from js/photo-prepare.js, the one copy the
+       wizard uses too. This file had its own, and a third was about to be written for the wizard's
+       photo - three step-downs is three places for the account's budget to drift. */
     function loadImage(src, cors) {
-        return new Promise(function (resolve, reject) {
-            var img = new Image();
-            if (cors && /^https:\/\//i.test(String(src || ''))) img.crossOrigin = 'anonymous';
-            img.onload = function () { resolve(img); };
-            img.onerror = function () { reject(new Error('That image could not be read.')); };
-            img.src = src;
-        });
+        return window.HYT_PHOTO.loadImage(src, cors);
     }
 
     /* One decode, two sizes: the account keeps a 160px copy inside the budget Settings already
@@ -1367,22 +1396,7 @@
        js/workspace-dock.js compressAvatarFile, done here because that file is the workspace shell
        (it draws a rail and a bar this page does not have) and because a link needs the second size. */
     function preparePhoto(file) {
-        if (!file || !/^image\//.test(file.type)) return Promise.reject(new Error('Choose an image file (PNG, JPG or WebP).'));
-        return new Promise(function (resolve, reject) {
-            var reader = new FileReader();
-            reader.onload = function () { resolve(reader.result); };
-            reader.onerror = function () { reject(new Error('That file could not be read.')); };
-            reader.readAsDataURL(file);
-        }).then(loadImage).then(function (img) {
-            var steps = [[160, 0.82], [160, 0.7], [128, 0.72], [128, 0.6], [96, 0.6], [64, 0.55]];
-            var account = '';
-            for (var i = 0; i < steps.length; i++) {
-                account = encodeImage(img, steps[i][0], steps[i][1]);
-                if (account.length <= PHOTO_MAX) break;
-            }
-            if (account.length > PHOTO_MAX) throw new Error('That photo could not be made small enough to save. Try a simpler picture, or paste a link to one instead.');
-            return { account: account, thumb: encodeImage(img, THUMB_MAX, 0.7) };
-        });
+        return window.HYT_PHOTO.prepare(file);
     }
 
     /* The copy of the photo a link can carry.
@@ -1427,6 +1441,33 @@
             return window.navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
         }
         return Promise.resolve(false);
+    }
+
+    /* A copy press answers on the button itself. The words become a tick for a moment and come back,
+       so the person who pressed it sees the press land without reading the sentence underneath.
+
+       The button keeps the width it had while it says the other thing: the tick is narrower than
+       "Copy link", and a row that shrinks under the pointer moves the Open it button beside it.
+
+       The tick is a picture and the words under it are the announcement - the status line the card
+       already carries says what happened in a sentence, which is what a reader who is not looking at
+       the button needs. */
+    var COPY_TICK_MS = 1600;
+    function markCopied(btn, label) {
+        if (!btn) return;
+        if (btn.dataset.copyTimer) window.clearTimeout(Number(btn.dataset.copyTimer));
+        if (!btn.dataset.copyWidth) btn.dataset.copyWidth = String(btn.offsetWidth);
+        btn.style.minWidth = btn.dataset.copyWidth + 'px';
+        btn.classList.add('is-copied');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"'
+            + ' stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            + '<path d="M20 6 9 17l-5-5"/></svg><span>Copied</span>';
+        btn.dataset.copyTimer = String(window.setTimeout(function () {
+            btn.classList.remove('is-copied');
+            btn.textContent = label;
+            btn.style.minWidth = '';
+            btn.dataset.copyTimer = '';
+        }, COPY_TICK_MS));
     }
 
     function shareCard() {
@@ -2217,8 +2258,16 @@
         copyShort.addEventListener('click', function () {
             var url = field.textContent || '';
             if (!url) return;
-            copyText(url);
-            setStatus('pf-publish-status', 'Copied. Paste it wherever you want to send it.');
+            /* The sentence follows the answer, the same way the publish path's does: a browser that
+               refused the clipboard gets told to select the link instead of being told it is copied. */
+            copyText(url).then(function (copied) {
+                if (copied) {
+                    markCopied(copyShort, 'Copy link');
+                    setStatus('pf-publish-status', 'Copied. Paste it wherever you want to send it.');
+                } else {
+                    setStatus('pf-publish-status', 'This browser would not copy it for you. Select the link above and copy it.');
+                }
+            });
         });
         var openShort = h('button', 'sys-btn sys-btn--secondary', 'Open it');
         openShort.type = 'button';
@@ -2276,6 +2325,7 @@
                        that answer: on a browser with no clipboard API the page said the link was on a
                        clipboard it never reached. The sentence now follows the answer. */
                     return copyText(shortLinkFor(out.id)).then(function (copied) {
+                        if (copied) markCopied(copyShort, 'Copy link');
                         setStatus('pf-publish-status',
                             (copied
                                 ? 'Published. The link is in the box and on your clipboard. '

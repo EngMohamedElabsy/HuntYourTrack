@@ -24,7 +24,7 @@ html.hyt-mnav-on .hyt-workspace-main {
 }
 
 html.hyt-mnav-on #hyt-mnav-scrim {
-  position: fixed; inset: 0; z-index: 300;
+  position: fixed; inset: 0; z-index: var(--z-nav-1);
   background: rgba(2, 6, 23, 0.42);
   opacity: 0; pointer-events: none;
   transition: opacity var(--mnav-dur) var(--mnav-ease);
@@ -34,7 +34,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
 
 /* ---------- the sheet: the dashboard itself, shared by all three shapes ---------- */
 #hyt-mnav-sheet {
-  position: fixed; z-index: 320;
+  position: fixed; z-index: var(--z-nav-5);
   background: var(--color-card);
   color: var(--color-foreground);
   border: 1px solid var(--color-border);
@@ -127,7 +127,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
 /* an open sheet is the only navigation on screen: the bar under it steps out, so two
    systems are never painted at once through the sheet's translucency */
 #hyt-mnav-bar {
-  position: fixed; z-index: 310;
+  position: fixed; z-index: var(--z-nav-3);
   /* a dock hugs its content: the surface is only as wide as the tiles plus a fixed inset,
      centred on the screen, never stretched edge to edge */
   /* centred because the user chose symmetry over a still thumb target: the first tile
@@ -205,7 +205,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
      "Applicants" (53px) had 52 to live in and ellipsised on the employer bar. At 58 - 4 it has
      54 and clears with a pixel to spare. The tile stays 58 and the bar stays 273. */
   color: var(--color-muted-foreground); padding: 0 2px 2px;
-  position: relative; z-index: 0;
+  position: relative; z-index: var(--z-base-1);
 }
 /* the icon is sized off the tile so it grows with the dock instead of being pinned at 20px;
    the flex-basis has to move with it or the bigger glyph gets clipped */
@@ -213,7 +213,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
 #hyt-mnav-bar .mnav-tab svg { width: var(--mnav-icon); height: var(--mnav-icon); flex: 0 0 var(--mnav-icon); }
 /* press magnify: the tile lifts under the finger the way a dock icon does on launch */
 #hyt-mnav-bar .mnav-tab { transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
-#hyt-mnav-bar .mnav-tab.is-press { transform: scale(1.16); z-index: 3; }
+#hyt-mnav-bar .mnav-tab.is-press { transform: scale(1.16); z-index: var(--z-raise-2); }
 #hyt-mnav-bar .mnav-tab span {
   display: block; width: 100%; text-align: center;
   font-size: 10px; font-weight: var(--weight-semi); letter-spacing: 0; line-height: 12px;
@@ -259,7 +259,7 @@ html[data-mnav-shape="side"].hyt-mnav-on .hyt-workspace-main {
   padding-bottom: calc(28px + var(--mnav-safe)) !important;
 }
 #hyt-mnav-menu-btn {
-  position: fixed; z-index: 305; left: 12px; bottom: calc(14px + var(--mnav-safe));
+  position: fixed; z-index: var(--z-nav-2); left: 12px; bottom: calc(14px + var(--mnav-safe));
   width: 46px; height: 46px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
   background: var(--color-card); color: var(--color-foreground);
   border: 1px solid var(--color-border);
@@ -282,7 +282,7 @@ html[data-mnav-shape="arrow"].hyt-mnav-on .hyt-workspace-main {
   padding-bottom: calc(58px + var(--mnav-safe)) !important;
 }
 #hyt-mnav-handle {
-  position: fixed; z-index: 312; left: 50%; transform: translateX(-50%);
+  position: fixed; z-index: var(--z-nav-4); left: 50%; transform: translateX(-50%);
   bottom: 0;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
   height: calc(34px + var(--mnav-safe)); padding: 0 1.15rem calc(var(--mnav-safe));

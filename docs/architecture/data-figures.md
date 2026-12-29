@@ -27,6 +27,8 @@ is named separately, one row each.
 | `courses` | what the pages draw: `frontend/data/courses-catalog.json`'s rows plus the course rows in `frontend/data/manual-postings.json`. The two parts are named below rather than left inside this one | `node scripts/ci/verify-data-counts.js` |
 | `catalogueCourses` | `frontend/data/courses-catalog.json`, row count - the collected catalogue on its own | same |
 | `handAddedCourses` | `frontend/data/manual-postings.json`, its course rows - the ones added by hand, which the pages draw beside the collected ones | same |
+| `drawableCourses` | what the list holds: `frontend/data/courses-catalog.json`'s rows plus the hand-added course rows whose link still answers. It is `courses` minus the hand-added rows the health pass recorded as dead, which the ledger keeps and the pages do not draw | same |
+| `drawableHandAddedCourses` | `frontend/data/manual-postings.json`, its course rows minus the ones `scripts/ci/manual-link-health.js` recorded as dead - the hand-added rows the pages actually draw | same |
 | `guidedProjects` | `frontend/data/courses-catalog.json`, rows whose `type` is `guided project` | same |
 | `localisations` | `frontend/data/courses-arabic.json`, row count - the Arabic-language catalogue, not translations of English rows | same |
 | `coursesAcrossCatalogues` | **gone.** The two lists are the facts (`courses`, `localisations`); the only consumer that needed their total, the map’s check that it drew every row, works it out from the two where it draws. A stored total can only disagree with its parts. |
@@ -36,6 +38,8 @@ is named separately, one row each.
 | `trackFamilies` | `frontend/data/courses-catalog.json`, distinct `track` values | same |
 | `internships` | what the page draws: `frontend/data/opportunities.json`'s rows plus the internship rows in `frontend/data/manual-postings.json` | same |
 | `handAddedInternships` | `frontend/data/manual-postings.json`, its internship rows | same |
+| `drawableInternships` | what the board draws: `frontend/data/opportunities.json`'s rows plus the hand-added internship rows whose link still answers - `internships` minus the rows recorded dead | same |
+| `drawableHandAddedInternships` | `frontend/data/manual-postings.json`, its internship rows minus the ones recorded dead | same |
 | `logos` | `frontend/data/provider-logos.json`, `byName` keys | same |
 | `countries` | `frontend/data/providers.json`, distinct `country`, minus "other" and "not recorded" | same |
 | `providersWithCountry` | `frontend/data/providers.json`, rows carrying a country | same |

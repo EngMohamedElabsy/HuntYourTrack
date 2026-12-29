@@ -13,6 +13,13 @@
   'use strict';
 
   var BASE = /\/pages\//.test(window.location.pathname) ? '../data/' : 'data/';
+  /* The rule that decides which hand-added rows are drawn is its own file, loaded before this one on
+     every page and required by the producer that writes counts.json. Checked at load, not at the
+     first row: a page that skipped it would otherwise draw every row and count a dead link, which is
+     the silent version of the mistake this rule exists to stop. */
+  if (!window.HYT_MANUAL_ROW_VISIBLE || typeof window.HYT_MANUAL_ROW_VISIBLE.isDrawable !== 'function') {
+    throw new Error('js/manual-row-visible.js must load before js/manual-postings.js');
+  }
   var loading = null;
 
   /* The day the file itself records for its rows - the set's own date, not the catalogue's.
@@ -46,8 +53,8 @@
    * ledger, and the verdict is only useful if it is visible there - and byId still finds it, so a
    * saved row or an old link opens the page that explains it. Only the list and the count drop it. */
   function showable(row) {
-    var verdict = row && row.verification && row.verification.verdict;
-    return String(verdict || '') !== 'dead';
+    /* The rule itself lives in js/manual-row-visible.js (see the check at the top of this file). */
+    return window.HYT_MANUAL_ROW_VISIBLE.isDrawable(row);
   }
 
   function forKind(kind) {

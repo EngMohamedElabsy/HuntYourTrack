@@ -681,8 +681,12 @@
           }).join('') + '</tbody></table>'
         : '<p class="text-muted">GitHub has no run of this workflow yet.</p>';
       body += '<h4 class="hyt-pl-h4">Counts recorded at each run\'s own commit</h4>';
+      /* The columns are counts.json as that commit shipped it, which is a pipeline figure and not a
+         list's: its Courses is the catalogue plus the hand-added rows the pages draw, and its Jobs is
+         the live postings after de-duplication. Named here so nobody reads them as the tables' row
+         counts - the stage rows above print those. */
       body += hist.length
-        ? '<table class="data-table hyt-pl-table"><thead><tr><th>Run</th><th>When</th><th>Courses</th><th>Providers</th><th>Internships</th><th>Jobs</th></tr></thead><tbody>' +
+        ? '<table class="data-table hyt-pl-table"><thead><tr><th>Run</th><th>When</th><th>Courses (with hand-added)</th><th>Providers</th><th>Internships</th><th>Jobs (live)</th></tr></thead><tbody>' +
           hist.map(function (h) {
             return '<tr><td data-label="Run">#' + esc(h.number) + '</td><td data-label="When">' + esc(when(h.at)) + '</td>' +
               '<td data-label="Courses">' + esc(num(h.counts.courses)) + '</td><td data-label="Providers">' + esc(num(h.counts.providers)) + '</td>' +

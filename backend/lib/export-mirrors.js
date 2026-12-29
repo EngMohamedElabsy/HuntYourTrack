@@ -176,11 +176,10 @@ const PAIRS = [
   // is the ingestion's own output and differs from both in the image fields it carries, which is why
   // the registry stays the record.
   { name: 'opportunities.json', direction: 'directional', record: 'registry', trees: ['shipped', 'registry', 'nosql'], writer: 'nobody: hand-kept seed input' },
-  // The Arabic mirror was written by a generator that no longer runs: the nosql copy was last
-  // written on 8 December and the shipped copy has moved 1,757 rows since. Declared so the third
-  // tree is accounted for and the direction is written down - the shipped copy is the record - and
-  // it is a deletion candidate rather than a pair worth keeping in step.
-  { name: 'courses-arabic.json', direction: 'directional', record: 'shipped', trees: ['shipped', 'nosql'], writer: 'nobody since 8 December: the nosql copy is a leftover' },
+  // courses-arabic.json was listed here as a directional pair, its nosql copy named as a deletion
+  // candidate because nothing had written it since 8 December. The copy was deleted on 27 December,
+  // in the commit that stopped the no-loss guard reading it: one copy ships, the export writes it,
+  // and there is no second copy left to keep in step or to account for.
 ];
 
 function pairPaths(root, name) {

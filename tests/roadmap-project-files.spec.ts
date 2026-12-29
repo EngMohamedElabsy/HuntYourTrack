@@ -117,6 +117,10 @@ async function make(token: string, track: string, name: string, folder = '') {
 }
 
 test('the strip carries the open roadmap, and the picker is a select in it', async ({ page }) => {
+  /* WHAT ADOPTED OR OPENED THE PROJECT ID, IF THIS CASE GOES RED. The page records it only when
+     window.__HYT_ADOPT_LOG is set before the page loads - a flag no page sets, only a spec - so the
+     next red names the write or the read that moved the page instead of only the id it ended on. */
+  await page.addInitScript(() => { (window as any).__HYT_ADOPT_LOG = true; });
   const { token, track } = await freshStudent(page);
   const alpha = await make(token, track, 'Alpha plan');
   const beta = await make(token, track, 'Beta plan');
@@ -170,9 +174,21 @@ test('the strip carries the open roadmap, and the picker is a select in it', asy
      none of them is the one you are in any more */
   const openBefore = await chips.count();
   await chooseFirstRoadmap(page);
-  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
+  try {
+    await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
+  } catch (err) {
+    /* the ids alone cannot say which write or read put the id back: the page's own log can */
+    console.log('ADOPT ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.adoptLog())));
+    throw err;
+  }
   await expect(page.locator('#hyt-open-docs .hyt-doc.is-on')).toHaveCount(0);
   await expect(chips).toHaveCount(openBefore);
+  /* AND THE RECORD THAT WILL BE READ IF THIS CASE EVER GOES RED IS PROVED TO FIRE HERE. An
+     instrument nobody has seen write is a claim, not coverage: this asserts the page logged the
+     leave, so the dump on the next red is known to hold at least the press that started it. */
+  const leaveLogged = await page.evaluate(() => ((window as any).HYT_ROADMAP.adoptLog() || [])
+    .some((e: any) => e && e.path === 'leave'));
+  expect(leaveLogged, 'the page recorded the leave the next red will read').toBe(true);
   /* and the plan and its tools are still the page you are on */
   await expect(page.locator('#hyt-graph')).toBeVisible();
   await expect(page.locator('#hyt-tidy')).toBeVisible();
@@ -265,6 +281,10 @@ test('the picker says the read failed instead of claiming the account is empty',
 });
 
 test('the press decides which roadmap opens, whatever the strip does before the release', async ({ page }) => {
+  /* WHAT ADOPTED OR OPENED THE PROJECT ID, IF THIS CASE GOES RED. The page records it only when
+     window.__HYT_ADOPT_LOG is set before the page loads - a flag no page sets, only a spec - so the
+     next red names the write or the read that moved the page instead of only the id it ended on. */
+  await page.addInitScript(() => { (window as any).__HYT_ADOPT_LOG = true; });
   const { token, track } = await freshStudent(page);
   const first = await make(token, track, 'Pressed plan');
   const second = await make(token, track, 'Other plan');
@@ -281,9 +301,85 @@ test('the press decides which roadmap opens, whatever the strip does before the 
   const firstChip = page.locator('#hyt-open-docs [data-open="' + first + '"]');
   const secondChip = page.locator('#hyt-open-docs [data-open="' + second + '"]');
   await expect(chips).toHaveCount(2);
+  /* WHAT THE STRIP HEARD, AND WHETHER THE NODE WAS STILL THERE WHEN IT WAS PRESSED. Two different
+     faults end on the same assertion here and the log could not tell them apart: a press that never
+     reached the strip (the chip was replaced by a repaint between resolving it and dispatching on it,
+     so the host never heard it and the click's own id wins) and a press the page heard and then
+     undid (a read still out from the previous open landing after it). This records both facts at the
+     moment of the press, so the next red says which side failed instead of naming a number. */
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__hytPressHeard = null;
+    const host = document.getElementById('hyt-open-docs');
+    if (host && !w.__hytPressWired) {
+      w.__hytPressWired = true;
+      host.addEventListener('pointerdown', (e) => {
+        const chip = (e.target as HTMLElement)?.closest?.('[data-open]');
+        w.__hytPressHeard = chip ? String(chip.getAttribute('data-open') || '') : '';
+      }, true);
+    }
+  });
+  const chipWasConnected = await firstChip.evaluate((n) => n.isConnected);
   await firstChip.dispatchEvent('pointerdown', { bubbles: true });
+  const heard = await page.evaluate(() => (window as any).__hytPressHeard);
   await secondChip.dispatchEvent('click', { bubbles: true });
-  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(first);
+  let opened = '';
+  try {
+    await expect.poll(async () => {
+      opened = await page.evaluate(() => (window as any).HYT_ROADMAP.projectId());
+      return opened;
+    }, { timeout: 30000 }).toBe(first);
+  } catch (err) {
+    /* which adoption or open moved the page after the press: the page's own log, in order */
+    console.log('ADOPT ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.adoptLog())));
+    throw new Error(`the press opened ${opened} instead of ${first}; the strip's host heard press=${String(heard)} `
+      + `and the chip was connected when it was dispatched: ${chipWasConnected}`);
+  }
+});
+
+test('a press is not thrown away by a read the page was still waiting on', async ({ page }) => {
+  /* THE FAILURE THIS CASE EXISTS FOR, MEASURED ON 2026-12-26. In a full run of the suite the two
+     cases above failed in the browser job: "the strip carries the open roadmap" polled for '' and
+     saw p18 until it timed out, and "the press decides which roadmap opens" never left the plan it
+     started on. Both passed alone, and both passed on a re-run of the same shard - the fault needed
+     the suite to be slower than one spec on its own.
+
+     What was actually wrong was not the picker's aim and not the shared lite store. The page keeps a
+     counter of its own writes so a read that answers late cannot land on top of the person's work,
+     and the press's answer was compared against that same counter. The boot finishes by saving the
+     plan it adopted - a derived write, the page positioning its own canvas - so when the boot's save
+     landed while the press's read was still out, the counter moved and the answer to the press was
+     dropped: asked at revision 0, answered at 1, and the page stayed on the plan it had been on, for
+     good. Alone the boot is finished before a person can press; in a shard, against one lite server
+     that rewrites its whole state document on every write, it is not.
+
+     So the read is delayed on purpose here: the press happens while the boot's own writes are still
+     landing, which is the state the suite was in when it failed. Nothing is relaxed - the same two
+     presses, the same assertions, with the page under the load that used to break them. */
+  const { token, track } = await freshStudent(page);
+  const alpha = await make(token, track, 'Alpha plan');
+  const beta = await make(token, track, 'Beta plan');
+
+  /* every read the page makes is answered 1.2 seconds late, which is the window the boot's save and
+     the person's press were sharing */
+  await page.route('**/api/v1/roadmap**', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    return route.continue();
+  });
+
+  await page.reload();
+  const pick = page.locator('#hyt-roadmap-pick');
+  await expect(pick).toBeVisible({ timeout: 30000 });
+
+  await choosePlan(page, alpha);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(alpha);
+
+  await choosePlan(page, beta);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(beta);
+
+  await chooseFirstRoadmap(page);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
 });
 
 test('a read that lands after the press does not put the page back on another roadmap', async ({ page }) => {
@@ -306,4 +402,56 @@ test('a read that lands after the press does not put the page back on another ro
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(pressed);
   await page.waitForTimeout(2500);
   expect(await page.evaluate(() => (window as any).HYT_ROADMAP.projectId())).toBe(pressed);
+});
+
+test('an answer that arrives after a newer press does not put the page back', async ({ page }) => {
+  /* THE WINDOW THE REVISION CHECK ADMITS IT CANNOT SEE. An open issued before a press is still out
+     when the press lands, and when its answer arrives its revision is current - so the page adopted
+     it and went back to the roadmap the person had just left. Measured on a loaded mobile shard:
+     roadmap-projects:125 expected an empty track and got the other project's.
+
+     The read is held by replacing window.fetch for one project id, not by page.route: a route handler
+     that waits deadlocks this case, and the hold has to be released from inside the test at a moment
+     of its choosing. */
+  const { token, track } = await freshStudent(page);
+  const standing = await make(token, track, 'Standing plan');
+  const held = await make(token, track, 'Held plan');
+  const pressed = await make(token, track, 'Pressed plan');
+  await page.reload();
+  const pick = page.locator('#hyt-roadmap-pick');
+  await expect(pick).toBeVisible({ timeout: 30000 });
+  await choosePlan(page, standing);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(standing);
+
+  await page.evaluate((heldId) => {
+    const w = window as any;
+    const real = w.fetch.bind(window);
+    w.__heldAsked = false;
+    w.__heldRelease = null;
+    w.fetch = function (url: any, opts: any) {
+      if (String(url).indexOf('/projects/' + heldId) !== -1) {
+        w.__heldAsked = true;
+        return new Promise((resolve, reject) => {
+          w.__heldRelease = function () { real(url, opts).then(resolve, reject); };
+        });
+      }
+      return real(url, opts);
+    };
+  }, held);
+
+  /* The two opens are issued through the page's own function, not by clicking the strip: a held
+     open also holds the strip's repaint, so a click on the next chip waits for an element that keeps
+     being replaced - the case would be measuring the strip, not the guard. */
+  /* not awaited: the held open does not resolve until the test lets it, and awaiting it here
+     would hold the case at this line for ever */
+  await page.evaluate((id) => { (window as any).HYT_ROADMAP.openProject(id); }, held);
+  await expect.poll(async () => page.evaluate(() => (window as any).__heldAsked), { timeout: 20000 }).toBe(true);
+  /* the newer open, while the older read is still held */
+  await page.evaluate((id) => { (window as any).HYT_ROADMAP.openProject(id); }, pressed);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 20000 }).toBe(pressed);
+  /* let the older answer land, and it must not take the page back */
+  await page.evaluate(() => (window as any).__heldRelease());
+  await page.waitForTimeout(2000);
+  const after = await page.evaluate(() => (window as any).HYT_ROADMAP.projectId());
+  expect(after, `the held answer for ${held} landed on top of the newer press for ${pressed}`).toBe(pressed);
 });

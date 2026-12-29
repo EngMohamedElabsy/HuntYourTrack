@@ -105,10 +105,13 @@ test('the page asks the account for the plan once, not twice', () => {
 
 test('a view the page derived is not a change to push', () => {
   const fit = GRAPH.slice(GRAPH.indexOf('  function fitView(opts) {'), GRAPH.indexOf('  function resetLayout()'));
-  assert.match(fit, /save\(\{ localOnly: true \}\)/, 'a fit is kept on this device');
+  /* A derived save now carries derived: true as well as localOnly: true - the press fix counts the
+     person's writes apart from the page's bookkeeping, and the marker is how a derived write is told
+     from one. What this test holds is unchanged: the fit is still localOnly, so it is never pushed. */
+  assert.match(fit, /save\(\{ localOnly: true, derived: true \}\)/, 'a fit is kept on this device');
   const phone = GRAPH.slice(GRAPH.indexOf('  function phoneView() {'), GRAPH.indexOf('  /* a box that just opened its course list'));
-  assert.match(phone, /save\(\{ localOnly: true \}\)/, 'and so is a phone opening view');
-  assert.match(GRAPH, /beforeunload', function \(\) \{ save\(\{ localOnly: true \}\)/, 'a close is not an edit');
+  assert.match(phone, /save\(\{ localOnly: true, derived: true \}\)/, 'and so is a phone opening view');
+  assert.match(GRAPH, /beforeunload', function \(\) \{ save\(\{ localOnly: true/, 'a close is not an edit');
 });
 
 test('the API hands the row stamp over as a number, so no client has to parse a date', () => {

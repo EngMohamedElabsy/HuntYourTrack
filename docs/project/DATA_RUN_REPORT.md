@@ -11,7 +11,7 @@ source stopped answering. If a number here disagrees with the site, the site is 
 | Group | Rows now | Rows last report | Change |
 | --- | --- | --- | --- |
 | Courses | 32645 | 10121 | +22524 |
-| Internships and training | 301 | 318 | -17 |
+| Internships and training | 306 | 318 | -12 |
 | Jobs | 2264 | 2480 | -216 |
 | Arabic localizations | 1757 | 1757 | +0 |
 
@@ -43,20 +43,20 @@ the record has neither.
 | certificate | 85 | 32560 | 99.7% |
 | isFree | 3378 | 29267 | 89.7% |
 
-### Internships and training (301 rows)
+### Internships and training (306 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 301 | 0 | 0% |
-| orgName | 301 | 0 | 0% |
-| desc | 268 | 33 | 11% |
-| imageUrl | 14 | 287 | 95.3% |
-| location | 280 | 21 | 7% |
-| deadline | 0 | 301 | 100% |
-| skills | 97 | 204 | 67.8% |
-| region | 285 | 16 | 5.3% |
-| language | 251 | 50 | 16.6% |
-| type | 301 | 0 | 0% |
+| title | 306 | 0 | 0% |
+| orgName | 306 | 0 | 0% |
+| desc | 268 | 38 | 12.4% |
+| imageUrl | 14 | 292 | 95.4% |
+| location | 285 | 21 | 6.9% |
+| deadline | 0 | 306 | 100% |
+| skills | 97 | 209 | 68.3% |
+| region | 290 | 16 | 5.2% |
+| language | 256 | 50 | 16.3% |
+| type | 306 | 0 | 0% |
 
 ### Jobs (2264 rows)
 
@@ -179,7 +179,7 @@ its status: 865 distinct URLs, 751 alive, 6 gone,
 
 |  | Check | Detail |
 | --- | --- | --- |
-| PASS | Printed counts match the data files | 32645 catalogue + 457 hand-added = 33102 courses drawn, and courses-catalog.json holds the 32645 catalogue rows; internships 301 and jobs 2264 match their files |
+| PASS | Printed counts match the data files | 32645 catalogue + 457 hand-added = 33102 courses drawn, and courses-catalog.json holds the 32645 catalogue rows; internships 306 and jobs 2264 match their files |
 | PASS | Every source that was called returned something we could keep | 6 sources answered, 57 job boards answered |
 | WARN | Hand-written source links still resolve | 6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder’s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410 |
 | PASS | Coursera rows carry language and duration | 26740 Coursera rows, 4 with no language, 12676 with no duration |
@@ -187,7 +187,7 @@ its status: 865 distinct URLs, 751 alive, 6 gone,
 | WARN | The platform field names a platform | 1 rows carry a provider name in the platform field |
 | PASS | Jobs carry the fields the card shows | 2266 harvested rows: 330 with no skills, 1708 with no salary, 0 with no description |
 | PASS | No record appears twice under two identities | internships: 0 repeated ids (0 extra rows), 8 repeated titles; jobs: 0 repeated URLs, 172 repeated titles |
-| PASS | Postings the employers have taken down are out of the catalogue | 37 posting(s) removed and kept in closed-postings.json, checked 2026-12-23: ashby alan 1, ashby cohere 2, ashby dandy 2, ashby mistral.ai 2, ashby nebuly 1, greenhouse agoda 1, greenhouse andurilindustries 5, greenhouse figma 2, greenhouse thirdbridge 1, greenhouse veeamsoftware 1, greenhouse vtex 1, greenhouse wppmedia 9, lever contentsquare 1, lever zeeco 1, smartrecruiters aecom2 2, smartrecruiters bsinternational 2, smartrecruiters deltaelectronics 3; 1 repointed |
+| PASS | Postings the employers have taken down are out of the catalogue | 32 posting(s) removed and kept in closed-postings.json, checked 2026-12-23: ashby alan 1, ashby cohere 2, ashby dandy 2, ashby mistral.ai 2, ashby nebuly 1, greenhouse agoda 1, greenhouse andurilindustries 5, greenhouse figma 2, greenhouse thirdbridge 1, greenhouse veeamsoftware 1, greenhouse vtex 1, greenhouse wppmedia 9, lever contentsquare 1, lever zeeco 1, smartrecruiters aecom2 2; 1 repointed |
 | WARN | No source failed while the run reported success | greenhouse-internships: answered with something that is not JSON |
 
 FAIL means the shipped data disagrees with itself or a source is gone. WARN means the data

@@ -37,6 +37,12 @@
     'junior senior intern internship entry level role job position work working student ' +
     'graduate traineeship training program programme').split(' ');
 
+  /**
+   * The words a phrase is compared by: lower case, punctuation stripped, one-letter words and
+   * stopwords dropped.
+   * @param {unknown} value the phrase, or nothing at all
+   * @returns {string[]} the words that carry meaning
+   */
   function tokens(value) {
     return String(value || '').toLowerCase()
       .replace(/[^a-z0-9+#.]+/g, ' ')
@@ -44,12 +50,23 @@
       .filter(function (t) { return t.length > 1 && STOPWORDS.indexOf(t) < 0; });
   }
 
+  /**
+   * How many words two token lists have in common.
+   * @param {string[]} a one list of words
+   * @param {string[]} b the other
+   * @returns {number} the number of words in both, counting repeats in `a`
+   */
   function overlapCount(a, b) {
     var n = 0;
     for (var i = 0; i < a.length; i++) if (b.indexOf(a[i]) >= 0) n++;
     return n;
   }
 
+  /**
+   * Hold a signal inside the range the weights are written for.
+   * @param {number} v the raw signal
+   * @returns {number} v, or the nearer end of 0 to 1
+   */
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 
   /* A card the reader cannot read gives up a little fit.
@@ -62,6 +79,11 @@
   var READABLE_LANGS = ['en', 'english', 'anglais', 'ar', 'arabic'];
   var LANGUAGE_PENALTY = 0.98;
 
+  /**
+   * Whether the reader can read a record's language.
+   * @param {unknown} raw the record's language field; a record that states none counts as readable
+   * @returns {boolean} true when any of the languages it names is one the reader reads
+   */
   function readableLanguage(raw) {
     var s = String(raw || '').trim().toLowerCase();
     if (!s) return true;
@@ -487,6 +509,12 @@
     return VOCAB;
   }
 
+  /**
+   * A skill's name as the catalogue spells it.
+   * @param {unknown} name the skill as a record or a profile writes it
+   * @returns {string} the catalogue's spelling, the name as given when the catalogue has no
+   *   alias for it, or '' for nothing at all
+   */
   function canonicalSkill(name) {
     var v = buildVocab();
     var raw = String(name || '').trim();
@@ -574,6 +602,11 @@
     return t;
   }
 
+  /**
+   * How many catalogue records list a skill.
+   * @param {unknown} name the skill as written; case and spacing do not matter
+   * @returns {number} the number of records that list it, 0 when none does
+   */
   function skillFrequency(name) {
     var v = buildVocab();
     return v.freq[String(name || '').toLowerCase()] || 0;
@@ -613,6 +646,11 @@
     computing: 'computers-ai'
   };
 
+  /**
+   * The canonical faculty slug for a value a page holds.
+   * @param {unknown} value a slug, a label, or whatever the caller has in hand
+   * @returns {string} the canonical slug, or '' when the value names no faculty
+   */
   function catalogueFaculty(value) {
     var k = String(value || '').trim().toLowerCase();
     if (!k) return '';
@@ -862,6 +900,64 @@
   }
 
   /* ── one record against the profile ───────────────────────────────────── */
+  /**
+   * A catalogue row or a posting, as the scorer reads it. Every field is optional: a course, an
+   * internship and a job each carry a different subset, and the scorer guards each one before it
+   * uses it.
+   * @typedef {Object} ForYouRecord
+   * @property {string} [id]
+   * @property {string[]} [skills] the skills the row names, in any spelling
+   * @property {string} [title]
+   * @property {string} [titleEn]
+   * @property {string} [track]
+   * @property {string} [faculty]
+   * @property {string} [facultyTrack] the opportunities page's faculty, filled in even when a posting names no discipline
+   * @property {string} [discipline]
+   * @property {string} [country]
+   * @property {string} [location]
+   * @property {string} [locationEn]
+   * @property {boolean} [remote]
+   * @property {string} [language]
+   */
+
+  /**
+   * What the profile points at, built once per profile change (buildContext below).
+   * @typedef {Object} ForYouContext
+   * @property {Object<string, string>} skills the profile's skills, keyed by lower-case name
+   * @property {number} skillCount
+   * @property {string} targetRole
+   * @property {string[]} targetTokens
+   * @property {Object<string, string>} targetTracks track slug -> what pointed at it: 'saved', 'account' or 'skills'
+   * @property {Object<string, string>} targetFaculties faculty -> what pointed at it: 'saved' or 'account'
+   * @property {string} country
+   * @property {string} city
+   * @property {boolean} remoteOk
+   * @property {string} [key] the profile this context was built from
+   */
+
+  /**
+   * One record scored against the profile, and everything the card is allowed to say about it.
+   * @typedef {Object} ForYouScore
+   * @property {ForYouRecord|null} record
+   * @property {'course'|'internship'|'job'} kind
+   * @property {number} fit 0 to 1
+   * @property {number} pct fit as the whole percentage a card prints
+   * @property {boolean} hasSkillData whether the record lists any skill at all
+   * @property {string[]} matched the record's skills the profile also has
+   * @property {string[]} gaps the record's skills the profile lacks, rarest first
+   * @property {string[]} reasons the sentences a card may print, in the order it found them
+   * @property {boolean} fits whether the record may be listed at all
+   * @property {boolean} recommended whether it is worth opening
+   * @property {string} recReason why it was recommended, empty when it was not
+   * @property {string} label the chip: '78% fit', 'no overlap', 'in your faculty', or ''
+   * @property {number|null} skillSignal
+   * @property {number|null} roleSignal
+   * @property {number|null} trackSignal
+   * @property {number|null} placeSignal
+   * @property {number} sortKey records with skills sort above records without
+   * @property {number} coherence 1 for the student's track, 0.5 for their faculty, 0 otherwise
+   * @property {number} rarity how rare the rarest skill it matched is
+   */
   // Weights: skills 0.5, title 0.2, track 0.2, place 0.1. A signal the record cannot supply
   // (no skills field, no country) is left out of the mean instead of counting as zero, and
   // the card says which signals were used. A record with no skills field never gets a
@@ -876,6 +972,16 @@
    * and it is the only one a posting's title can give. So the match stays and the sentence stops
    * claiming more than it found: it names the shared word whenever the title does not carry the
    * whole role. */
+  /**
+   * The sentence a title's match with the target role earns.
+   * @param {ForYouContext} ctx what the profile points at
+   * @param {string[]} titleTokens the record's title words - read by nobody; the sentence only
+   *   needs the count, which is passed as `ov`
+   * @param {number} ov how many of the role's words the title carries
+   * @param {string} [subject] which title was matched - read by nobody either; both call sites
+   *   read "your target role" the same way
+   * @returns {string} the sentence, or '' when there is no target role to match
+   */
   function roleOverlapPhrase(ctx, titleTokens, ov, subject) {
     if (!ctx.targetTokens.length) return '';
     /* The rule the matcher applied is not a reason a reader accepts: "its title shares the word
@@ -887,7 +993,15 @@
     return (whole ? 'Matches' : 'Partly matches') + ' your target role, ' + ctx.targetRole;
   }
 
+  /**
+   * Score one record against the profile.
+   * @param {ForYouRecord|null} record the row as the page loaded it
+   * @param {'course'|'internship'|'job'} kind which catalogue the row came from
+   * @param {ForYouContext} ctx what the profile points at
+   * @returns {ForYouScore} the score, and the sentences a card may print about it
+   */
   function scoreRecord(record, kind, ctx) {
+    /** @type {ForYouScore} */
     var out = {
       record: record,
       kind: kind,
@@ -905,7 +1019,9 @@
       roleSignal: null,
       trackSignal: null,
       placeSignal: null,
-      sortKey: 0
+      sortKey: 0,
+      coherence: 0,
+      rarity: 0
     };
     if (!record || !ctx) return out;
 
@@ -1116,6 +1232,13 @@
     return out;
   }
 
+  /**
+   * Score every record in a list and keep the ones that fit, best first.
+   * @param {ForYouRecord[]} records the rows the tab loaded
+   * @param {'course'|'internship'|'job'} kind which catalogue they came from
+   * @param {ForYouContext} ctx what the profile points at
+   * @returns {ForYouScore[]} the records that fit, sorted by sortKey
+   */
   function scoreList(records, kind, ctx) {
     var out = [];
     records.forEach(function (r) {
@@ -2094,6 +2217,11 @@
     return group === 'training' ? 'Training / Fellowship' : 'Internship';
   }
 
+  /**
+   * The rows and the kind behind one For you tab.
+   * @param {string} tab 'courses', 'internships', or anything else for the postings tab
+   * @returns {{records: ForYouRecord[], kind: 'course'|'internship'|'job', noun: string}} what to score, and the noun the tab prints
+   */
   function tabSource(tab) {
     if (tab === 'courses') return { records: DATA.courses, kind: 'course', noun: 'courses' };
     if (tab === 'internships') return { records: DATA.opps, kind: 'internship', noun: 'internships' };
@@ -2516,6 +2644,16 @@
      track records no skill at all, or it records too few for a shape to mean anything. The old
      sentence printed the first for both, so a track with one skilled course of 28 told the reader
      that none of its courses listed a skill. */
+  /**
+   * The sentence the radar prints when a track records too few skills to plot.
+   * @param {string} track the track slug
+   * @param {number} total how many courses the track holds
+   * @param {number} skilled how many of them record a skill
+   * @param {number} axes how many skills the track's courses record. The name says axes and the
+   *   value is a count - it is printed as a number and compared to 1 below, so the count is what
+   *   the function was written against.
+   * @returns {string} the sentence, ready to print
+   */
   function radarThinSentence(track, total, skilled, axes) {
     var name = trackLabel(track) || track;
     if (!skilled) {
@@ -2921,6 +3059,9 @@
       window.HYT_CARDS.startLiveTimers();
     }
     decorateAll(grid);
+    /* the rows this draw produced: an empty result arms the grid again, a list of rows that is not
+       the first one drawn into it is redrawn without the stagger (js/student-frame.js, HYT_ROWS_IN) */
+    if (window.HYT_ROWS_IN) window.HYT_ROWS_IN.play(grid, slice.length > 0);
     renderPager(tab, pager, total, page, size);
   }
 
@@ -3175,6 +3316,7 @@
       window.HYT_CARDS.startLiveTimers();
     }
     decorateAll(grid);
+    if (window.HYT_ROWS_IN) window.HYT_ROWS_IN.play(grid, slice.length > 0);
     renderPager('all', pager, total, page, size);
   }
 
@@ -3378,6 +3520,8 @@
     }
 
     var tablist = document.querySelector('[data-fy-bar]');
+    /* Placed below, once the bar is on the page. Declared here so selectTab can move it. */
+    var placePill = function () {};
     function selectTab(id, focus) {
       if (VIEWS.indexOf(id) < 0) id = 'courses';
       S.tab = id;
@@ -3397,6 +3541,7 @@
         var b = document.getElementById('hyt-fy-tab-' + id);
         if (b) b.focus();
       }
+      placePill(true);
     }
     if (tablist) {
       tablist.addEventListener('click', function (e) {
@@ -3416,6 +3561,52 @@
         selectTab(ids[idx], true);
       });
     }
+
+    /* The fill that says which tab is open, drawn once and moved: the styles, and why only a one-row
+       bar gets it, are on .sf-secbar-pill in css/student-frame.css. */
+    (function mountPill() {
+      if (!tablist) return;
+      var tabs = tablist.querySelector('.sf-secbar-tabs');
+      if (!tabs) return;
+      var first = tabs.querySelector('[data-fy-tab]');
+      if (!first) return;
+
+      var dot = document.createElement('span');
+      dot.className = 'sf-secbar-pill';
+      dot.setAttribute('aria-hidden', 'true');
+      tabs.insertBefore(dot, tabs.firstChild);
+
+      function activeTab() {
+        return tabs.querySelector('[data-fy-tab][aria-selected="true"]');
+      }
+
+      placePill = function (animate) {
+        var btn = activeTab();
+        if (!btn || btn.offsetTop !== first.offsetTop) {
+          tablist.classList.remove('has-pill');
+          return;
+        }
+        /* The first placement happens before the reader has done anything, so it is drawn where it
+           belongs instead of sliding in from the left edge. */
+        if (!animate) dot.style.transition = 'none';
+        dot.style.width = btn.offsetWidth + 'px';
+        dot.style.height = btn.offsetHeight + 'px';
+        dot.style.transform = 'translate(' + btn.offsetLeft + 'px,' + btn.offsetTop + 'px)';
+        tablist.classList.add('has-pill');
+        if (!animate) {
+          void dot.offsetWidth;
+          dot.style.transition = '';
+        }
+      };
+
+      placePill(false);
+      /* A bar that wraps, a font that lands late and a window that changes width all move the tabs
+         under the pill, so it is re-measured rather than guessed. */
+      window.addEventListener('resize', function () { placePill(false); });
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(function () { placePill(false); });
+      }
+    })();
 
     // pagers, resets and the empty-state link, delegated once for the whole section
     document.addEventListener('click', function (e) {

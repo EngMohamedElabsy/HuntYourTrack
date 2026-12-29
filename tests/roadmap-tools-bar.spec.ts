@@ -146,8 +146,15 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      board shapes and full screen. Help is gone (its words live in each control's tooltip) and zoom
      lives in the graph's own corner, which is not this bar. The count is exact on purpose: "at least"
      would stop noticing a control that disappeared. */
-  await expect(buttons).toHaveCount(23);
-  await expect(visible).toHaveCount(23);
+  /* Nineteen, and the number moved for a reason worth keeping beside it. It was twenty-three from
+     the pen's sheet until 53d90e415, where the five plain shapes - rectangle, diamond, ellipse, line,
+     arrow, five buttons in one row - became one Shapes door with the same five shapes behind it, on
+     the same keys. That is 23 - 5 + 1 = 19, and the bar is not missing anything: the snapshot this
+     case failed on names all nineteen, the Shapes door among them. The count stays exact, because
+     "at least" would stop noticing a control that disappeared; what it measures now is the bar the
+     product has. */
+  await expect(buttons).toHaveCount(19);
+  await expect(visible).toHaveCount(19);
   const boxes = await visible.evaluateAll((els) => els.map((e) => {
     const r = e.getBoundingClientRect();
     return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) };
@@ -156,7 +163,7 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      row of them. An icon where its neighbour is a word was the fault this bar was rebuilt for, so
      the sizes are asserted rather than only the line. */
   for (const b of boxes) expect(Math.abs(b.top - boxes[0].top)).toBeLessThanOrEqual(1);
-  expect(new Set(boxes.map((b) => b.left)).size).toBe(23);
+  expect(new Set(boxes.map((b) => b.left)).size).toBe(19);
   expect(new Set(boxes.map((b) => `${b.w}x${b.h}`)).size).toBe(1);
   /* every control has a real name, not a glyph a screen reader reads as nothing */
   for (const name of await visible.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''))) {

@@ -106,18 +106,22 @@ test('a student cannot read an employer\'s follower count', async () => {
   assert.equal(status, 403);
 });
 
-test('the page prints the count, and a reason when there is no count', () => {
+test('the page prints the count as a sentence, and prints nothing when there is none', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'pages', 'employer.html'), 'utf8');
   assert.match(page, /id="emp-followers-line"/);
   // it is a line under the header, not a fifth cell in the four-stage strip
   assert.strictEqual((page.match(/id="emp-kpi-followers"/g) || []).length, 0);
   const render = page.slice(page.indexOf('function renderFollowerKpi'), page.indexOf('async function loadFollowers'));
-  // a number is printed as a sentence; no number is printed as a reason, and the reason differs
-  // by why there is none. The rule the count was taken by is no longer printed beside it: the
-  // copy pass took the footnotes out of the hero, and the number is the answer there.
+  /* The rule of 26 December, and it replaced the one this test used to assert: a number is printed as
+     a sentence, and no number prints nothing at all. "No follower count right now" was a sentence
+     standing where a figure belongs on a page that does not show followers, and the employer hub's
+     own change (770809a29) took it out. So the absence is now asserted as an empty, hidden line
+     rather than as a reason, and the two sentences that carry a number are still asserted. */
   assert.match(render, /followerState\.count === null/);
-  assert.match(render, /'No follower count right now\.'/);
-  assert.match(render, /'Reading followers\.\.\.'/);
+  assert.match(render, /line\.textContent = ''/);
+  assert.match(render, /line\.hidden = true/);
+  assert.doesNotMatch(render, /'No follower count right now\\.'/);
+  assert.match(render, /'No one follows your organisation yet\.'/);
   assert.match(render, /person follows/);
   assert.match(render, /people follow/);
   assert.doesNotMatch(render, /followerState\.rule \?/);

@@ -466,13 +466,32 @@ function carryForward(rows) {
     return count;
 }
 
+/**
+ * The bytes this script would write, without writing them.
+ *
+ * A builder that can only be read by running it is a builder that changes the tree when someone
+ * looks at it: on 26 December a run made only to see its output rewrote both shipped files, moved
+ * the `generated` date and changed one row's course count. That is how a real change gets reverted
+ * by someone trying to be careful - and worse, a file a script rewrites on every run cannot be the
+ * context of a patch: every hunk that anchors on it fails the moment anyone regenerates it.
+ */
+function texts(payload) {
+    const csv = require('./provider-csv.js');
+    return {
+        json: `${JSON.stringify(payload, null, 2)}\n`,
+        csv: csv.toCsv(payload.rows),
+    };
+}
+
+const CSV_OUT = OUT.replace(/\.json$/, '.csv');
+
 function write(doc) {
     const payload = doc || build();
+    const body = texts(payload);
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
-    fs.writeFileSync(OUT, `${JSON.stringify(payload, null, 2)}\n`, 'utf-8');
+    fs.writeFileSync(OUT, body.json, 'utf-8');
     // the same rows, as the file he downloads and forwards
-    const csv = require('./provider-csv.js');
-    fs.writeFileSync(OUT.replace(/\.json$/, '.csv'), csv.toCsv(payload.rows), 'utf-8');
+    fs.writeFileSync(CSV_OUT, body.csv, 'utf-8');
     return OUT;
 }
 
@@ -483,8 +502,9 @@ function write(doc) {
  * rest of their bytes. The note is inserted after via_platform_partner the first time, and the
  * result is parsed before it is written, so a document that would not load is never left on disk.
  */
-function writeCoverageTotals(totals, note) {
-    const changed = [];
+/** What writeCoverageTotals would do, computed without touching a file. */
+function coveragePlan(totals, note) {
+    const plan = [];
     for (const file of COVERAGE_COPIES) {
         let raw;
         try {
@@ -511,14 +531,105 @@ function writeCoverageTotals(totals, note) {
         }
         if (next !== raw) {
             JSON.parse(next); // a copy that no longer loads is not written over the one that does
-            fs.writeFileSync(file, next, 'utf-8');
-            changed.push(path.relative(ROOT, file));
+            plan.push({ file, next });
         }
+    }
+    return plan;
+}
+
+function writeCoverageTotals(totals, note) {
+    const changed = [];
+    for (const { file, next } of coveragePlan(totals, note)) {
+        fs.writeFileSync(file, next, 'utf-8');
+        changed.push(path.relative(ROOT, file));
     }
     return changed;
 }
 
+const sha256 = (file) => {
+    try {
+        return require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    } catch (err) {
+        return `missing (${err.code || err.message})`;
+    }
+};
+
+/** Everything the run would change, compared against what is on disk, and nothing written.
+ *
+ * --check answers one question: are the shipped files what this script produces? It hashes both
+ * connector files before and after its own run so the answer "wrote nothing" is shown rather than
+ * claimed, and it exits non-zero when a file differs, the way write-counts.js and provider-mix.js
+ * already do.
+ *
+ * THE ONE FIELD IT DOES NOT COMPARE is `generated`, which is the day the file was written. A file
+ * written yesterday differs from today's run in that field alone, and a check that fails every
+ * midnight is a check somebody turns off. Every derived column is compared; the date is a record of
+ * when, not a claim about the inventory.
+ */
+function check(doc) {
+    const payload = doc || build();
+    const body = texts(payload);
+    const before = { json: sha256(OUT), csv: sha256(CSV_OUT) };
+
+    const onDisk = (() => {
+        try {
+            return { text: fs.readFileSync(OUT, 'utf-8'), parsed: JSON.parse(fs.readFileSync(OUT, 'utf-8')) };
+        } catch (err) {
+            return { text: '', parsed: null };
+        }
+    })();
+    const problems = [];
+    if (!onDisk.parsed) {
+        problems.push(`${path.relative(ROOT, OUT)} is missing or does not parse`);
+    } else {
+        const { generated: diskDate, ...diskRest } = onDisk.parsed;
+        const { generated: builtDate, ...builtRest } = payload;
+        if (JSON.stringify(diskRest) !== JSON.stringify(builtRest)) {
+            const diskKeys = Object.keys(diskRest);
+            const differing = diskKeys.filter((k) => JSON.stringify(diskRest[k]) !== JSON.stringify(builtRest[k]));
+            problems.push(`${path.relative(ROOT, OUT)} differs from what this run would write (${differing.slice(0, 6).join(', ')}${differing.length > 6 ? ` and ${differing.length - 6} more` : ''}; the shipped file is dated ${diskDate || 'no date'}, this run ${builtDate})`);
+        }
+    }
+    let csvOnDisk = '';
+    try {
+        csvOnDisk = fs.readFileSync(CSV_OUT, 'utf-8');
+    } catch (err) { /* reported below */ }
+    /* Line endings are the checkout's business, not the file's: git hands this working copy CRLF and
+       the writer emits LF, so comparing the raw text fails on a file whose content is identical.
+       Compare the content. */
+    const lf = (text) => String(text).replace(/\r\n/g, '\n');
+    if (lf(csvOnDisk) !== lf(body.csv)) {
+        problems.push(`${path.relative(ROOT, CSV_OUT)} differs from what this run would write`);
+    }
+
+    const coverage = coverageMap();
+    const totals = coverageTotals(payload.rows, coverage);
+    const note = coverageNote(payload.rows, coverage, platformRows(readCatalogue(CATALOGUE_FILE)));
+    if (note.fromVerdict + note.fromCatalogue !== totals.via_platform_partner) {
+        problems.push(`the derivation note would be false: ${note.fromVerdict} + ${note.fromCatalogue} is not ${totals.via_platform_partner}`);
+    }
+    for (const { file } of coveragePlan(totals, note.text)) {
+        problems.push(`${path.relative(ROOT, file)} carries coverage totals this run would change`);
+    }
+
+    const after = { json: sha256(OUT), csv: sha256(CSV_OUT) };
+    console.log(`[check] ${path.basename(OUT)} sha256 before ${before.json.slice(0, 16)} after ${after.json.slice(0, 16)} - ${before.json === after.json ? 'unchanged, nothing was written' : 'CHANGED, the check wrote to a shipped file'}`);
+    console.log(`[check] ${path.basename(CSV_OUT)} sha256 before ${before.csv.slice(0, 16)} after ${after.csv.slice(0, 16)} - ${before.csv === after.csv ? 'unchanged, nothing was written' : 'CHANGED, the check wrote to a shipped file'}`);
+    if (before.json !== after.json || before.csv !== after.csv) problems.push('the check wrote to a shipped file, which it must never do');
+
+    if (problems.length) {
+        for (const problem of problems) console.error(`[check] ${problem}`);
+        console.error(`[check] ${problems.length} problem(s): run node scripts/admin/build-provider-connectors.js to write what this run derives`);
+        return 1;
+    }
+    console.log(`[check] the shipped files are what this script produces (${payload.rows.length} provider rows)`);
+    return 0;
+}
+
 if (require.main === module) {
+    if (process.argv.includes('--check')) {
+        process.exit(check(build()));
+    }
     const doc = build();
     const file = write(doc);
     console.log(`${doc.rows.length} provider row(s) written to ${path.relative(ROOT, file)} and the CSV beside it`);
@@ -536,4 +647,4 @@ if (require.main === module) {
     console.log(changed.length ? `rewrote ${changed.join(' and ')}` : 'the coverage totals were already what the inventory says');
 }
 
-module.exports = { build, write, coverageMap, coverageTotals, coverageNote, writeCoverageTotals, OUT };
+module.exports = { build, write, check, texts, coverageMap, coverageTotals, coverageNote, coveragePlan, writeCoverageTotals, OUT };

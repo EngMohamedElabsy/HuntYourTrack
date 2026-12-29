@@ -104,7 +104,15 @@
     var destination = { saved: 'saved', roadmaps: 'roadmap', cv: 'cv', badge: 'sf-dashboard-badges' }[icon];
     var labelId = 'sf-figure-label-' + icon;
     var totalId = id || 'sf-figure-total-' + icon;
-    return '<a class="hyt-kpi-card sf-figure-link" href="#' + destination + '" aria-labelledby="' + labelId
+    /* THE ONE FIGURE WHOSE HREF NAMES A BLOCK RATHER THAN A SECTION. Saved, Roadmaps and CV overlap
+       name a section, so the workspace router opens it on the hash alone. Badges names the badges
+       block, which lives inside the achievements section, and the router does not know it: measured
+       at 375 on 28 December, the press set #sf-dashboard-badges, the section stayed inactive, the
+       block measured 0 by 0 and the page did not move - a figure painted like the other three that
+       took the reader nowhere. The attribute below is what the handler at the bottom of this file
+       reads to open the section first. */
+    var opensSection = icon === 'badge' ? ' data-ws-open="achievements"' : '';
+    return '<a class="hyt-kpi-card sf-figure-link" href="#' + destination + '"' + opensSection + ' aria-labelledby="' + labelId
       + '" aria-describedby="' + totalId + '">'
       + '<div class="hyt-kpi-icon-badge" aria-hidden="true">' + ICON[icon] + '</div>'
       + '<div class="hyt-kpi-label" id="' + labelId + '">' + esc(label) + '</div>'
@@ -382,28 +390,42 @@
       || document.getElementById('hyt-kpi-grid')
       || document.getElementById('sf-figures');
     if (!anchor || !anchor.parentNode) return;
-    anchor.parentNode.insertBefore(cv, anchor);
+    /* The split: the five-step strip is the CV page's, not the overview's. It is built here because
+       this is where its state is read, and it is placed under the CV page's own title. On the
+       overview the same fact is the "CV overlap" tile, which opens that page. */
+    var cvSection = document.querySelector('[data-ws-section="cv"]');
+    if (cvSection) {
+      var cvHead = cvSection.querySelector('.hyt-section-head');
+      cvSection.insertBefore(cv, cvHead ? cvHead.nextSibling : cvSection.firstChild);
+    }
 
-    /* Two columns, both of them carrying content: the plan, what was saved and the applications
-       down the left; the badge set down the right, at whatever height its entries need. The row
-       used to be one grid row holding the plan beside the badges, so its height was the badges'
-       height and the plan's short card left four hundred pixels of empty page under it. */
-    var row = el('div', 'sf-overview-row');
-    row.id = 'sf-overview-extras';
-    row.innerHTML =
-      '<div class="sf-overview-left" id="sf-overview-left">'
-        + '<section class="hyt-panel-card"><h2>Your roadmaps<span class="sf-pill sf-pill--muted">' + roadmapHeading(state) + '</span></h2>'
-        + roadmapRows(state) + '</section>'
-      + '</div>'
-      + '<div class="sf-overview-right">'
-        /* No count in the head. The figure strip above this row already says "Badges 2 of 10
-           earned", and the same number twice on one screen is the defect this page keeps growing:
-           the card is the record, the figure is the count. */
-        + '<section class="hyt-panel-card" id="sf-dashboard-badges"><h2>Badges</h2>'
-        + '<div class="sf-plaques">' + badgePlaques(state) + '</div></section>'
-      + '</div>';
-    cv.parentNode.insertBefore(row, cv.nextSibling);
-    try { overviewColumnCards(); } catch (e) {}
+    /* The split, as drawn at 14:28: the overview keeps the KPI band, the saved chart beside the
+       Following list and the three link rows. The roadmaps block and its row go - the Roadmaps
+       figure on the band opens the page that owns them - and the badge grid leaves for
+       Achievements, where a person goes to see what they have earned. The count stays on the band
+       as a tile, which is the summary this page is for. */
+    var badges = el('div', 'sf-overview-right');
+    badges.innerHTML =
+        '<section class="hyt-panel-card" id="sf-dashboard-badges"><h2>Badges</h2>'
+        + '<div class="sf-plaques">' + badgePlaques(state) + '</div></section>';
+    var ach = document.querySelector('[data-ws-section="achievements"]');
+    if (ach) {
+      var tabs = ach.querySelector('.sf-secbar') || ach.querySelector('[role="tablist"]');
+      if (tabs && tabs.parentNode) tabs.parentNode.insertBefore(badges, tabs);
+      else ach.appendChild(badges);
+    }
+    try { overviewChartOnly(); } catch (e) {}
+    /* The board is drawn after this pass runs, and it is redrawn whenever a save lands. Watching
+       the board itself means the shape is the same after a repaint as it was at first paint. */
+    var board = document.getElementById('student-charts');
+    if (board && !board.dataset.sfShape) {
+      board.dataset.sfShape = '1';
+      var pending = null;
+      new MutationObserver(function () {
+        if (pending) return;
+        pending = setTimeout(function () { pending = null; try { overviewChartOnly(); } catch (e) {} }, 60);
+      }).observe(board, { childList: true });
+    }
   }
 
   /* The two chart cards that belong under the plan: what was saved, and the applications by
@@ -413,28 +435,40 @@
    * The page can redraw that grid after a save, which would leave a stale copy in this column and
    * a fresh one back in the grid. So the move is written to be repeatable: it is run again when the
    * grid's children change, and the fresh card replaces the copy that was here. */
-  function overviewColumnCards() {
+  /* The overview draws one chart, and the two cards that used to sit beside it said the same thing
+     as two tiles on the band above them: "What you saved" repeated the Saved figure and
+     "Applications" repeated the Applications figure. The split's shape is the band, the saved chart
+     beside who the reader follows, then the three link rows, so those two cards go with the row
+     they were moved into, and their counts stay on the band where every count on this page lives. */
+  function overviewChartOnly() {
     var charts = document.getElementById('student-charts');
+    if (!charts) return;
+    /* ONLY A CARD THAT HAS SOMEWHERE ELSE TO BE IS TAKEN OFF THE BOARD. This removed the "What you
+       saved" and "Applications" cards unconditionally, on the understanding that the overview's
+       left column had already received them. It has not: #sf-overview-left is not in student.html
+       at all, and the mover that was meant to fill it has gone with it, so the removal was the card's only
+       destination - the page drew the applications table into the board, this deleted it, the next
+       redraw drew it again, and the board grew and shrank by that card's 357px twice a second while
+       the reader was on the page. Measured at 375 on 28 December: the reader's position fell
+       798 -> 419 at 400ms, 900ms and 1800ms. A card with no home elsewhere stays where the page
+       put it. */
     var left = document.getElementById('sf-overview-left');
-    if (!charts || !left) return;
-    /* The applications card is titled "Applications" now that it is a table rather than a bar
-       chart, and this mover is what lifts it out of the chart grid and into the left column. The
-       list has to name the card it moves, or the card stays in a hidden host and never draws. */
-    var TITLES = ['What you saved', 'Applications'];
-    TITLES.forEach(function (title) {
-      var fresh = [].slice.call(charts.querySelectorAll('.hyt-panel-card')).filter(function (card) {
-        var head = card.querySelector('h2,h3');
-        return head && String(head.textContent || '').trim().indexOf(title) === 0;
-      })[0];
-      if (!fresh) return;
-      [].slice.call(left.querySelectorAll('.hyt-panel-card')).forEach(function (card) {
-        var head = card.querySelector('h2,h3');
-        if (card !== fresh && head && String(head.textContent || '').trim().indexOf(title) === 0) card.remove();
+    var homed = function (title) {
+      if (!left) return false;
+      return [].slice.call(left.querySelectorAll('.hyt-panel-card h2, .hyt-panel-card h3')).some(function (h) {
+        return String(h.textContent || '').trim().indexOf(title) === 0;
       });
-      if (fresh.parentNode !== left) left.appendChild(fresh);
+    };
+    [].slice.call(charts.children).forEach(function (card) {
+      var title = String((card.querySelector('h2, h3, .hyt-chart-title') || {}).textContent || '').trim();
+      var named = /^(What you saved|Applications)\b/i.exec(title);
+      if (named && homed(named[1])) card.remove();
     });
-    balanceOverviewColumns();
+    /* The Following list is not moved into this board: the page rewrites the board's children on
+       every save, which would take the list with it. It keeps its own place beside the board, and
+       the overview's grid puts the two side by side. */
   }
+
 
 
   /* ------------------------------------------------------- saved, grouped by type
@@ -884,15 +918,6 @@
     if (h > 0) root.style.setProperty('--hyt-dock-space', h + 'px');
   }
 
-  /* The page redraws its chart grid after a save; the two cards this column carries are moved
-     back into it when that happens, so the column is refilled rather than left short. */
-  function watchOverviewColumns() {
-    var charts = document.getElementById('student-charts');
-    if (!charts || charts.dataset.sfWatched || !window.MutationObserver) return;
-    charts.dataset.sfWatched = '1';
-    new MutationObserver(function () { try { overviewColumnCards(); } catch (e) {} })
-      .observe(charts, { childList: true });
-  }
 
   /* Both columns end on the same line, at whatever width the window is.
    *
@@ -924,7 +949,6 @@
   /* ------------------------------------------------------------------- start */
   function run() {
     try { measureDockSpace(); } catch (e) {}
-    try { watchOverviewColumns(); } catch (e) {}
     window.addEventListener('resize', function () { try { balanceOverviewColumns(); } catch (e) {} });
     /* the page draws its chart cards after its own reads answer, which is after this runs: balance
        again once they are there, and once more after a beat, rather than trusting one moment */
@@ -993,6 +1017,31 @@
   }
   openAfterNavigation();
 
+  /* A figure whose href names a block inside a section: open the section through the router's own
+     entry point, then bring the block into view. The hash is left as the press wrote it, because it
+     names the block the reader asked for and rewriting it to the section would move the address out
+     from under them. Two passes at the scroll, because the section's own content is laid out in the
+     frame the class lands on. */
+  (function figureOpensBlock() {
+    document.addEventListener('click', function (event) {
+      var a = event.target && event.target.closest ? event.target.closest('a[data-ws-open]') : null;
+      if (!a) return;
+      var id = a.getAttribute('data-ws-open');
+      var block = document.getElementById(String(a.getAttribute('href') || '').replace(/^#/, ''));
+      var bring = function () {
+        if (!block) return;
+        try { block.scrollIntoView({ block: 'start' }); } catch (e) { /* no smooth scroll here */ }
+      };
+      setTimeout(function () {
+        if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+          window.HYT_WORKSPACE.select(id, { updateHash: false });
+        }
+        bring();
+        setTimeout(bring, 220);
+      }, 60);
+    });
+  })();
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
   else run();
 
@@ -1019,4 +1068,89 @@
   }
 
   window.HYT_STUDENT_FRAME = { refresh: run, refreshFigures: refreshFigures, filterSaved: filterSaved, groupSaved: groupSaved };
+
+  /* Rows arrive in the order they were read.
+
+     A grid that has just been given rows for the first time plays a short stagger, 70ms a row, and
+     then does not play again: a redraw from a filter, a page change or a catalogue reload is not a
+     first look, and a stagger there would make every press feel slow. A grid that was emptied is
+     armed again - the next draw after an empty one is a first look too - which is why the flag sits
+     on the element and is cleared by an empty draw rather than being kept for the page's lifetime.
+
+     The cap is ten rows. Past the tenth there is nothing left to see, because the rest are below the
+     screen, and a hundred rows waiting their turn would put a second of blank grid where the page
+     used to paint at once. */
+  var ROWS_IN_STEP_MS = 70;
+  var ROWS_IN_MAX = 10;
+
+  function rowsIn(root, hasRows) {
+    if (!root) return;
+    var grids = [];
+    if (root.matches && root.matches('.hyt-cards-grid, .hyt-unified-grid')) grids.push(root);
+    if (root.querySelectorAll) grids = grids.concat([].slice.call(root.querySelectorAll('.hyt-cards-grid, .hyt-unified-grid')));
+    grids.forEach(function (grid) {
+      if (!grid) return;
+      if (!hasRows || !grid.children.length) {
+        /* an empty draw arms the grid again: it has nothing to stagger, and the next draw of rows
+           into it is the first look at them */
+        grid.removeAttribute('data-rows-in-done');
+        return;
+      }
+      if (grid.getAttribute('data-rows-in-done') === '1') return;
+      /* A grid nobody can see is not a first look. The draw almost always lands before the reader
+         opens the section - the data arrives at load, the section opens on a press - and a stagger
+         that runs inside a hidden panel is motion nobody ever sees, with the cards already settled
+         by the time the panel appears. So the grid is watched instead, and plays on the frame it
+         first becomes visible. */
+      var box = grid.getBoundingClientRect();
+      if (grid.offsetParent === null || !box.width || !box.height) {
+        if (typeof IntersectionObserver !== 'function') return;
+        if (grid.__rowsWatch) return;
+        grid.__rowsWatch = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            grid.__rowsWatch.disconnect();
+            grid.__rowsWatch = null;
+            window.requestAnimationFrame(function () { rowsIn(grid, true); });
+          });
+        });
+        grid.__rowsWatch.observe(grid);
+        return;
+      }
+      if (grid.__rowsWatch) { grid.__rowsWatch.disconnect(); grid.__rowsWatch = null; }
+      grid.setAttribute('data-rows-in-done', '1');
+      [].slice.call(grid.children).forEach(function (row, i) {
+        if (row.style) row.style.setProperty('--row-i', String(Math.min(i, ROWS_IN_MAX)));
+      });
+      grid.setAttribute('data-rows-in', '');
+      window.setTimeout(function () {
+        grid.removeAttribute('data-rows-in');
+        [].slice.call(grid.children).forEach(function (row) {
+          if (row.style) row.style.removeProperty('--row-i');
+        });
+      }, ROWS_IN_STEP_MS * ROWS_IN_MAX + 400);
+    });
+  }
+
+  /* The section a grid lives in can open after the grid was drawn. This is the same first look
+     arriving late rather than early, so it plays the same way: once, and only into a grid that has
+     not been seen yet. The dock announces both moments. */
+  function armVisible() {
+    var grids = document.querySelectorAll('[data-ws-section].active .hyt-cards-grid, [data-ws-section].active .hyt-unified-grid');
+    /* two frames: the section's own switch paints first, and a grid measured before that paint has
+       no box, which reads as hidden and would never be armed */
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        [].slice.call(grids).forEach(function (grid) {
+          if (grid && grid.children.length) rowsIn(grid, true);
+        });
+      });
+    });
+  }
+
+  document.addEventListener('hyt:section-shown', function () { window.setTimeout(armVisible, 60); });
+  document.addEventListener('hyt:section-open', function () { window.setTimeout(armVisible, 60); });
+  window.addEventListener('hashchange', function () { window.setTimeout(armVisible, 60); });
+
+  window.HYT_ROWS_IN = { play: rowsIn, arm: armVisible };
 })(window, document);

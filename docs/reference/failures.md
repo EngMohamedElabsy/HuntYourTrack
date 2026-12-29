@@ -46,6 +46,7 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
 | 400 | `VALIDATION_FAILED` | A field did not pass validation |
 | 400 | `BODY_NOT_JSON` | The body is not JSON |
 | 400 | `PARAM_NOT_SUPPORTED` | A query parameter this endpoint does not implement |
+| 400 | `URL_REQUIRED` | A link preview needs a link |
 | 400 | `PROFILE_FIELD_NOT_PUBLIC` | A published profile carried a field a reader is not shown |
 | 401 | `AUTH_REQUIRED` | No credential on the request |
 | 401 | `AUTH_SESSION_EXPIRED` | The session token has expired |
@@ -140,6 +141,28 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
   "fix": "Page the list with ?page= and ?limit= (1-200, default 20) and read totalPages from the answer. If a client really needs every row of another list, add it to ALL_SUPPORTED in backend/app.js and give the route a reasoned size.",
   "source": "backend/app.js",
   "path": "/api/v1/jobs?all=1"
+}
+```
+
+### `URL_REQUIRED` — 400
+
+**A link preview needs a link.** The request asked for a preview of a link and did not say which link.
+
+- **Caused by.** The client called /link-preview with no url parameter, or with one that is only spaces. The chat sends the link a person typed, so this code means a card was asked for before a link was chosen.
+- **Raised by.** backend/routes/link-preview.api.routes.js (GET /link-preview) and backend/lite/routes.js, the same route in the demo build
+- **Fix.** Send the link with the request: GET /api/v1/link-preview?url=<the link>. From a page, the card was asked for before a link was picked; pick one and it asks again.
+- **The sentence a caller sees.** "A link preview needs a link to preview."
+
+```json
+{
+  "success": false,
+  "status": 400,
+  "code": "URL_REQUIRED",
+  "error": "A link preview needs a link to preview.",
+  "message": "A link preview needs a link to preview.",
+  "fix": "Send the link with the request: GET /api/v1/link-preview?url=<the link>. From a page, the card was asked for before a link was picked; pick one and it asks again.",
+  "source": "backend/routes/link-preview.api.routes.js",
+  "path": "/api/v1/link-preview"
 }
 ```
 

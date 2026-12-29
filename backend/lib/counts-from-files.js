@@ -13,7 +13,10 @@
  * database and the guard can hand it the files on disk.
  */
 
-const { livePostings } = require('../../frontend/js/posting-live.js');
+const { listedPostings } = require('../../frontend/js/posting-live.js');
+/* The rule that decides which hand-added rows the pages draw, shared with js/manual-postings.js so
+   the figure published here and the list drawn there cannot be two opinions. */
+const { isDrawable } = require('../../frontend/js/manual-row-visible.js');
 
 function text(value) {
   return value === null || value === undefined ? '' : String(value).trim();
@@ -44,6 +47,12 @@ function countsFromFiles(input) {
   const kindOf = (row) => text(row && (row.kind || row.type)).toLowerCase();
   const manualCourses = manual.filter((row) => kindOf(row) === 'course');
   const manualOpportunities = manual.filter((row) => kindOf(row) === 'internship' || kindOf(row) === 'training' || kindOf(row) === 'fellowship');
+  /* The same rows, minus the ones whose link the health pass recorded as dead. The ledger above is
+     what the administrator recorded; these are what the pages draw. They are published as their own
+     figures because a page that prints the ledger total under a drawn label prints a number the list
+     beneath it cannot reach - on 26 December that was 33,102 over a list of 33,087. */
+  const drawableManualCourses = manualCourses.filter(isDrawable);
+  const drawableManualOpportunities = manualOpportunities.filter(isDrawable);
   const drawnCourses = courses.concat(manualCourses);
   const drawnOpportunities = opportunities.concat(manualOpportunities);
   const namedProviders = new Set();
@@ -60,13 +69,10 @@ function countsFromFiles(input) {
     .filter((country) => country && !['other', 'not recorded'].includes(country.toLowerCase()))
     .map((country) => country.toLowerCase()));
 
-  // jobs are counted on distinct postings: the harvest file repeats a posting URL four times
-  const distinct = new Map();
-  for (const job of jobsFile.jobs || []) {
-    const key = text(job && job.apply_url) || text(job && job.title);
-    if (key && !distinct.has(key)) distinct.set(key, job);
-  }
-  const postings = livePostings([...distinct.values()]);
+  /* Jobs are counted on distinct postings: the harvest file repeats a posting address. The pair of
+     steps - distinct address, still live - is js/posting-live.js listedPostings, the same function
+     the provider-mix build calls, so the two files cannot publish two numbers for one question. */
+  const postings = listedPostings(jobsFile.jobs || []);
   const pageLoaded = (job) => text(job && job.verification).includes('page loaded');
   const feedOnly = (job) => !pageLoaded(job) && text(job && job.verification).toLowerCase().includes('feed');
   // postings per country over the same deduplicated set, in the order each country first appears;
@@ -81,6 +87,9 @@ function countsFromFiles(input) {
     courses: drawnCourses.length,
     catalogueCourses: courses.length,
     handAddedCourses: manualCourses.length,
+    /* what the list actually holds: the catalogue plus the hand-added rows that are drawn */
+    drawableCourses: courses.length + drawableManualCourses.length,
+    drawableHandAddedCourses: drawableManualCourses.length,
     guidedProjects: guided,
     localisations: arabic.length,
     /* Two separate sets added together, never one set of rows that carry an Arabic edition: the
@@ -96,6 +105,8 @@ function countsFromFiles(input) {
     trackFamilies: tracks.size,
     internships: drawnOpportunities.length,
     handAddedInternships: manualOpportunities.length,
+    drawableInternships: opportunities.length + drawableManualOpportunities.length,
+    drawableHandAddedInternships: drawableManualOpportunities.length,
     logos: logos && logos.byName ? Object.keys(logos.byName).length : 0,
     countries: countries.size,
     providersWithCountry: providerCountries.filter(Boolean).length,
@@ -108,10 +119,14 @@ function countsFromFiles(input) {
       courses: ['courses-catalog.json', 'manual-postings.json'],
       catalogueCourses: ['courses-catalog.json'],
       handAddedCourses: ['manual-postings.json'],
+      drawableCourses: ['courses-catalog.json', 'manual-postings.json'],
+      drawableHandAddedCourses: ['manual-postings.json'],
       guidedProjects: ['courses-catalog.json'],
       trackFamilies: ['courses-catalog.json'],
       internships: ['opportunities.json', 'manual-postings.json'],
       handAddedInternships: ['manual-postings.json'],
+      drawableInternships: ['opportunities.json', 'manual-postings.json'],
+      drawableHandAddedInternships: ['manual-postings.json'],
       providers: ['providers.json'],
       providersWithCourses: ['provider-courses.json'],
       providersNamedByCourses: ['courses-catalog.json', 'manual-postings.json'],

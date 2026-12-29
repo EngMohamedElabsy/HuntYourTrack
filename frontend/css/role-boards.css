@@ -1037,3 +1037,26 @@ body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active >
     order: 3;
   }
 }
+
+/* ── Measured 26 Dec 2026, employer overview at 1440 ──────────────────────────────────────
+   Two rows disagreed with the page's own content edge (x=128..1383), which every other block on
+   the page meets:
+   1. The KPI band is `repeat(4, ...)`, but the employer row has three live tiles and a fourth that
+      the page hides when its read is missing. A hidden card is `display:none`, so it is not a grid
+      item and its track stays empty: the row ended at x=1066, 317px short of the edge. When a band
+      has any hidden card its columns come from the cards that are actually there, so the row
+      fills exactly. Bands with nothing hidden keep the four-column rule untouched.
+   2. The section's last row is a pair: the approval card in column 1 and the deadlines card in
+      column 2. With no deadlines read the second card is not in the document at all, so column 2
+      stayed empty and the approval card took half the row - a 619 x 162 hole beside it. Where the
+      partner card is absent the approval card spans the row; where both are present nothing moves. */
+.hyt-kpi8:has(> .hyt-kpi8-card[hidden]) {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+
+body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active:not(:has(#emp-deadlines)) > .hyt-panel-card:has(#emp-approval-card) {
+  grid-column: 1 / -1;
+}

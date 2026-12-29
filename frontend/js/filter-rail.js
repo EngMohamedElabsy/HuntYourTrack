@@ -37,9 +37,12 @@
            one - so the bar asks the page whether anything of its own is narrowing the list. Without
            that, a list narrowed to one group offered no Reset at all. */
         var on = Array.prototype.some.call(bar.querySelectorAll('select, input'), isOn)
-            || (typeof window.hytRailFilterOn === 'function' && !!window.hytRailFilterOn(bar));
+            || (typeof window.hytRailFilterOn === 'function' && !!window.hytRailFilterOn());
         if (on) btn.removeAttribute('hidden');
         else btn.setAttribute('hidden', '');
+        /* Showing or hiding the button changes the footer's height, and the footer's height is part
+           of how tall the content may be. */
+        syncRoom(bar);
     }
 
     /* The results line lives in the results column, which on a phone is below a panel nine facets
@@ -139,6 +142,13 @@
             foot.className = 'hyt-filter-foot';
             btn.parentNode.insertBefore(foot, btn);
             foot.appendChild(btn);
+            /* The footer is the panel's, not the scrolling content's. Inside the content it was the
+               last thing in the flow, so the only way to keep it on screen was to pin it over the
+               list - and on a phone panel taller than the window it pinned over the last facet,
+               half of Sort by sitting under an opaque bar. One level out, the content can stop at
+               the footer instead: the panel ends where the footer is and nothing is ever behind it.
+               Nothing about the footer itself changes - same element, same rules, same place. */
+            if (foot.parentNode !== bar) bar.appendChild(foot);
         }
         var rest = bar.querySelector('.hyt-filter-rest') || bar;
         if (!bar.querySelector('.hyt-filter-head')) {
@@ -232,6 +242,19 @@
             urlKeys.forEach(function (key) { url.searchParams.delete(key); });
             if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
         }
+        /* The button this rail shows is the rail's own claim that something is filtering, and the
+           claim is only true once every step above has run: the controls it lifted out of itself,
+           the search field, and the page's own URL. sync() was called before any of that, so it
+           read the state of a page that was still filtered and left Reset on screen. Nobody saw it
+           while the rail arrived shut; with the rail open on load, an empty result shows a Reset
+           button for filters that are not set. So the last word is sync's, on the frame after the
+           page's own handlers have answered. */
+        var finish = function () {
+            var rail = document.querySelector('.hyt-filter-toolbar');
+            if (rail) sync(rail);
+        };
+        finish();
+        if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(finish);
     }
 
     /* Where the order and grouping controls live.
@@ -302,6 +325,7 @@
         }
     }
     var placeTimer = 0;
+    var roomTimer = 0;
     function queuePlace() {
         clearTimeout(placeTimer);
         placeTimer = setTimeout(placeControls, 120);
@@ -310,6 +334,11 @@
     else placeControls();
     window.addEventListener('resize', queuePlace);
     window.addEventListener('load', queuePlace);
+    /* The room is a window measurement, so it follows the window. */
+    window.addEventListener('resize', function () {
+        clearTimeout(roomTimer);
+        roomTimer = setTimeout(syncAllRooms, 120);
+    });
 
     /* ── The rail opens from one button, at every width ─────────────────────────────
        Below 769 the button was the only way to reach the facets, because an open panel ate the
@@ -340,6 +369,10 @@
     function show(bar, btn, open) {
         bar.classList.toggle('is-open', open);
         if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        /* After the class, not before: the content's own top is only measurable once the panel is
+           on the screen, and the room is measured from where the panel actually ended up. */
+        if (open) revealPanel(bar, btn);
+        syncRoom(bar);
     }
 
     /* aria-controls names the panel on two pages and the panel's inner rest on the other two, so
@@ -357,22 +390,122 @@
         return next;
     }
 
+    /* His instruction of 26 December, and it is the shape the boards had on the day he is pointing
+       at: on a wide screen the filter is a column beside the list and it is there when the page
+       opens, without a press. Below the wide breakpoint it is a block over the list and it stays
+       shut until it is asked for, which is what a remembered choice there is for.
+       So the stored answer is read below 1100 only: a reader who closed the column on a laptop does
+       not come back to a page that ignores it, and a reader on a phone gets the same page every
+       time until they say otherwise. */
+    function initialOpen() { return WIDE.matches ? true : remembered(); }
+
     function wireToggle(btn) {
         if (!btn || btn.__hytToggle) return;
         var bar = railFor(btn);
         if (!bar || !bar.classList.contains('hyt-filter-toolbar--buttoned')) return;
         btn.__hytToggle = true;
-        show(bar, btn, WIDE.matches && remembered());
+        show(bar, btn, initialOpen());
         btn.addEventListener('click', function () {
             var open = !bar.classList.contains('is-open');
             show(bar, btn, open);
-            if (WIDE.matches) remember(open);
+            remember(open);
         });
         /* Crossing the breakpoint changes what the panel is - a column beside the list, or a block
            over it - so the state is re-read from the layout the reader is now in. */
-        var onWidth = function () { show(bar, btn, WIDE.matches && remembered()); };
+        var onWidth = function () { show(bar, btn, initialOpen()); };
         if (WIDE.addEventListener) WIDE.addEventListener('change', onWidth);
         else if (WIDE.addListener) WIDE.addListener(onWidth);
+    }
+
+    /* How tall the scrolling content may be: the window, minus the dock the footer sits above,
+       minus the footer itself, measured from where the content actually starts. Measured rather
+       than guessed because the panel starts lower on a page with tabs than on one without, and a
+       fixed subtraction was 30px wrong on one page and 90 on another. It is a cap, not a height:
+       the panel stays as tall as its content until the content would run past the footer. */
+    /* The dock's own two numbers, published by js/dock.js. Read, never guessed: the dock is taller
+       with a signed-in account's destinations than with the public tiles. */
+    function dockNumbers() {
+        var root = window.getComputedStyle(document.documentElement);
+        return {
+            dock: parseFloat(root.getPropertyValue('--hyt-dock-h')) || 56,
+            inset: parseFloat(root.getPropertyValue('--hyt-dock-inset')) || 12
+        };
+    }
+
+    /* The panel opens under a search card and four rows of chips, which on a phone can leave it a
+       200px window between the button and the dock - four rows of a filter list and a scrollbar.
+       So an opening that would land that cramped brings itself up to the top of the screen first,
+       where the window is the whole screen above the dock. It does nothing when the panel already
+       has room, which is the case on a first visit and at every width above a phone. */
+    function revealPanel(bar, btn) {
+        if (window.innerWidth > 768) return;
+        var rest = bar.querySelector('.hyt-filter-rest');
+        if (!rest) return;
+        var foot = bar.querySelector('.hyt-filter-foot');
+        var d = dockNumbers();
+        var dockTop = window.innerHeight - d.dock - d.inset;
+        var footH = foot ? foot.getBoundingClientRect().height : 0;
+        var barCss = window.getComputedStyle(bar);
+        var gap = parseFloat(barCss.rowGap) || 0;
+        var padB = parseFloat(barCss.paddingBottom) || 0;
+        /* The test is whether the panel can show itself, not a number picked by hand: if its content
+           does not fit the room left between where it opens and the dock, it comes up. Where the
+           whole screen gives the content room - courses and jobs at 375 - there is then no inner
+           scroll and no section cut at the panel's edge. An 8px tolerance so a rounding pixel does
+           not move a page. */
+        var room = dockTop - rest.getBoundingClientRect().top - footH - gap - padB;
+        if (room >= rest.scrollHeight - 8) return;
+        var anchor = btn || bar;
+        var y = anchor.getBoundingClientRect().top + window.pageYOffset - 12;
+        /* Smooth, not a jump: a page that teleports under a press reads as a fault even when it is
+           helping. The cap follows the scroll frame by frame, so the panel opens to its full window
+           as it arrives instead of arriving small and then growing. */
+        try {
+            window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'smooth' });
+        } catch (e) {
+            window.scrollTo(0, Math.max(0, y));
+        }
+        var until = Date.now() + 700;
+        (function follow() {
+            syncRoom(bar);
+            if (Date.now() < until) window.requestAnimationFrame(follow);
+        })();
+    }
+
+    function syncRoom(bar) {
+        if (!bar) return;
+        bar.style.removeProperty('--hyt-facet-room');
+        if (!bar.classList.contains('is-open')) return;
+        if (window.innerWidth > 768) return;
+        var rest = bar.querySelector('.hyt-filter-rest');
+        if (!rest) return;
+        var foot = bar.querySelector('.hyt-filter-foot');
+        var dock = dockNumbers();
+        /* The footer is as tall as its button, and its button is hidden until something is filtering.
+           Measured while hidden it is 13px, and the panel would then be 35px too tall the moment a
+           reader ticked the first box. So the height is remembered from when it was last shown and
+           the empty case borrows the last real one. */
+        var footH = foot ? Math.round(foot.getBoundingClientRect().height) : 0;
+        if (footH >= 24) bar.__hytFootH = footH;
+        else footH = bar.__hytFootH || 48;
+        var dockTop = window.innerHeight - dock.dock - dock.inset;
+        /* Everything between the content's bottom and the panel's bottom: the gap the panel puts
+           between its parts, and its own padding under the footer. Read, because both are set in
+           CSS and both differ from the 16px this sum used to assume. */
+        var barCss = window.getComputedStyle(bar);
+        var gap = parseFloat(barCss.rowGap) || 0;
+        var padB = parseFloat(barCss.paddingBottom) || 0;
+        var room = dockTop - rest.getBoundingClientRect().top - footH - gap - padB;
+        bar.style.setProperty('--hyt-facet-room', Math.max(160, Math.round(room)) + 'px');
+        /* The head, the footer's margins and the panel's own padding are not in that sum, and they
+           are not the same on four pages. One pass against the box the browser actually laid out
+           settles it: whatever still hangs past the dock comes off the cap. */
+        var over = bar.getBoundingClientRect().bottom - dockTop;
+        if (over > 1) bar.style.setProperty('--hyt-facet-room', Math.max(160, Math.round(room - over)) + 'px');
+    }
+
+    function syncAllRooms() {
+        Array.prototype.forEach.call(document.querySelectorAll('.hyt-filter-toolbar'), syncRoom);
     }
 
     function wireToggles() {
@@ -384,8 +517,25 @@
 
     window.hytFilterRail = { sync: function () {
         document.querySelectorAll('.hyt-filter-toolbar').forEach(syncControls);
-    }, reset: reset };
-    function boot() { wireAll(); wireToggles(); }
+    }, reset: reset, room: syncAllRooms, reveal: revealPanel };
+    /* Anything a reader presses inside the panel can change how tall it is - a section opening, a
+       list inside it opening, the Reset appearing - so the room is re-measured on the frame after
+       the press rather than only when the panel itself opens. */
+    function watchPresses() {
+        document.addEventListener('click', function (e) {
+            var t = e.target;
+            var bar = t && t.closest ? t.closest('.hyt-filter-toolbar') : null;
+            if (!bar) return;
+            /* Twice: once when the press has been laid out, and once after the 190ms the panel
+               takes to grow, because a section that is still opening has not reached its height on
+               the first frame and the second pass is the one that sees the real box. */
+            if (window.requestAnimationFrame) window.requestAnimationFrame(function () { syncRoom(bar); });
+            else setTimeout(function () { syncRoom(bar); }, 30);
+            setTimeout(function () { syncRoom(bar); }, 320);
+        }, true);
+    }
+
+    function boot() { wireAll(); wireToggles(); syncAllRooms(); watchPresses(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 })(window, document);

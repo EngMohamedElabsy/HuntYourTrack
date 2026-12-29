@@ -494,6 +494,50 @@ async function checkPage(browser, base, pagePath, opts) {
     }
   }
 
+  /* THE VEIL'S DEPARTURE IS AN EVENT, NOT A QUESTION ASKED LATER.
+   *
+   * This used to ask the page, after the load had settled, whether #hyt-boot-loader was still
+   * there, and the answer came back through a requestAnimationFrame poll. On a busy runner
+   * the renderer had no frames to give: measured on 2026-12-29 on /pages/search.html with its
+   * 90 card images in flight, the page produced 2 animation frames in 3 seconds, and the
+   * rAF-polled predicate, an interval-polled one and a selector wait for detachment all ran
+   * out while the veil had actually left the document 1.3s in. The report said "the boot
+   * overlay never cleared" about a page that was not covered - the check was measuring how
+   * quickly the machine could answer, not whether the veil went.
+   *
+   * So the page reports the veil leaving at the moment it happens, through a binding that
+   * Playwright delivers on its own channel: the observer runs when the element leaves the
+   * document, and the check hears it even if the renderer is busy afterwards. What is waited
+   * for is the event, not the page's ability to answer a question later. A page that never
+   * shows a veil reports that too, at DOMContentLoaded, so the wait ends either way. */
+  let veilReported = () => {};
+  const veilSettled = new Promise((resolve) => { veilReported = resolve; });
+  await page.exposeBinding('__hytBootVeil', (_source, report) => veilReported(report || {}));
+  await page.addInitScript(() => {
+    const veil = () => document.getElementById('hyt-boot-loader');
+    let seen = false;
+    let told = false;
+    const tell = (how) => {
+      if (told) return;
+      told = true;
+      try { window.__hytBootVeil({ how, at: Math.round(performance.now()), shown: seen }); } catch (e) {}
+    };
+    const left = () => {
+      if (veil()) { seen = true; return false; }
+      return seen;
+    };
+    try {
+      const watch = new MutationObserver(() => { if (left()) { watch.disconnect(); tell('left'); } });
+      watch.observe(document, { childList: true, subtree: true });
+    } catch (e) {}
+    document.addEventListener('DOMContentLoaded', () => {
+      if (left()) tell('left'); else if (!seen) tell('never-shown');
+    }, { once: true });
+    window.addEventListener('load', () => {
+      if (left()) tell('left'); else if (!seen) tell('never-shown');
+    }, { once: true });
+  });
+
   let navError = null;
   try {
     await page.goto(base + pagePath, { waitUntil: 'load', timeout: NAV_TIMEOUT_MS });
@@ -517,14 +561,23 @@ async function checkPage(browser, base, pagePath, opts) {
 
   /* The boot overlay covers the whole page until the document has loaded. It is meant to
    * hand off by itself; if it never does, the visitor is looking at a spinner instead of
-   * the page, so that is a failure and the rest of the checks wait for it to go. */
-  const overlayGone = await page.waitForFunction(() => {
-    const el = document.getElementById('hyt-boot-loader');
-    if (!el) return true;
-    const style = window.getComputedStyle(el);
-    return style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0;
-  }, null, { timeout: BOOT_OVERLAY_TIMEOUT_MS }).then(() => true).catch(() => false);
-  if (!overlayGone) result.failures.push('the boot overlay (#hyt-boot-loader) never cleared, so the page stays covered');
+   * the page, so that is a failure. The wait ends when the page reports the veil leaving
+   * (see the binding above), not when the renderer gets round to answering a poll. */
+  const veil = await Promise.race([
+    veilSettled,
+    new Promise((resolve) => { setTimeout(() => resolve(null), BOOT_OVERLAY_TIMEOUT_MS); }),
+  ]);
+  if (!veil) {
+    /* No report arrived. That is not proof the veil is there - a renderer can be too busy to
+       report - so the page is read once, and the failure says which of the two was seen. */
+    const stillThere = await page.evaluate(() => !!document.getElementById('hyt-boot-loader')).catch(() => 'unknown');
+    if (stillThere !== false) {
+      result.failures.push('the boot overlay (#hyt-boot-loader) did not leave the page within '
+        + Math.round(BOOT_OVERLAY_TIMEOUT_MS / 1000) + 's'
+        + (stillThere === true ? ', and it is still in the document' : ' (the page could not answer)') +
+        ', so the page stays covered');
+    }
+  }
 
   const walked = await scrollThrough(page, pagePath);
   /* Recorded, not failed: the catalogue pages stream their rows in as the reader scrolls,

@@ -246,7 +246,7 @@
                  from here, and they sit in that bar rather than in a second header of their own. -->
             <div class="hyt-page-actions" id="admin-overview-actions">
                 <button type="button" class="btn btn-primary btn-sm btn-commit" id="provision-admin-btn" onclick="openProvisionForm()">+ Provision Admin</button>
-                <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage Users</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="manage-users-btn" onclick="openPeopleTable()">Manage Users</button>
             </div>
 
             <!-- The eight figures. The four-card grid that lived here was hidden with an inline
@@ -292,7 +292,7 @@
                     <div class="panel-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                             <h3 style="margin:0;">Accounts by role</h3>
-                            <button type="button" class="btn btn-secondary btn-sm" id="admin-manage-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage →</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="admin-manage-btn" onclick="openPeopleTable()">Manage →</button>
                         </div>
                         <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
                     </div>
@@ -329,104 +329,6 @@
                     <h2>People &amp; Access</h2>
                     <p>Who can act on this platform, and what each account may do.</p>
                 </div>
-            </div>
-            <div id="admin-people-strip"></div>
-            <!-- Which list the strip above counted, and when it was read. Two sources can answer
-                 this question - the server's account list and this browser's demo seats - and the
-                 numbers look identical either way, so the line says which one answered. -->
-            <p class="hyt-figure-source" id="admin-people-source" role="note"></p>
-            <div class="hyt-people-block" id="users">
-            <div class="hyt-ws-header">
-                <div>
-                    <h3>Admin team &amp; access</h3>
-                    <p>Each account, its scopes, and whether its access is active.</p>
-                </div>
-            </div>
-
-            <div class="panel-card">
-                <!-- One bar, divided and in a stated order: the control that narrows by text on
-                     the left, then the two groups that narrow by a value, each under the name of
-                     what it narrows, and the row count at the end of the same line. The order is
-                     NOT in this bar: it is the column headers, the way the employer's postings
-                     table already does it. A select here and an arrow there would be two producers
-                     of one ordering, and the console has been bitten by that shape before. -->
-                <div class="hyt-tbl-bar" role="search" aria-label="Filter the account table">
-                    <div class="hyt-tbl-bar-fields">
-                        <input type="search" id="admin-user-search" class="form-control hyt-tbl-search" placeholder="Search name or email..." aria-label="Search accounts by name or email" oninput="_usersPage=1;renderAdminUsersTable()">
-                    </div>
-                    <div class="hyt-tbl-groups">
-                        <div class="hyt-filter-group" role="group" aria-labelledby="admin-status-label">
-                            <span class="hyt-filter-label" id="admin-status-label">Status</span>
-                            <div id="admin-status-pills" class="hyt-filter-pills">
-                                <button type="button" class="hyt-filter-pill active" data-status-pill="all" onclick="filterUsersByStatus('all')">Any</button>
-                                <button type="button" class="hyt-filter-pill" data-status-pill="pending" onclick="filterUsersByStatus('pending')">Pending</button>
-                                <button type="button" class="hyt-filter-pill" data-status-pill="active" onclick="filterUsersByStatus('active')">Active</button>
-                                <button type="button" class="hyt-filter-pill" data-status-pill="suspended" onclick="filterUsersByStatus('suspended')">Suspended</button>
-                            </div>
-                        </div>
-                        <div class="hyt-filter-group" role="group" aria-labelledby="admin-role-label">
-                            <span class="hyt-filter-label" id="admin-role-label">Role</span>
-                            <div id="admin-role-pills" class="hyt-filter-pills"></div>
-                        </div>
-                    </div>
-                    <span class="hyt-tbl-count" id="admin-users-count" aria-live="polite"></span>
-                    <input type="hidden" id="admin-role-filter" value="all">
-                    <input type="hidden" id="admin-status-filter" value="all">
-                </div>
-
-                <div class="table-responsive hyt-users-table-wrap" style="overflow:auto;max-height:62vh;">
-                    <table class="data-table hyt-users-table">
-                        <!-- Widths, not guesses. Measured at 1440 before this: the User column took
-                             460px of a 1,257px table while Actions had 100px - enough for the row
-                             menu and not for the Approve and Reject a pending row carries. The
-                             account's name still gets the most room and takes what the fixed
-                             columns leave; the rest are sized to what they hold. -->
-                        <colgroup>
-                            <col class="hyt-col-uid"><col class="hyt-col-user"><col class="hyt-col-when">
-                            <col class="hyt-col-role"><col class="hyt-col-affil"><col class="hyt-col-status">
-                            <col class="hyt-col-actions">
-                        </colgroup>
-                        <thead>
-                            <tr>
-                                <!-- Every column a reader can order by carries its own button, and the
-                                     th says which way it is ordered. One control for one order: this
-                                     table used to have a select in the bar instead, and a header arrow
-                                     beside a select would have been two answers to one question. -->
-                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="id" onclick="sortAdminUsersBy('id')">ID<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
-                                <th scope="col" aria-sort="ascending"><button type="button" class="hyt-sort-btn" data-users-sort="user" onclick="sortAdminUsersBy('user')">User<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
-                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="joined" onclick="sortAdminUsersBy('joined')">Joined<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
-                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="role" onclick="sortAdminUsersBy('role')">Role<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
-                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="affil" onclick="sortAdminUsersBy('affil')">Affiliation / Organization<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
-                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="status" onclick="sortAdminUsersBy('status')">Status<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
-                                <th id="admin-users-actions-th">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-users-tbody"></tbody>
-                    </table>
-                </div>
-                <p class="hyt-scroll-hint" id="admin-users-scroll-hint">Scroll the table sideways for the remaining columns.</p>
-                <div id="admin-users-note" role="status" aria-live="polite" style="font-size:.86rem;font-weight:600;margin:.55rem 0 0;"></div>
-                <div id="admin-users-pagination" class="hyt-pagination-bar"></div>
-            </div>
-
-            <div class="panel-card" style="margin-top:1.15rem;">
-                <h3 style="margin:0 0 0.85rem;">What each role can do</h3>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
-                    <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
-                        <strong style="color:var(--brand-600);">Admin</strong>
-                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalogue and provider moderation, and catalogue sync control.</p>
-                    </div>
-                    <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
-                        <strong style="color:var(--brand-500);">Student</strong>
-                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Personalized career roadmaps, CV ATS matching, saved courses/internships, and provider following.</p>
-                    </div>
-                    <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
-                        <strong style="color:var(--brand-600);">Employer</strong>
-                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Publish internships &amp; partner courses, screen ATS-ranked applicants, and track student followers.</p>
-                    </div>
-                </div>
-            </div>
-
             </div>
             <div class="hyt-people-block" id="provision">
             <div class="hyt-ws-header">
@@ -491,8 +393,8 @@
                  tables the catalogue answers for, and opens the table on screen full width. -->
             <div class="hyt-cat-bar" id="admin-cat-bar">
                 <div class="hyt-cat-bar-title">
-                    <h2>Catalog &amp; Providers</h2>
-                    <span class="hyt-cat-bar-sub" id="hyt-cat-switch-now" aria-live="polite">Catalog items</span>
+                    <h2>People &amp; Catalog</h2>
+                    <span class="hyt-cat-bar-sub" id="hyt-cat-switch-now" aria-live="polite">People</span>
                 </div>
 
             <!-- Three tables, one page, one bar. The catalogue, the course records and the provider
@@ -503,8 +405,11 @@
                  section's own #catalog, so Back, a reload and a bookmark land on the table that was
                  on screen, and an old #courses link lands on the course records. -->
                 <div class="hyt-cat-switch" role="tablist" aria-label="Which table on this page">
-                    <button type="button" class="hyt-cat-tab is-active" id="hyt-cat-tab-items" role="tab"
-                            aria-selected="true" aria-controls="admin-catalog-subpanel-items" tabindex="0"
+                    <button type="button" class="hyt-cat-tab is-active" id="hyt-cat-tab-people" role="tab"
+                            aria-selected="true" aria-controls="admin-catalog-subpanel-people" tabindex="0"
+                            data-cat-table="people" onclick="setCatalogTable('people')">People</button>
+                    <button type="button" class="hyt-cat-tab" id="hyt-cat-tab-items" role="tab"
+                            aria-selected="false" aria-controls="admin-catalog-subpanel-items" tabindex="-1"
                             data-cat-table="items" onclick="setCatalogTable('items')">Catalog items</button>
                     <button type="button" class="hyt-cat-tab" id="hyt-cat-tab-courses" role="tab"
                             aria-selected="false" aria-controls="admin-catalog-subpanel-courses" tabindex="-1"
@@ -527,6 +432,111 @@
                  fields: two controls for one filter, and the page-wide one silently overwrote a
                  column filter a reader had set. Each table now carries the field that narrows it,
                  in its own bar, beside the count of what is showing. -->
+
+            <!-- The accounts table, on the same page as the catalogue's. It used to be a
+                 destination of its own - People & Access - beside this one, and these are the
+                 console's two tables: who can act here, and what is listed here. They sit behind
+                 this one bar now, which is what the owner asked for on 12 December. The People &
+                 Access destination keeps the two things that are not a table: the provisioning
+                 form and the employee seats. -->
+            <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-people" role="tabpanel" aria-labelledby="hyt-cat-tab-people" hidden>
+                <div id="admin-people-strip"></div>
+                <!-- Which list the strip above counted, and when it was read. Two sources can answer
+                     this question - the server's account list and this browser's demo seats - and the
+                     numbers look identical either way, so the line says which one answered. -->
+                <p class="hyt-figure-source" id="admin-people-source" role="note"></p>
+                <div class="hyt-people-block" id="users">
+                <div class="hyt-people-head">
+                    <h3>Admin team &amp; access</h3>
+                    <p class="text-muted">Each account, its scopes, and whether its access is active.</p>
+                </div>
+
+                <div class="panel-card">
+                    <!-- One bar, divided and in a stated order: the control that narrows by text on
+                         the left, then the two groups that narrow by a value, each under the name of
+                         what it narrows, and the row count at the end of the same line. The order is
+                         NOT in this bar: it is the column headers, the way the employer's postings
+                         table already does it. A select here and an arrow there would be two producers
+                         of one ordering, and the console has been bitten by that shape before. -->
+                    <div class="hyt-tbl-bar" role="search" aria-label="Filter the account table">
+                        <div class="hyt-tbl-bar-fields">
+                            <input type="search" id="admin-user-search" class="form-control hyt-tbl-search" placeholder="Search name or email..." aria-label="Search accounts by name or email" oninput="_usersPage=1;renderAdminUsersTable()">
+                        </div>
+                        <div class="hyt-tbl-groups">
+                            <div class="hyt-filter-group" role="group" aria-labelledby="admin-status-label">
+                                <span class="hyt-filter-label" id="admin-status-label">Status</span>
+                                <div id="admin-status-pills" class="hyt-filter-pills">
+                                    <button type="button" class="hyt-filter-pill active" data-status-pill="all" onclick="filterUsersByStatus('all')">Any</button>
+                                    <button type="button" class="hyt-filter-pill" data-status-pill="pending" onclick="filterUsersByStatus('pending')">Pending</button>
+                                    <button type="button" class="hyt-filter-pill" data-status-pill="active" onclick="filterUsersByStatus('active')">Active</button>
+                                    <button type="button" class="hyt-filter-pill" data-status-pill="suspended" onclick="filterUsersByStatus('suspended')">Suspended</button>
+                                </div>
+                            </div>
+                            <div class="hyt-filter-group" role="group" aria-labelledby="admin-role-label">
+                                <span class="hyt-filter-label" id="admin-role-label">Role</span>
+                                <div id="admin-role-pills" class="hyt-filter-pills"></div>
+                            </div>
+                        </div>
+                        <span class="hyt-tbl-count" id="admin-users-count" aria-live="polite"></span>
+                        <input type="hidden" id="admin-role-filter" value="all">
+                        <input type="hidden" id="admin-status-filter" value="all">
+                    </div>
+
+                    <div class="table-responsive hyt-users-table-wrap" style="overflow:auto;max-height:62vh;">
+                        <table class="data-table hyt-users-table">
+                            <!-- Widths, not guesses. Measured at 1440 before this: the User column took
+                                 460px of a 1,257px table while Actions had 100px - enough for the row
+                                 menu and not for the Approve and Reject a pending row carries. The
+                                 account's name still gets the most room and takes what the fixed
+                                 columns leave; the rest are sized to what they hold. -->
+                            <colgroup>
+                                <col class="hyt-col-uid"><col class="hyt-col-user"><col class="hyt-col-when">
+                                <col class="hyt-col-role"><col class="hyt-col-affil"><col class="hyt-col-status">
+                                <col class="hyt-col-actions">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <!-- Every column a reader can order by carries its own button, and the
+                                         th says which way it is ordered. One control for one order: this
+                                         table used to have a select in the bar instead, and a header arrow
+                                         beside a select would have been two answers to one question. -->
+                                    <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="id" onclick="sortAdminUsersBy('id')">ID<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                    <th scope="col" aria-sort="ascending"><button type="button" class="hyt-sort-btn" data-users-sort="user" onclick="sortAdminUsersBy('user')">User<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="joined" onclick="sortAdminUsersBy('joined')">Joined<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="role" onclick="sortAdminUsersBy('role')">Role<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="affil" onclick="sortAdminUsersBy('affil')">Affiliation / Organization<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="status" onclick="sortAdminUsersBy('status')">Status<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                    <th id="admin-users-actions-th">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-tbody"></tbody>
+                        </table>
+                    </div>
+                    <p class="hyt-scroll-hint" id="admin-users-scroll-hint">Scroll the table sideways for the remaining columns.</p>
+                    <div id="admin-users-note" role="status" aria-live="polite" style="font-size:.86rem;font-weight:600;margin:.55rem 0 0;"></div>
+                    <div id="admin-users-pagination" class="hyt-pagination-bar"></div>
+                </div>
+
+                <div class="panel-card" style="margin-top:1.15rem;">
+                    <h3 style="margin:0 0 0.85rem;">What each role can do</h3>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
+                        <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
+                            <strong style="color:var(--brand-600);">Admin</strong>
+                            <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalogue and provider moderation, and catalogue sync control.</p>
+                        </div>
+                        <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
+                            <strong style="color:var(--brand-500);">Student</strong>
+                            <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Personalized career roadmaps, CV ATS matching, saved courses/internships, and provider following.</p>
+                        </div>
+                        <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
+                            <strong style="color:var(--brand-600);">Employer</strong>
+                            <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Publish internships &amp; partner courses, screen ATS-ranked applicants, and track student followers.</p>
+                        </div>
+                    </div>
+                </div>
+
+                </div>
+            </div>
 
             <div class="panel-card hyt-cat-panel" id="admin-catalog-subpanel-items" role="tabpanel" aria-labelledby="hyt-cat-tab-items">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
@@ -685,6 +695,8 @@
                         <h3 style="margin:0;font-size:1.02rem;">Provider and connector picture</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
                             Every provider, how it is reached, whether a credential is registered (by name only), and what the last check said.
+                            This is the connector registry; the routes and the page sources in the ingestion panels are a
+                            different inventory - what the ingestion scripts read - so their counts do not add up to these.
                         </p>
                     </div>
                     <a class="btn btn-secondary btn-sm" href="../data/provider-connectors.csv" download="hyt-provider-connectors.csv">Download the CSV</a>
@@ -694,7 +706,7 @@
 
             <div class="panel-card" id="admin-catalog-subpanel-connectors" style="margin-top:1rem;">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;flex-wrap:wrap;">
-                    <h3 style="margin:0;font-size:1.02rem;">Data sources (live registry)</h3>
+                    <h3 style="margin:0;font-size:1.02rem;">Connector sources (live registry)</h3>
                     <span style="display:flex;align-items:center;gap:.75rem;">
                         <select data-hyt-menu id="admin-connector-type" class="form-control" style="min-width:210px;max-width:240px;" onchange="renderAdminConnectors()">
                             <option value="all">All sources</option>
@@ -1675,6 +1687,7 @@
     <script src="../js/ocean-background.js"></script>
     <script src="../js/opportunities.js"></script>
     <script src="../js/logo-kind.js"></script>
+        <script src="../js/manual-row-visible.js"></script>
         <script src="../js/manual-postings.js"></script>
 <script src="../js/opportunity-label.js"></script>
 <script src="../js/card-identity.js"></script>
@@ -1694,7 +1707,8 @@
         }
       })();
     </script>
-    <script src="../js/workspace-dock.js"></script>
+    <script src="../js/photo-prepare.js"></script>
+  <script src="../js/workspace-dock.js"></script>
     <script src="../js/mobile-shell.js"></script>
     <script src="../js/settings-folds.js"></script>
 <script src="../js/shared-shell.js"></script>
@@ -1906,9 +1920,9 @@
            this page already does for its sections, so Back, a reload and a bookmark all land on
            the table that was on screen. */
         const CAT_TABLE_KEY = 'hyt_admin_catalog_table';
-        const CAT_TABLES = ['items', 'courses', 'providers'];
-        const CAT_TABLE_LABEL = { items: 'Catalog items', courses: 'Course records', providers: 'Providers registry' };
-        let _catTable = 'items';
+        const CAT_TABLES = ['people', 'items', 'courses', 'providers'];
+        const CAT_TABLE_LABEL = { people: 'People', items: 'Catalog items', courses: 'Course records', providers: 'Providers registry' };
+        let _catTable = 'people';
 
         function catalogTableFromUrl() {
             try {
@@ -1941,15 +1955,16 @@
                 var jobs = t.jobs != null ? Number(t.jobs) : null;
                 var providers = t.providers != null ? Number(t.providers) : null;
                 var collected = (courses != null && hand != null) ? courses - hand : null;
-                /* The rows the export files hold, which is the catalogue the harvest writes: the
-                   collected courses, the internships and the jobs. The hand-typed rows and the
-                   courses taken out are named beside it rather than folded in, because neither
-                   one is a row the export carries. */
-                var total = (collected != null && interns != null && jobs != null) ? collected + interns + jobs : null;
-                var served = t.coursesServed != null ? Number(t.coursesServed) : null;
+                /* The console's aggregate counts the collected catalogue, showable courses added
+                   by hand, internships and jobs. The combined course table supplies both course
+                   counts; taken-out rows are named beside this total rather than counted in it. */
+                var total = (collected != null && hand != null && interns != null && jobs != null)
+                    ? collected + hand + interns + jobs : null;
+                var servedRaw = t.coursesServed;
+                var served = servedRaw != null && String(servedRaw).trim() !== '' ? Number(servedRaw) : null;
                 var hidden = t.coursesHidden != null ? Number(t.coursesHidden) : null;
                 var kinds = [
-                    { label: 'courses', value: collected, tone: 'a' },
+                    { label: 'courses', value: (collected != null && hand != null) ? collected + hand : null, tone: 'a' },
                     { label: 'internships', value: interns, tone: 'b' },
                     { label: 'jobs', value: jobs, tone: 'c' }
                 ].filter(function (x) { return x.value != null; });
@@ -1975,18 +1990,18 @@
                 _catFigureSig = sig;
                 host.innerHTML = ''
                     + '<div class="hyt-cat-fig-big">'
-                    +   '<span class="hyt-cat-fig-label">Rows the export files hold</span>'
+                    +   '<span class="hyt-cat-fig-label">Rows the console holds</span>'
                     +   '<strong class="hyt-cat-fig-value">' + n(total) + '</strong>'
-                    +   (bar ? '<div class="hyt-cat-fig-bar" role="img" aria-label="Rows the export files hold, by kind">' + bar + '</div>' : '')
+                    +   (bar ? '<div class="hyt-cat-fig-bar" role="img" aria-label="Rows the console holds, by kind">' + bar + '</div>' : '')
                     +   (keys ? '<div class="hyt-cat-fig-keys">' + keys + '</div>' : '')
                     + '</div>'
                     + '<div class="hyt-cat-fig-side">'
                     +   '<div class="hyt-cat-fig-cell"><span>Courses in this table</span><strong>' + n(courses) + '</strong></div>'
-                    /* The one figure here that is the database's rather than the export's: what
-                       the public catalogue is serving now. It drops by one when a course is taken
-                       out, which is what a reader checks it against. */
-                    +   '<div class="hyt-cat-fig-cell"><span>Courses the site serves now</span><strong>' + n(served)
-                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + n(hidden) + ' taken out' + '</em>' : '') + '</strong></div>'
+                    /* The server's count here is its collected catalogue, not the public list that
+                       also appends showable manual-postings rows. The label names that narrower
+                       source, so it does not contradict the combined Courses table count. */
+                    +   (served != null && isFinite(served) ? '<div class="hyt-cat-fig-cell"><span>Courses in the catalogue export</span><strong>' + n(served)
+                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + n(hidden) + ' taken out' + '</em>' : '') + '</strong></div>' : '')
                     +   '<div class="hyt-cat-fig-cell"><span>Providers</span><strong>' + n(providers) + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Kinds</span><strong>' + (kinds.length || '\u2014') + '</strong></div>'
                     + '</div>';
@@ -1997,8 +2012,32 @@
            card above them is repainted from that read rather than from a second one */
         document.addEventListener('hyt:catrows', function () { try { renderCatalogFigures(); } catch (e) {} });
 
+        /* The accounts table is a table on the catalogue's page now, so the two controls that
+           used to open a People destination of its own open this page on that table instead. One
+           function, because there are two callers and a third will come. */
+        function openPeopleTable() {
+            if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+                window.HYT_WORKSPACE.select('catalog');
+            }
+            /* The bar that switches this page's tables is js/admin-catalogue-views.js's, so the
+               press goes to it. The fallback is the inline bar, which is what this page drew
+               before that module took the section over. */
+            if (window.HYT_CAT_VIEWS && typeof window.HYT_CAT_VIEWS.show === 'function') window.HYT_CAT_VIEWS.show('people');
+            else setCatalogTable('people');
+        }
+        window.openPeopleTable = openPeopleTable;
+
         function setCatalogTable(which, opts) {
-            const next = CAT_TABLES.indexOf(which) >= 0 ? which : 'items';
+            /* One owner for this page's tables. When js/admin-catalogue-views.js is on the page it
+               draws the bar and the panels, so a switch goes to it: this inline bar is removed by
+               that module at boot, and a call here that also revealed a panel would leave the panel
+               and the module's underline disagreeing - the panel right and the bar wrong, which is
+               exactly what a first paint at 375 showed. */
+            if (window.HYT_CAT_VIEWS && typeof window.HYT_CAT_VIEWS.show === 'function') {
+                window.HYT_CAT_VIEWS.show(which);
+                return;
+            }
+            const next = CAT_TABLES.indexOf(which) >= 0 ? which : 'people';
             _catTable = next;
             CAT_TABLES.forEach((k) => {
                 const on = k === next;
@@ -2012,7 +2051,14 @@
                 if (panel) panel.hidden = !on;
             });
             const now = document.getElementById('hyt-cat-switch-now');
-            if (now) now.textContent = CAT_TABLE_LABEL[next] || 'Catalog items';
+            if (now) now.textContent = CAT_TABLE_LABEL[next] || 'People';
+            /* The figures card counts the catalogue, so it belongs to the catalogue's three
+               tables and not to the accounts table beside them: a row of catalogue numbers over
+               the account list would be answering a question nobody asked there. */
+            /* display, not the hidden attribute: the card is laid out with flex, and `hidden`
+               loses to a display rule, so the attribute would have left it on screen. */
+            const figures = document.getElementById('admin-cat-figures');
+            if (figures) figures.style.display = next === 'people' ? 'none' : '';
             try { localStorage.setItem(CAT_TABLE_KEY, next); } catch (e) { /* private mode */ }
             if (!opts || opts.updateUrl !== false) {
                 try {
@@ -2025,7 +2071,13 @@
             }
             /* A table drawn while its panel was hidden measured nothing, so the one that has just
                come on screen is drawn again from the same read. */
-            if (next === 'items') { try { renderCatalogFigures(); } catch (e) { /* not on this page */ } }
+            /* The card is filled whether or not it is on screen: it reads the catalogue once and
+               paints from that read, so a reader who opens the People table first must not find it
+               empty when they come back to the catalogue's. */
+            try { renderCatalogFigures(); } catch (e) { /* not on this page */ }
+            /* The account table draws itself from the read the page already made; a table drawn
+               while its panel was hidden measured nothing, so it is drawn again on the way in. */
+            if (next === 'people') { try { renderAdminUsersTable(); } catch (e) { /* not on this page */ } }
             if (next === 'providers') { try { renderAdminProviderDirectory(); } catch (e) { /* not on this page */ } }
             if (next === 'courses') { try { renderAdminCourseDirectory(); } catch (e) { /* not on this page */ } }
         }
@@ -2065,7 +2117,7 @@
             if (!fromUrl) { try { remembered = localStorage.getItem(CAT_TABLE_KEY); } catch (e) { remembered = null; } }
             /* The address always ends up naming the table, so a link copied from the page carries
                the section the reader was looking at. */
-            setCatalogTable(fromUrl || remembered || 'items', { replace: true });
+            setCatalogTable(fromUrl || remembered || 'people', { replace: true });
         }
 
         function filterUsersByRole(role) {
@@ -3490,7 +3542,7 @@
             const st = document.getElementById('admin-settings-status');
             if (!file) return;
             try {
-                pendingAdminAvatar = await window.HYT_WORKSPACE.compressAvatarFile(file);
+                pendingAdminAvatar = await window.HYT_WORKSPACE.prepareAvatar(file);
                 document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${pendingAdminAvatar}" alt="Admin Avatar" />`;
                 if (st) { st.style.color = 'var(--brand-600)'; st.textContent = `${file.name} is ready: it is stored with the profile when you save.`; }
             } catch (err) {
@@ -3957,7 +4009,13 @@
                to force both of them on screen, which is what put the catalogue and the provider
                registry one under the other with a paging bar each. An argument names the table to
                land on, which is how an old #courses or #providers link arrives. */
-            setCatalogTable(CAT_TABLES.indexOf(which) >= 0 ? which : _catTable, { updateUrl: false });
+            /* With no argument there is nothing to switch. It used to fall back to _catTable - the
+               table this page opens on - and that write happened while the page was still reading
+               its own address, so a link that named a table (?table=items, ?table=providers) was
+               overwritten by the default before the bar ever looked at it, and every such link
+               landed on People. The bar reads the address itself (wireCatalogTableBar); a caller
+               that names a table still lands on it. */
+            if (CAT_TABLES.indexOf(which) >= 0) setCatalogTable(which, { updateUrl: false });
             ['admin-catalog-subpanel-connectors', 'admin-catalog-subpanel-system-health', 'admin-catalog-subpanel-health'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.style.display = 'block';
@@ -4010,8 +4068,8 @@
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + check + '</td>' +
                             '</tr>';
                     }).join('');
-                    el.innerHTML = '<p style="margin:0 0 .5rem;font-size:.9rem;font-weight:600;">Sources and their terms</p>' +
-                        '<p class="text-muted" style="margin:0 0 .5rem;font-size:.86rem;">Sources and terms: ' +
+                    el.innerHTML = '<p style="margin:0 0 .5rem;font-size:.9rem;font-weight:600;">Source licences and terms</p>' +
+                        '<p class="text-muted" style="margin:0 0 .5rem;font-size:.86rem;">The sources the database records, and the terms we hold for each: ' +
                         (s.licensed || 0) + ' licensed, ' + (s.unlicensed || 0) + ' unlicensed, ' + (s.unknown || 0) + ' unknown of ' +
                         (s.sources || rows.length) + '. Unknown means nobody has read that source\'s terms and put them on file.</p>' +
                         '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.86rem;"><thead><tr>' +
@@ -4684,7 +4742,12 @@
                    "Sort: Course Count" and "Sort: Alphabetical A-Z" printed the same first rows
                    whichever one was chosen. */
                 const sortF = (document.getElementById('admin-provider-sort') || {}).value || 'courses';
-                const byNameOf = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+                /* One collator for the whole sort, built once. Passing an options object to
+                   localeCompare on every comparison makes the engine build a collator per call,
+                   and this list is 5,476 rows deep: the same fault that made the users table block
+                   for four seconds until it shared one. */
+                const provNameCollator = new Intl.Collator('en', { sensitivity: 'base' });
+                const byNameOf = (a, b) => provNameCollator.compare(String(a.name || ''), String(b.name || ''));
                 const courseCount = (p) => (d.providerCourses[p.slug] || []).length;
                 rows.sort(sortF === 'az'
                     ? byNameOf
@@ -5248,6 +5311,12 @@
             /* Each card names the source its own value came from, and the sentence under the
                panel counts these markers. A card whose value falls back to the export says so
                here, in the same expression that chooses its value. */
+            /* The four quantity cards carry the ids js/admin-stats-live.js paints
+               (kpi-total-courses, kpi-total-jobs, kpi-total-opps, kpi-total-providers). They were
+               painted by that script and no page held the ids, so the strip kept the export's
+               figures a full load after /admin/stats had answered with the database's. The label
+               moves with the number - see the same script - because a card that says "in the
+               export" over the database's count is the fault this page exists to avoid. */
             const cards = [
                 /* static: this one is the answer to a read, so it is written and stands; the seven
                    below are quantities that may arrive. See the note in js/count-up.js. */
@@ -5257,7 +5326,7 @@
                 /* The card shows a label and a figure and nothing else, so the label carries the
                    source: a reader can tell the database's count from the export's without being
                    told which build they are on. */
-                { from: serverCourses > 0 ? 'server' : (c.courses != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'courses',
+                { id: 'kpi-total-courses', from: serverCourses > 0 ? 'server' : (c.courses != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'courses',
                     label: serverCourses > 0 ? 'Courses in the database' : 'Courses in the export',
                     /* the catalogue's own count. The front door prints the browsable total, which
                        adds the rows an administrator typed in; the label says which one this is. */
@@ -5265,15 +5334,15 @@
                 /* The label carries the source, the way the Courses card does: a card has no line
                    under its figure, so the words are the only place the reader can learn which of
                    the two the number came from. */
-                { from: serverProviders != null ? 'server' : (c.providers != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'providers',
+                { id: 'kpi-total-providers', from: serverProviders != null ? 'server' : (c.providers != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'providers',
                     label: serverProviders != null ? 'Providers in the database' : 'Providers in the export',
                     value: n(providersShown) },
                 { from: c.providersWithCourses != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
                     value: n(withCourses) },
-                { from: serverPostings != null ? 'server' : (c.jobs != null ? 'counts' : 'export'), accent: 'var(--v5)', icon: 'postings',
+                { id: 'kpi-total-jobs', from: serverPostings != null ? 'server' : (c.jobs != null ? 'counts' : 'export'), accent: 'var(--v5)', icon: 'postings',
                     label: serverPostings != null ? 'Live postings in the database' : 'Live postings in the export',
                     value: n(postings) },
-                { from: serverOpps != null ? 'server' : (c.internships != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'opportunities',
+                { id: 'kpi-total-opps', from: serverOpps != null ? 'server' : (c.internships != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'opportunities',
                     label: serverOpps != null ? 'Internships in the database' : 'Internships in the export',
                     value: n(opps) },
                 /* this one is counted in the browser from the provider records, and falls back to
@@ -5387,7 +5456,10 @@
                    the accent and the rest of the ring is the quiet ramp, in size order. No figure
                    line here — the ring prints the registry total in its own middle, and a second
                    total above it would be a card that answers twice. */
-                body: V.donut(V.subject(typeSegs), { big: n(providers.length), small: 'providers' }),
+                /* Empty, the ring said "Nothing to split yet", which names the state and not the
+                   way out. It now says what fills it: the catalogue sync this page already runs. */
+                body: V.donut(V.subject(typeSegs), { big: n(providers.length), small: 'providers',
+                    emptyText: 'No provider data yet. Run the catalogue sync and this fills.' }),
                 source: 'the type each of the ' + n(providers.length) + ' provider records carries, counted from ' + countedOn + '. The centre is the registry total.'
             }));
 
@@ -5734,7 +5806,7 @@
                     span: 6, id: 'admin-v-arabic', cls: 'is-fam-catalogue', title: 'Where the Arabic-language catalogue comes from',
                     sub: 'The ' + n(arabic.length) + ' Arabic-language courses, split by the platform that carries them',
                     figure: { value: V.share(segs[0].value, arabic.length) + '%', label: 'of the ' + n(arabic.length) + ' Arabic-language courses come from ' + segs[0].label },
-                    body: V.stack(V.subject(segs), {}),
+                    body: V.stack(V.subject(segs), { emptyText: 'No Arabic-language data yet. Run the catalogue sync and this fills.' }),
                     source: 'the platform carrying each Arabic-language course, counted over all ' + n(arabic.length) + ' rows, from ' + countedOn + '.'
                 }));
             }
@@ -6459,7 +6531,12 @@
                     var name = KIND_WORDS[k] || HYT_LABELS.labelCase(k);
                     return name + ': ' + tally[k].toLocaleString();
                 });
-                el.textContent = doc.rows.length.toLocaleString() + ' connector rows checked on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
+                /* "checked" was a claim this file cannot support: last_checked_at is NULL on every
+                   row of the table behind it and provider_connector_runs holds nothing at all, so
+                   the only date this page has is the day the file was written. The sentence says
+                   that, and the word "checked" is kept for a line that reads an actual run. */
+                el.textContent = doc.rows.length.toLocaleString() + ' connector rows generated on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.'
+                    + ' This line counts a file and says nothing about checks: the registry below counts the rows that have never been checked.';
             });
         /* The postings module reads this file too; one request serves both, and the cache keeps
            the no-cache read this panel wants on each page load. */

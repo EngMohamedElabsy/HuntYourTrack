@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Locator, Page } from '@playwright/test';
 
 /* A FACET LIST THAT IS STILL BEING COUNTED MUST NOT ANSWER A PRESS.
  *
@@ -92,6 +92,30 @@ const railOptions = (page: Page, board: Board) => page.evaluate(({ rail }) => {
   }));
 }, { rail: board.rail });
 
+/* A PRESS THAT NEEDS NO ACTIONABILITY CLOCK.
+ *
+ * The press used to be `click({ force: true, timeout: 2000 })`. Force skips the enabled check -
+ * which is the point here, the control is disabled on purpose while its list is a sketch - but
+ * Playwright still scrolls the control into view first, and that wait wants the element's box to
+ * stop moving. On a busy runner the box keeps moving while the catalogue arrives: measured on
+ * 2026-12-29 the call log stopped at "scrolling into view if needed" and the press never landed,
+ * reported as a two-second click timeout naming the button's disabled state, which was never the
+ * obstacle.
+ *
+ * A pointer at the control's own box is the press a reader makes, and it asks the page for
+ * nothing: no scroll, no stability, no enabled check. What it needs is the control to be on the
+ * page, which is a condition - the wait below ends when the control is there - rather than a
+ * budget for how fast this machine should be. */
+const press = async (page: Page, locator: Locator) => {
+  await locator.waitFor({ state: 'visible' });
+  /* Where the control is, not where the page thinks it should be once it has stopped moving:
+     bringing it into view is a scroll, not a wait, and the box is read after it. */
+  await locator.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest' }));
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('the control has no box to press');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+};
+
 /* Options a press could have landed on that the finished list does not hold. */
 const phantomsPressed = (
   during: { id: string, disabled: boolean, options: string[] }[],
@@ -119,9 +143,10 @@ for (const board of BOARDS) {
 
     await page.goto(board.path);
 
-    /* The rail is folded until its button is pressed, at every width. */
+    /* The rail opens on load at 1100 and above now, which is the filter default he asked for, so the
+       press is only for the widths where it still arrives folded: pressing an open rail closed it. */
     const fold = page.locator(board.toggle);
-    await fold.click();
+    if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
 
     /* Every trigger exists, because the menu is attached at DOMContentLoaded; none of them answers. */
@@ -145,7 +170,7 @@ for (const board of BOARDS) {
        disabled button swallows the click, so nothing opens and nothing is applied. */
     for (const id of board.pressable) {
       const trigger = page.locator(`#${id}-trigger`);
-      await trigger.click({ force: true, timeout: 2000 });
+      await press(page, trigger);
       await expect(trigger, `${id} does not open while its list is a sketch`).toHaveAttribute('aria-expanded', 'false');
       const panel = page.locator(`#${await trigger.getAttribute('aria-controls')}`);
       await expect(panel, `${id}'s panel stayed shut`).not.toBeVisible();
@@ -191,7 +216,7 @@ for (const board of BOARDS) {
     /* And a press now does what it says: the option is applied, and it is still applied after the
        list has had its chance to be rebuilt under the reader's hand. */
     const trigger = page.locator(`#${board.pick.facet}-trigger`);
-    await trigger.click();
+    await press(page, trigger);
     const rows = page.locator('.hyt-menu-item');
     await expect(rows.first()).toBeVisible();
     const labels = await rows.allTextContents();

@@ -240,7 +240,7 @@ a.hyt-count-fig:focus-visible { outline: 2px solid var(--brand-600); outline-off
        the dock is 56px with the public tiles and taller with a signed-in account's destinations;
        the inset it publishes already includes the safe area, so it is not added again here. */
     bottom: calc(var(--hyt-dock-h, 56px) + var(--hyt-dock-inset, 12px) + 0.75rem);
-    z-index: 1;
+    z-index: var(--z-base-2);
     background: var(--color-card-solid);
     border-top: 1px solid var(--color-border);
     padding: 0.5rem 0 0.25rem;
@@ -250,9 +250,30 @@ a.hyt-count-fig:focus-visible { outline: 2px solid var(--brand-600); outline-off
     box-shadow: none;
   }
 
-  /* Room under the last facet for the pinned button and the dock, so the panel can be scrolled
-     to its end without the button covering the row behind it. */
-  .hyt-filter-toolbar.is-open { padding-bottom: calc(var(--hyt-dock-h, 56px) + var(--hyt-dock-inset, 12px) + 4rem); }
+  /* The content stops at the footer. js/filter-rail.js measures the window and writes the cap -
+     the window, minus the dock, minus the footer, from where the content actually starts - and the
+     panel then ends where its footer is instead of running past the bottom of the screen with a
+     facet under an opaque bar. Below that cap the content scrolls in place, so a long list of
+     disciplines moves inside the panel rather than the whole page moving and the footer with it.
+     The panel keeps a small padding under the footer and no dock-sized reservation: the reservation
+     existed to give a pinned footer somewhere to sit, and the footer is no longer pinned.
+
+     WHAT THE PANEL MEASURES, on the tree this comment lives on, so the next person does not inherit a
+     number that did not survive its own landing: the panel is content-sized and 573px tall at 375 and
+     at 390 - the same at both, because nothing in it is derived from the viewport - with its foot 17px
+     above its own bottom edge (that is this 1rem padding) and its bottom 89px above the dock at 375
+     and 121px at 390. The space under it is page background and none of the panel's business. A
+     sub-track filter narrows the facet list and the panel comes out 569px instead, so no assertion
+     should be written against the height: the shape is the footer at the panel's foot.
+     b768379611's message says "panel 708px at 1440 and 748px at 375 ending 1px above the dock". Those
+     numbers were measured on 720ac49d in a scratch worktree and DO NOT HOLD here; the panel is 573px
+     and ends 89px above the dock at 375. Measure it again rather than trusting either number. */
+  .hyt-filter-toolbar.is-open .hyt-filter-rest {
+    max-height: var(--hyt-facet-room, none);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .hyt-filter-toolbar.is-open { padding-bottom: 1rem; }
 }
 
 /* The rail keeps its own scroll, so a long facet list never pushes the results column down and a

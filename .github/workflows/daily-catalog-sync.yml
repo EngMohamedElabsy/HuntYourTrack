@@ -392,8 +392,30 @@ jobs:
       - name: Write this run's record
         run: node scripts/ci/run-report.js
 
+      # WHETHER A POSTING HAS CLOSED, ASKED BEFORE ANYTHING REMOVES ONE. This pass decides whether a row
+      # leaves the internships catalogue, and until 27 December 2026 no workflow called it: it existed as
+      # `npm run opportunities:health` and backend/lib/data-pipeline.js said the nightly ran it, which was
+      # the third surface that week claiming a run that did not happen. It runs here, before the settle,
+      # because a rule that protects a row from deletion has to run before the thing that deletes it.
+      # The cost is stated in the script's own output: two inventory reads per board plus one page per
+      # candidate closure - about 66 requests on the tree of 27 December - and that is the whole budget.
+      # --require-boards makes a board that does not answer fail this step: an unreachable board is not
+      # evidence that a posting is gone, and a step that passed on a network error would put back the
+      # single-response deletion this pass was changed to prevent.
+      - name: Every closed posting has two answers
+        run: node scripts/ci/opportunity-link-health.js --require-boards
+
       - name: Settle every file derived from the data
         run: node scripts/build/data-settle.js --allow-dirty
+
+      # The settle ran a moment ago, so a second pass must move nothing. This is the real invocation
+      # of the check, and it runs alone here rather than inside the test suite, where it would rewrite
+      # the data files every other test is reading. The tree is dirty by design at this point - the
+      # night's fetch and settle are uncommitted - and the check now says how many files it left alone
+      # instead of counting them as unsettled; what it fails on is a file the settle's own steps would
+      # still move, which means the settle above did not settle.
+      - name: The settle left nothing unsettled
+        run: node scripts/build/data-settle.js --check
 
       # The internships copies have their own writer, and the harvest runs the course one and not
       # this: the first run to reach the repository's own tests (25 December) found two copies that
@@ -574,4 +596,5 @@ jobs:
           path: |
             docs/project/DATA_RUN_REPORT.md
             database/registry/ingestion-run-report.json
+            database/registry/data-floor-failure.json
           if-no-files-found: warn

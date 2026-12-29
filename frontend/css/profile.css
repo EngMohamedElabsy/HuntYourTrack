@@ -387,6 +387,15 @@ body:not([data-pf-mode="owner"]) .pf-layout { max-width: none; margin-inline: 0;
 /* ── the owner's controls ───────────────────────────────────────────────── */
 
 .pf-side-card { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-3); }
+
+/* What the profile is still missing. One card, one line per thing, each line a link to the control
+   that fixes it - so the list reads as the next three presses rather than as a score. */
+.pf-checklist { display: flex; flex-direction: column; gap: var(--space-2); }
+.pf-checklist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.pf-checklist-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; font-size: var(--text-sm); }
+.pf-checklist-link { color: var(--color-primary); font-weight: 600; text-decoration: none; }
+.pf-checklist-link:hover { text-decoration: underline; }
+.pf-checklist-hint { color: var(--text-subtle); }
 .pf-side-card > .sys-btn { align-self: flex-start; }
 .pf-side-body { margin: 0; font-size: var(--text-sm); line-height: var(--leading-relaxed); color: var(--text-muted); }
 .pf-side-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }

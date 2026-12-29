@@ -350,14 +350,22 @@ const STAGES = {
       if (!counts) {
         return { counts: null, verdict: { state: 'none', note: 'frontend/data/counts.json is not in this checkout, so the inputs this stage reads cannot be counted here.' } };
       }
+      const jobsFile = readJson(root, `${DATA_DIR}/jobs-live.json`);
+      /* Two numbers, each named for what it counts. counts.json's `courses` is the catalogue plus the
+         hand-added rows the pages draw beside it, so a label calling that total "courses it reads"
+         claimed the seed read 33,102 course rows when 32,645 of them are the catalogue and 457 are
+         postings in manual-postings.json. The database says 32,645 courses, and this row is read by
+         an administrator checking exactly that. */
       return {
         counts: [
-          { label: 'courses it reads', value: counts.courses },
+          { label: 'catalogue rows it reads', value: counts.catalogueCourses !== undefined ? counts.catalogueCourses : counts.courses },
+          { label: 'hand-added rows the pages draw beside the catalogue', value: counts.drawableHandAddedCourses !== undefined ? counts.drawableHandAddedCourses : counts.handAddedCourses },
           { label: 'providers it reads', value: counts.providers },
           { label: 'internships it reads', value: counts.internships },
-          { label: 'jobs it reads', value: counts.jobs },
+          { label: 'job rows in the file it reads', value: jobsFile ? rowsOf(jobsFile) : null },
+          { label: 'live postings after de-duplication', value: counts.jobs },
         ].filter((row) => row.value !== null && row.value !== undefined),
-        countsFrom: `${DATA_DIR}/counts.json (the rows the seed reads; the tables it writes are in MySQL)`,
+        countsFrom: `${DATA_DIR}/counts.json and ${DATA_DIR}/jobs-live.json (the rows the seed reads; the tables it writes are in MySQL)`,
         verdict: { state: 'none', note: 'it writes rows into MySQL, and nothing in the repository records how many' },
       };
     },
@@ -372,19 +380,30 @@ const STAGES = {
       if (!counts) {
         return { counts: null, verdict: { state: 'none', note: 'frontend/data/counts.json is not in this checkout, so the files this stage writes cannot be counted here.' } };
       }
+      const jobsFile = readJson(root, `${DATA_DIR}/jobs-live.json`);
+      /* WHAT IT WROTE FIRST, THEN WHAT THE FILES HOLD. The export writes 32,645 course rows to
+         courses-catalog.json and 2,266 job rows to jobs-live.json - those are the numbers the tables
+         hold, and they are what "written" has to mean. counts.json's `courses` (33,102) is the
+         catalogue plus 457 hand-added rows the pages draw beside it, and its `jobs` (2,264) is the
+         live postings left after de-duplication; both are true and neither is what this stage wrote,
+         so each is printed under a name that says which it is. A single figure labelled "courses
+         written" told an administrator 33,102 rows were in a file holding 32,645. */
       return {
         counts: [
-          { label: 'courses written', value: counts.courses },
+          { label: 'courses written to the catalogue', value: counts.catalogueCourses !== undefined ? counts.catalogueCourses : counts.courses },
+          { label: 'hand-added course rows drawn beside it', value: counts.drawableHandAddedCourses !== undefined ? counts.drawableHandAddedCourses : counts.handAddedCourses },
+          { label: 'courses in the catalogue with those added', value: counts.drawableCourses !== undefined ? counts.drawableCourses : (counts.handAddedCourses ? counts.courses : null) },
           { label: 'providers written', value: counts.providers },
           { label: 'internships written', value: counts.internships },
-          { label: 'jobs written', value: counts.jobs },
+          { label: 'jobs written', value: jobsFile ? rowsOf(jobsFile) : null },
+          { label: 'live postings after de-duplication', value: counts.jobs },
           { label: 'data dated', value: counts.generated || null },
           { label: 'jobs dated', value: counts.jobsGenerated || null },
         ].filter((row) => row.value !== null && row.value !== undefined && row.value !== ''),
-        countsFrom: `${DATA_DIR}/counts.json (written by this stage from the database)`,
+        countsFrom: `${DATA_DIR}/counts.json and ${DATA_DIR}/jobs-live.json (written by this stage from the database)`,
         verdict: {
           state: 'none',
-          note: 'the export prints its own result and keeps no verdict, and counts.json records the date of the data it counted rather than the time the export ran. The counts above are the files it wrote.',
+          note: 'the export prints its own result and keeps no verdict, and counts.json records the date of the data it counted rather than the time the export ran. The counts above are the files it wrote, beside the totals those files add up to once hand-added rows and de-duplication are counted.',
         },
       };
     },
@@ -616,13 +635,39 @@ const PROVENANCE = [
   { file: 'earth-landmask.json', writer: 'authored content', from: 'the land mask behind the earth pins' },
   { file: 'world-countries-110m.json', writer: 'authored content', from: 'the world outline the globe draws' },
   { file: 'strip-marks.json', writer: 'authored content', from: 'the marks on the home page strip' },
-  { file: 'track-ladders.json', writer: 'authored content', from: 'the career ladder copy the roadmap page shows' },
+  /* It said "authored content", and that was wrong: the ladders are generated, and the entry sat in a
+     table I had just called complete. The honest line is both halves - a person writes the shape, the
+     catalogue writes what each step says. Measured in scripts/roadmap/build.py: the families, layers
+     and anchors come from scripts/roadmap/defs.py, the neighbour list a person defends one entry at a
+     time from scripts/roadmap/neighbours.json, the topic map from scripts/roadmap/ontopic.py, and every
+     step's title and provider are copied from that step's own row in frontend/data/courses-catalog.json.
+     It writes scripts/roadmap/gaps.json in the same run, so a commit that moves the ladders moves both. */
+  { file: 'track-ladders.json', writer: 'scripts/roadmap/build.py', from: 'the ladder shape a person writes in scripts/roadmap/defs.py, the neighbour list in scripts/roadmap/neighbours.json and the topic map in scripts/roadmap/ontopic.py, with every step\'s title and provider copied from that step\'s own row in frontend/data/courses-catalog.json; it writes scripts/roadmap/gaps.json in the same run', producer: 'the nightly, through scripts/build/rebuild-derived.js' },
   /* The three below were written by scripts, shipped, loaded by the pages, and in no list here: the
      table is silent about them rather than wrong about them, which reads as complete. Found by
      recording the writes (scripts/ci/record-data-writes.js) instead of matching the file names. */
   { file: 'catalogue-index.json', writer: 'scripts/build/catalogue-index.js', from: 'frontend/data/courses-catalog.json: one compact row per course, the page finds its card from it' },
   { file: 'course-shards/', writer: 'scripts/build/course-shards.js', from: 'frontend/data/courses-catalog.json, split into shards the pages fetch by course id' },
   { file: 'provider-shards/', writer: 'scripts/build/provider-shards.js', from: 'frontend/data/providers.json, split into shards the pages fetch by provider' },
+  /* THE THIRTEEN THAT SAID "no producer recorded". Each one is written by a script this repository
+     holds; the table was silent about them, and a table that is silent reads as complete. The
+     `producer` line is the second half of the same question - WHERE that writer runs - because a
+     writer no workflow calls is how provider-mix.json froze at the file sizes of the day it was last
+     built while the providers page claimed 318 internships and 2,480 jobs against 301 and 2,266. */
+  { file: 'provider-mix.json', writer: 'scripts/build/provider-mix.js', from: 'frontend/data/providers.json, opportunities.json and jobs-live.json: internships and postings per provider, matched on the provider name', producer: 'the nightly, through scripts/build/rebuild-derived.js' },
+  { file: 'card-images.json', writer: 'scripts/build/card-images.js', from: 'the image URLs the catalogue rows publish, and the files those URLs returned', producer: 'the nightly' },
+  { file: 'card-images-check.json', writer: 'scripts/build/check-card-images.js', from: 'a re-check of every card image URL in the catalogue', producer: 'the nightly' },
+  { file: 'card-images-og.json', writer: 'scripts/build/crawl-og-images.js', from: 'the og:image each posting\'s own page publishes', producer: 'by hand, when a posting image is added: the nightly re-checks and repacks the map and does not crawl pages for new ones' },
+  { file: 'home.json', writer: 'scripts/export/frontend-data.js', from: 'the first catalogue rows the landing page shows, from the course table', producer: 'the nightly, in the export' },
+  { file: 'course-instructors.json', writer: 'scripts/ingestion/coursera-instructors.js', from: 'Coursera\'s public API: who teaches each Coursera course, with the date it was read', producer: 'a run that may call that API - scripts/build/rebuild-derived.js skips this step under --skip-network, which is how the nightly runs it' },
+  { file: 'cv-index.json', writer: 'scripts/build/build-cv-index.js', from: 'frontend/data/courses-catalog.json: the index the CV matcher reads, and the browser copy of the matcher itself', producer: 'the nightly, through scripts/build/rebuild-derived.js' },
+  { file: 'check-status.json', writer: 'scripts/ci/write-check-status.js', from: 'the results of the page-verification run', producer: 'the "Record the check results" workflow_run workflow, not the nightly' },
+  { file: 'closed-postings.json', writer: 'scripts/ci/opportunity-link-health.js', from: 'the internship postings whose own pages answered 404 or gone', producer: 'the nightly, in the step "Every closed posting has two answers" (opportunity-link-health.js --require-boards)' },
+  { file: 'closed-job-postings.json', writer: 'scripts/ingestion/ats-jobs-ingestion.js and scripts/ci/job-link-health.js', from: 'the job postings a board or its own page says are closed', producer: 'the nightly, in the ingestion and in jobs:health' },
+  { file: 'mark-ink.json', writer: 'scripts/ci/mark-ink.js', from: 'a measurement of each drawn provider mark: the colour of its own ink', producer: 'by hand when a mark changes; CI runs mark-ink.js --check, which fails when the measurement and the marks disagree' },
+  { file: 'mark-source.json', writer: 'scripts/ci/mark-source.js', from: 'which drawn marks have no source recorded for them', producer: 'by hand when a mark changes; CI runs mark-source.js --check' },
+  { file: 'region-flags.json', writer: 'no script in this repository writes it', from: 'authored data: the flag sheet the region marks are drawn from, and the grid it declares', producer: 'by hand; scripts/ci/verify-flag-grid.js checks it against the sheet it declares' },
+  { file: 'students.json', writer: 'scripts/build/students-demo.js', from: 'the seeded demo seats, for a build with no server behind it', producer: 'by hand, for a demo build: no collector writes it and the nightly does not' },
 ];
 
 function provenanceRows(root) {
@@ -660,6 +705,7 @@ function provenanceRows(root) {
       detail,
       writer: entry ? entry.writer : 'no producer recorded',
       from: entry ? entry.from : 'this console has no record of what writes it; it appeared in frontend/data without a declared producer',
+      producer: entry ? (entry.producer || 'the nightly') : 'no producer recorded',
       declared: Boolean(entry),
     });
   }

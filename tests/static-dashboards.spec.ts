@@ -123,12 +123,14 @@ test('the admin console counts the export and labels the seats it lists', async 
      heading is somewhere in the text. */
   await expect(page.locator('#admin-activity-card')).toBeHidden();
 
-  /* The user list lives on the People page, reached the way a person reaches it: select the
-     section, then press its page tab. The note above the table says the two accounts on screen are
-     this browser's demo seats and that the full list needs the local server - it is the only thing
-     on the page that says so, so it is asserted, not skipped. */
-  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('people'));
-  await page.locator('[data-group-page="people"]').first().click();
+  /* The user list is a table on the catalogue page, reached the way a person reaches it: select
+     the section that holds the tables, then press the People tab in its bar. It used to be a page
+     of the People destination, which is where this went looking for it until the owner's 12
+     December instruction put the two tables on one page. The note above the table says the two
+     accounts on screen are this browser's demo seats and that the full list needs the local
+     server - it is the only thing on the page that says so, so it is asserted, not skipped. */
+  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('catalog'));
+  await page.locator('.hyt-cat-view-tab[data-view="people"]').first().click();
   const note = page.locator('#admin-users-tbody-source-note');
   await expect(note).toBeVisible();
   await expect(note).toHaveText("These are this browser's demo seats. The full account list needs the local server running.");

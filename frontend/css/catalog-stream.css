@@ -20,7 +20,7 @@
 .hyt-subbar {
   position: sticky;
   top: var(--hyt-subbar-top, 76px);
-  z-index: 30;
+  z-index: var(--z-chrome-1);
   margin: 0 0 1.15rem;
   padding: 0.35rem 0;
   overflow: hidden;

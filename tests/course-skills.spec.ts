@@ -265,7 +265,11 @@ test('the card back, switch open: no skills block, because the face carries them
      fails here instead of needing an eye on a screenshot. */
   const overlap = await page.evaluate(() => {
     const card = document.querySelector('.hyt-unified-card[data-id="coursera-rrZX06kxEeyjPxJkzIUqCw"]')!;
-    const name = card.querySelector('.hyt-3d-back .hyt-card-org-name')!;
+    /* 29 December: the back's head is the provider's tile and the platform's wordmark alone on
+       their own row, with the title under it - his voice note of 28 December, relayed at 22:13.
+       The provider's name in words is no longer drawn on the back, so the row that carries the
+       mark is what the ribbon must not cover. */
+    const name = card.querySelector('.hyt-3d-back .hyt-back-marks')!;
     const n = name.getBoundingClientRect();
     const cover = Array.from(card.querySelectorAll('.hyt-fy-ribbon')).filter((el) => {
       const cs = getComputedStyle(el);
@@ -281,7 +285,7 @@ test('the card back, switch open: no skills block, because the face carries them
   for (const o of overlap) {
     expect(o.w * o.h, `${o.text} covers the provider name by ${o.w}x${o.h}px`).toBe(0);
   }
-  await expect(card.locator('.hyt-3d-back .hyt-card-org-name')).toBeVisible();
+  await expect(card.locator('.hyt-3d-back .hyt-back-marks')).toBeVisible();
 
   /* The back used to state the record's kind in a pill at the head of this row, under a cover badge
      that had already said it, and he asked for it off the back on 17 December. So the assertion is

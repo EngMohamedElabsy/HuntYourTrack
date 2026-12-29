@@ -49,8 +49,14 @@ for (const path of PAGES) {
     await page.waitForTimeout(300);
     await page.locator('.hyt-subbar-chip').nth(1).click({ timeout: 1500 }).catch(() => {});
     await page.waitForTimeout(800);
+    /* the provider section is one row until it is opened, and its body carries hidden while it is
+       shut - so the find box is reachable only after the press, and the press is worth making here:
+       it is the control that hides the most on this page */
+    const head = page.locator('button.hyt-facet-head[aria-controls="search-facet-body-provider"]');
+    if (await head.isVisible().catch(() => false)) await head.click({ timeout: 1500 }).catch(() => {});
+    await page.waitForTimeout(300);
     const find = page.locator('[data-facet-find="provider"] input');
-    if (await find.count()) {
+    if (await find.count() && await find.first().isVisible().catch(() => false)) {
       await find.fill('harvard');
       await page.waitForTimeout(400);
     }

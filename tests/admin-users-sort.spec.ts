@@ -31,8 +31,18 @@ const sortOf = async (page: any, key: string) => page.evaluate(([sel, k]) => {
 test('the headers are the one ordering control, and the order survives a redraw', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await signIn(page, 'youssef.kamal@example.com');
-  await page.goto(LITE_ORIGIN + '/pages/admin.html#people');
-  await expect(page.locator(TABLE + ' tbody tr').first()).toBeVisible({ timeout: 60000 });
+  /* The accounts table is the People table on the People & Catalog page now, not a page of its
+     own: the console opens on it (its People tab is the one the section opens with), and
+     #people is the People & Access page, which holds the seats and the provision form. This
+     address used to be #people, and the table it means moved; the spec follows the table. */
+  await page.goto(LITE_ORIGIN + '/pages/admin.html#catalog');
+  await expect(page.locator('.hyt-cat-view-tab[data-view="people"]')).toHaveAttribute('aria-selected', 'true');
+  /* The table draws a sentence in a row of its own while the account list is on its way - "Reading
+     the account list from the server..." - so "the first row is visible" is true before any
+     account is in the table, and this spec then read one row that was that sentence. It waits for
+     a name cell instead: the row this spec measures is a person. */
+  await expect(page.locator(TABLE + ' tbody tr td[data-label="User"] .user-name').first())
+    .toBeVisible({ timeout: 60000 });
 
   /* one control, and it is not a select in the bar */
   await expect(page.locator('#admin-users-sort')).toHaveCount(0);

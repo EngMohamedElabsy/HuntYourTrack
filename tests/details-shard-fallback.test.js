@@ -102,9 +102,12 @@ const vm = require('node:vm');
 
 function manualPostingsWith(fetchImpl) {
     const code = fs.readFileSync(path.join(__dirname, '../frontend/js/manual-postings.js'), 'utf8');
+    /* the page loads the drawn-row rule before this file, so the sandbox does too */
+    const rule = fs.readFileSync(path.join(__dirname, '../frontend/js/manual-row-visible.js'), 'utf8');
     const window = { location: { pathname: '/pages/details.html' } };
     const sandbox = { window, fetch: fetchImpl, console, Date, isNaN, Promise, String, Array, JSON };
     vm.createContext(sandbox);
+    vm.runInContext(rule, sandbox);
     vm.runInContext(code, sandbox);
     return window.HYT_MANUAL;
 }

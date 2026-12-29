@@ -54,9 +54,13 @@ for (const path of CATALOGUES) {
 
 /* His words, 22 December: the filter is on the right on a PC, and the button shows it as a list;
    on a phone the same button opens and closes it. What this pins is the mechanism on both sides of
-   the breakpoint, on all four catalogue pages - closed on arrival, one press open, one press
-   closed - and the one placement the PC side is named for: the opened rail is the right-hand
-   column, with the results to its left. */
+   the breakpoint, on all four catalogue pages - one press flips whatever the arrival state is, and
+   the PC side's placement: the opened rail is the right-hand column, with the results to its left.
+
+   His default of 26 December changed the arrival state and this file follows it: at 1100 and up the
+   rail is open on a first load, so the filter sits in the right column the way he remembers it, and
+   below 1100 it still arrives folded because an open panel there would cover the list it filters.
+   This spec used to assert folded on arrival at every width, which was the 22 December default. */
 const BUTTON_CASES: { path: string; width: number }[] = [];
 for (const path of CATALOGUES) {
   BUTTON_CASES.push({ path, width: 1440 }, { path, width: 375 });
@@ -66,20 +70,29 @@ for (const path of CATALOGUES) {
 BUTTON_CASES.push({ path: '/pages/courses.html', width: 1024 });
 
 for (const { path, width } of BUTTON_CASES) {
-  test(`the rail is one button until it is pressed on ${path} at ${width}px`, async ({ page }) => {
+  test(`the rail arrives as his default says on ${path} at ${width}px, and its button flips it`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
 
     const button = toggle(page);
     const rail = page.locator('main.explore-shell > .hyt-filter-toolbar');
     await expect(button, 'the button is drawn at this width').toBeVisible();
-    await expect(button, 'a first visit arrives folded').toHaveAttribute('aria-expanded', 'false');
-    await expect(rail, 'and the panel is not on the page').toBeHidden();
+    /* 26 December: open on a first load at 1100 and up, folded below it. */
+    const arrivesOpen = width >= 1100;
+    await expect(button, arrivesOpen ? 'a first visit at a wide width arrives open' : 'a first visit below 1100 arrives folded')
+      .toHaveAttribute('aria-expanded', arrivesOpen ? 'true' : 'false');
+    if (arrivesOpen) await expect(rail, 'and the panel is on the page').toBeVisible();
+    else await expect(rail, 'and the panel is not on the page').toBeHidden();
 
+    /* One press flips it, whichever way it arrived. */
     await button.click();
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    await expect(rail, 'the press opens the panel').toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', arrivesOpen ? 'false' : 'true');
+    if (arrivesOpen) await expect(rail, 'the press puts the panel away').toBeHidden();
+    else await expect(rail, 'the press opens the panel').toBeVisible();
 
+    /* The PC placement, measured with the panel open. */
+    if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+    await expect(rail, 'the panel is open for the measurement').toBeVisible();
     if (width >= 900) {
       const box = await rail.boundingBox();
       const results = await page.locator('main.explore-shell > section:last-of-type').boundingBox();
@@ -92,7 +105,7 @@ for (const { path, width } of BUTTON_CASES) {
 
     await button.click();
     await expect(button).toHaveAttribute('aria-expanded', 'false');
-    await expect(rail, 'and the second press puts it away again').toBeHidden();
+    await expect(rail, 'and the press puts it away again').toBeHidden();
   });
 }
 

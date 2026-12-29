@@ -780,11 +780,13 @@ async function handleSignupSubmit(e) {
         const user = await api.register({ name, email, password, role });
         await pushPendingOnboarding();
         /* The CV a student dropped on the wizard before this account existed. The file waited in
-           this browser (js/pending-cv.js) because PUT /auth/cv needs a session; now there is one,
+           this browser (js/pending-files.js) because PUT /auth/cv needs a session; now there is one,
            so it goes up and the account reads back the file, the skills and the track from the same
            record the CV page and the profile read. A failed upload puts the file back, so the next
            visit tries again rather than losing the document. */
         await pushPendingCv();
+        /* its own entry, its own send, its own failure: neither file can take the other down */
+        await pushPendingPhoto();
         const userRole = user && user.role ? user.role : 'student';
         saveEmail(email);
         /* A new account holds nothing, so there is nothing of theirs to add to it. This tells the
@@ -823,14 +825,14 @@ const PENDING_ONBOARDING_KEY = 'hyt_onboarding_pending_v1';
 
 /* The pending CV, to the account, once there is one. */
 async function pushPendingCv() {
-    const store = window.HYT_PENDING_CV;
+    const store = window.HYT_PENDING_FILES;
     if (!store || typeof store.take !== 'function') return null;
     let token = '';
     try {
         token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
     } catch (error) { token = ''; }
     if (!token) return null;
-    const pending = await store.take();
+    const pending = await store.take('cv');
     if (!pending || !pending.blob) return null;
     try {
         const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
@@ -842,13 +844,56 @@ async function pushPendingCv() {
             body: form
         });
         if (!res.ok) {
-            if (typeof store.save === 'function') store.save(pending.blob);
+            if (typeof store.save === 'function') store.save('cv', pending.blob);
             return null;
         }
         const body = await res.json();
         return (body && body.cv) || null;
     } catch (error) {
-        if (typeof store.save === 'function') store.save(pending.blob);
+        if (typeof store.save === 'function') store.save('cv', pending.blob);
+        return null;
+    }
+}
+
+/* The photo chosen on the wizard, to the account, once there is one.
+ *
+ * The CV and the photo are taken one at a time, each by name, and each puts back only its own entry
+ * when its own send fails: a CV that lands while the photo fails leaves the CV on the account and
+ * the photo still waiting here, and the other way round. Neither can take the other with it,
+ * because neither reads or writes the other's entry.
+ *
+ * A student who chose no photo has no entry, so this answers null and the account keeps no avatar -
+ * which is the state the profile already draws as its letter, not as a broken image.
+ */
+async function pushPendingPhoto() {
+    const store = window.HYT_PENDING_FILES;
+    if (!store || typeof store.take !== 'function') return null;
+    let token = '';
+    try {
+        token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+    } catch (error) { token = ''; }
+    if (!token) return null;
+    const pending = await store.take('photo');
+    if (!pending || (!pending.blob && !pending.prepared)) return null;
+    try {
+        /* One photo compressor in the product: frontend/js/photo-prepare.js. It is loaded before
+           this file on the pages that can reach here, so the local copy this used to fall back to
+           is gone - a fallback is the second implementation coming back the first time a page
+           forgets the tag. Without the module the photo stays in the pending store, which is the
+           same place a failed send leaves it. */
+        /* The store holds a prepared photo: the wizard runs it through js/photo-prepare.js at the
+           picker, so nothing is shrunk twice here. An entry written before that change holds a raw
+           Blob and is prepared once, on the way out, rather than lost. */
+        if (!pending.prepared && (!window.HYT_PHOTO || typeof window.HYT_PHOTO.prepare !== 'function')) {
+            if (typeof store.save === 'function') store.save('photo', pending.blob);
+            return null;
+        }
+        const sizes = pending.prepared || await window.HYT_PHOTO.prepare(pending.blob);
+        if (!window.HYT_API || typeof window.HYT_API.updateProfile !== 'function') throw new Error('no profile call');
+        const user = await window.HYT_API.updateProfile({ avatarUrl: sizes.account });
+        return user || null;
+    } catch (error) {
+        if (typeof store.save === 'function') store.save('photo', pending.blob);
         return null;
     }
 }

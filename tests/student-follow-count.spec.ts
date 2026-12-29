@@ -97,27 +97,40 @@ async function seedFollows(page: import('@playwright/test').Page, rows: { target
   await page.waitForFunction(() => window.HYT_FOLLOWS && window.HYT_CATALOG
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0,
   null, { timeout: 60000 });
-  /* the card is drawn once the account's own follows have been asked for, or once that read has
-   * failed and the browser copy is what is left */
+  /* The Following list is drawn once the account's own follows have been asked for, or once that
+   * read has failed and the browser copy is what is left. It used to wait for the "Who you follow"
+   * card in the charts grid; that card was switched off (frontend/pages/student.html, the block
+   * guarded by `if (false && follows.length)`) and the wait outlived it, which is why every case in
+   * this file failed on every head for twenty seconds before doing anything. */
   await page.waitForFunction(() => {
-    const host = document.getElementById('student-charts');
-    return !!host && host.style.display !== 'none' && /Who you follow/.test(host.textContent || '');
+    const card = document.getElementById('student-followed-updates-card');
+    const list = document.getElementById('student-followed-updates-list');
+    return !!card && card.style.display !== 'none' && !!list && list.children.length > 0;
   }, null, { timeout: 20000 });
 }
 
-function countCard(page: import('@playwright/test').Page) {
+/* The heading above the Following rows, and how many rows are under it. This replaces the reader
+ * that looked inside the removed "Who you follow" card. */
+function headingCount(page: import('@playwright/test').Page) {
   return page.evaluate(() => {
-    const host = document.getElementById('student-charts');
-    const card = Array.from((host || document).querySelectorAll('.hyt-chart-card'))
-      .find((el) => /Who you follow/.test(el.textContent || ''));
+    const title = document.getElementById('student-followed-updates-title');
+    const list = document.getElementById('student-followed-updates-list');
     return {
-      text: card ? (card.textContent || '').replace(/\s+/g, ' ').trim() : '',
-      figure: card ? ((card.querySelector('.hyt-vfigure b, b') || {}).textContent || '').trim() : ''
+      heading: title ? (title.textContent || '').replace(/\s+/g, ' ').trim() : '',
+      rows: list ? list.children.length : 0
     };
   });
 }
 
-test('the overview counts the follows the account holds, by kind, and says where the number came from', async ({ page }) => {
+test('the overview\'s Following heading carries the number of people followed', async ({ page }) => {
+  /* This case used to read the "Who you follow" card: the number split by kind, and the sentence
+   * saying where the number came from. That card was switched off - frontend/pages/student.html,
+   * the block guarded by `if (false && follows.length)` - because it duplicated the Following list
+   * beside it, and both of its claims went with it: the page no longer counts follows by kind and
+   * no longer says where the number came from. What the page does claim, since the heading was
+   * given the count on 28 December, is the number itself above the rows. That is what this case
+   * measures now; the by-kind and provenance assertions were deleted with the card rather than
+   * left pointing at a surface that is gone. */
   await signUp(page);
 
   await seedFollows(page, [
@@ -125,28 +138,16 @@ test('the overview counts the follows the account holds, by kind, and says where
     { target: 'Microsoft', type: 'employer' },
     { target: 'Design', type: 'track' }
   ]);
-  const three = await countCard(page);
-  expect(three.figure, 'the card counts three follows').toBe('3');
-  expect(three.text).toContain('providers');
-  expect(three.text).toContain('employers');
-  expect(three.text).toContain('tracks');
-  expect(three.text, 'the card says where the number came from').toMatch(/GET \/follows|This browser/);
-  /* The count is not a dead end: it links to the rows it counts, which are the panel where a
-   * follow is left. */
-  const href = await page.evaluate(() => {
-    const card = Array.from(document.querySelectorAll('#student-charts .hyt-chart-card'))
-      .find((el) => /Who you follow/.test(el.textContent || ''));
-    const a = card && card.querySelector('a');
-    return a ? a.getAttribute('href') : '';
-  });
-  expect(href, 'the count points at the rows it counts').toBe('#student-followed-updates-card');
-  await expect(page.locator('#student-followed-updates-card')).toHaveCount(1);
+  const three = await headingCount(page);
+  expect(three.heading, 'the heading carries the count').toBe('Following (3)');
+  expect(three.rows, 'and the rows it counts are under it').toBeGreaterThan(0);
 
   /* A different list is a different number: the count is read from the account's follows, not
    * drawn from a constant. */
   await seedFollows(page, [{ target: 'Coursera', type: 'provider' }]);
-  const one = await countCard(page);
-  expect(one.figure, 'one follow reads as one').toBe('1');
+  const one = await headingCount(page);
+  expect(one.heading, 'one follow reads as one').toBe('Following (1)');
+  expect(one.rows).toBeGreaterThan(0);
 });
 
 test('a row in the overview can be unfollowed from there, through the one follow control', async ({ page }) => {
@@ -242,7 +243,14 @@ test('a followed person appears beside a provider and only their shared Courses 
 
   await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
   const list = page.locator('#student-followed-updates-list');
-  const person = list.locator('.hyt-follow-row').filter({ has: page.getByRole('link', { name, exact: true }) });
+  /* The person's name is a <strong> inside the row's summary, not a link: a row that opens its
+   * courses underneath keeps the name as the whole line to press, and only a row with nothing to
+   * open keeps it as a link. Filtering by a link found no row at all - and filtering by the name as
+   * text found the wrong row, because another row's text can contain it. The Unfollow button names
+   * the account it leaves, so that is what identifies the row. */
+  const personRow = (target: import('@playwright/test').Locator, who: string) => target
+    .filter({ has: page.getByRole('button', { name: 'Unfollow ' + who, exact: true }) });
+  const person = personRow(list.locator('.hyt-follow-row'), name);
   const providerRow = list.locator('.hyt-follow-row').filter({ hasText: provider.name });
   const companyRow = list.locator('.hyt-follow-row').filter({ hasText: company });
   /* The row asks the API when it is opened, so the assertion waits for the row to say it has
@@ -256,17 +264,26 @@ test('a followed person appears beside a provider and only their shared Courses 
        file names the fault instead of only the word. */
     const state = await body.getAttribute('data-state');
     const reason = await body.getAttribute('data-reason');
-    expect(state, `the row says ${state}${reason ? ' (' + reason + ')' : ''}`).toBe('ready');
+    /* AND WHICH DRAW THE ROW CAME FROM. A provider row drawn before the account answered has no
+       slug, and the row then reports not-checked - the same word the account failing to return a
+       slug produces. The attributes tell the two apart without changing what is asserted. */
+    const from = await body.getAttribute('data-from');
+    const rowType = await body.getAttribute('data-row-type');
+    const rowSlug = await body.getAttribute('data-row-slug');
+    expect(state, `the row says ${state}${reason ? ' (' + reason + ')' : ''} from the ${from} draw, type ${rowType}, slug ${rowSlug}`).toBe('ready');
   };
-  await providerRow.getByText('Published courses').click();
+  /* The row opens its courses from the summary line now: the "Published courses" small print was
+   * removed (frontend/pages/student.html, the rule above .hyt-follow-row) because the chevron says
+   * the same thing in no extra height, so the way in is the summary itself. */
+  await providerRow.locator('summary').click();
   await settled(providerRow);
   await expect(providerRow.getByRole('link', { name: providerCourse.title, exact: true })).toBeVisible();
-  await companyRow.getByText('Published courses').click();
+  await companyRow.locator('summary').click();
   await settled(companyRow);
   await expect(companyRow.getByRole('link', { name: 'Live career skills class', exact: true })).toHaveAttribute('href',
     'details.html?type=internship&id=' + encodeURIComponent(coursePosting));
   await expect(companyRow.getByText('Pending career skills class')).toHaveCount(0);
-  await person.getByText('Courses shared on profile').click();
+  await person.locator('summary').click();
   await settled(person);
   await expect(person.getByRole('link', { name: 'Introduction to gardens' })).toHaveAttribute('href', 'https://example.com/course');
   await expect(person.getByText('Published achievement, not a course')).toHaveCount(0);
@@ -275,8 +292,8 @@ test('a followed person appears beside a provider and only their shared Courses 
   }
 
   expect((await page.request.delete(api + '/profile/publish', { headers: publisher.headers })).ok()).toBeTruthy();
-  await person.getByText('Courses shared on profile').click();
-  await person.getByText('Courses shared on profile').click();
+  await person.locator('summary').click();
+  await person.locator('summary').click();
   await expect(person.getByText('No courses shared on profile')).toBeVisible();
   await person.getByRole('button', { name: 'Unfollow ' + name }).click();
   await expect(person).toHaveCount(0);
@@ -324,8 +341,8 @@ test('a row that could not read its courses offers a way back without a reload',
   await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
 
   const row = page.locator('#student-followed-updates-list .hyt-follow-row')
-    .filter({ has: page.getByRole('link', { name, exact: true }) });
-  await row.getByText('Courses shared on profile').click();
+    .filter({ has: page.getByRole('button', { name: 'Unfollow ' + name, exact: true }) });
+  await row.locator('summary').click();
   const body = row.locator('.hyt-follow-courses');
   await expect(body).toHaveAttribute('data-state', 'failed', { timeout: 20000 });
   expect(await body.getAttribute('data-reason'), 'the row says what failed').toBe('http-500');
@@ -333,4 +350,49 @@ test('a row that could not read its courses offers a way back without a reload',
   await body.getByRole('button', { name: 'Try again' }).click();
   await expect(body).toHaveAttribute('data-state', 'ready', { timeout: 20000 });
   await expect(body.getByRole('link', { name: 'A course worth retrying for' })).toHaveAttribute('href', 'https://example.com/retry');
+});
+
+test('a read that never answers ends, instead of leaving the row reading for ever', async ({ page }) => {
+  /* THE BOUND IS ASSERTED, NOT TRUSTED. This read went around js/server-mode.js - the one sender that
+     bounds every request on every page - with a bare fetch, so a request the server never answered
+     left the row saying "Loading..." for as long as the tab stayed open, and nothing but a spec would
+     ever have noticed. Here the person's public read never answers at all: the row has to reach failed
+     on the page's own deadline, not on a clock this case would otherwise be asserting. */
+  const origin = 'http://127.0.0.1:4322';
+  const api = origin + '/api/v1';
+  const password = 'LocalFixtureFollow2026!';
+  const name = 'Silent Fixture ' + randomUUID().slice(0, 8);
+  async function register(displayName: string) {
+    const email = `silent-${randomUUID()}@example.com`;
+    const r = await page.request.post(api + '/auth/register', { data: { email, password, name: displayName } });
+    expect(r.status()).toBe(201);
+    const { token, user } = await r.json();
+    return { email, headers: { Authorization: `Bearer ${token}` }, id: user.id };
+  }
+  const publisher = await register(name);
+  const reader = await register('Silent Reader');
+  const payload = Buffer.from(JSON.stringify({ v: 1, name,
+    courses: [{ title: 'A course nobody can read', from: 'Course publisher', url: 'https://example.com/silent' }] })).toString('base64url');
+  expect((await page.request.post(api + '/profile/publish', { headers: publisher.headers, data: { payload } })).status()).toBe(201);
+  expect((await page.request.post(api + '/follows', { headers: reader.headers, data: { targetId: publisher.id, targetType: 'person' } })).status()).toBe(201);
+
+  /* a route that neither continues nor fulfils: the request is held open, which is the fault */
+  await page.route('**/api/v1/people/*/public', () => { /* never answers */ });
+
+  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
+  await page.locator('#login-email').fill(reader.email);
+  await page.locator('#login-password').fill(password);
+  await page.locator('#login-submit-btn').click();
+  await page.waitForURL('**/student.html*');
+  await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
+
+  const row = page.locator('#student-followed-updates-list .hyt-follow-row')
+    .filter({ has: page.getByRole('button', { name: 'Unfollow ' + name, exact: true }) });
+  await row.locator('summary').click();
+  const body = row.locator('.hyt-follow-courses');
+  /* the page's own deadline is 15 seconds; this waits past it and no longer */
+  await expect(body).toHaveAttribute('data-state', 'failed', { timeout: 25000 });
+  /* and it names the fault: the sender's own word for a request that got no answer in time */
+  expect(await body.getAttribute('data-reason'), 'the row says a timeout is a timeout').toBe('timeout');
+  await expect(body.getByRole('button', { name: 'Try again' })).toBeVisible();
 });

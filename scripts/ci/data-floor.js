@@ -62,6 +62,7 @@ const { execFileSync } = require('child_process');
    that kept its own copy of the file's shape would be the same rule written twice, which is how the
    four rows below became an accident. */
 const { readDroppedRecord } = require('../../backend/lib/catalogue-copies');
+const { readMovedToArabic, readArabicIds } = require('../../backend/lib/arabic-catalogue');
 
 const root = path.join(__dirname, '..', '..');
 /* A test points this at a tree it owns, the same way DATA_DIR and DATA_FLOOR_FILE do; the run itself
@@ -72,6 +73,12 @@ const DROPPED_RECORD = path.join('database', 'registry', 'removed-rows-dropped.j
 // uses the defaults, which are the files the site serves and the floor that ships beside them.
 const DATA = process.env.DATA_DIR || path.join(root, 'frontend', 'data');
 const FLOOR_FILE = process.env.DATA_FLOOR_FILE || path.join(root, 'database', 'registry', 'data-floor.json');
+/* THE REFUSAL IS A FILE, BECAUSE THE LOG IS NOT ALWAYS READABLE. The export's floor writes the same
+   file for the same reason, and the two gates take its name from backend/lib/refusal.js rather than
+   each carrying their own. It lives beside the floor it refused against, which is also what keeps a
+   test's tree clean. */
+const { refusalPath, writeRefusal, clearRefusal } = require('../../backend/lib/refusal');
+const REFUSAL_DIR = path.dirname(FLOOR_FILE);
 const INGESTION_REPORT = path.join(root, 'database', 'registry', 'ingestion-run-report.json');
 
 function readJson(file) {
@@ -133,7 +140,13 @@ function measure() {
     counts: {
       courses: lengthOf(catalogue),
       providers: lengthOf(providers),
-      jobs: jobs.length,
+      /* ROWS, NOT POSTINGS. The jobs page lists the distinct live postings in this file - 2,264 on
+         26 December - and this entry counts every row in it - 2,266 - on purpose: the floor's job is
+         to notice a file losing rows, and a dead posting stays in the file until the harvest removes
+         it. Measuring the live rule here would go red on a night that correctly dropped one, and a
+         guard that cries on correct work is a guard someone turns off. The name says which quantity
+         it is so the two numbers are not read as a disagreement. */
+      jobRows: jobs.length,
       internships: lengthOf(opportunities),
       arabicEditions: lengthOf(arabic),
       descriptionEntries,
@@ -214,6 +227,11 @@ function checkDeclaration({ root, file, currentIds }) {
   }
   const folded = new Set((Array.isArray(doc && doc.rows) ? doc.rows : []).map((row) => String((row && row.id) || '')).filter(Boolean));
   const dropped = new Set(readDroppedRecord({ root: REGISTRY_ROOT }).rows.map((row) => String((row && row.id) || '')).filter(Boolean));
+  /* A MOVE IS A DECLARATION TOO, and it is the one this guard used to miss: a course the Arabic
+     catalogue holds leaves the English one, which is a row that left with a reason. The record is the
+     run's own, so a declaration is only as good as the run that wrote it - and a declaration that lies
+     fails below, in both directions. */
+  const moved = new Set(readMovedToArabic({ root: REGISTRY_ROOT }).rows.map((row) => String((row && row.id) || '')).filter(Boolean));
   let previous;
   try {
     /* WHAT WAS THERE BEFORE, from the file a caller names or from the commit. A test owns its own
@@ -229,11 +247,19 @@ function checkDeclaration({ root, file, currentIds }) {
     return { problems: [`the catalogue that was there before could not be read, so what disappeared this run cannot be known (${err.message})`], folded: folded.size, dropped: dropped.size, vanished: 0 };
   }
   const vanished = new Set([...previous].filter((id) => !currentIds.has(id)));
-  const undeclared = [...vanished].filter((id) => !folded.has(id) && !dropped.has(id));
+  const undeclared = [...vanished].filter((id) => !folded.has(id) && !dropped.has(id) && !moved.has(id));
   const stillThere = [...folded].filter((id) => currentIds.has(id));
   if (undeclared.length) problems.push(`${undeclared.length} row(s) left the catalogue and nothing declared them (first: ${undeclared.slice(0, 5).join(', ')}) - a declared merge is allowed to lose rows, an accident is not`);
   if (stillThere.length) problems.push(`${stillThere.length} id(s) are declared folded and are still in the catalogue (first: ${stillThere.slice(0, 5).join(', ')}) - a declaration that does not match what happened is a permission slip, not a record`);
-  return { problems, folded: folded.size, dropped: dropped.size, vanished: vanished.size };
+  /* Both directions on a move: a row declared moved that is still in the English catalogue is a move
+     that came undone (the Arabic list dropped it and it came back), and a row declared moved that the
+     Arabic list does not hold is a declaration with nothing behind it. */
+  const movedBack = [...moved].filter((id) => currentIds.has(id));
+  if (movedBack.length) problems.push(`${movedBack.length} row(s) are declared moved to the Arabic catalogue and are in the English one (first: ${movedBack.slice(0, 5).join(', ')}) - a move that came undone is not a move`);
+  const arabicIds = readArabicIds({ root: REGISTRY_ROOT });
+  const movedNowhere = arabicIds ? [...moved].filter((id) => !arabicIds.has(id)) : [];
+  if (movedNowhere.length) problems.push(`${movedNowhere.length} row(s) are declared moved to the Arabic catalogue and it does not hold them (first: ${movedNowhere.slice(0, 5).join(', ')}) - a declaration with nothing behind it`);
+  return { problems, folded: folded.size, dropped: dropped.size, moved: moved.size, vanished: vanished.size };
 }
 
 /** the lowest count a run may ship without the no-loss comparison failing */
@@ -271,7 +297,7 @@ function check(exact = false, dedupeFile = '') {
       for (const problem of result.problems) failures.push(`dedupe: ${problem}`);
       if (!result.problems.length) {
         declaredFall = result.vanished;
-        console.log(`ok dedupe: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}; ${result.vanished} row(s) left the catalogue and every one was named`);
+        console.log(`ok dedupe: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}, ${result.moved} declared move(s) to the Arabic catalogue; ${result.vanished} row(s) left the catalogue and every one was named`);
       }
     }
     /* The exact comparison keeps the floor as the count and nothing else. The no-loss comparison
@@ -316,21 +342,32 @@ function check(exact = false, dedupeFile = '') {
        tagged NO-LOSS and it never talks about lowering a floor - nothing in that mode is a floor. The
        exact comparison asks whether the record still equals the files, and there the floor is the
        word, so its failures keep the FLOOR tag. */
-    console.error('');
-    for (const line of failures) console.error(`${exact ? 'FLOOR' : 'NO-LOSS'} ${line}`);
+    /* Every line goes through `say`, so the artifact carries what the console said. Two lists would be
+       two chances to disagree about the one thing this file exists to say. */
+    const printed = [];
+    const say = (line) => { printed.push(line); console.error(line); };
+    say('');
+    for (const line of failures) say(`${exact ? 'FLOOR' : 'NO-LOSS'} ${line}`);
     const sources = sourceCounts();
-    if (sources) console.error(`\nwhat the ingesters reported this run: ${sources}`);
-    console.error('\nThe repository was not committed.');
+    /* The blank line before each of these is its own line, not a newline glued to the front of the
+       sentence: what goes into the file is a line a reader can match against the console's. */
+    if (sources) { say(''); say(`what the ingesters reported this run: ${sources}`); }
+    say('');
+    say('The repository was not committed.');
     if (exact) {
-      console.error('The floor is the count on a committed tree, and a night that moves the data raises it in');
-      console.error('the same commit: run node scripts/ci/data-floor.js --raise where the count moved.');
+      say('The floor is the count on a committed tree, and a night that moves the data raises it in');
+      say('the same commit: run node scripts/ci/data-floor.js --raise where the count moved.');
     } else {
-      console.error('A run that fetched fewer rows than the site last shipped has lost data, not found it:');
-      console.error('fix the connector that went quiet. Nothing here lowers the record - the count a green');
-      console.error('run raises is raised by that run, and only a person lowers it, in a commit that says why.');
+      say('A run that fetched fewer rows than the site last shipped has lost data, not found it:');
+      say('fix the connector that went quiet. Nothing here lowers the record - the count a green');
+      say('run raises is raised by that run, and only a person lowers it, in a commit that says why.');
     }
+    writeRefusal({ dir: REFUSAL_DIR, mode: exact ? 'exact' : 'no-loss', command: process.argv.slice(1).map((part) => path.relative(root, part) || part).join(' '), lines: printed });
     process.exit(1);
   }
+  /* A run that passes leaves no refusal behind, so the file's presence in the failure artifact means
+     this run was refused rather than that one once was. */
+  clearRefusal(REFUSAL_DIR);
   console.log(`data volumes hold: ${Object.keys(counts).length} counts, ${shards} description shard(s), ${jobShards} job description shard(s)`);
 }
 
@@ -357,12 +394,18 @@ function sync(merged, dedupeFile = '') {
     const currentIds = new Set(measureIds(path.join(DATA, 'courses-catalog.json')));
     const result = checkDeclaration({ root, file: path.resolve(dedupeFile), currentIds });
     if (result.problems.length) {
-      for (const problem of result.problems) console.error(`floor sync: dedupe: ${problem}`);
-      console.error('floor sync: a declaration that does not match what happened cannot explain a fall');
+      /* The same file the export gate writes, because a night that stops here is the same kind of
+         night: the reason exists in a console nobody may be able to read, and step 43 is where the
+         next unknown sits. One file, one meaning - it says which question was asked in `mode`. */
+      const printed = [];
+      const say = (line) => { printed.push(line); console.error(line); };
+      for (const problem of result.problems) say(`floor sync: dedupe: ${problem}`);
+      say('floor sync: a declaration that does not match what happened cannot explain a fall');
+      writeRefusal({ dir: REFUSAL_DIR, mode: 'floor-sync', command: process.argv.slice(1).map((part) => path.relative(root, part) || part).join(' '), lines: printed });
       process.exit(1);
     }
     declaredFall = result.vanished;
-    console.log(`floor sync: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}; ${declaredFall} row(s) left the catalogue and every one was named`);
+    console.log(`floor sync: ${result.folded} folded id(s) declared and none of them is in the catalogue, ${result.dropped} recorded prune(s) read from ${path.join(DROPPED_RECORD)}, ${result.moved} declared move(s) to the Arabic catalogue; ${declaredFall} row(s) left the catalogue and every one was named`);
   }
   const doc = floorDoc();
   const { counts } = measure();
@@ -393,14 +436,20 @@ function sync(merged, dedupeFile = '') {
     moved.push(`${name} ${recorded} -> ${actual}`);
   }
   if (refused.length) {
-    for (const line of refused) console.error(`FLOOR-SYNC ${line}`);
-    console.error('FLOOR-SYNC a count fell further than this run can explain, which is a connector losing rows and not a merge or a declared fold');
+    const printed = [];
+    const say = (line) => { printed.push(line); console.error(line); };
+    for (const line of refused) say(`FLOOR-SYNC ${line}`);
+    say('FLOOR-SYNC a count fell further than this run can explain, which is a connector losing rows and not a merge or a declared fold');
+    writeRefusal({ dir: REFUSAL_DIR, mode: 'floor-sync', command: process.argv.slice(1).map((part) => path.relative(root, part) || part).join(' '), lines: printed });
     process.exit(1);
   }
   doc.counts = floors;
   doc.generated = today;
   fs.writeFileSync(FLOOR_FILE, `${JSON.stringify(doc, null, 2)}\n`);
   console.log(moved.length ? `floor synced: ${moved.join(', ')}` : 'floor unchanged: every count is where it was recorded');
+  /* A sync that passes leaves no refusal behind either: the file means a run was stopped, not that
+     one once was, and --sync can be run on its own against a tree a refused --no-loss already wrote. */
+  clearRefusal(REFUSAL_DIR);
 }
 
 function raise() {

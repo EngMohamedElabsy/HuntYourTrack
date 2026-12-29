@@ -218,7 +218,13 @@
            that already spells the company is not spelled again in text beside it. */
         const kindByFile = files.kindByFile || {};
         const drawnFile = pair.symbol || pair.wordmark || '';
-        const drawnKind = drawnFile ? (kindByFile[drawnFile] || (pair.symbol ? 'symbol' : 'wordmark')) : '';
+        /* What the file is, asked of the one reader of the classification (js/logo-kind.js), which
+           carries the recorded exceptions to the measurement - a wordmark whose wide ink box measured
+           as a symbol would otherwise put the provider's name on the card twice. The file's own data
+           is the fallback for a page that loads no classifier. */
+        const drawnKind = drawnFile
+            ? ((window.hytLogoKind && window.hytLogoKind(drawnFile)) || kindByFile[drawnFile] || (pair.symbol ? 'symbol' : 'wordmark'))
+            : '';
         return {
             symbol: pair.symbol ? prefix + pair.symbol : '',
             wordmark: pair.wordmark ? prefix + pair.wordmark : '',
@@ -469,7 +475,7 @@
                whole slot with white and leave nothing to see: the file keeps its own colours. */
             const opaqueFile = /\.jpe?g($|\?)/i.test(String(logoSrc));
             const halo = markHaloOf(logoSrc);
-            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}"${ink ? ` data-ink="${ink}"` : ''}${halo ? ' data-halo="1"' : ''} data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="var p=this.parentElement;if(p){for(var i=p.childNodes.length-1;i>=0;i--){if(p.childNodes[i].nodeType===3)p.removeChild(p.childNodes[i]);}}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}"${ink ? ` data-ink="${ink}"` : ''}${halo ? ' data-halo="1"' : ''} data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" loading="lazy" decoding="async" onload="var p=this.parentElement;if(p){for(var i=p.childNodes.length-1;i>=0;i--){if(p.childNodes[i].nodeType===3)p.removeChild(p.childNodes[i]);}}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
         }
         return monogramMarkup(name, size);
     }
@@ -1058,8 +1064,13 @@
     let _arabicPromise = null;
     function loadArabicCompactCourses() {
         if (_arabicPromise) return _arabicPromise;
-        _arabicPromise = fetch(`${getAssetPrefix()}data/courses-arabic.json`)
-            .then(r => (r.ok ? r.json() : []))
+        /* One read of one file. js/data-cache.js already holds a promise per data file for the
+           whole page, and the console's catalogue views read this same file through it - two
+           readers with two fetches was the page downloading it twice. */
+        const shared = window.HYT_FETCH_JSON
+            ? window.HYT_FETCH_JSON(`${getAssetPrefix()}data/courses-arabic.json`)
+            : fetch(`${getAssetPrefix()}data/courses-arabic.json`).then(r => (r.ok ? r.json() : []));
+        _arabicPromise = Promise.resolve(shared)
             .then(list => (Array.isArray(list) ? list : []))
             .catch(() => []);
         return _arabicPromise;
@@ -1848,6 +1859,9 @@
                 if (user && window.HYT_NOTIFICATIONS) {
                     window.HYT_NOTIFICATIONS.refreshBadges();
                     window.HYT_NOTIFICATIONS.syncFromServer();
+                    /* One read on boot is not a bell: a message that lands while the reader is on
+                       another page has to reach the badge without a reload. */
+                    window.HYT_NOTIFICATIONS.watch();
                 }
                 return true;
             };
@@ -2040,7 +2054,21 @@
             desc.dataset.descAsked = '1';
             asked += 1;
             const id = desc.getAttribute('data-desc-for');
-            cardRecordFor(id).then(function (record) {
+            /* 27 December: the fill is asked once per box, and a box whose read failed was left
+               waiting with the flag already set, so nothing ever asked again and the card said it was
+               still loading for the rest of the session. A card with no description is a gap; a card
+               that says it is loading forever is a lie. One retry, then the box goes - identical in
+               the success case, strictly better in the failure case. The attempt is a function so the
+               retry runs the same path, and the shard's cached promise is dropped before it so the
+               second attempt is a real read rather than the first one's failure replayed. */
+            const ask = function (attempt) {
+                let pending;
+                try {
+                    pending = cardRecordFor(id);
+                } catch (e) {
+                    pending = Promise.reject(e);
+                }
+                return Promise.resolve(pending).then(function (record) {
                 const words = record ? clipCardDesc(plainText(record.description || record.desc || record.descEn)) : '';
                 /* The prose arrives from the record after the card is drawn, so the language is set
                    here too: the paragraph the index read leaves waiting is the one that carries it. */
@@ -2064,10 +2092,58 @@
                    and two surfaces that read one pool have to read one field set. The card keeps its
                    words, the pool stays the searchable record. A re-render asks again; the shard doc
                    is already in _shardDocs, so that is a cache hit rather than a read. */
+                /* A RECORD THAT CARRIES MORE THAN THE CARD WAS DRAWN WITH REDRAWS THE CARD. This is
+                   the saved page: its card comes from the save's own row, which has no rating, no
+                   duration and no level, so the face was drawn a shorter card than the one the
+                   reader saved - the about box, the time row and the star were all absent for the
+                   same reason. The record has landed by this point, so the card is drawn again from
+                   the row and the record merged, and the merged item is kept in DRAWN so a later
+                   repaint draws the full card rather than falling back to the stub. Only a card that
+                   is missing something the record fills is replaced. */
+                const drawnCard = desc.closest ? desc.closest('.hyt-unified-card') : null;
+                if (record && drawnCard) {
+                    const kindOfCard = drawnCard.getAttribute('data-kind') || 'course';
+                    const idOfCard = drawnCard.getAttribute('data-id') || id;
+                    const held = DRAWN.get(kindOfCard + ':' + idOfCard);
+                    const missing = (Number(record.rating) > 0 && !drawnCard.querySelector('.hyt-sched-rating'))
+                        || ((record.duration || record.level) && !drawnCard.querySelector('.hyt-card-schedule'));
+                    if (held && missing) {
+                        const merged = Object.assign({}, held.item, record, { description: words || held.item.description || '' });
+                        DRAWN.set(kindOfCard + ':' + idOfCard, { item: merged, kind: held.kind || kindOfCard, opts: held.opts || {} });
+                        const holder = document.createElement('div');
+                        holder.innerHTML = renderUnifiedCard(merged, held.kind || kindOfCard, held.opts || {});
+                        const fresh = holder.firstElementChild;
+                        if (fresh) {
+                            drawnCard.replaceWith(fresh);
+                            try { if (typeof sizeCardsToBacks === 'function') sizeCardsToBacks(); } catch (e) {}
+                            return;
+                        }
+                    }
+                }
                 const row = record ? poolRow(id) : null;
                 if (row && !row.thumbnail && record.thumbnail) row.thumbnail = record.thumbnail;
                 if (words && typeof window.hytFitDescriptionWords === 'function') window.hytFitDescriptionWords();
-            }).catch(function () { desc.removeAttribute('aria-busy'); });
+                /* The card has just finished drawing, so it is measured now, and only now: the
+                   height and the guard are decided against the face the reader will see, not the
+                   waiting box it had a moment ago. Coalesced by the pass's own sizing/pending
+                   flags, so ten records landing together cost one pass, not ten. */
+                try { if (typeof sizeCardsToBacks === 'function') sizeCardsToBacks(); } catch (e) {}
+                }).catch(function () {
+                    desc.removeAttribute('aria-busy');
+                    if (attempt === 0) {
+                        /* Drop the shard's cached promise, or the retry would answer with the same
+                           failed read instead of asking again. */
+                        try {
+                            const api = window.HYT_COURSE_SHARD;
+                            if (api && typeof api.shardName === 'function') _shardDocs.delete(api.shardName(id));
+                        } catch (e) { /* no shard reader on this page: nothing cached to drop */ }
+                        return ask(1);
+                    }
+                    /* Asked twice and still nothing: the box goes rather than waiting forever. */
+                    if (desc.parentNode) desc.remove();
+                });
+            };
+            ask(0);
         });
         return asked;
     }
@@ -2182,10 +2258,11 @@
             </div>
             ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
-                <a href="${compactDetailsUrl}" class="btn btn-primary btn-sm">View details</a>
-                ${/^https?:\/\//i.test(url) ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm hyt-compact-provider" title="Visit the provider" aria-label="Visit the provider">Visit provider ↗</a>` : ''}
+                ${/* No "View details": the title above is that link, and his instruction removes the label
+                      from every card. The wide control here is the provider's, labelled by what the card is. */''}
+                ${/^https?:\/\//i.test(url) ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-compact-provider" title="${escapeHtml(providerLabel('course'))}" aria-label="${escapeHtml(providerLinkName('course', item.platform || ''))}">${escapeHtml(providerLabel('course'))}</a>` : ''}
                 <button type="button" class="hyt-fav-toggle hyt-fav-toggle--labeled ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="course" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
-                    <span class="hyt-fav-toggle-label">${isFav ? 'Saved' : 'Save'}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>
             </div>
             </div>
@@ -2249,6 +2326,101 @@ function langAttrFor(item) {
        by the number of cards a page draws, which is what the reader can see or scroll to. */
     const DRAWN = new Map();
 
+    /* The details control's destination, resolved from the record itself.
+       -----------------------------------------------------------------
+       The catalogue's in-memory rows are built from `data/catalogue-index.json`, a listing
+       projection that carries no `enrollmentUrl`, so a row cannot answer where its provider's
+       page is. The record can: `data/course-shards/<shard>.json` is what the details page loads
+       and it holds the field. The control therefore asks the shard loader for the record once,
+       caches the answer per id, and fills its own href when it arrives. Nothing is composed from
+       the platform name, and a record with no address leaves the control hidden.
+       Resolving this through the shard rather than widening the index is deliberate: the index is
+       fetched by every catalogue visitor and a URL per row would add roughly a megabyte to it,
+       for a field only the pressed control needs. */
+    /* What the wide blue button says, and what it is called.
+       ---------------------------------------------------
+       He settled it on 26 December, after two rounds: the button's words come from the card's own
+       kind - "Visit the course", "Visit the internship", "Visit the job" - and the article is what
+       makes the three read as one family, so it stays. The record's platform name is not printed on
+       the button at all. The arrow he had
+       asked for is gone entirely; he took it out himself and said it is better without.
+       The words are one function of the kind and nowhere else, so changing them is one edit.
+       The accessible name adds the one fact the label cannot carry: where the press lands. */
+    const PROVIDER_LABELS = { course: 'Visit the course', internship: 'Visit the internship', job: 'Visit the job' };
+
+    function providerLabel(kind) {
+        return PROVIDER_LABELS[kind] || PROVIDER_LABELS.course;
+    }
+
+    function providerLinkName(kind, platformName) {
+        const where = String(platformName || '').trim();
+        return providerLabel(kind) + (where ? ' on ' + where : '') + ' (opens in a new tab)';
+    }
+
+    const PROVIDER_PAGES = new Map();
+    let providerScanQueued = false;
+
+    function providerPageFor(id) {
+        const key = String(id || '');
+        if (!key) return Promise.resolve('');
+        if (PROVIDER_PAGES.has(key)) return PROVIDER_PAGES.get(key);
+        const shard = window.HYT_COURSE_SHARD;
+        let pending;
+        if (shard && typeof shard.load === 'function') {
+            pending = shard.load(key)
+                .then((res) => {
+                    const url = res && res.record ? String(res.record.enrollmentUrl || '').trim() : '';
+                    return /^https?:\/\//i.test(url) ? url : '';
+                })
+                .catch(() => '');
+        } else {
+            pending = Promise.resolve('');
+        }
+        PROVIDER_PAGES.set(key, pending);
+        return pending;
+    }
+
+    function resolveProviderLinks() {
+        providerScanQueued = false;
+        const nodes = document.querySelectorAll('a[data-provider-of]:not([data-provider-state])');
+        if (!nodes.length) return;
+        nodes.forEach((node) => {
+            const id = node.getAttribute('data-provider-of');
+            node.setAttribute('data-provider-state', 'pending');
+            providerPageFor(id).then((url) => {
+                if (!url) {
+                    /* No provider page: the control is not drawn at all, and the grid closes up. */
+                    node.remove();
+                    return;
+                }
+                const name = providerLinkName(node.getAttribute('data-provider-kind') || 'course', node.getAttribute('data-provider-platform') || '');
+                node.setAttribute('href', url);
+                node.setAttribute('title', name);
+                node.setAttribute('aria-label', name);
+                node.setAttribute('target', '_blank');
+                node.setAttribute('rel', 'noopener noreferrer');
+                node.removeAttribute('hidden');
+                node.setAttribute('data-provider-state', 'done');
+            });
+        });
+    }
+
+    function scheduleProviderLinks() {
+        if (providerScanQueued) return;
+        providerScanQueued = true;
+        const next = window.requestAnimationFrame || ((fn) => setTimeout(fn, 16));
+        next(resolveProviderLinks);
+    }
+
+    if (typeof MutationObserver === 'function') {
+        const watchProviderLinks = () => {
+            if (!document.body) return;
+            new MutationObserver(scheduleProviderLinks).observe(document.body, { childList: true, subtree: true });
+        };
+        if (document.body) watchProviderLinks();
+        else document.addEventListener('DOMContentLoaded', watchProviderLinks);
+    }
+
     function renderUnifiedCard(item, kind = 'course', opts = {}) {
         if (item && item.compact) return renderCompactCard(item);
         const isJob = kind === 'job';
@@ -2304,6 +2476,31 @@ function langAttrFor(item) {
         /* With no instructor the institution is the line itself, not a fragment hanging off a
            separator that leads nowhere. */
         const creditLead = creditPerson || creditHouse;
+        /* 28 December, his 4:13 note: the circle under Follow carries the provider's own mark - the
+           logo file the registry already ships, drawn small inside the round badge - not an initial
+           and not the word. A platform with no file at all falls back to its monogram, the same rule
+           the provider's own mark slot follows. */
+        const platformMarkPair = platformLabel ? logoPairFor(platformLabel, '') : null;
+        const platformMarkSrc = platformMarkPair ? (platformMarkPair.symbol || platformMarkPair.wordmark || '') : '';
+        /* 28 December, 22:06: the platform's mark is its wordmark wherever the card draws it. He
+           rejected the lone "c" in a tile at 20:32 - a letter nobody can place is not a name - and
+           the face has carried the wordmark since; the back was still drawing the symbol, so the
+           same card said the platform two ways on its two sides. */
+        const platformWordmarkSrc = platformMarkPair ? (platformMarkPair.wordmark || '') : '';
+        const platformInitial = String(platformLabel || '').trim().charAt(0).toUpperCase();
+        /* 28 December, main's correction: the provider's own file is drawn as it ships - its own
+           proportions and colours, small - not on a white plate and not as a redrawn circle, because
+           both of those turned the Coursera tile into a letter. A provider with no file at all keeps
+           the monogram fallback. */
+        function platformBadgeHtml(extraClass, suppressed) {
+            if (!platformLabel || suppressed) return '';
+            const cls = 'hyt-credit-badge' + (platformMarkSrc ? ' hyt-credit-badge--mark' : ' is-letter') + (extraClass ? ' ' + extraClass : '');
+            const label = escapeHtml(String(platformLabel).trim());
+            const inner = platformMarkSrc
+                ? `<img class="hyt-credit-badge-img" src="${escapeHtml(platformMarkSrc)}" alt="" loading="lazy" decoding="async" onerror="this.remove();var p=this.parentElement;if(p&&!p.querySelector('.hyt-credit-badge-letter')){var t=document.createElement('span');t.className='hyt-credit-badge-letter';t.textContent='${escapeHtml(platformInitial)}';p.appendChild(t);}">`
+                : `<span class="hyt-credit-badge-letter">${escapeHtml(platformInitial)}</span>`;
+            return `<span class="${cls}" title="${label}" aria-label="${label}">${inner}</span>`;
+        }
         const creditLine = (function () {
             const people = (credit.names || []).filter(Boolean).join(', ');
             const house = String(provider || '').trim();
@@ -2311,7 +2508,19 @@ function langAttrFor(item) {
             return people || house;
         })();
         const attribution = formatAttribution({ ...item, provider });
-        const fullDesc = plainText(item.description || item.desc || item.descEn) || '';
+        /* One scraped record reaches us with a markup attribute still in its prose - the BetterDoc
+           posting in opportunities.json carries `----- style="line-height:1.2;margin-top:0pt;
+           margin-bottom:0pt;">` in the middle of its description - and a card printed it at the
+           reader. Stripped here, once, so every surface that draws a description draws the words
+           without the attribute: an inline style attribute, and a run of three or more dashes,
+           removed where they sit inside the text and nothing else touched. The projection is where
+           this should stop entering at all; until it does, the reader must not see it. */
+        const stripScrapedMarkup = (value) => String(value || '')
+            .replace(/\s*style="[^"]*"/gi, '')
+            .replace(/\s*-{3,}\s*/g, ' ')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+        const fullDesc = stripScrapedMarkup(plainText(item.description || item.desc || item.descEn) || '');
         // a cut that lands in the middle of a word reads as a mistake, so a long description is
         // cut at a sentence or a space and the card never shows a word with its tail missing
         const clipWords = (text, max) => {
@@ -2463,7 +2672,17 @@ function langAttrFor(item) {
         const oppChip = (raw) => (window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.chip === 'function')
             ? window.HYT_OPP_TYPE.chip(raw)
             : (String(raw == null ? '' : raw).toLowerCase().indexOf('train') >= 0 ? 'Training' : 'Internship');
-        const countLabel = count ? (isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`) : '';
+        /* This card prints no applicants or enrolment count, and it never has: the line that built
+           the label was assigned here and read nowhere, so it looked like the card said something it
+           did not. Two reasons it stays out. A course's enrolment figure is templated - one rating,
+           one review count, a hashed enrolment - and a card that says 1,145 enrolled when nobody
+           counted is a made-up measurement. A posting's applicant count IS a measurement now (the API
+           counts application rows), but the place a person reads it is the dialog they open on the
+           posting (js/components.js, "Applicants: N candidates"), not this card. If someone wants it
+           here, that is a change to the card's design and it should be asked for, not slipped in by
+           reviving this line.
+           `count` from computeDatesAndCount is still destructured above and is now unused for the same
+           reason; it is left in the destructuring so the next reader can see where the value came from. */
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
         // A card has to say what the course is, who it is for and how long it takes. It says
         // nothing about when it ends unless the record states that: the timer that used to be
@@ -2617,8 +2836,18 @@ function langAttrFor(item) {
            "Jameda", "Data Scientist" - and a chip that names a stage is the card repeating its own
            badge. These are the values that are not skills, kept here so the list is auditable. */
         const NOT_A_SKILL = new Set(['internship', 'intern', 'early career', 'student & early professionals', 'students', 'associates', 'remote', 'amsterdam', 'jameda', 'tech', 'gtm', 'revenue', 'corporate', 'engineering', 'biology', 'life sciences', 'digital commerce', 'human resources', 'operations', 'business operations', 'business development', 'sales', 'development', 'strategy', 'value engineering', 'user insights & support', 'saas', 'ai platform', 'data scientist', 'social media manager', 'soc']);
+        /* His rule, and the third place it has caught the same name: a card names its provider once.
+           A Databricks internship was printing it in the pill beside the title and again as a chip in
+           the skills row, so a reader saw the same word twice in two different shapes and could only
+           read the second as a skill. The chip goes when it is the provider, whatever the card type:
+           the pill and the credit line are where a provider belongs, and the chip row is for skills. */
+        const providerNames = new Set([item.provider, item.orgName, item.orgNameEn, item.platform,
+            item.company, item.organisation, item.organization, item.employer]
+            .filter((v) => typeof v === 'string' && v.trim())
+            .map((v) => v.trim().toLowerCase()));
         const skillList = (Array.isArray(item.skills) ? item.skills : [])
-            .filter((v) => typeof v === 'string' && v.trim() && !NOT_A_SKILL.has(v.trim().toLowerCase()))
+            .filter((v) => typeof v === 'string' && v.trim() && !NOT_A_SKILL.has(v.trim().toLowerCase())
+                && !providerNames.has(v.trim().toLowerCase()))
             .slice(0, 8);
         const earned = (function () {
             try {
@@ -2726,6 +2955,7 @@ function langAttrFor(item) {
            The card's own test holds it there (tests/opportunity-link-label.spec.ts). */
         const detailsTitle = isCourse ? 'Open the course page' : (isJob ? 'Open the posting' : 'Open the internship page');
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+
         const inAppApply = !isCourse && !isJob && item.type !== 'job';
         const actionLabel = isJob ? (jobHasApply ? 'Apply on their site ↗' : 'View details →')
             : (isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl));
@@ -3026,120 +3256,161 @@ function langAttrFor(item) {
                                    and not one of them had a different person on that line. A mark that is a
                                    picture still draws; the words are the line's job. */
                                 const issuerText = '';
-                                return (markBox || issuerText) ? `<span class="hyt-card-lead-mark${markBox ? '' : ' is-words'}">${markBox}${issuerText}</span>` : '';
+                                /* The issuer line carries a fact the card does not already hold: a person.
+                                   Where it names the same organisation the provider field and the mark
+                                   already name, it is the third time the card says it and it goes. A row
+                                   with neither a person nor a platform draws no line at all: an empty
+                                   element is a slot that keeps its height for a fact that is not there. */
+                                const issuer = String(creditLead || '').trim();
+                                const org = String(provider || item.orgName || '').trim();
+                                /* His refinement of 20 December: one line - who gives the course, then a small
+                                   circle marking the platform, then the platform's name. The name is the
+                                   instructor where the record carries one, and the organisation we do have
+                                   where it does not: a Google course taught by a person is Google's and the
+                                   person teaches it, so both facts sit on one line and the circle says which
+                                   is which. */
+                                /* His rule of 20 December, in two layers: the mechanical one first. If the
+                                   platform's name contains the institution's name, or its registered short
+                                   form, they are one organisation and the institution line is dropped - MIT
+                                   OpenCourseWare contains MIT, which is the short form of Massachusetts
+                                   Institute of Technology. Stanford University beside Coursera contains
+                                   neither, so both stay. The platform chip survives, because it names the
+                                   thing the student enrolls through. What the rule cannot catch goes into the
+                                   registry's alias map as it is found, never guessed up front. */
+                                const shortForm = (name) => String(name || '').split(/[^A-Za-z]+/)
+                                    .filter((w) => w && !/^(of|the|and|for|at|in|de|del|la|le)$/i.test(w))
+                                    .map((w) => w[0]).join('').toLowerCase();
+                                const platformContainsOrg = !!platformLabel && !!org && (() => {
+                                    const plat = String(platformLabel).toLowerCase().replace(/[^a-z0-9]+/g, '');
+                                    const full = String(org).toLowerCase().replace(/[^a-z0-9]+/g, '');
+                                    const short = shortForm(org);
+                                    return (full.length > 2 && plat.includes(full))
+                                        || (short.length >= 2 && plat.includes(short));
+                                })();
+                                const personName = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase())) ? org : issuer;
+                                const sameAsPlatform = !!personName && !!platformLabel
+                                    && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
+                                /* His rule of 21 December, and the reason this row exists at all: the
+                                   provider is named once on a card. Where a mark file draws the
+                                   organisation, the word is not written again beside it - the logo and the
+                                   word are one name in two shapes. Where there is no mark, the name goes in
+                                   the coloured pill under Follow, which is where he wants the provider to
+                                   live: a marked pill, not loose text somewhere else on the card. */
+                                const teaches = !!issuer && !!org && issuer.toLowerCase() !== org.toLowerCase();
+                                /* His point of 21 December, and the fault he named twice: a card whose cover
+                                   already draws the employer's initials does not print the name again under
+                                   Follow. The cover's mark is the card's one mark; where the cover holds a
+                                   photograph or a logo plate, the name has nowhere else to live and the pill
+                                   is what says who it is from. */
+                                const coverDrawsMark = !thumb && !ogLogo;
+                                /* 23 December, his order: a picture mark carries no name, so a card whose
+                                   mark is a cut symbol said "Coursera" and never said "Codio". The name is
+                                   written when the mark is a picture and it is not the platform's own name;
+                                   a wordmark already spells it, so nothing is written twice. */
+                                /* 23 December, his call on the frame: a provider's name cut mid-word tells
+                                   the reader less than the mark did ("Amazon Web Ser..."). The pill keeps one
+                                   line - the credit row it sits in is one line by design, so the row's height
+                                   cannot start depending on the length of a name again - and the name is cut
+                                   at a word boundary, with the whole name in the pill's title. */
+                                const pillName = (function (name) {
+                                    const full = String(name || '').replace(/\s+/g, ' ').trim();
+                                    if (full.length <= 24) return full;
+                                    const cut = full.slice(0, 24);
+                                    const sp = cut.lastIndexOf(' ');
+                                    return ((sp > 10 ? cut.slice(0, sp) : cut).trim()) + '\u2026';
+                                });
+                                const markIsPicture = !!cardPair && cardPair.drawnKind !== 'wordmark';
+                                const providerPill = ((!cardMarkSrc && !coverDrawsMark) || markIsPicture) && org && !platformContainsOrg && !cardDrawsWord
+                                    ? `<span class="hyt-prov-pill" style="--prov-hue: ${cardMonogramHue}" title="${escapeHtml(org)}"><span class="hyt-prov-dot" aria-hidden="true"></span><span class="hyt-prov-name">${escapeHtml(pillName(org))}</span></span>`
+                                    : '';
+                                /* The person who explains the course is not the provider: the record names
+                                   them, and a bare name in this row read as a second provider. The word
+                                   "teacher" says which of the two names this one is. */
+                                /* 28 December: a "teacher" whose name is the provider's own name is the
+                                   provider said twice on one line, and on the render it read as three lines of
+                                   the same organisation. The line keeps a person and drops an organisation. */
+                                const teacherIsOrg = !!org && !!issuer
+                                    && String(issuer).toLowerCase().indexOf(String(org).toLowerCase()) >= 0;
+                                const teacherLine = (teaches && !teacherIsOrg)
+                                    ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-role">teacher</span> <span class="hyt-where-person"${cardLang}>${escapeHtml(issuer)}</span></span>`
+                                    : '';
+                                /* The mark's box carries a picture and a picture does not spell a name, so the
+                                   provider's name is written beside that mark on the row above, not here:
+                                   a card never leaves the provider to be recognised from a shape alone. */
+                                /* His rule of 20 December, third time of asking: the name is not written when the
+                                   picture already says it - and the platform chip is the same fact in another
+                                   shape. When the drawn mark is the wordmark, or the name is already written on
+                                   the row above, a chip that repeats it is the provider named twice. The test is
+                                   the registry's, not a list of providers. */
+                                const platformNamesOrg = !!platformLabel && !!org
+                                    && String(platformLabel).trim().toLowerCase() === org.toLowerCase();
+                                /* The platform is marked, not pilled: a small circle then its name, so the
+                                   line reads as one sentence rather than a name with a badge pushed to the far
+                                   right. Where the name and the platform are the same word it is written once.
+                                   His order of 21 December: the site name is not printed a second time when
+                                   the provider's mark already says it. The rule is the same word, not the same
+                                   fact - a Microsoft course on Coursera keeps "Coursera", because that is the
+                                   only thing on the card that says where the course lives. */
+                                /* 28 December: not a pill. A round badge, the size of the mark beside it, holding
+                                   the platform's initial - the shape he described. */
+                                const platformChip = platformBadgeHtml('', !!(sameAsPlatform || platformNamesOrg));
+                                /* 28 December, his second look at the render: not a pill and not a chip. The
+                                   provider's name in plain text with the platform under it as "on Coursera",
+                                   one lockup, left-aligned in the row and clear of the mark - the shape he
+                                   described, and not the shape the first attempt drew. */
+                                /* 28 December, his reversal, and main's: the indented name block goes. "IBM"
+                                   over "on Coursera", set clear of the mark, is not the shape he wants, and the
+                                   left gap it needed is the thing he asked about first. The platform is the blue
+                                   pill again, on the person's line, the way it was before: the mark already says
+                                   who publishes the course, so the name is not written a second time, and the
+                                   pill is the only thing on the card that says where the course lives. */
+                                /* 28 December, main's relay of his fourth look: the credit row is the card's
+                                   first row and it is one row - the mark at the left edge, the platform's
+                                   round badge immediately after it, then Follow at the far right. Nothing
+                                   on a second line, and no empty strip between the mark and the badge. */
+                                const barFollow = opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head hyt-follow-btn--plus ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" aria-label="${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following' : 'Follow'} ${escapeHtml(provider)}" title="${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following' : 'Follow'} ${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)"><span class="hyt-follow-glyph" aria-hidden="true">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? '\u2713' : '+'}</span><span class="hyt-follow-label">Follow</span></button>`;
+                                const leadMark = markBox ? `<span class="hyt-card-lead-mark">${markBox}${issuerText}</span>` : '';
+                                /* 28 December, his 4:13 note, the arrangement he has now described twice:
+                                   the company's logo at the left under the cover, the title beside it on that
+                                   same line, Follow at the far right of the line, and the provider's circle
+                                   directly under Follow on the right. The person who teaches, where there is
+                                   one, sits under the title on the left. */
+                                /* 28 December, main's second look: Follow and the provider's circle are
+                                   one column at the right of the head, so the description starts under
+                                   whichever of the two blocks is taller - the title or that column - and a
+                                   four-line title can no longer push the circle onto the first line of the
+                                   text. The person who teaches keeps the line under the title. */
+                                return `<div class="hyt-head-row">${leadMark}<h2 class="hyt-card-title"><a href="${detailsUrl}"${cardLang}${hasDetail ? ' class="hyt-details-btn"' : ''} data-title-full="${escapeHtml(title)}">${escapeHtml(title)}</a></h2><div class="hyt-head-right">${platformChip}${barFollow}</div></div>`
+                                    + ((teacherLine || platformLabel) ? `<div class="hyt-head-sub hyt-head-meta">${teacherLine}${platformLabel ? `<span class="hyt-head-platform"${cardLang} title="${escapeHtml(String(platformLabel).trim())}">${(function () {
+                                        /* 20:34: his mark is the platform's wordmark, the word in their own lettering,
+                                           not the cut symbol in a tile. The registry knows which file is which. */
+                                        try {
+                                            const pair = logoPairFor(platformLabel, '');
+                                            const src = pair && (pair.wordmark || pair.symbol);
+                                            return src ? `<img class="hyt-platform-wordmark" src="${src}" alt="${escapeHtml(String(platformLabel).trim())}" loading="lazy" decoding="async">` : '';
+                                        } catch (e) { return ''; }
+                                    })()}</span>` : ''}</div>` : '');
                             })()}
-                            ${/* His sentence of 20 December, built as he said it: the mark sits at the start of
-                                 the row, the title wraps around it, and Follow rides the end of the last line
-                                 the title takes. A button inside the heading is what makes that possible
-                                 without a second row. */''}
-                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${cardLang}${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</h2>
+                            ${/* 28 December: the title is built inside the head row above, beside the mark,
+                                 so the heading is no longer a second element under it. */''}
                         </div>
                         <!-- The provider's name rides with its mark now, so this line carries only what
                              the card does not already say: a person, and the platform. -->
-                        ${(() => {
-                            /* The issuer line carries a fact the card does not already hold: a person.
-                               Where it names the same organisation the provider field and the mark
-                               already name, it is the third time the card says it and it goes. A row
-                               with neither a person nor a platform draws no line at all: an empty
-                               element is a slot that keeps its height for a fact that is not there. */
-                            const issuer = String(creditLead || '').trim();
-                            const org = String(provider || item.orgName || '').trim();
-                            /* His refinement of 20 December: one line - who gives the course, then a small
-                               circle marking the platform, then the platform's name. The name is the
-                               instructor where the record carries one, and the organisation we do have
-                               where it does not: a Google course taught by a person is Google's and the
-                               person teaches it, so both facts sit on one line and the circle says which
-                               is which. */
-                            /* His rule of 20 December, in two layers: the mechanical one first. If the
-                               platform's name contains the institution's name, or its registered short
-                               form, they are one organisation and the institution line is dropped - MIT
-                               OpenCourseWare contains MIT, which is the short form of Massachusetts
-                               Institute of Technology. Stanford University beside Coursera contains
-                               neither, so both stay. The platform chip survives, because it names the
-                               thing the student enrolls through. What the rule cannot catch goes into the
-                               registry's alias map as it is found, never guessed up front. */
-                            const shortForm = (name) => String(name || '').split(/[^A-Za-z]+/)
-                                .filter((w) => w && !/^(of|the|and|for|at|in|de|del|la|le)$/i.test(w))
-                                .map((w) => w[0]).join('').toLowerCase();
-                            const platformContainsOrg = !!platformLabel && !!org && (() => {
-                                const plat = String(platformLabel).toLowerCase().replace(/[^a-z0-9]+/g, '');
-                                const full = String(org).toLowerCase().replace(/[^a-z0-9]+/g, '');
-                                const short = shortForm(org);
-                                return (full.length > 2 && plat.includes(full))
-                                    || (short.length >= 2 && plat.includes(short));
-                            })();
-                            const personName = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase())) ? org : issuer;
-                            const sameAsPlatform = !!personName && !!platformLabel
-                                && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
-                            /* His rule of 21 December, and the reason this row exists at all: the
-                               provider is named once on a card. Where a mark file draws the
-                               organisation, the word is not written again beside it - the logo and the
-                               word are one name in two shapes. Where there is no mark, the name goes in
-                               the coloured pill under Follow, which is where he wants the provider to
-                               live: a marked pill, not loose text somewhere else on the card. */
-                            const teaches = !!issuer && !!org && issuer.toLowerCase() !== org.toLowerCase();
-                            /* His point of 21 December, and the fault he named twice: a card whose cover
-                               already draws the employer's initials does not print the name again under
-                               Follow. The cover's mark is the card's one mark; where the cover holds a
-                               photograph or a logo plate, the name has nowhere else to live and the pill
-                               is what says who it is from. */
-                            const coverDrawsMark = !thumb && !ogLogo;
-                            /* 23 December, his order: a picture mark carries no name, so a card whose
-                               mark is a cut symbol said "Coursera" and never said "Codio". The name is
-                               written when the mark is a picture and it is not the platform's own name;
-                               a wordmark already spells it, so nothing is written twice. */
-                            /* 23 December, his call on the frame: a provider's name cut mid-word tells
-                               the reader less than the mark did ("Amazon Web Ser..."). The pill keeps one
-                               line - the credit row it sits in is one line by design, so the row's height
-                               cannot start depending on the length of a name again - and the name is cut
-                               at a word boundary, with the whole name in the pill's title. */
-                            const pillName = (function (name) {
-                                const full = String(name || '').replace(/\s+/g, ' ').trim();
-                                if (full.length <= 24) return full;
-                                const cut = full.slice(0, 24);
-                                const sp = cut.lastIndexOf(' ');
-                                return ((sp > 10 ? cut.slice(0, sp) : cut).trim()) + '\u2026';
-                            });
-                            const markIsPicture = !!cardPair && cardPair.drawnKind !== 'wordmark';
-                            const providerPill = ((!cardMarkSrc && !coverDrawsMark) || markIsPicture) && org && !platformContainsOrg && !cardDrawsWord
-                                ? `<span class="hyt-prov-pill" style="--prov-hue: ${cardMonogramHue}" title="${escapeHtml(org)}"><span class="hyt-prov-dot" aria-hidden="true"></span><span class="hyt-prov-name">${escapeHtml(pillName(org))}</span></span>`
-                                : '';
-                            /* The person who explains the course is not the provider: the record names
-                               them, and a bare name in this row read as a second provider. The word
-                               "teacher" says which of the two names this one is. */
-                            const teacherLine = teaches
-                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-role">teacher</span> <span class="hyt-where-person"${cardLang}>${escapeHtml(issuer)}</span></span>`
-                                : '';
-                            /* The mark's box carries a picture and a picture does not spell a name, so the
-                               provider's name is written beside that mark on the row above, not here:
-                               a card never leaves the provider to be recognised from a shape alone. */
-                            /* His rule of 20 December, third time of asking: the name is not written when the
-                               picture already says it - and the platform chip is the same fact in another
-                               shape. When the drawn mark is the wordmark, or the name is already written on
-                               the row above, a chip that repeats it is the provider named twice. The test is
-                               the registry's, not a list of providers. */
-                            const platformNamesOrg = !!platformLabel && !!org
-                                && String(platformLabel).trim().toLowerCase() === org.toLowerCase();
-                            /* The platform is marked, not pilled: a small circle then its name, so the
-                               line reads as one sentence rather than a name with a badge pushed to the far
-                               right. Where the name and the platform are the same word it is written once.
-                               His order of 21 December: the site name is not printed a second time when
-                               the provider's mark already says it. The rule is the same word, not the same
-                               fact - a Microsoft course on Coursera keeps "Coursera", because that is the
-                               only thing on the card that says where the course lives. */
-                            const platformChip = (platformLabel && !sameAsPlatform && !platformNamesOrg)
-                                ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>`
-                                : '';
-                            const inner = teacherLine + providerPill + platformChip;
-                            return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
-                        })()}
                         ${desc ? `<p class="hyt-card-desc"${cardLang}>${escapeHtml(desc)}</p>` : (item.__index ? `<p class="hyt-card-desc hyt-card-desc--waiting"${cardLang} data-desc-for="${escapeHtml(String(item.id))}" aria-busy="true"></p>` : '')}
                         <!-- His order of 16 December: the provider's line, the title, the description,
                              then the track chips, the skill chips, the facts, and the actions. The label
                              "About this course" is gone: the card already says COURSE at the top right. -->
                         <!-- His order of 20 December: the track gets its own labelled row with a circle, the
                              same shape as the skills row under it, so two pill rows are two named things. -->
-                        ${(fieldRow || levelLabel || item.language) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}${item.language ? `<span class="hyt-lang-chip"${cardLang} title="The language this course is taught in">${escapeHtml(String(item.language).trim())}</span>` : ''}</div>` : ''}
+                        <!-- 28 December, his voice note: the language is on the back (it already was, in
+                             the back's own table), the level is the thing that sits over the rating at the
+                             foot, and the track keeps its own row to itself. -->
+                        ${fieldRow ? `<div class="hyt-card-track" data-track-row>${fieldRow}</div>` : ''}
+                        <!-- 28 December, his order: "the track underneath, and what you'll get out of it
+                             directly under the track". The line was computed here and read by nothing -
+                             givesWhat has been built since 20 December with no surface printing it. -->
+                        ${/* 28 December: the "what you'll practise" sentence is gone - the chips under it say
+                              the same skills, and the sentence printed the same fact twice on one face. */''}
                         ${/* 23 December, his call: three pills, not two. A course publishing six topics showed two, which is
                                  the card deciding for the reader on almost no evidence. The row it grows is the
                                  topics row, below the track row: it costs nothing on a card with no topics and
@@ -3147,6 +3418,28 @@ function langAttrFor(item) {
                                  catalogue rows carry topics at all, and none of the first 24 cards on the
                                  catalogue page drew the row in this render, so the cost is measured on the
                                  arithmetic of the row, not on a card I could photograph. */''}
+                        ${(() => {
+                            /* 28 December, his voice: the skills are on the face of the card, under the
+                               track, in the indigo - "that was much better". The back loses its skills
+                               block; the face prints the same chips from the same source the course page
+                               reads, so the two surfaces cannot describe one list two ways. */
+                            if (!isCourse) return '';
+                            const faceCs = window.HYT_COURSE_SKILLS;
+                            if (!faceCs || typeof faceCs.listedSkills !== 'function') return '';
+                            const faceListed = faceCs.listedSkills(item) || { skills: [] };
+                            const faceSkills = (Array.isArray(faceListed.skills) ? faceListed.skills : [])
+                                .filter((v) => typeof v === 'string' && v.trim()).slice(0, 6);
+                            /* 28 December, 19:55: a course with no skills in the record used to draw no
+                               block at all, and the card came out shorter than every other card in the
+                               grid. The space is filled with the fact itself, in words, so the card
+                               keeps one measure and never looks like it lost something. */
+                            if (!faceSkills.length) {
+                                return `<div class="hyt-card-skills hyt-card-skills--face hyt-card-skills--none" data-face-skills><span class="hyt-skills-none"${cardLang}>No skills listed for this course</span></div>`;
+                            }
+                            const facePills = faceSkills.map((sk) => (typeof faceCs.pill === 'function'
+                                ? faceCs.pill(sk) : `<span class="hyt-skill-pill">${escapeHtml(sk)}</span>`)).join('');
+                            return `<div class="hyt-card-skills hyt-card-skills--face" data-face-skills>${facePills}</div>`;
+                        })()}
                         ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 3).map((t) => `<span class="hyt-topic-pill"${cardLang}>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
@@ -3174,7 +3467,11 @@ function langAttrFor(item) {
                                 ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
                                 ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
                                 ${!isCourse && applyBy ? `<span class="hyt-sched-time"><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}
-                                ${ratingValue ? `<span class="hyt-sched-rating" title="Rated by ${escapeHtml(factSource || 'the platform')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.8l6-.7z"/></svg><span>${escapeHtml(String(ratingValue))}</span></span>` : ''}
+                                <!-- 28 December, the line he said reverses what was recorded before: the
+                                     rating is at the foot on the RIGHT, the time is on the left, and the
+                                     thing that sits over the rating is whether the reader has graduated -
+                                     the level, which the track row used to carry on the other side. -->
+                                ${(ratingValue || levelLabel) ? `<span class="hyt-card-facts-right">${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}${ratingValue ? `<span class="hyt-sched-rating" title="Rated by ${escapeHtml(factSource || 'the platform')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.8l6-.7z"/></svg><span>${escapeHtml(String(ratingValue))}</span></span>` : ''}</span>` : ''}
                             </div>
                         </div>` : ''}
                         ${(!isCourse && skillChips.length) ? `<div class="hyt-job-front-skills hyt-card-skills"><div class="hyt-job-chips">${skillChips.map((sk) => `<span class="hyt-job-chip">${escapeHtml(sk.name)}</span>`).join('')}</div></div>` : ''}
@@ -3194,7 +3491,16 @@ function langAttrFor(item) {
                             const manual = window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : '';
                             return `<div class="hyt-card-tags hyt-card-tags--foot">${manual}</div>`;
                         })()}
+                        <!-- WHETHER A CARD CARRIES A WIDE BUTTON IS A QUESTION ABOUT THIS BAR, NOT ABOUT THE
+                             CARD. The back face draws its own wide control, and it is in the DOM with a real
+                             width even while the face is turned away, so a rule that asks the card will find
+                             one on every card and draw a front bar with nothing in it. Ask the front's own
+                             action bar, as the wide button above is built inside it. -->
                         <div class="hyt-card-actions opp-footer-actions">
+                            ${/* 28 December, main relay of his note: the follow control leaves the head. The mark now sits
+                                 under the provider's tile, and the title takes the whole width beside that column, so a
+                                 control in the corner would be back to squeezing the title. It rides the action bar
+                                 instead, where a compact icon costs the title nothing. */''}
                             <!-- His report of 22 December, on the live catalogue: the button at the foot of the
                                  card did not take him to the record, while the title above it did. It did not,
                                  because the foot was an anchor to the provider's own site in a new tab while
@@ -3203,15 +3509,63 @@ function langAttrFor(item) {
                                  12 December settles which press comes first: the details come first and the
                                  site is a clear second step, so the foot opens the record here and the
                                  record's own page carries the provider's button. One press, one navigation. -->
-                            <a href="${escapeHtml(detailsUrl)}" class="btn btn-primary btn-sm hyt-card-primary${commitClass(primaryLabel)}" title="${primaryLabel}" aria-label="${primaryLabel}">${primaryLabel}</a>
-                            <!-- The bookmark takes the edge on its own. The square info control that
-                                 used to sit here pointed at the same page as the title, which is a link,
-                                 so the card offered one destination twice and only one looked like a control. -->
+                            ${(() => {
+                                /* 26 December, his correction, and it reverses the 22 December note above: the
+                                   wide blue button is the control that leaves the site, and the square beside
+                                   it is the one that stays. The button says what the card is - "Visit course",
+                                   "Visit internship", "Visit job" - and carries no arrow: he had asked for one,
+                                   then took it out himself. All three card kinds follow the same rule, which
+                                   is what he has wanted since the 20th.
+                                   The address is never built here: it is the record's own provider field, and a
+                                   record with no provider page gets no wide button at all rather than one that
+                                   goes nowhere - the title and the info circle still open our record, so the
+                                   card is not left without a way in. */
+                                const kindWord = isCourse ? 'course' : (isJob ? 'job' : 'internship');
+                                const label = providerLabel(kindWord);
+                                const name = providerLinkName(kindWord, item.platform || item.company || item.organisation);
+                                const cls = 'btn btn-primary btn-sm hyt-card-primary hyt-card-primary--provider';
+                                const providerUrl = String(item.enrollmentUrl || item.applyUrl || item.apply_url
+                                    || item.source_url || item.url || '').trim();
+                                const hasAddress = /^https?:\/\//i.test(providerUrl);
+                                /* The same gate the second control uses, and the reason the loudest control
+                                   cannot be the one that ignores it: a posting the collector marked stale has
+                                   answered 404 or 410 on its own page, so a button that opens it in a new tab
+                                   sends the reader to a dead end and does it louder than the details route
+                                   would. A record with an address that is still live goes to the source; a
+                                   record with an address that this pass retired goes to our record instead,
+                                   under the same words. */
+                                const addressIsLive = isJob ? usableJob(item) : hasAddress;
+                                if (hasAddress && addressIsLive) {
+                                    return `<a href="${escapeHtml(providerUrl)}" target="_blank" rel="noopener noreferrer" class="${cls}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${escapeHtml(label)}</a>`;
+                                }
+                                if (hasAddress) {
+                                    return `<a href="${escapeHtml(detailsUrl)}" class="${cls}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${escapeHtml(label)}</a>`;
+                                }
+                                /* A course can still find its address in its own shard, so its button waits
+                                   for that read; a job or an internship has no shard and simply draws none. */
+                                if (!isCourse) return '';
+                                return `<a hidden data-provider-of="${escapeHtml(item.id)}" data-provider-kind="${kindWord}" data-provider-platform="${escapeHtml(item.platform || '')}" class="${cls}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${escapeHtml(label)}</a>`;
+                            })()}
+                            <!-- 26 December, his answer to the removal below: the square goes back to the info
+                                 circle, it sits between the blue button and the bookmark, and it opens our own
+                                 record - the same destination as the title. That is the duplication the 23
+                                 December note objected to, and he has asked for it twice since: a card is
+                                 allowed to give a pointer a second way to the thing it is for, and the note
+                                 below is history, not a rule. Do not remove this control again on the
+                                 strength of that note. It keeps the shared box so it weighs the same as the
+                                 bookmark beside it. -->
+                            <a class="hyt-card-icon-btn hyt-card-info hyt-card-info--icon" title="Open the details page" href="${detailsUrl}" aria-label="Open the details page for ${escapeHtml(String(item.title || 'this course'))}">${infoIconSvg}</a>
+                            <!-- The bookmark takes the edge on its own, and it is a thumb target below 700px:
+                                 sys-press is the product's own rule for that (36px of height at a pointer, 44 on
+                                 a phone). The job card's Save has carried the class since it was built and this
+                                 one had not, so the same control was a different height on the same phone.
+                                 26 December, his call: all three obey the rule rather than none. -->
+                            <!-- The bookmark takes the edge on its own. -->
                             ${/* 23 December: the details icon went. It opened the same page the title opens, one
                                  icon apart from the button that leaves the site, so the card offered one
                                  destination twice. The title is the card's route to its record, on every card
                                  type; the flip control under the face still turns the card over. */ ''}
-                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                            <button type="button" class="hyt-card-icon-btn hyt-fav-toggle hyt-fav-toggle--icon sys-press ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
                              control is for a keyboard reader, who has no press: it is off screen, it is the
@@ -3232,10 +3586,18 @@ function langAttrFor(item) {
                         <div class="hyt-gold-sub">${escapeHtml(title)}</div>
                     </div>
                     <div class="hyt-back-details-panel">
-                        <div class="hyt-card-org-row">
-                            <!-- His order of 20 December: the mark on the back is drawn the way the front draws
-                                 it - the same small box, the same file, the same height - because he is
-                                 comparing the two sides of one card. -->
+                        <!-- 28 December, his 4:13 note, the second problem he named: on the back the
+                             logo sat alone above the title. The back now opens the way the face does -
+                             the logo at the left, the title beside it on the same line, and the
+                             provider's own mark, complete, at the right of that line. The person who
+                             teaches, where there is one, sits under the title. -->
+                        <div class="hyt-back-head">
+                            ${/* 28 December, 22:13, his voice note: the back's head is built like the face's -
+                                  the two marks alone on the first row, the provider's tile at the left and the
+                                  platform's wordmark at the right, and the title UNDER that row at the card's
+                                  full width. It was sharing the row with both marks and breaking into four
+                                  lines with an ellipsis. */''}
+                            <div class="hyt-back-marks">
                             ${(() => {
                                 /* The same file the front draws, not merely the same provider: the sample
                                    caught a card whose front drew SkillUp's wordmark while the back drew its
@@ -3245,56 +3607,33 @@ function langAttrFor(item) {
                                     const backPair = logoPairFor(provider, item.platform);
                                     return backPair ? (backPair.symbol || backPair.wordmark) : '';
                                 })();
-                                /* Proved on the sample's SkillUp card: that provider has no mark file, so the
-                                   front draws its name and the back drew a CSS monogram - the same organisation
-                                   shown two ways on one card. Where there is no file, both sides write the name. */
                                 if (backMark) {
                                     return `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(backMark)}" alt="${escapeHtml(provider)}" loading="lazy" decoding="async"></span>`;
                                 }
-                                /* Found in the final set, 20 December: with no mark file the back wrote the
-                                   provider's name in the mark slot AND again on the line beside it, so the
-                                   header read "Nadia Fahmy Consulting   Nadia Fahmy Consulting". The line
-                                   beside the mark always names it, so the slot stays empty - the same rule
-                                   the front already follows. */
+                                /* A provider with no mark file draws its initials on both sides: the
+                                   monogram is the mark when there is no photo. */
+                                if (cardMonogram) {
+                                    return `<span class="hyt-issuer-box hyt-issuer-box--mono" style="--mark-hue: ${cardMonogramHue}" aria-hidden="true">${escapeHtml(cardMonogram)}</span>`;
+                                }
                                 return '';
                             })()}
-                            <!-- His refinement of 20 December: the line beside the mark says who the course
-                                 is from in one readable line, and it agrees with the front's credit line -
-                                 the name, a circle marking the platform, then the platform. The middot
-                                 string it used to print ("Upendra Rajan · IBM · Coursera") named three
-                                 things in a row and told a reader nothing about which was which. -->
-                            <span class="hyt-card-org-name">${(() => {
-                                const orgName = String(provider || item.orgName || '').trim();
-                                const lead = String(creditLead || '').trim();
-                                const personName = (!lead || (orgName && lead.toLowerCase() === orgName.toLowerCase())) ? orgName : lead;
-                                const sameWord = !!personName && !!platformLabel
-                                    && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
-                                /* His spec of 21 December: the back opens with the logo and the title, the
-                                   same as the face. Where a mark file draws the organisation the name is
-                                   not written again above the title; where there is no mark the name is
-                                   the only thing that says who it is from, so it stays. */
-                                /* His order of 21 December, twice given: the name comes off the back's
-                                   head. It was printed above the title whenever the record had no mark
-                                   file, which put "World Health Organization" over the title of a card
-                                   whose cover already carried the organisation. The back opens with the
-                                   title and the mark's place is the cover's; the name is on the face. */
-                                const nameSpan = '';
-                                /* The circle and its platform are one thing: on a narrow card the line
-                                   wraps, and a circle left at the end of the previous line marks nothing. */
-                                /* Same rule as the front: the word is not printed twice, and a platform
-                                   that is a different organisation from the provider stays, because it is
-                                   the only thing that says where the course lives. */
-                                const platformPart = (platformLabel && !sameWord && !(orgName && String(platformLabel).trim().toLowerCase() === String(orgName).trim().toLowerCase()))
-                                    ? `<span class="hyt-platform-chip">${escapeHtml(platformLabel)}</span>`
-                                    : '';
-                                return nameSpan + platformPart || escapeHtml(attribution);
-                            })()}</span>
-                            <button type="button" class="hyt-flip-trigger" title="Flip back to the front" aria-label="Flip back to the front" onclick="window.HYT_CARDS.toggleFlip(this)">
-                                <span class="hyt-flip-label">Back</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
-                            </button>
+                            ${platformWordmarkSrc
+                                ? `<img class="hyt-back-platform-wordmark" src="${escapeHtml(platformWordmarkSrc)}" alt="${escapeHtml(String(platformLabel || '').trim())}" loading="lazy" decoding="async">`
+                                : platformBadgeHtml('hyt-credit-badge--back', !!(platformLabel && String(platformLabel).trim().toLowerCase() === String(provider || item.orgName || '').trim().toLowerCase()))}
+                            </div>
+                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${cardLang}${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
                         </div>
-                        <h2 class="hyt-card-title"><a href="${detailsUrl}"${cardLang}${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
+                        <div class="hyt-back-teacher">${(() => {
+                            /* His point on the person: where a course has someone teaching it, the name
+                               goes under the title on both sides; where the provider teaches it, no name. */
+                            const backPerson = String(creditLead || '').trim();
+                            const backOrg = String(provider || item.orgName || '').trim();
+                            if (!backPerson || !backOrg) return '';
+                            const person = backPerson.toLowerCase();
+                            const org = backOrg.toLowerCase();
+                            if (person === org || person.indexOf(org) >= 0) return '';
+                            return `<span class="hyt-where-role">teacher</span> <span class="hyt-where-person"${cardLang}>${escapeHtml(backPerson)}</span>`;
+                        })()}</div>
                         <div class="hyt-back-blocks">
                             ${(() => {
                                 /* His spec of 21 December, and the third time he has given it: the back is a
@@ -3308,6 +3647,7 @@ function langAttrFor(item) {
                                 const ICON_LANG = icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>');
                                 const ICON_PLACE = icon('<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>');
                                 const ICON_FOR = icon('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>');
+                                const ICON_COST = icon('<path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.6" cy="7.6" r="1.5"/>');
                                 /* A value is written the way a person says it. A language that arrives as a
                                    code is named, a place keeps its first name when the record lists several
                                    offices, and a time that arrives as a number of seconds is not printed. */
@@ -3326,43 +3666,65 @@ function langAttrFor(item) {
                                 const timeValue = isCourse
                                     ? String(item.duration || '').trim()
                                     : [termText, applyBy ? `Apply by ${applyBy}` : ''].map((v) => String(v || '').trim()).filter(Boolean).join(' · ');
-                                const specRows = [
-                                    [ICON_TIME, timeValue],
-                                    [ICON_LANG, sayLanguage(langLabel || item.language)],
-                                    [ICON_PLACE, sayPlace(oppWhere || regionLabel)],
-                                    [ICON_FOR, String(forLine || '').trim()]
+                                /* 28 December, his order for the back: the language comes first with the
+                                   region beside it on the same row - language on the left, region next to it -
+                                   and under that the other details: the time, whether the course is free or
+                                   paid, and who it is for. Then About. A row the record has no value for is
+                                   absent, never dashed, and free or paid is written only where the record
+                                   says which it is. */
+                                const langValue = sayLanguage(langLabel || item.language);
+                                const regionValue = sayPlace(oppWhere || regionLabel);
+                                /* 28 December, main's second relay of his own words: the language and its
+                                   region are one closed box - the language at the left of it and the region
+                                   beside it - not two facts floating on a bare row. */
+                                const langBox = (langValue || regionValue)
+                                    ? `<div class="hyt-back-langbox">${
+                                        langValue ? `<span class="hyt-back-langbox-half"><span class="hyt-back-langbox-label">Language</span><span class="hyt-back-langbox-value">${escapeHtml(langValue)}</span></span>` : ''
+                                    }${langValue && regionValue ? '<span class="hyt-back-langbox-split" aria-hidden="true"></span>' : ''
+                                    }${regionValue ? `<span class="hyt-back-langbox-half"><span class="hyt-back-langbox-label">Region</span><span class="hyt-back-langbox-value">${escapeHtml(regionValue)}</span></span>` : ''
+                                    }</div>` : '';
+                                /* 28 December, his row by name: free or paid. The words come from the one
+                                   helper that knows what a row's flag means - a row marked free on a
+                                   platform that is not free prints "Free to audit", because the teaching
+                                   is free and the certificate is not - and a row that says nothing
+                                   prints nothing. */
+                                const freeValue = (window.HYT_LABELS && typeof window.HYT_LABELS.cost === 'function')
+                                    ? (window.HYT_LABELS.cost(item) || '')
+                                    : (item.isFree === true ? 'Free' : (item.isFree === false ? 'Paid' : ''));
+                                /* 28 December, 22:00: the time is back on the back, as its own row in the
+                                   record's own words. It left the face when the head was rebuilt, so the
+                                   card was printing a duration nowhere at all - one fact, and no place
+                                   for it. The row is absent when the record states no time. */
+                                /* 28 December, 22:13, his voice note: the time and the rest take the shape he
+                                   pointed at - the language/region box - so each fact is a labelled box with
+                                   the question as its label and the record's own answer under it. Nothing here
+                                   is invented: a box exists only where the record states the fact. */
+                                const factBoxes = [
+                                    ['How long is it?', String(timeValue || '').trim()],
+                                    ['What does it cost?', freeValue],
+                                    ['Who is it for?', String(forLine || '').trim()]
                                 ].filter(([, value]) => value);
-                                return specRows.length ? `<dl class="hyt-back-spec">${specRows.map(([ic, value]) =>
-                                    `<div class="hyt-back-spec-row">${ic}<dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : '';
+                                const specHtml = factBoxes.map(([label, value]) =>
+                                    `<div class="hyt-back-factbox hyt-back-spec-row"><span class="hyt-back-factbox-label">${escapeHtml(label)}</span><span class="hyt-back-factbox-value">${escapeHtml(value)}</span></div>`).join('');
+                                /* 28 December, his order read back to us: the boxed language comes first,
+                                   then the time, then free or paid, then who it is for, and About is last,
+                                   above the way back. */
+                                return `${langBox}${specHtml ? `<div class="hyt-back-facts">${specHtml}</div>` : ''}`;
                             })()}
-                            ${desc ? `<div class="hyt-back-block hyt-back-block--desc" data-back-about>
-                                <strong>About</strong>
+                            ${desc ? `<div class="hyt-back-block hyt-back-block--desc" data-back-about data-about-fixed>
                                 <p class="hyt-back-about" data-about-full="${escapeHtml(backDesc)}">${escapeHtml(backDesc)}</p>
                             </div>` : ''}
                             ${(() => {
-                                /* His note of 21 December says the face no longer prints the skills because
-                                   the back already carries the same chips. The back carried none: the list was
-                                   computed into cardSkills and never read by any markup, so a course drew its
-                                   skills on no surface at all. This is the block that draws them, from the same
-                                   listedSkills(row) the course page draws and with the same pill vocabulary, so
-                                   the two surfaces cannot describe the same words two ways. A course with no
-                                   list draws no block and no label - the back simply has one row fewer. */
-                                if (!isCourse) return '';
-                                const cs = window.HYT_COURSE_SKILLS;
-                                if (!cs || typeof cs.listedSkills !== 'function') return '';
-                                const listed = cs.listedSkills(item) || { skills: [], source: 'none' };
-                                const list = (Array.isArray(listed.skills) ? listed.skills : [])
-                                    .filter((v) => typeof v === 'string' && v.trim()).slice(0, 8);
-                                if (!list.length) return '';
-                                const pills = list.map((sk) => (typeof cs.pill === 'function'
-                                    ? cs.pill(sk) : `<span class="hyt-skill-pill">${escapeHtml(sk)}</span>`)).join('');
-                                const note = typeof cs.provenance === 'function' ? String(cs.provenance(item) || '') : '';
-                                return `<div class="hyt-back-block hyt-back-block--skills" data-back-skills>
-                                    <strong>Skills</strong>
-                                    <div class="hyt-skill-row">${pills}</div>
-                                    ${note ? `<p class="hyt-skill-source">${escapeHtml(note)}</p>` : ''}
-                                </div>`;
+                                /* 28 December, his correction: the sentence about where the skills came
+                                   from belongs on the back, not the face. It follows the About panel as its
+                                   own line, because the About block is refilled from the description shard
+                                   after the card is built and anything inside it is thrown away with it.
+                                   Drawn only for a course that really lists skills. */
+                                /* 28 December: the sentence about where the skills came from is off the card
+                                   entirely - a note about our data, not about the course. */
+                                return '';
                             })()}
+
                         </div>
                         <!-- His rule of 21 December, the job card's own answer to the same question:
                              no scrolling inside a card. A back whose details run past the card shows
@@ -3370,19 +3732,51 @@ function langAttrFor(item) {
                              hold the rest, and pressing it again puts it back. The control is drawn
                              only when the blocks really overflow, because a button over text that
                              already fits is noise. -->
-                        <button type="button" class="hyt-back-more" hidden aria-expanded="false"
-                            onclick="window.HYT_CARDS.showAllBack(this)">Show all</button>
+                        ${/* 28 December: the About paragraph's own Details control replaced the back-wide
+                             "Show all" button, which grew the whole card to show everything. */''}
                         <div class="hyt-back-actions">
                             <!-- The back answers the same press as the front: the record, not the provider.
                                  One card cannot have a foot that leaves the site on one side and stays in it
                                  on the other, and the back is where a reader has just read the details and
                                  is ready to act, so the provider's own button is one press further on. -->
-                            <a href="${escapeHtml(detailsUrl)}" class="btn btn-primary btn-sm hyt-card-primary${commitClass(primaryLabel)}" style="flex:1;text-align:center;" title="${primaryLabel}" aria-label="${primaryLabel}">${primaryLabel}</a>
+                            ${(() => {
+                                /* The back face's wide control says what the card is, like the front's, and goes
+                                   where the front's goes. It used to say "View details" and open our own record -
+                                   the one label his instruction removes from every card, and a second way to a
+                                   page the title already opens. A record with no address to visit draws no wide
+                                   control here either, exactly as on the front. */
+                                const backUrl = String(item.enrollmentUrl || item.applyUrl || item.apply_url
+                                    || item.source_url || item.url || '').trim();
+                                const backLive = /^https?:\/\//i.test(backUrl) && (isJob ? usableJob(item) : true);
+                                const backKindWord = isCourse ? 'course' : (isJob ? 'job' : 'internship');
+                                const backLabel = providerLabel(backKindWord);
+                                if (!backLive) {
+                                    /* A course's address lives in its shard, which lands after the card is
+                                       built: the face's control waits for that read, and the back's waits
+                                       with it. Without this the back carried no way to the course at all. */
+                                    if (!isCourse) return '';
+                                    return `<a hidden data-provider-of="${escapeHtml(item.id)}" data-provider-kind="${backKindWord}" data-provider-platform="${escapeHtml(item.platform || '')}" class="btn btn-primary btn-sm hyt-card-primary" style="flex:1;text-align:center;" title="${escapeHtml(backLabel)}" aria-label="${escapeHtml(backLabel)}">${escapeHtml(backLabel)}</a>`;
+                                }
+                                return `<a href="${escapeHtml(backUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary" style="flex:1;text-align:center;" title="${escapeHtml(backLabel)}" aria-label="${escapeHtml(backLabel)}">${escapeHtml(backLabel)}</a>`;
+                            })()}
                             ${/* His order of 20 December: the back's buttons end where the front's do. The save
                                  control is the last thing on the right on both sides, with the details control
                                  before it - the back had them the other way round, which is why the flipped
                                  card looked as if its layout had never been finished. */
-                              `<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card back to the front" aria-label="Turn the card back to the front" onclick="window.HYT_CARDS.toggleFlip(this)">${infoIconSvg}</button>`}
+                              /* 28 December, his voice note, and he called it a big mistake: the way back off
+                                 the back was drawn with the info circle, so the one control on that face that
+                                 does not open anything looked like the one control that does. It carries the
+                                 turn icon the header's Back control carries, and the same words. */
+                              /* 28 December, his call on the render: one circle in the corner said
+                                   "reload", not "turn this card over", and it was the control he had never
+                                   been told about. A card you can turn has to show you that you can turn
+                                   it, so the return is a labelled control in the action row, saying the
+                                   same words the face's own turn control carries. */''}
+                            <!-- 28 December, his note: "Turn the card over" goes. The back ends with the
+                                 same action row as the face - the provider button, the info control and the
+                                 save - and the info control is what turns the card back. -->
+                            <button type="button" class="hyt-card-icon-btn hyt-card-info hyt-card-info--icon" title="Turn the card back to the front" aria-label="Turn the card back to the front" onclick="window.HYT_CARDS.toggleFlip(this)">${infoIconSvg}</button>
+                            <button type="button" class="hyt-card-icon-btn hyt-fav-toggle hyt-fav-toggle--icon sys-press ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                             <!-- 23 December: one save control per card, on the face. The back carried a second
                                  button for the same save, so a person counting controls read two saves where
                                  there is one. The face keeps the bookmark; the back keeps the route back. -->
@@ -3487,22 +3881,32 @@ function langAttrFor(item) {
                 block.style.height = '76px';
                 block.style.overflow = 'hidden';
                 block.style.flex = '0 0 auto';
-                const heading = document.createElement('strong');
-                /* the card knows what it is: a guided project says "About this project" */
-                heading.textContent = isCourse
-                    ? 'About this ' + String(card.dataset.recordKind || 'course').toLowerCase()
-                    : 'About this role';
+                /* 28 December, his note: the word About is not printed on the card at all. The
+                   paragraph is capped at six lines and the rest waits behind the Details control. */
+                block.setAttribute('data-about-fixed', '');
                 const body = document.createElement('span');
                 body.className = 'hyt-back-outcome';
                 body.textContent = text;
-                block.appendChild(heading);
                 block.appendChild(body);
+                const more = document.createElement('button');
+                more.type = 'button';
+                more.className = 'hyt-back-details-more';
+                more.hidden = true;
+                more.setAttribute('aria-expanded', 'false');
+                more.textContent = 'Details';
+                more.addEventListener('click', function () { toggleBackAbout(more); });
+                /* 28 December, his last word: the Details pill duplicated the (i) in the action row, so it
+                   is not drawn; the panel is the last block on the back and the (i) opens the record. */
+                more.hidden = true;
                 const empty = blocks.querySelector('.hyt-back-block--empty');
                 if (empty) empty.remove();
-                const facts = blocks.querySelector('.hyt-back-facts');
-                if (facts && facts.nextSibling) blocks.insertBefore(block, facts.nextSibling);
-                else if (facts) blocks.appendChild(block);
-                else blocks.insertBefore(block, blocks.firstChild);
+                /* 28 December, his order: About is the last thing above the way back, never the first
+                   thing under the title. The prose shard lands after the card is built, so the block
+                   is appended - before this it was put in front of the details and About came first. */
+                blocks.appendChild(block);
+                /* 28 December, main's call: the control is a control, not a link on the last line of the
+                   paragraph, so it sits under the box rather than inside it. */
+                blocks.appendChild(more);
                 fitBackPanel(card);
             })
             .catch(() => { /* the card keeps whatever it already shows */ });
@@ -3572,8 +3976,14 @@ function langAttrFor(item) {
     function syncCardFaces(card) {
         if (!card || !card.querySelector) return;
         const flipped = card.classList.contains('is-flipped');
-        const front = card.querySelector('.hyt-3d-front');
-        const back = card.querySelector('.hyt-3d-back');
+        /* A job card draws its faces under their own names - .hyt-job-face--front and
+           .hyt-job-face--back, written by js/jobs.js and js/for-you.js - so the catalogue card's
+           two classes found nothing on one and neither face was ever made inert. A keyboard or a
+           screen reader then reached both faces' controls at once: two links to the same posting,
+           one of them on a face turned away and invisible. Measured on 26 December at 1440, before
+           this: frontInert false, backInert false, two reachable off-site controls on one card. */
+        const front = card.querySelector('.hyt-3d-front') || card.querySelector('.hyt-job-face--front');
+        const back = card.querySelector('.hyt-3d-back') || card.querySelector('.hyt-job-face--back');
         if (front) front.inert = flipped;
         if (back) back.inert = !flipped;
     }
@@ -3588,7 +3998,10 @@ function langAttrFor(item) {
        syncLogoShapes below never had, because only one copy of it exists. */
     function syncAllCardFaces(root = document) {
         const scope = root && root.querySelectorAll ? root : document;
-        scope.querySelectorAll('.hyt-3d-card').forEach(syncCardFaces);
+        /* A job card is a .hyt-job-card, not a .hyt-3d-card, so selecting only the catalogue's class
+           left every job card's two faces reachable at once - the same fault as the face classes
+           above, one level out. */
+        scope.querySelectorAll('.hyt-3d-card, .hyt-job-card').forEach(syncCardFaces);
     }
     // Cached images never fire their inline onload, so the wide/skinny decision is made
     // again here for anything that is already decoded when the card hits the page.
@@ -3695,8 +4108,165 @@ function langAttrFor(item) {
         }
         target.style.webkitLineClamp = String(base);
     }
+    /* 28 December, from his look at the render: a clamped line ends wherever the glyphs run out,
+       so the face said "Containers, DevOp..." and the description ended ",..." - a word cut in half
+       and a comma in front of an ellipsis. A clamp cannot end on a word, so the text is trimmed
+       here instead: whole words only, trailing punctuation dropped, and the ellipsis added once the
+       shortened line really fits the box. The full text stays in the attribute it came from, so the
+       pass is safe to run again and the back still carries the whole title. */
+    /* A canvas measure costs no layout: the font is set once per element and the words are measured
+       against it, which is what lets the trim above decide without writing to the page. */
+    let __trimCtx = null;
+    function measureCtx(font) {
+        try {
+            if (!__trimCtx) {
+                const c = document.createElement('canvas');
+                __trimCtx = c.getContext('2d');
+            }
+            if (__trimCtx && font) __trimCtx.font = font;
+            return __trimCtx;
+        } catch (e) { return null; }
+    }
+    function trimToWords(el, full) {
+        const set = (t) => { el.textContent = t; };
+        set(full);
+        /* ONE LAYOUT PER CARD, NOT ONE PER STEP. The search used to write the text and read
+           scrollHeight at every step of a binary search - six forced layouts per card, on a pass that
+           runs after every mutation on the page, which is what made a theme press cost seconds. The
+           room and the full text's height are read once; how many words fit is then arithmetic on a
+           canvas measure, which forces no layout at all; the text is written once. */
+        const room = el.clientHeight + 1;
+        const fullHeight = el.scrollHeight;
+        if (fullHeight <= room) return;
+        const words = String(full).split(/\s+/).filter(Boolean);
+        let best = 0;
+        const cs = getComputedStyle(el);
+        const lineH = parseFloat(cs.lineHeight) || 16;
+        const width = Math.max(1, el.clientWidth - 2);
+        const maxLines = Math.max(1, Math.floor(room / lineH));
+        const font = cs.font || `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const ctx = measureCtx(font);
+        if (ctx && words.length) {
+            /* 3% of the width is held back: a greedy fill that uses every pixel lands one word past
+               the edge about as often as not, and a line that overflows is the cut this whole
+               function exists to prevent. */
+            const usable = width * 0.97;
+            let lines = 1;
+            let used = 0;
+            let keep = 0;
+            for (let i = 0; i < words.length; i += 1) {
+                const w = ctx.measureText((i ? ' ' : '') + words[i]).width;
+                if (used + w > usable) {
+                    lines += 1;
+                    if (lines > maxLines) break;
+                    used = ctx.measureText(words[i]).width;
+                } else {
+                    used += w;
+                }
+                keep = i + 1;
+            }
+            best = keep;
+        }
+        if (best >= words.length) best = words.length - 1;
+        const cut = words.slice(0, Math.max(0, best)).join(' ').replace(/[\s,;:.\u2013\u2014-]+$/, '');
+        set(cut ? cut + '\u2026' : '');
+    }
+    function fitFrontWords() {
+        document.querySelectorAll('.hyt-3d-card').forEach((card) => {
+            /* 28 December, his third look, in his own words: if there is space, let the word finish.
+               The title is not trimmed and not held to a set number of lines any more - it wraps to as
+               many lines as it needs and each line fills before it breaks. The full text is restored
+               here because an earlier pass may have shortened it. */
+            const titleEl = card.querySelector('.hyt-3d-front .hyt-card-title > a[data-title-full]');
+            if (titleEl && titleEl.textContent !== titleEl.getAttribute('data-title-full')) {
+                titleEl.textContent = titleEl.getAttribute('data-title-full');
+            }
+            const descEl = card.querySelector('.hyt-3d-front .hyt-card-desc');
+            if (descEl) {
+                const full = descEl.getAttribute('data-desc-full') || descEl.textContent || '';
+                if (full.trim()) trimToWords(descEl, full);
+            }
+        });
+    }
+    /* 28 December: the About block grows to take the space that used to sit dead above the divider,
+       so the prose inside it has to grow with it. The clamp is set from the height the block actually
+       got, in whole lines, so the panel fills without a line being sliced at its edge. */
+    function fitBackAbout(card) {
+        const back = card && card.querySelector ? card.querySelector('.hyt-3d-back') : null;
+        if (!back) return;
+        /* The skills provenance line is the About panel's next sibling, and it is unhidden before
+           anything is measured: a hidden line takes no space, the panel then grows into the room the
+           line would have used, and the line can never fit again. Unhidden first, measured after. */
+        const siblingNote = back.querySelector('.hyt-back-blocks > .hyt-back-skill-source');
+        if (siblingNote && siblingNote.hidden) siblingNote.hidden = false;
+        back.querySelectorAll('.hyt-back-block--desc').forEach((block) => {
+            /* 28 December: the About panel is capped at six lines by his instruction and the rest
+               waits behind Details, so this pass leaves its clamp alone. */
+            if (block.hasAttribute('data-about-fixed')) return;
+            const prose = block.querySelector('.hyt-back-about, .hyt-back-outcome');
+            if (!prose) return;
+            if (!prose.dataset.baseClamp) {
+                prose.dataset.baseClamp = String(parseInt(getComputedStyle(prose).webkitLineClamp, 10) || 4);
+            }
+            const base = parseInt(prose.dataset.baseClamp, 10) || 4;
+            prose.style.webkitLineClamp = String(base);
+            const cs = getComputedStyle(prose);
+            const lh = parseFloat(cs.lineHeight) || 20;
+            const bcs = getComputedStyle(block);
+            const padTop = parseFloat(bcs.paddingTop) || 0;
+            const padBottom = parseFloat(bcs.paddingBottom) || 0;
+            const room = block.clientHeight - padTop - padBottom;
+            let lines = Math.max(base, Math.floor(room / lh));
+            /* The line box a browser actually lays down is not the computed line-height to the
+               fraction, so the count is settled against the edge that does the clipping: the prose may
+               not end past the block's own bottom padding. One line too many there leaves the next line
+               sliced flat, which is what the block's overflow was doing. */
+            /* 28 December, found on the 375 LearnQuest back: the old test compared the clamped
+               element's own box to the block's, and a line-clamp always ends its box on a line
+               boundary, so a block that was a line short of the clamp still passed and the last line
+               was sliced flat. The block's own scroll is the edge that does the clipping, so that is
+               what is measured now, together with the height the clamp really took. */
+            while (lines > base) {
+                prose.style.webkitLineClamp = String(lines);
+                const fits = (prose.getBoundingClientRect().height <= room + 0.5)
+                    && (block.scrollHeight <= block.clientHeight + 1);
+                if (fits) break;
+                lines -= 1;
+            }
+            prose.style.webkitLineClamp = String(lines);
+            /* A sentence that still ends past the blocks box is cut flat by that box, so it goes whole
+               rather than sliced - his rule on every line of this card. */
+            if (siblingNote) {
+                const blocksBox = back.querySelector('.hyt-back-blocks');
+                const panel = back.querySelector('.hyt-back-details-panel');
+                const actions = back.querySelector('.hyt-back-actions');
+                const limit = (blocksBox || block).getBoundingClientRect().bottom;
+                /* A note that ends exactly on the box's bottom edge has not been cut: the allowance
+                   goes the other way, or a line that fits to the pixel is dropped as if it did not.
+                   The action row is the second edge that matters: on the narrow card the sentence sat
+                   inside the blocks box and pushed the way back off the bottom of the card instead. */
+                const panelBottom = panel ? panel.getBoundingClientRect().bottom : limit;
+                const actionsFit = !actions || actions.getBoundingClientRect().bottom <= panelBottom + 0.5;
+                /* The back face itself is the last clip: where its own content runs past its height the
+                   action row is what gets cut, and the sentence is what is dropped to make room. */
+                const faceOverflows = back.scrollHeight > back.clientHeight + 1;
+                if (siblingNote.getBoundingClientRect().bottom > limit + 0.5 || !actionsFit || faceOverflows) siblingNote.hidden = true;
+            }
+        });
+    }
     function fillAllBackSlack() {
-        document.querySelectorAll('.hyt-3d-card').forEach(fillBackSlack);
+        /* Two passes, and the growth is inside them: showing the skills sentence is what pushes the
+           way back off the card, so the card has to grow in the same frame the sentence appears -
+           otherwise the screenshot, and he, see the control sliced until a later pass catches up. */
+        for (let pass = 0; pass < 2; pass += 1) {
+            document.querySelectorAll('.hyt-3d-card').forEach((card) => {
+                fillBackSlack(card);
+                fitBackAbout(card);
+                markBackDetails(card);
+            });
+            fitFrontWords();
+            growCardsToBlocks();
+        }
     }
     if (typeof window !== 'undefined') window.hytFillBackSlack = fillAllBackSlack;
     /* Cards arrive after the first frame, so the pass has to run again whenever the grid changes. */
@@ -3708,6 +4278,49 @@ function langAttrFor(item) {
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
+    /* 28 December, his note on the About paragraph: six lines and no more, the rest behind a control
+       named Details. The control is drawn only where there really is a rest to show - a button over
+       prose that already fits is noise, the same rule the old Show-all control followed. */
+    function markBackDetails(card) {
+        const block = card && card.querySelector ? card.querySelector('.hyt-back-block--desc[data-about-fixed]') : null;
+        if (!block) return;
+        const btn = card.querySelector('.hyt-back-details-more');
+        const prose = block.querySelector('.hyt-back-about, .hyt-back-outcome');
+        if (!btn || !prose) return;
+        if (block.classList.contains('is-expanded')) { btn.hidden = false; return; }
+        const clamped = prose.getBoundingClientRect().height;
+        block.classList.add('is-measuring');
+        const full = prose.getBoundingClientRect().height;
+        block.classList.remove('is-measuring');
+        btn.hidden = full <= clamped + 2;
+    }
+    function toggleBackAbout(el) {
+        const card = el && el.closest ? el.closest('.hyt-3d-card') : null;
+        const block = card ? card.querySelector('.hyt-back-block--desc[data-about-fixed]') : null;
+        if (!block) return;
+        const open = block.classList.toggle('is-expanded');
+        el.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!card) return;
+        const blocks = card.querySelector('.hyt-back-blocks');
+        if (open) {
+            if (!card.dataset.baseH) card.dataset.baseH = String(Math.round(card.getBoundingClientRect().height));
+            /* The rows are centred while the back is short; with the whole paragraph showing they
+               start at the top and the card grows by what the prose adds, so nothing is drawn over
+               anything else. */
+            card.classList.add('is-about-expanded');
+            const room = blocks ? blocks.clientHeight : 0;
+            const prose = block.querySelector('.hyt-back-about, .hyt-back-outcome');
+            const need = (prose ? prose.scrollHeight : block.scrollHeight) + 44;
+            const extra = Math.max(0, need - room);
+            card.style.minHeight = (Math.round(card.getBoundingClientRect().height) + extra + 16) + 'px';
+            fillAllBackSlack();
+        } else {
+            card.classList.remove('is-about-expanded');
+            if (card.dataset.baseH) card.style.minHeight = card.dataset.baseH + 'px';
+            fillAllBackSlack();
+        }
+        markBackDetails(card);
+    }
     function fitAllBackPanels() {
         document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
     }
@@ -3729,7 +4342,18 @@ function langAttrFor(item) {
             document.querySelectorAll('.hyt-3d-card').forEach(card => {
                 const blocks = card.querySelector('.hyt-back-blocks');
                 if (!blocks) return;
-                const deficit = blocks.scrollHeight - blocks.clientHeight;
+                let deficit = blocks.scrollHeight - blocks.clientHeight;
+                /* The way back off the card is pinned under the blocks box, so it is the row that gets
+                   cut when the back needs more than the row's height - the LearnQuest back at 1440 had
+                   its return control sliced in half while the blocks box itself still fitted. Read the
+                   deficit off that row too, against the face that clips it, and grow by whichever is
+                   larger. */
+                const back = card.querySelector('.hyt-3d-back');
+                const actions = back && back.querySelector('.hyt-back-actions');
+                if (actions) {
+                    const over = actions.getBoundingClientRect().bottom - back.getBoundingClientRect().bottom + 12;
+                    if (over > deficit) deficit = over;
+                }
                 if (deficit <= 1) return;
                 const h = card.getBoundingClientRect().height + deficit;
                 card.style.minHeight = `${Math.ceil(h)}px`;
@@ -4059,6 +4683,14 @@ function langAttrFor(item) {
     function sizeCardsToBacksInner(log) {
         const grids = cardGrids();
         grids.forEach(grid => {
+            /* A career track card's grid is not this pass's grid at all, and that is decided here,
+               before a single card in it is read or written. The fixed measure belongs to the course
+               and opportunity card; a track card is a different card with a class-based flip of its
+               own, and a height written onto it puts its front face over its own back button. Deciding
+               it here, once, at the point the cards are bound, is what makes it independent of which
+               pass happens to run first. */
+            if (grid.closest && grid.closest('.track-card-3d-wrapper')) return;
+            if (grid.querySelector && grid.querySelector('.track-card')) return;
             const isListContainer = grid.classList && grid.classList.contains('hyt-list-view');
             const cards = isListContainer
                 ? Array.from(grid.querySelectorAll('.hyt-3d-card'))
@@ -4171,10 +4803,25 @@ function langAttrFor(item) {
                 }
                 if (log) log.push({ grid: (grid.id || grid.className || '').toString().slice(0, 24), cards: group.length, listMode: !!listMode, isListContainer: !!isListContainer, hasListAncestor: !!(grid.closest && grid.closest('.hyt-list-view')), need: need, first: Math.round(group[0].getBoundingClientRect().height) });
                 if (need) {
-                    need = listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need));
+                    /* 28 December, 20:29: every card is one fixed measure, face and back. The pass used
+                       to size each row to its tallest card, which left a card with no skills shorter
+                       than its neighbour. The measure is now the same number for every card at a given
+                       width, and content that comes up short fills the space rather than shrinking it. */
+                    /* 22:10: this measure belongs to the course and opportunity card, which is the card
+                       this work was asked to change. A career track card keeps the sizing it had - it is
+                       a different card with a class-based flip of its own, and forcing this height on
+                       it pushed its front face over its own back button. */
+                    const isTrackGroup = group.some((c) => c.classList && c.classList.contains('track-card'));
+                    need = isTrackGroup
+                        ? (listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need)))
+                        : ((window.innerWidth <= 400) ? 571 : 588);
                     /* Write only what changed: a style write is a mutation, and a mutation is what
                        wakes the observer that runs this pass again. */
                     group.forEach(c => {
+                        /* A card whose About paragraph is open has grown past the row on purpose: the
+                           pass that levels a row must not pull it back to the others, or the whole
+                           paragraph is cut off at the edge it just grew past. */
+                        if (c.classList.contains('is-about-expanded')) return;
                         const px = `${need}px`;
                         if (c.style.height !== px) c.style.height = px;
                         if (c.style.minHeight !== px) c.style.minHeight = px;
@@ -4192,6 +4839,15 @@ function langAttrFor(item) {
                        ran past its row by a few pixels was measured against the old number, so the
                        pass that takes a line off About never saw the overflow it was there to fix. */
                     group.forEach(c => fitFrontToCard(c));
+                    /* AND ONCE MORE WHEN THE HEIGHT HAS SETTLED. The guard decides against the height
+                       the card has at that moment; the height was written a few lines above, and a
+                       card whose box had not been laid out yet was still measured against the number
+                       it had before - so one card in four on the saved page kept a `display:none` the
+                       pass had put there while it was short, and nothing asked again. One settle pass
+                       per group per height write, on the next frame, bounded: measured at 375 on the
+                       saved page, one decision per card before it, two after, and the third card's
+                       time row came back. */
+                    window.requestAnimationFrame(() => group.forEach(c => fitFrontToCard(c)));
                 }
             });
         });
@@ -4242,9 +4898,45 @@ function langAttrFor(item) {
         let need = 0;
         document.querySelectorAll('.hyt-3d-card, .hyt-job-card').forEach(card => {
             if (card.classList.contains('is-showing-all')) return;
+            /* Same rule for the page-wide number: a track card is not measured, so it can never be
+               the reason `--hyt-row-h` moves on a page that carries one. */
+            if (card.closest && card.closest('.track-card-3d-wrapper')) return;
+            /* A CARD THAT IS STILL WAITING FOR ITS ABOUT IS NOT THE PAGE'S NUMBER. This writes one
+               height onto `--hyt-row-h` for the whole page from the tallest card it can measure, and
+               a card drawn from the save's own row has no about yet, so it measured 379 while the
+               finished card of the same course measured 554: the number it wrote was then given to
+               every card on the page, which is why the saved page's `--hyt-row-h` was 379px. The
+               fill asks for this pass again when the words land, so the number is re-derived from
+               the cards the reader actually gets. */
+            if (card.querySelector('.hyt-3d-front .hyt-card-desc--waiting')) return;
             need = Math.max(need, cardContentNeed(card));
         });
-        if (need > base + 0.5) root.style.setProperty('--hyt-row-h', `${need}px`);
+        /* The number is this page's own tallest card, in both directions. It was only ever raised,
+           so a page whose cards need less than the stylesheet's 578 kept 578 and every card carried
+           the difference as a band between its last line and its action bar, where nothing claimed
+           it - the body is the flexible child, and its auto margin took the leftover. Deriving it
+           the other way is the same rule the number already followed: one value for the page, taken
+           from the tallest real content on it. The stylesheet's per-breakpoint number stays as the
+           value the first paint uses, before the covers have a height. */
+        /* ONE CARD HAS ONE SIZE, AND THAT INCLUDES IN TIME. Deriving the number in both directions
+           gave the saved page two of them on one load: the first paint takes the stylesheet's number
+           (560 at 375, 578 at 1440), and when the records landed the finished cards needed less, so
+           the number came down and every card shrank - measured 560 to 538 at 375 and 578 to 567 at
+           1440, about three seconds in, while the reader was looking at it. A card that is 560 and
+           then 540 is two sizes on one page load, which is the same fault as a row that decides its
+           own height, only in time instead of in space. On the saved page the number is therefore set
+           once from the sheet and only ever raised; the cost is the band the both-directions change
+           removed, about 22px under the last row at 375 and 11px at 1440, and a band is a static
+           fact a person can look at while a card that moves is a page that looks broken while it is
+           working. Every other board keeps both directions. */
+        const savedPage = !!document.querySelector('#student-saved-grid .sf-saved-item');
+        const raiseOnly = savedPage && need <= base;
+        /* 28 December, 20:33: the measure is one number per breakpoint and this pass may only raise
+           it, never lower it to the tallest card on a page that happens to be short. A page of
+           skills-less cards used to come out 575 where a page of full cards came out 588. */
+        const measureFloor = (window.innerWidth <= 480) ? 576 : 588;
+        if (need) need = Math.max(need, measureFloor);
+        if (need && Math.abs(need - base) > 0.5 && !raiseOnly) root.style.setProperty('--hyt-row-h', `${need}px`);
     }
     if (typeof window !== 'undefined') window.hytRaiseRowHeight = raiseRowHeight;
     /* A narrower window changes which breakpoint's number applies, and an inline raise from the
@@ -4279,6 +4971,18 @@ function langAttrFor(item) {
         if (!front) return;
         const desc = front.querySelector('.hyt-card-desc');
         if (!desc) return;
+        /* A CARD THAT IS STILL WAITING FOR ITS ABOUT IS NOT A FINISHED CARD, AND IT IS NOT MEASURED.
+           The prose arrives from the shard record after the card is drawn, so for as long as this
+           box is empty the face is shorter than the card the reader will actually get. Two passes
+           ran on that half-drawn face in whatever order the frame happened to give them: the row
+           pass wrote a height from the empty box, and the guard below then decided about the time
+           row on a card that had not finished drawing. Measured on the Saved page at 375 across
+           five renders, the same saved card came out three ways - 379px with no about box at all,
+           444px with an about box still waiting, and the full face with the time row hidden by the
+           guard - because nothing ordered the fill against the measure. The order is a fact now:
+           the fill lands, the card is measured, and the guard measures a card that has finished
+           drawing. fillCardRecords asks for the measure again the moment the words land. */
+        if (front.querySelector('.hyt-card-desc--waiting')) return;
         const over = () => front.scrollHeight - card.clientHeight;
         if (over() <= 1) return;
         const cs = getComputedStyle(desc);
@@ -4293,7 +4997,17 @@ function langAttrFor(item) {
            the duration is a back fact now. Hiding it is the difference between a card that fits its
            ceiling and one whose button sits under the card. */
         const sched = front.querySelector('.hyt-card-schedule');
-        if (sched && over() > 1) sched.style.display = 'none';
+        /* AND THE ROW COMES BACK WHEN THERE IS ROOM. This only ever hid the row, so a pass that ran
+           while the card was short left it hidden for good: measured on the saved page at 375, one
+           card in four kept a `display:none` on a face that had two pixels to spare, which is a guard
+           hiding a row the card had room for. One decision, taken in both directions, every pass -
+           the same rule as the two-way clamp: a guard that only ever takes things away is a ratchet
+           on the reader, not a guard. It costs one comparison per card per pass, and it converges:
+           instrumented at 375, one decision per card per pass, never a second one from the same pass. */
+        if (sched) {
+            if (over() > 1) sched.style.display = 'none';
+            else if (sched.style.display === 'none') sched.style.display = '';
+        }
     }
 
     /* The face carries three lines of About and the back carries the record's description, from its
@@ -4539,7 +5253,19 @@ function langAttrFor(item) {
     if (typeof window !== 'undefined') window.hytSyncCardFaces = syncAllCardFaces;
     if (typeof document !== 'undefined' && window.MutationObserver) {
         let queued = false;
+        /* A theme press repaints the page; it does not change a single card's height. The palette is
+           an attribute on the root, which this observer cannot see, so what it sees is the mutations
+           the press causes - and it answered them by re-measuring every card and re-trimming every
+           description, which cost seconds per press. The press is answered with one deferred pass
+           instead of a pass per mutation, so a card whose content really did change is still sized,
+           once, after the repaint rather than during it. */
+        let lastTheme = document.documentElement.getAttribute('data-theme');
         new MutationObserver(() => {
+            const themeNow = document.documentElement.getAttribute('data-theme');
+            if (themeNow !== lastTheme) {
+                lastTheme = themeNow;
+                return;
+            }
             if (queued || sizing) return;
             queued = true;
             requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); fitAllFronts(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
@@ -5027,6 +5753,20 @@ function langAttrFor(item) {
                the flip pill, Save, Follow, the tags - still answers its own click above. */
             if (card.classList.contains('hyt-job-card')) {
                 if (window.HYT_JOB_FLIP) window.HYT_JOB_FLIP(card.querySelector('.hyt-flip-trigger') || card);
+                return;
+            }
+            /* On a device with a pointer the card turned over when the pointer arrived, so the press
+               that follows must not turn it back: the reader moved the mouse to read the back, and a
+               press on the text under it is not a request to leave. The pointer leaving is what turns
+               it back there. On touch, where no hover happened, the press is the turn. */
+            /* A card the pointer turned over is already showing its back when the press arrives, so
+               that press confirms what the reader is looking at instead of undoing it - and the flag
+               is spent doing so, which leaves the next press free to turn the card back. Without the
+               flag the first press undid the hover turn; without spending it, the second press could
+               never turn the card back at all. */
+            if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+                && card.classList.contains('is-flipped') && card.getAttribute('data-hover-flipped') === '1') {
+                card.removeAttribute('data-hover-flipped');
                 return;
             }
             if (window.HYT_CARDS && typeof window.HYT_CARDS.toggleFlip === 'function') {
@@ -6505,11 +7245,22 @@ function langAttrFor(item) {
         document.addEventListener('hyt:card-images', () => { repaintCardCovers(); });
     }
 
+    /* One binding for the page, however many times the cards re-render. */
+    let hoverFlipBound = false;
     window.HYT_CARDS = {
         courseCredit,
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
+        /* The item a card was last drawn from, by kind and id. The Saved page draws its cards from
+           the save's own row when the catalogue has not answered for the id, and a panel redraw then
+           put the stub back on a card that already held its record: measured at 1440, the about went
+           empty on all four saved cards at 4.7s and came back 270ms later. A redraw asks here first,
+           so a card that has finished drawing is drawn again from what it finished as. */
+        drawnCardItem(kind, id) {
+            const held = DRAWN.get(String(kind) + ':' + String(id));
+            return held && held.item ? held.item : null;
+        },
         repaintCardCovers,
         opportunityImage,
         recordedRegion,
@@ -6545,6 +7296,36 @@ function langAttrFor(item) {
         },
         /* One entry per item, not per button: the same course has a bookmark on the front and on
            the back of its card, and a double press that lands on both is still one gesture. */
+        /* 28 December, 19:56: the (i) is a link to the record again, so the back needs its own way
+           in. On a device with a pointer the card turns over when the pointer arrives and turns back
+           when it leaves; on touch the existing press on the card body turns it, and a press that
+           landed on a control still answers that control. */
+        bindHoverFlip() {
+            if (!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
+            if (hoverFlipBound) return;
+            hoverFlipBound = true;
+            const cardOf = (target) => (target instanceof Element ? target.closest('.hyt-3d-card') : null);
+            const left = (card, related) => !card || (related instanceof Node && card.contains(related));
+            /* The pointer turns the card when it arrives over the card's own body - not when it
+               arrives over a control. A control that is only reachable after the card turns away
+               under the pointer is a control nobody can press: measured, hovering the title link
+               turned the card and left the link behind the turned face. */
+            const overControl = (target) => !!(target instanceof Element && target.closest('a, button, input, select, textarea, label, summary, [role="button"]'));
+            document.addEventListener('pointerover', (e) => {
+                const card = cardOf(e.target);
+                if (left(card, e.relatedTarget)) return;
+                if (overControl(e.target)) return;
+                if (card.classList.contains('is-gold-celebration') || card.classList.contains('is-showing-all')) return;
+                hydrateBackProse(card);
+                if (!card.classList.contains('is-flipped')) { card.setAttribute('data-hover-flipped', '1'); setCardAngle(card, 180); }
+            }, true);
+            document.addEventListener('pointerout', (e) => {
+                const card = cardOf(e.target);
+                if (left(card, e.relatedTarget)) return;
+                if (overControl(e.target)) return;
+                if (card.classList.contains('is-flipped')) { card.removeAttribute('data-hover-flipped'); setCardAngle(card, 0); }
+            }, true);
+        },
         toggleFlip(el) {
             const card = el && el.closest('.hyt-3d-card');
             if (!card || card.classList.contains('is-gold-celebration')) return;
@@ -6555,21 +7336,11 @@ function langAttrFor(item) {
             setCardAngle(card, turned ? 0 : 180);
             /* The Show-all control is decided when the back first has a layout to measure, which is
                this moment and not the render: before the turn the blocks have no box to compare. */
-            if (!turned) {
-                window.setTimeout(() => {
-                    const blocks = card.querySelector('.hyt-back-blocks');
-                    const more = card.querySelector('.hyt-back-more');
-                    if (!blocks || !more) return;
-                    /* The same test the job card uses, so the two cards cannot disagree about what
-                       counts as overflow: the last block running past the box's bottom edge. */
-                    const lastChild = blocks.lastElementChild;
-                    const overflows = lastChild
-                        ? lastChild.getBoundingClientRect().bottom > blocks.getBoundingClientRect().bottom + 1
-                        : blocks.scrollHeight > blocks.clientHeight + 1;
-                    more.hidden = !overflows;
-                }, 0);
-            }
+            /* 28 December: the About paragraph carries its own Details control now, and it is
+               decided the moment the back has a box to measure. */
+            window.setTimeout(() => { markBackDetails(card); }, 0);
         },
+        toggleBackAbout(el) { toggleBackAbout(el); },
         showAllBack(el) {
             /* The job card's pattern, on the course card: the one card grows, the row does not move.
                Measured before this was written: a course back needed 179 of blocks in a 133 box and
@@ -6636,6 +7407,7 @@ function langAttrFor(item) {
             paintWhenSettled(added);
         }
     };
+    try { window.HYT_CARDS.bindHoverFlip(); } catch (e) {}
 
     // Global Follow System (Students <-> Employers & Providers) + Topbar Notifications Bell
     const FOLLOWS_KEY = 'hyt_follows_v1';
@@ -6940,6 +7712,7 @@ function langAttrFor(item) {
         document.addEventListener('hyt:session-ready', run);
     })();
 
+    var watchTimer = null;
     window.HYT_NOTIFICATIONS = {
         getAll() {
             return safeReadJson(getUserScopedKey(NOTIFS_KEY), []);
@@ -7001,6 +7774,33 @@ function langAttrFor(item) {
                     return added + changed;
                 })
                 .catch(function () { return 0; });
+        },
+        /* A bell that only reads when a page loads is not a bell: a message that arrives while the
+           reader is looking at another surface has to reach the badge without a reload. One read a
+           minute while a signed-in session exists, and one when the window comes back into focus,
+           which is when a reader who has been away expects the number to be current. A hidden tab
+           does not read at all - the poll costs nothing while nobody is looking - and the timer is
+           set once per page, not once per draw. */
+        watch() {
+            if (watchTimer || typeof window === 'undefined') return;
+            var self = this;
+            var tick = function () {
+                if (typeof document !== 'undefined' && document.hidden) return;
+                /* The static build has no server to answer: a request every minute there is a
+                   request that cannot succeed, and that link is the one he demos from. */
+                if (!window.HYT_API_CONFIG || !window.HYT_API_CONFIG.useServer) return;
+                var token = '';
+                try {
+                    token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+                } catch (e) { token = ''; }
+                if (!token) return;
+                self.syncFromServer();
+            };
+            watchTimer = setInterval(tick, 60000);
+            if (typeof window.addEventListener === 'function') {
+                window.addEventListener('focus', tick);
+                document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+            }
         },
         /* The list the panel draws, and the number the badge and the panel header both print.
            There used to be two answers: the badge counted every unread in the store and the header
@@ -7145,6 +7945,30 @@ function langAttrFor(item) {
             // An unread brings the bell out into the bar by itself. syncBell writes the pin and
             // renders; it does not call back here, so this cannot loop.
             if (window.HYT_BAR && typeof window.HYT_BAR.syncBell === 'function') window.HYT_BAR.syncBell();
+            // The dock's Messages destination prints this same number, painted here on the same
+            // beat as the badge. It counts nothing of its own: unreadVisible above is the only
+            // answer either surface prints, which is what stops the two from disagreeing.
+            this.paintDock();
+        },
+        /* The dock's Messages destination carries the count the bell carries. There is one number
+           and two places to read it: the bell in the bar, and the Messages tile in the dock. A
+           student who sits in the workspace reads the dock, so an unread that only the bell knew
+           about was a message they never saw. Every surface marks its own element with
+           data-dock-unread, and this paints all of them from unreadVisible() - so a tile cannot
+           hold a number of its own, and a page cannot draw the two from different moments. */
+        paintDock() {
+            const unread = this.unreadVisible();
+            document.querySelectorAll('[data-dock-unread]').forEach((el) => {
+                const mark = el.querySelector('.hyt-dock-count');
+                if (mark) {
+                    mark.textContent = unread > 9 ? '9+' : String(unread);
+                    if (unread > 0) mark.removeAttribute('hidden'); else mark.setAttribute('hidden', '');
+                }
+                /* A red pill is not a fact a screen reader can read, so the tile's own name says
+                   the count too, and goes back to the plain name when nothing is waiting. */
+                const base = el.getAttribute('data-dock-label') || el.getAttribute('aria-label') || 'Messages';
+                el.setAttribute('aria-label', unread > 0 ? base + ', ' + unread + ' unread' : base);
+            });
         },
         // The panel is not a child of the top bar. The bar itself carries a backdrop-filter, and an
         // element with a backdrop-filter becomes the backdrop root for everything inside it, so a
@@ -7242,6 +8066,12 @@ function langAttrFor(item) {
             }
             this.openPanel(btn);
         },
+        /** Is there a session for the bell to read from? Nothing can arrive without one. */
+        signedIn() {
+            try {
+                return !!(window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token'));
+            } catch (e) { return false; }
+        },
         renderDropdown(dd) {
             if (!dd) return;
             const items = this.visibleItems();
@@ -7264,7 +8094,13 @@ function langAttrFor(item) {
                         return n.link
                             ? `<a class="${cls}" style="display:block;text-decoration:none;color:inherit;" href="${escapeHtml(n.link)}" onclick="window.HYT_NOTIFICATIONS.markRead('${openId}')">${inner}</a>`
                             : `<div class="${cls}">${inner}</div>`;
-                    }).join('') : '<div class="hyt-sd-empty">You are all caught up!</div>'}
+                    }).join('') : '<div class="hyt-sd-empty">' + (this.signedIn()
+                        /* A bell that shows nothing because there is no session is the same fault as
+                           a page claiming something the code does not do: on a host with no server
+                           it can never know about a message, so it says so instead of pretending
+                           there is nothing to know. */
+                        ? 'You are all caught up!'
+                        : 'Notifications need a signed-in account. Sign in and this bell tells you when a message arrives.') + '</div>'}
                 </div>
             `;
         }

@@ -21,7 +21,7 @@ html[data-boot-loading] {
 #hyt-boot-loader {
     position: fixed;
     inset: 0;
-    z-index: 2147483000;
+    z-index: var(--z-boot);
     display: grid;
     place-items: center;
     margin: 0;

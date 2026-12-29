@@ -101,7 +101,11 @@
           node.hidden = p.key !== key;
         });
       });
-      if (panel) panel.hidden = extraKey;
+      /* People is a page of this bar too, and the one page whose block is not the table module's
+         panel: the accounts table has its own markup on the page. */
+      var peoplePanel = document.getElementById('admin-catalog-subpanel-people');
+      if (peoplePanel) peoplePanel.hidden = key !== 'people';
+      if (panel) panel.hidden = extraKey || key === 'people';
       var sub = document.getElementById('hyt-cat-switch-now');
       if (sub) {
         var label = key;
@@ -116,6 +120,13 @@
         setTimeout(function () { if (bar.dataset.page === key) markTabs(key); }, ms);
       });
     }
+
+    /* the table module says which view it is showing; the underline is marked here, because this
+       is the module that owns the bar */
+    document.addEventListener('hyt:cat-view', function (e) {
+      var key = e && e.detail && e.detail.key;
+      if (key && bar.dataset.pagesWired === '1') show(key);
+    });
 
     bar.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-cat-page]') : null;
@@ -152,9 +163,14 @@
       promoteTable();
     }
 
-    /* open on the table the address asks for, or the first one */
-    var first = views.querySelector('[data-view].is-active') || views.querySelector('[data-view]');
-    show(first ? first.getAttribute('data-view') : 'courses');
+    /* Open on the page the address asks for. It used to open on whichever tab was already marked,
+       and with nothing marked it opened on the first tab it found - which is a different page from
+       the one the table module had just put on screen, so the first paint could show one page under
+       another page's underline. The address is the one answer both modules can read. */
+    var params = new URLSearchParams(window.location.search);
+    var want = params.get('view') || params.get('table') || 'people';
+    if (want === 'items') want = 'courses';
+    show(want);
     bar.dataset.pagesWired = '1';
   }
 

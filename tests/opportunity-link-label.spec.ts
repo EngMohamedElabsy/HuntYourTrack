@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 
 /* An opportunity card's button has to say where the click goes. The rule lives in
    js/opportunity-label.js and is three-way: a site root says "Visit their site", an authentication
@@ -48,6 +49,43 @@ async function signUpFreshStudent(page: import('@playwright/test').Page): Promis
   await page.locator('#signup-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
   return email;
+}
+
+/* A posting with no application address, published and approved through the product's own routes.
+ *
+ * Two tokens, because publishing and deciding are two different seats: the demo employer writes the
+ * row and the demo administrator makes it live, exactly as the Hiring Hub and the console do it.
+ * The row is checked for the property this case is about (no address) before the page is asked for
+ * it, so a publish path that started filling one in fails here, naming that, rather than later on a
+ * control count.
+ */
+async function publishPostingWithNoApplyUrl(request: import('@playwright/test').APIRequestContext) {
+  const token = async (email: string) => {
+    const res = await request.post(`${LITE}/api/v1/auth/login`, { data: { email, password: DEMO_PASSWORD } });
+    expect(res.ok(), `signing in as ${email}`).toBe(true);
+    return String((await res.json()).token);
+  };
+  const employer = await token('employer@huntyourtrack.local');
+  const made = await request.post(`${LITE}/api/v1/opportunities`, {
+    headers: { Authorization: `Bearer ${employer}` },
+    data: {
+      title: `No-address posting ${Date.now()}`,
+      org: 'Link Label Fixtures',
+      kind: 'internship',
+      location: 'Cairo, Egypt',
+      description: 'Published by its own test so this case runs where the suite runs. It carries no application address anywhere on it, which is the property under test.',
+    },
+  });
+  expect(made.status(), 'the employer publishes the posting').toBe(201);
+  const posting = (await made.json()).posting;
+  const admin = await token('admin@huntyourtrack.local');
+  const approved = await request.patch(`${LITE}/api/v1/approvals/${encodeURIComponent(posting.id)}`, {
+    headers: { Authorization: `Bearer ${admin}` },
+    data: { decision: 'approved_permanent' },
+  });
+  expect(approved.ok(), 'the administrator approves it, which is what puts it on the site').toBe(true);
+  expect(posting.url, 'the published posting carries no application address').toBeNull();
+  return posting as { id: string; title: string };
 }
 
 test('the label rule still says where a link goes, in all three directions', async ({ page }) => {
@@ -116,11 +154,13 @@ test("an internship card's control opens what it names, and the details page is 
     expect(row.label, `${row.id} names the destination it opens`)
       .toMatch(/^(Visit the internship|Apply on their site|View details)/);
     expect(row.pill, `${row.id} carries no pill repeating a destination`).toBe(false);
-    /* The title is the card's keyboard route to the details page. The square icon that used to be
-       a second route was removed by the owner's decision on 17 Dec: one destination, one control,
-       and the title now says it is a link (underline on hover, underlined at rest under 560px). */
-    expect(row.detailsRoutes, `${row.id} routes to the details page from its title, and from its control when that control names it`)
-      .toBe(controlIsDetails ? 2 : 1);
+    /* The title is the card's keyboard route to the details page, and since his 26 December
+       instruction the square beside Save is deliberately a second one: he asked for it twice, so a
+       card is allowed to give a pointer a second way to the thing it is for. That reverses the 17
+       December note this assertion used to follow. So the face carries the title and the square,
+       plus its control when that control names our record. */
+    expect(row.detailsRoutes, `${row.id} routes to the details page from its title and its square, plus its control when that names it`)
+      .toBe(controlIsDetails ? 3 : 2);
     // the cover is a picture, not a control: US1375 took the cover link out so a thumb on the card
     // does not leave the page, and the details route is on the title and the icon instead
     expect(row.coverTarget, `${row.id} does not hide a second route behind its picture`).toBe(false);
@@ -157,13 +197,12 @@ test('a course card keeps its own button, and one Tab stop per face for the deta
   expect(rows.length, 'the courses page renders cards').toBeGreaterThan(0);
   for (const row of rows) {
     expect(row.label, 'a course names its provider route, never an application').not.toBe('View details & apply');
-    /* The title is the card's keyboard route to the details page, and a card whose provider page is
-       not known names "View details" on its own control, which is a second route to the same page -
-       the label is part of the contract above, so the count follows it. The square icon that used to
-       be another route was removed by the owner's decision on 17 Dec: one destination, one control,
-       and the title now says it is a link (underline on hover, underlined at rest under 560px). */
-    expect(row.frontStops, 'the front face routes to the details page from its title, plus its control when that names it')
-      .toBe(/^View details/.test(row.label) ? 2 : 1);
+    /* The front face carries the title and, since his 26 December instruction, the square beside
+       Save as a deliberate second route to the same record - he asked for it twice, which reverses
+       the 17 December note above. A control that names our record is a third; the back face has no
+       square, so it keeps its title and its control. */
+    expect(row.frontStops, 'the front face routes to the details page from its title and its square, plus its control when that names it')
+      .toBe(/^View details/.test(row.label) ? 3 : 2);
     expect(row.backStops, 'the back face routes to the details page from its title, plus its control when that names it')
       .toBe(/^View details/.test(row.backLabel) ? 2 : 1);
     expect(row.pill, 'no second route to the details page').toBe(false);
@@ -263,17 +302,30 @@ test('signed out, the posting sends the visitor to sign in and brings them back'
   expect(resolved, 'signing in returns to the posting, not the dashboard').toContain('details.html?type=internship&id=opp-microsoft-2027');
 });
 
-test('a posting with no apply URL offers no off-site control at all', async ({ page }) => {
+test('a posting with no apply URL offers no off-site control at all', async ({ page, request }) => {
+  /* THE POSTING IS PUBLISHED BY THIS CASE, NOT LOOKED FOR IN A SEED.
+   *
+   * It used to open post-demo-data-analyst and skip when the page did not resolve it, on the theory
+   * that the posting exists where the database was seeded. That id is written by
+   * backend/seed/seed.js, which fills a real MySQL database, and every browser shard runs the lite
+   * server - so on CI the case skipped every time, and the file's "12 passed, 2 skipped" read as
+   * coverage of a rule it never reached. A skip is not a pass.
+   *
+   * The row it needs is a posting with no application address at all, and the product's own publish
+   * path makes one: an employer publishes (POST /opportunities, which lite answers with the same
+   * row shape and the same 'pending' decision as the MySQL route) and an administrator approves it
+   * (PATCH /approvals/:id). Doing it here is also the only place lite's publish path is driven from
+   * the browser; a seeded row in lite would have changed what every lite visitor is served in order
+   * to satisfy this case. */
+  const posting = await publishPostingWithNoApplyUrl(request);
   /* Same isolation as above: this test also needs the in-app apply to be offered, and an account
      that has already applied to this posting would not be offered it. */
   await signUpFreshStudent(page);
 
-  await page.goto(`${LITE}/pages/details.html?type=internship&id=post-demo-data-analyst&api=${LITE}`);
-  await page.waitForTimeout(2000);
-  const resolved = await page.evaluate(() => !/not in the catalog/i.test(document.title + ' ' + (document.querySelector('h1') || {}).textContent));
-  // the seeded posting only exists where the database was seeded; the assertion runs there and
-  // is skipped on a bare lite server, so CI stays honest instead of quietly passing
-  test.skip(!resolved, 'the seeded demo posting is not in this database');
+  await page.goto(`${LITE}/pages/details.html?type=internship&id=${encodeURIComponent(posting.id)}&api=${LITE}`);
+  /* the page holding the in-app apply is the page having resolved this posting: if the row were not
+     there the details page would say so and this would fail on the attach, by name */
+  await expect(page.locator('#details-apply-in-app')).toBeAttached({ timeout: 20000 });
 
   const controls = await page.$$eval('aside a, aside button', (els) => els
     .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href'), cls: el.className }))
@@ -287,4 +339,73 @@ test('a posting with no apply URL offers no off-site control at all', async ({ p
   await page.click('#details-apply-in-app');
   await expect(page.locator('#hyt-opp-apply-modal')).toBeVisible({ timeout: 5000 });
   expect(Buffer.compare(before, await page.screenshot()), 'the one apply control changes the page').not.toBe(0);
+});
+
+/* THE PRESS THAT MEANS "I APPLIED" IS THE PRESS THAT RECORDS IT - proved against the stack, not
+   against the wiring. js/components.js and details.html now file the application from the primary
+   control that leaves the site; guards.test.js holds that a public record page does not name the
+   store, which is a rule about the guard and says nothing about whether the row is written. This is
+   the other half: a signed-in student presses the primary control on a real posting, the account's
+   application list grows by one, the partner address is opened, a second press adds nothing, and the
+   row is withdrawn afterwards so the account is left as it was found. */
+
+const ORIGIN = 'http://127.0.0.1:4322';
+const API = ORIGIN + '/api/v1';
+const PASSWORD = 'LocalFixtureApply2026!';
+
+test('the primary control on a posting writes one application, and a second press writes none', async ({ page, context }) => {
+  const email = `apply-${randomUUID()}@example.com`;
+  const reg = await page.request.post(API + '/auth/register', { data: { email, name: 'Apply Fixture', password: PASSWORD } });
+  expect(reg.status()).toBe(201);
+  const { token } = await reg.json();
+  const auth = { Authorization: 'Bearer ' + token };
+
+  /* a posting the page draws a partner control for: one that carries an address to leave for */
+  const list = await page.request.get(API + '/internships?limit=60');
+  const body = await list.json();
+  const rows = body.internships || body.opportunities || body.rows || [];
+  const withLink = rows.filter((r: any) => r && (r.applyUrl || r.apply_url || r.url || r.ctaUrl || r.cta_url));
+  expect(withLink.length, 'the catalogue has a posting with a partner address').toBeGreaterThan(0);
+  const target = withLink[0];
+  const id = target.id || target.internship_id || target.external_id || target.slug;
+  expect(id, 'the posting the case presses has an id').toBeTruthy();
+
+  const mine = async () => {
+    const r = await page.request.get(API + '/applications', { headers: auth });
+    expect(r.ok(), 'the account can read its own applications').toBeTruthy();
+    return (await r.json()).applications || [];
+  };
+
+  await page.goto(`${ORIGIN}/pages/auth.html?api=${ORIGIN}`);
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill(PASSWORD);
+  await page.locator('#login-submit-btn').click();
+  await page.waitForURL('**/student.html*');
+
+  await page.goto(`${ORIGIN}/pages/details.html?api=${ORIGIN}&type=internship&id=${encodeURIComponent(String(id))}`);
+  const cta = page.locator('#details-primary-cta');
+  await expect(cta).toBeVisible({ timeout: 20000 });
+  await expect(cta).toHaveAttribute('aria-describedby', 'details-apply-records-note');
+
+  /* the press: the partner page opens, and the row is written */
+  const opened = context.waitForEvent('page');
+  await cta.click();
+  await opened.catch(() => null);
+  await expect.poll(async () => (await mine()).length, { timeout: 20000 }).toBe(1);
+
+  /* the second press: the partner page opens again, and nothing is written twice */
+  const again = context.waitForEvent('page');
+  await cta.click();
+  await again.catch(() => null);
+  await page.waitForTimeout(1500);
+  expect((await mine()).length, 'a second press on the same posting writes nothing').toBe(1);
+
+  /* leave the account as it was found: the row is withdrawn, not left standing */
+  const rows2 = await mine();
+  const row = rows2[0];
+  const rowId = row.id || row.application_id;
+  const withdrawn = await page.request.patch(API + '/applications/' + encodeURIComponent(String(rowId)) + '/status', {
+    headers: auth, data: { status: 'withdrawn' },
+  });
+  expect(withdrawn.ok(), 'the row the case wrote is withdrawn afterwards').toBeTruthy();
 });

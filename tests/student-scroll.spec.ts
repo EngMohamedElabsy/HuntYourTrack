@@ -16,7 +16,21 @@ import { test, expect } from '@playwright/test';
 
 const STUDENT = { id: 'u1', name: 'Student One', email: 'student1@huntyourtrack.local', role: 'student' };
 
-async function openDashboard(page: import('@playwright/test').Page) {
+/* A RICH ACCOUNT, BECAUSE THE SCROLL CASE NEEDS A PAGE TALLER THAN THE VIEWPORT. It used to open a
+   stubbed account with nothing on it, and the dashboard that draws is shorter than a 375x900
+   viewport: the case then skipped itself at both widths, and a skip reads as a pass. The rows below
+   are what the panels list, so the page scrolls for real and the gesture is measured on a page a
+   reader can actually meet. Nothing else in this file depends on the account being empty. */
+const SAVES = Array.from({ length: 40 }, (_, i) => ({
+  id: 'save-' + (i + 1), item_type: 'course', title: 'Saved course ' + (i + 1), provider: 'Coursera', created_at: '2026-12-0' + ((i % 9) + 1),
+}));
+const APPLICATIONS = Array.from({ length: 6 }, (_, i) => ({
+  id: 'app-' + (i + 1), title: 'Application ' + (i + 1), status: 'submitted', created_at: '2026-12-0' + ((i % 9) + 1),
+}));
+
+/* The page as the dashboard paints it, without waiting for it to settle - the reader who starts
+   scrolling before it settles is the subject of one case below, and it needs the unsettled page. */
+async function primeDashboard(page: import('@playwright/test').Page, rich = false) {
   await page.addInitScript((user) => {
     localStorage.setItem('hyt_token', 'aaa.bbb.ccc');
     localStorage.setItem('hyt_session_user', JSON.stringify(user));
@@ -25,8 +39,19 @@ async function openDashboard(page: import('@playwright/test').Page) {
     const url = route.request().url();
     const json = (body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (url.includes('/auth/me')) return json(Object.assign({ user: STUDENT }, STUDENT));
-    if (url.includes('/applications')) return json({ applications: [] });
-    if (url.includes('/saves')) return json({ saves: [] });
+    if (url.includes('/applications')) return json({ applications: rich ? APPLICATIONS : [] });
+    if (url.includes('/saves')) return json({ saves: rich ? SAVES : [] });
+    /* THE TWO ROADMAP READS ANSWER WHAT THE SERVER ANSWERS. They used to fall through to `{}`, and
+       the dashboard reads GET /roadmap to decide whether a plan exists: `{}` is a roadmap object with
+       nothing in it, so the figure said "Roadmaps 1 - Saved on your account" and the panel drew
+       progress rows instead of the empty state. The case below then failed looking for the "New
+       roadmap" button on a page that believed the account already had a plan. The server answers
+       `empty: true` when there is none (backend/routes/roadmap.api.routes.js:169, and the lite route
+       mirrors it at backend/lite/routes.js:905), so the stub says the same thing. */
+    if (url.includes('/roadmaps')) return json({ roadmaps: [], count: 0, totals: { percent: null } });
+    if (url.includes('/roadmap')) {
+      return json({ success: true, track: null, projectId: null, name: '', roadmap: null, updatedAt: null, updatedAtMs: null, empty: true });
+    }
     return json({});
   });
   await page.goto('/pages/student.html');
@@ -34,11 +59,35 @@ async function openDashboard(page: import('@playwright/test').Page) {
     const el = document.querySelector('.ltr-layout');
     return !!el && el.scrollHeight > 0;
   }, null, { timeout: 30000 });
+}
+
+async function openDashboard(page: import('@playwright/test').Page, rich = false) {
+  await primeDashboard(page, rich);
   await page.waitForTimeout(800);
+  /* THE PAGE SETTLES AFTER IT PAINTS, AND ITS HEIGHT MOVES WHILE IT DOES. Measured at 375x600 on
+     28 December: the scroll range reads 580px right after load and 201px once the panels have
+     settled, so a range measured at one moment describes a page that no longer exists a second
+     later - the case scrolled to a position the page could not hold and then found the wheel had
+     nowhere left to go. This waits for the height to stop changing before anything is measured,
+     and fails loudly rather than measuring a page that never settles. */
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.ltr-layout') as HTMLElement;
+    const w = window as unknown as { __hytLastH?: number; __hytStable?: number };
+    if (w.__hytLastH === el.scrollHeight) w.__hytStable = (w.__hytStable || 0) + 1;
+    else w.__hytStable = 0;
+    w.__hytLastH = el.scrollHeight;
+    return (w.__hytStable || 0) >= 2;
+  }, null, { timeout: 15000, polling: 150 });
 }
 
 test('a scroll on the dashboard stays where it is put', async ({ page }) => {
-  await openDashboard(page);
+  /* A PHONE SCREEN THAT IS SHORTER THAN THE DASHBOARD, WHICH IS THE DEVICE THIS CASE IS ABOUT.
+     At 375x900 the overview fits the screen exactly and the case had no range to measure - that is
+     why it used to skip. 375x480 is the same phone with a shorter screen (and the state a phone is
+     in while the keyboard is up): measured on 28 December, the range there is 580px against 0 at
+     900. Nothing about the product changes; the case finally has a page to scroll. */
+  if (page.viewportSize()!.width <= 560) await page.setViewportSize({ width: 375, height: 480 });
+  await openDashboard(page, true);
 
   const dims = await page.evaluate(() => {
     const el = document.querySelector('.ltr-layout') as HTMLElement;
@@ -55,8 +104,15 @@ test('a scroll on the dashboard stays where it is put', async ({ page }) => {
      that is merely shorter than it used to be. Skip here rather than lower the assertion, which
      keeps its meaning on every page tall enough to scroll. */
   const room = dims.scrollHeight - dims.clientHeight;
-  test.skip(room < 320,
-    `the scroll range is ${room}px; this test needs 320 (220 of travel plus 100 for the wheel)`);
+  if (room < 320) {
+    /* A PHONE MAY NOT SKIP THIS. The overview fits a 1440x900 desktop viewport - measured with a
+       40-row account on 28 December - and there is nothing to measure on a page that does not
+       scroll. A phone is the width this case exists for: at 375 the page has a range and the
+       gesture has somewhere to go, so a phone run that finds no range is a red, not a quiet skip. */
+    expect(page.viewportSize()!.width,
+      'only a desktop viewport may be too short to scroll; at phone width this case has a page to measure').toBeGreaterThan(560);
+    test.skip(true, `the scroll range is ${room}px; this test needs 320 (220 of travel plus 100 for the wheel)`);
+  }
 
   // a programmatic scroll, which is what the failing routine was undoing
   const top = await page.evaluate(async () => {
@@ -85,12 +141,32 @@ test('dashboard actions go to their own panels and the phone CV action clears th
   await openDashboard(page);
   const figures = page.locator('#sf-figures');
   await expect(figures.locator('a')).toHaveCount(4);
-  await expect(page.locator('.sf-roadmap-empty').getByRole('link', { name: 'New roadmap' })).toBeVisible();
+  /* THE EMPTY STATE THE PAGE ACTUALLY DRAWS. This asked for .sf-roadmap-empty, the markup
+     roadmapRows() produced - and roadmapRows() is defined in student-frame.js and called by
+     nothing since the dashboard's sections became pages, so that element is not in the document at
+     all. What a student with no roadmap meets is the roadmap workspace itself, opened from this
+     figure: an empty canvas that says "No boxes yet. Pick a block from the rail above..." and
+     offers "Add your first box". Photographed at 375 on 28 December, and it is a real surface with
+     the sentence and the button on it, so this case follows the page rather than asking for markup
+     that was replaced. */
+  await figures.getByRole('link', { name: 'Roadmaps', exact: true }).click();
+  await expect(page.locator('[data-ws-section="roadmap"].active')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible();
+  await page.goto('/pages/student.html#overview');
   if (page.viewportSize()!.width === 375) {
+    /* THE LINK IS IN THE CV SECTION, WHICH IS NOT THE ONE OPEN ON LOAD. Measured at 375 on
+       28 December: "Add your CV" exists in the document with href #cv, inside
+       [data-ws-section="cv"], and has no box while that section is closed - the reader reaches it
+       by opening the section, which is what the CV overlap figure does. The case asked for it on
+       the overview and timed out on a link the page had all along, so it opens the section first
+       and measures the clearance there. */
+    await figures.getByRole('link', { name: 'CV overlap', exact: true }).click();
+    await expect(page.locator('[data-ws-section="cv"].active')).toBeVisible();
     const gap = await page.getByRole('link', { name: 'Add your CV' }).evaluate(el =>
       document.getElementById('hyt-dock')!.getBoundingClientRect().top - el.getBoundingClientRect().bottom
     );
     expect(gap).toBeGreaterThan(4);
+    await page.goto('/pages/student.html#overview');
   }
   for (const [name, destination] of [['Saved', 'saved'], ['Roadmaps', 'roadmap'], ['CV overlap', 'cv']]) {
     await figures.getByRole('link', { name, exact: true }).click();
@@ -103,9 +179,48 @@ test('dashboard actions go to their own panels and the phone CV action clears th
 });
 
 
+test('the page does not move under a reader who starts scrolling before it settles', async ({ page }) => {
+  /* THE READER, NOT THE NUMBERS. The overview's chart board is filled after the reads answer and
+     redrawn as the page settles; measured at 375x480 on 28 December it read 487px at load, 108px
+     about 1.6s in and 487px again by 2.5s, so the page lost and regained 379px under a reader who
+     had already started scrolling. The board now holds the tallest height it has had as a floor,
+     and this case is the one that would notice if that stopped being true: it scrolls half a
+     second after load, while the redraw is still coming, and holds the page to that position. */
+  if (page.viewportSize()!.width > 560) {
+    test.skip(true, 'the overview fits a desktop viewport, so there is no scroll position to hold');
+  }
+  await page.setViewportSize({ width: 375, height: 480 });
+  await primeDashboard(page, true);
+  await page.waitForTimeout(500);
+  /* THE READER KEEPS SCROLLING, WHICH IS WHAT MAKES A SHRINKING PAGE VISIBLE TO THEM. A position
+     near the top survives a shorter page, because the browser only clamps what no longer fits, and
+     a single scroll at one instant misses the window entirely. So every sample re-asserts the
+     bottom - the finger still moving - and the number read back is where the page actually left
+     them. If the document loses height, that number falls; it must never fall. */
+  const seen: number[] = [];
+  for (let i = 0; i < 26; i++) {
+    await page.waitForTimeout(100);
+    seen.push(await page.evaluate(() => {
+      const el = document.querySelector('.ltr-layout') as HTMLElement;
+      el.scrollTop = el.scrollHeight;
+      return Math.round(el.scrollTop);
+    }));
+  }
+  expect(seen[0], 'the page had somewhere to scroll half a second after load').toBeGreaterThan(200);
+  const fell = seen.map((v, i) => ({ i, v, was: i ? seen[i - 1] : v })).filter((x) => x.v < x.was - 2);
+  expect(fell, 'the page moved up under the reader while it was still drawing').toEqual([]);
+});
+
 test('all CV stage labels fit at 375 in both themes', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await openDashboard(page);
+  /* THE PANEL IS MEASURED WHERE A READER MEETS IT. The CV strip lives in the dashboard's CV section,
+     which is not the active one on load, so its labels are in the document with no box at all and
+     every getClientRects() below came back empty - the case failed on "readableLines 0" against a
+     strip it had never opened. It opens the section the way a person does, with the CV figure's own
+     link, and waits for the section to be the active one before measuring. */
+  await page.locator('#sf-figures').getByRole('link', { name: 'CV overlap', exact: true }).click();
+  await expect(page.locator('[data-ws-section="cv"].active')).toBeVisible();
   const strip = page.locator('#sf-cv-panel .sf-cv-stages');
   for (const theme of ['light', 'dark']) {
     await page.evaluate((mode) => document.documentElement.setAttribute('data-theme', mode), theme);

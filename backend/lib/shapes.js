@@ -89,7 +89,7 @@ function providerOut(row) {
   };
 }
 
-function internshipOut(row, skills = []) {
+function internshipOut(row, skills = [], applicants = 0) {
   return {
     id: row.external_id,
     numericId: row.id,
@@ -112,7 +112,16 @@ function internshipOut(row, skills = []) {
     language: row.language,
     startDate: dateOnly(row.start_date),
     endDate: dateOnly(row.end_date),
-    applicantsCount: row.applicants_count,
+    /* HOW MANY PEOPLE APPLIED HERE, from the applications table.
+     *
+     * This read row.applicants_count - a figure the harvested dataset publishes - and the card
+     * printed it as "Applicants: N candidates". So a student read a catalogue number as a count of
+     * people who applied to this posting, and when the dataset carried no figure the card said
+     * nothing even though somebody had applied. The route counts the application rows for the page
+     * it is serving and passes that number in; a posting nobody has applied to passes 0 and the card
+     * prints no line at all. The stored column is still in the dataset and still seeded, and no
+     * route reads it any more. */
+    applicantsCount: Number.isFinite(Number(applicants)) ? Number(applicants) : 0,
     ...opportunityImages({ imageUrl: row.image_url, thumbnail: row.thumbnail ?? row.image_url,
       file: row.local_fallback_thumbnail }),
     verifiedAt: row.verified_at,
@@ -120,7 +129,7 @@ function internshipOut(row, skills = []) {
   };
 }
 
-function jobOut(row, skills = []) {
+function jobOut(row, skills = [], applicants = 0) {
   return {
     id: row.external_id,
     numericId: row.id,
@@ -138,6 +147,10 @@ function jobOut(row, skills = []) {
     remote: !!row.remote,
     landed_url: row.landed_url,
     verification: row.verification,
+    /* the same figure internshipOut carries, and from the same place: the application rows for this
+       posting, counted by the route. A job carried no applicants field at all, so nothing could
+       ever say how many people applied to it. */
+    applicantsCount: Number.isFinite(Number(applicants)) ? Number(applicants) : 0,
     department: row.department || null,
     industry: row.industry || null,
     experience_level: row.experience_level || null,

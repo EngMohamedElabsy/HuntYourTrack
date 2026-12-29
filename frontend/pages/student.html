@@ -166,29 +166,38 @@
        navigation now: three links on one row, a divider between them, no boxes, and the panel
        itself carries no card frame, so the page ends on navigation rather than on three empty
        cards that look like a list that failed to load. */
-    #student-recommended-grid { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.1rem; }
+    /* Three rows that carry the weight of what they do: an icon on a plate, the name and the line
+       under it, and the arrow at the far edge of the row. They were three lines of small text with
+       a divider between them, which read as a footnote under a large page. */
+    #student-recommended-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
     .hyt-rec-link {
-      display: inline-flex;
-      align-items: baseline;
-      gap: .4rem;
-      padding: 0;
-      border: 0;
-      background: none;
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      padding: .8rem .95rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-card);
       color: inherit;
       text-decoration: none;
-      white-space: nowrap;
+      transition: border-color .15s ease, background .15s ease;
     }
-    .hyt-rec-link strong { font-size: .92rem; font-weight: 650; }
-    .hyt-rec-link span { font-size: .82rem; color: var(--color-muted-foreground); }
-    .hyt-rec-link:hover strong, .hyt-rec-link:focus-visible strong { text-decoration: underline; }
-    .hyt-rec-link + .hyt-rec-link::before {
-      content: "";
-      width: 1px;
-      height: 1em;
-      background: var(--color-border);
-      margin-right: 1.1rem;
-      align-self: center;
+    .hyt-rec-link:hover, .hyt-rec-link:focus-visible {
+      border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+      background: color-mix(in srgb, var(--color-primary) 4%, var(--color-card));
     }
+    .hyt-rec-icon {
+      width: 38px; height: 38px; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      color: var(--color-primary);
+    }
+    .hyt-rec-text { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+    .hyt-rec-text strong { font-size: .95rem; font-weight: 650; }
+    .hyt-rec-text span { font-size: .82rem; color: var(--color-muted-foreground); }
+    .hyt-rec-go { margin-left: auto; color: var(--color-muted-foreground); font-size: 1rem; }
+    .hyt-rec-link:hover .hyt-rec-go, .hyt-rec-link:focus-visible .hyt-rec-go { color: var(--color-primary); }
     /* On a phone the recommended and saved cards are one row that moves, like the home
        rows: the cards keep their gap and the next one peeks past the right edge, instead of
        stacking in a single column that gave no sign more were waiting. */
@@ -376,11 +385,43 @@
     html.hyt-auth-pending body.hyt-ws-body { visibility: visible !important; }
     html.hyt-auth-pending #hyt-kpi-grid,
     html.hyt-auth-pending #hyt-student-empty,
-    .hyt-follow-row { padding:.5rem .75rem; border-radius:var(--radius-lg); border:1px solid var(--color-border); background:var(--color-background); }
-    .hyt-follow-row-head { display:flex; justify-content:space-between; align-items:center; gap:.6rem; }
-    .hyt-follow-row details { margin-top:.35rem; }
-    .hyt-follow-row summary { cursor:pointer; }
-    .hyt-follow-courses { margin-top:.25rem; }
+    /* One line a row: the provider's own mark, the name, what it is, and the way into its courses.
+       The "Published courses" line under every row was a second line of small print that said only
+       that the row had courses; the chevron says the same thing and takes no line, so the row is
+       the height of its mark and the panel reads as a list rather than a stack. */
+    .hyt-follow-row { display:flex; align-items:center; gap:.55rem; padding:.4rem .55rem; border-radius:var(--radius-lg); border:1px solid var(--color-border); background:var(--color-background); }
+    .hyt-follow-row > details { flex:1 1 auto; min-width:0; }
+    /* An open row is taller than its controls: the way out of the follow stays on the name's line
+       instead of floating to the middle of the courses it just opened. */
+    .hyt-follow-row:has(details[open]) { align-items:flex-start; }
+    .hyt-follow-row > .hyt-follow-flat { flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:.55rem; }
+    .hyt-follow-row summary { display:flex; align-items:center; gap:.55rem; min-width:0; cursor:pointer; list-style:none; }
+    .hyt-follow-row summary::-webkit-details-marker { display:none; }
+    .hyt-follow-row summary::marker { content:''; }
+    .hyt-follow-row summary:focus-visible { outline:2px solid var(--ring); outline-offset:3px; border-radius:var(--radius-md); }
+    .hyt-follow-mark { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:32px; height:32px; }
+    .hyt-follow-mark .hyt-logo-box { width:32px; height:32px; border-radius:var(--radius-sm); }
+    .hyt-follow-mark .hyt-logo-box[data-shape="wide"]:has(> img) { width:44px !important; height:30px !important; }
+    /* The mark is held to the slot whatever the file is: a vector has no natural size to hold it
+       back, and style.css lets a wide mark keep its own width, so the slot states the size and
+       every image in it is contained - a wordmark inside 44x30, a symbol inside 32x32. */
+    .hyt-follow-mark .hyt-logo-box img,
+    .hyt-follow-mark .hyt-logo-box img.is-as-is,
+    .hyt-follow-mark .hyt-logo-box img.is-mark {
+      width:100% !important; height:100% !important;
+      max-width:100% !important; max-height:100% !important;
+      object-fit:contain !important; object-position:center !important;
+    }
+    .hyt-follow-who { display:flex; flex-direction:column; gap:1px; min-width:0; }
+    .hyt-follow-who strong { font-size:.9rem; line-height:1.2; }
+    .hyt-follow-type { font-size:.72rem; line-height:1.2; color:var(--color-muted-foreground); }
+    /* The control is the height of the mark it sits beside, not the height of a form button: at
+       the standard small button this row was 59px tall for a line of text, and three of them
+       stacked made the panel read as a form rather than a list. */
+    .hyt-follow-row .btn { height:32px; min-height:32px; padding:0 .7rem; font-size:.78rem; line-height:1; }
+    .hyt-follow-chev { width:16px; height:16px; flex:0 0 auto; margin-left:auto; color:var(--color-muted-foreground); transition:transform .18s ease; }
+    .hyt-follow-row details[open] .hyt-follow-chev { transform:rotate(180deg); }
+    .hyt-follow-row .hyt-follow-courses { margin:.35rem 0 0; padding-left:calc(32px + .55rem); }
     .hyt-follow-courses ul { margin:.25rem 0; padding-inline-start:1.15rem; }
     html.hyt-auth-pending #student-followed-updates-card,
     html.hyt-auth-pending #student-recommended-grid,
@@ -519,7 +560,7 @@
       <aside class="hyt-role-rail" aria-label="What needs you">
       <div class="hyt-panel-card" id="student-followed-updates-card" style="margin-bottom:1.15rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;gap:.6rem;flex-wrap:wrap;">
-          <h2 style="font-size:1.05rem;margin:0;">Following</h2>
+          <h2 id="student-followed-updates-title" style="font-size:1.05rem;margin:0;">Following</h2>
           <a href="./providers.html" class="btn btn-outline btn-sm">Browse Providers →</a>
         </div>
         <div id="student-followed-updates-list" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.88rem;"></div>
@@ -1117,12 +1158,19 @@
   <script src="../js/motion-pref.js"></script>
   <script src="../js/ocean-background.js"></script>
   <script src="../js/logo-kind.js"></script>
+      <script src="../js/manual-row-visible.js"></script>
       <script src="../js/manual-postings.js"></script>
 <script src="../js/card-identity.js"></script>
 <script src="../js/job-identity.js"></script>
 <script src="../js/course-ids.js"></script>
 <script src="../js/home-covers.js"></script>
 <script src="../js/language-tags.js"></script>
+<!-- The course shard is what lets a card finish itself: the prose under the title and the
+     address the wide button opens are both read from the record's shard, after the card is drawn.
+     Courses and the details page load it and their cards are complete; this page did not, so a
+     saved card kept an empty about and a wide button that resolved to nothing and was removed -
+     the same card, half drawn, because one page was missing the reader the other two have. -->
+<script src="../js/course-shard.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/profile-share.js"></script>
 <script src="../js/course-skills.js"></script>
@@ -1142,6 +1190,7 @@
   <script src="../js/roadmap-graph.js"></script>
   <script src="../js/roadmap-done.js"></script>
   <script src="../js/roadmap-map.js"></script>
+  <script src="../js/photo-prepare.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/mobile-shell.js"></script>
   <script src="../js/settings-folds.js"></script>
@@ -1243,6 +1292,16 @@
 
       let followRowsSig = '';
 
+      /* A row's mark is drawn from the registry, and the registry arrives after the first paint:
+         until it does, a provider's slot is drawn from the name alone and the file it settles on
+         can be the other half of the pair - a wordmark where a symbol was measured, in a slot cut
+         for a symbol. The rows are drawn again once the classification is known, so what a reader
+         sees is the mark the registry describes and not the one the first paint guessed. */
+      document.addEventListener('hyt:logo-kinds', () => {
+        followRowsSig = '';
+        try { renderFollowedUpdates(); } catch (error) { console.error('follow marks:', error); }
+      });
+
       function renderFollowedUpdates() {
         const listEl = document.getElementById('student-followed-updates-list');
         if (!listEl) return;
@@ -1253,6 +1312,14 @@
            The card is the record of people you follow; with nobody followed there is no record to
            show, and the Browse Providers button it carried is in the dock and on that page. */
         if (card) card.style.display = rows.length ? '' : 'none';
+        /* The number the heading carries. When the "Who you follow" card was switched off, the
+           reason given was that the Following list's heading carried the same count - and it did
+           not, so the number left the page entirely and a student had no reading of how many
+           people they follow on the overview. This is that sentence made true, in the heading that
+           already exists, rather than the card coming back: one number, one place, and the list it
+           counts directly under it. */
+        const title = document.getElementById('student-followed-updates-title');
+        if (title) title.textContent = rows.length ? 'Following (' + rows.length + ')' : 'Following';
         if (!rows.length) { listEl.innerHTML = ''; followRowsSig = ''; return; }
         /* A redraw of the same rows is not a redraw: rebuilding the list closes the group a reader
            opened and throws away the courses it had already loaded, which is how a row that had
@@ -1276,16 +1343,33 @@
           const label = person ? 'Person' : company ? 'Employer' : r.type === 'provider' ? 'Provider' : 'Track';
           const href = person && r.available !== false ? 'person.html?id=' + encodeURIComponent(r.targetId)
             : r.type === 'provider' && r.providerSlug ? 'provider.html?id=' + encodeURIComponent(r.providerSlug) : '';
-          const name = href ? `<a href="${escFollow(href)}"><strong>${escFollow(r.name)}</strong></a>`
-            : `<strong>${escFollow(r.name)}</strong>`;
-          const coursesLabel = person ? 'Courses shared on profile' : 'Published courses';
           const canReadCourses = person ? r.available !== false && r.targetId : company || r.type === 'provider';
+          /* The provider's own mark, from the registry every other surface draws from - a wordmark
+             where that is the file, a symbol where there is one - and the initials that slot already
+             carries when there is no file at all, so a row with no mark is a row with letters in it
+             rather than a hole. The name is printed beside it either way: this is a list to scan. */
+          const mark = (window.HYT_LOGOS && typeof window.HYT_LOGOS.renderLogoBox === 'function')
+            ? `<span class="hyt-follow-mark">${window.HYT_LOGOS.renderLogoBox(r.name, '', 32)}</span>` : '';
+          /* A name is a name, not a link, when the row opens its courses underneath: two things to
+             press in one line, one of which is the whole line, is a line that does two things by
+             accident. A row with nothing to open keeps its name as the way through to the page. */
+          const name = canReadCourses ? `<strong>${escFollow(r.name)}</strong>`
+            : href ? `<a href="${escFollow(href)}"><strong>${escFollow(r.name)}</strong></a>`
+            : `<strong>${escFollow(r.name)}</strong>`;
+          const who = `<span class="hyt-follow-who">${name}<span class="hyt-follow-type">${label}</span></span>`;
+          const chev = '<svg class="hyt-follow-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            + 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+          const unfollow = `<button type="button" class="btn btn-outline btn-sm" data-unfollow="${i}" `
+            + `aria-label="Unfollow ${escFollow(r.name)}">Unfollow</button>`;
+          if (!canReadCourses) {
+            return `<div class="hyt-follow-row"><span class="hyt-follow-flat">${mark}${who}</span>${unfollow}</div>`;
+          }
           return `<div class="hyt-follow-row">
-            <div class="hyt-follow-row-head">
-              <span>${name} · <span class="text-muted">${label}</span></span>
-              <button type="button" class="btn btn-outline btn-sm" data-unfollow="${i}" aria-label="Unfollow ${escFollow(r.name)}">Unfollow</button>
-            </div>
-            ${canReadCourses ? `<details data-follow-courses="${i}"><summary>${coursesLabel}</summary><div class="hyt-follow-courses"></div></details>` : ''}
+            <details data-follow-courses="${i}">
+              <summary aria-label="Courses from ${escFollow(r.name)}">${mark}${who}${chev}</summary>
+              <div class="hyt-follow-courses"></div>
+            </details>
+            ${unfollow}
           </div>`;
         }).join('');
         Object.keys(opened).forEach((key) => {
@@ -1302,11 +1386,27 @@
         });
       }
 
+      /* ONE BOUND, THE SAME ONE EVERY OTHER READ HAS. js/server-mode.js bounds every request on every
+         page - fifteen seconds, and an error whose code is 'timeout' - and this read went around it
+         with a bare fetch, so a request the server never answered left the row saying "Loading..."
+         for as long as the tab stayed open and nothing but a spec would ever have noticed. It asks
+         the same sender now, so a timeout here is the same timeout, with the same name, as the saves
+         and applications reads one panel over. */
       async function readFollowData(path) {
-        const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
-        const res = await fetch(base + path, { credentials: 'omit', headers: { Accept: 'application/json' } });
-        if (!res.ok) throw Object.assign(new Error('Follow courses unavailable'), { status: res.status });
-        return res.json();
+        const server = window.HYT_SERVER;
+        if (!server || typeof server.request !== 'function') throw new Error('Follow courses unavailable');
+        try {
+          return await server.request('GET', path);
+        } catch (error) {
+          /* A request that never got an answer is its own fact: the sender throws with a status when
+             the account answered and with code 'timeout' when it did not answer in time, and anything
+             left over is the request itself failing (no route, connection dropped). Tagged here so the
+             row can say which, instead of reporting all three as 'unknown'. */
+          if (error && !error.status && !error.code) {
+            throw Object.assign(new Error('Follow courses request failed: ' + String((error && error.message) || 'no answer')), { code: 'no-answer' });
+          }
+          throw error;
+        }
       }
 
       // The public profile is the audience gate. Only its Courses section flows into Follows.
@@ -1332,6 +1432,15 @@
 
       async function loadFollowCourses(details, row) {
         const body = details.querySelector('.hyt-follow-courses');
+        /* WHICH DRAW THIS ROW CAME FROM, RECORDED ON THE ROW. followState.rows is drawn from the
+           browser's own list and then replaced by the account's, and the two do not carry the same
+           fields: a provider row from the browser's draw has no providerSlug, and the provider branch
+           below needs one. data-reason says only 'not-checked' for a row in that state, so a red
+           could not tell "the account did not return the slug" - a product fault - from "this row was
+           drawn before the account answered" - a wait. These three attributes say which. */
+        body.setAttribute('data-from', String(followState.source || ''));
+        body.setAttribute('data-row-type', String((row && row.type) || ''));
+        body.setAttribute('data-row-slug', row && row.providerSlug ? 'yes' : 'no');
         body.textContent = 'Loading…';
         setCoursesState(body, 'loading');
         try {
@@ -1347,7 +1456,9 @@
             && Array.isArray(row.publishedCourses)) {
             courses = row.publishedCourses.map((r) => ({ title: r.title, href: 'details.html?type=internship&id=' + encodeURIComponent(r.id) }));
           } else {
-            throw new Error('Courses not checked');
+            /* named, so the row can say which refusal this was: a row that could not be read at all
+               is a different fault from a request that never answered */
+            throw Object.assign(new Error('Courses not checked'), { code: 'not-checked' });
           }
           body.innerHTML = courses.length ? '<ul>' + courses.map((r) => '<li>' + (r.href
             ? `<a href="${escFollow(r.href)}">${escFollow(r.title)}</a>` : escFollow(r.title)) + '</li>').join('') + '</ul>'
@@ -1368,8 +1479,14 @@
              row failed; it cannot say whether the account answered 500, the read never arrived, or the
              published profile did not decode, and those are three different faults. The status is the
              fact the case could not see when it reported "expected ready, received failed". */
+          /* Each fault gets its own word: a status when the account answered, the sender's own
+             'timeout' when nothing answered in time, 'not-checked' when the row could not be read at
+             all, 'no-answer' when the request itself failed, 'unreadable' when the profile did not
+             decode. 'unknown' is what is left over, and it should never be the only thing a red says. */
           const status = error && error.status ? Number(error.status) : 0;
+          const code = String((error && error.code) || '');
           body.setAttribute('data-reason', status ? 'http-' + status
+            : (code === 'timeout' || code === 'not-checked' || code === 'no-answer') ? code
             : (/unreadable/i.test(String((error && error.message) || '')) ? 'unreadable' : 'unknown'));
           setCoursesState(body, 'failed');
         }
@@ -1490,6 +1607,16 @@
            This panel draws no cards, reads no catalogue and loads no postings of its own, and it
            carries no standing sentence explaining itself: the one sentence it keeps is the reason
            it is empty, written above and hidden again as soon as there is something to show. */
+        /* His note of 26 December: three lines of small text with an arrow, floating under a large
+           empty area, were the weakest thing on the page - and they are doing a card's job, because
+           they take the reader somewhere. They keep the job and get the weight of it: an icon, the
+           label, the line that says what is inside, and the arrow at the far edge, as three rows
+           that look deliberate. Not a fourth row, and not the blocks that were removed. */
+        const ICON = {
+          courses: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>',
+          internships: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3 12.5h18"/></svg>',
+          jobs: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6.5L12 3l8 3.5V21"/><path d="M9.5 21v-6h5v6"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>'
+        };
         const LINK_ROWS = [
           { tab: 'courses', label: 'My Courses', note: 'the courses that fit you' },
           { tab: 'internships', label: 'My Internships', note: 'the internships that fit you' },
@@ -1497,8 +1624,10 @@
         ];
         grid.innerHTML = LINK_ROWS.map((row) =>
           '<a class="hyt-rec-link" href="#for-you" data-fy-open="' + row.tab + '">' +
-            '<strong>' + escRec(row.label) + '</strong>' +
-            '<span>' + escRec(row.note) + ' →</span>' +
+            '<span class="hyt-rec-icon" aria-hidden="true">' + (ICON[row.tab] || '') + '</span>' +
+            '<span class="hyt-rec-text"><strong>' + escRec(row.label) + '</strong>' +
+              '<span>' + escRec(row.note) + '</span></span>' +
+            '<span class="hyt-rec-go" aria-hidden="true">→</span>' +
           '</a>'
         ).join('');
         say('');
@@ -1739,32 +1868,45 @@
            board is For you becoming a dashboard, not a catalogue card under a student heading. */
 
         const saves = serverLists.saves;
-        if (saves && saves.length) {
-          const kinds = { course: 'courses', internship: 'internships', job: 'jobs', provider: 'providers' };
-          const segs = Object.keys(kinds).map((k, i) => ({ label: kinds[k], value: saves.filter((r) => (r.item_type || r.itemType) === k).length, color: kpiHue(i) })).filter((x) => x.value > 0);
-          cards.push(C.card({ title: 'What you saved',
-            body: '<p style="margin:0 0 .6rem;"><b style="font-size:1.8rem;">' + saves.length + '</b> <span class="text-muted">saved</span></p>' + C.stack(segs) + C.legend(segs) }));
-          // last 14 calendar days, local time; a day with no saves is a real zero
-          const days = [];
-          const today = new Date(); today.setHours(0, 0, 0, 0);
-          for (let i = 13; i >= 0; i--) { const dt = new Date(today); dt.setDate(today.getDate() - i); days.push(dt); }
-          const key = (dt) => dt.getFullYear() + '-' + dt.getMonth() + '-' + dt.getDate();
-          const per = {};
-          let dated = 0;
-          saves.forEach((r) => {
-            /* the same reader the rest of the student pages use: a value with no zone is the
-               endpoint's bug and is not grouped into a day that might be the wrong one */
-            const k = window.HYT_TIME ? window.HYT_TIME.dayKey(r.created_at, 'saves created_at') : '';
-            if (!k) return;
-            dated += 1;
-            per[k] = (per[k] || 0) + 1;
-          });
-          if (dated) {
-            const rows = days.map((dt, i) => ({ axis: i % 3 === 0 ? String(dt.getDate()) : '', value: per[key(dt)] || 0,
-              tip: dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ': ' + (per[key(dt)] || 0) + ' saved' }));
-            cards.push(C.card({ title: 'Saved per day',
-              body: C.columns(rows) }));
+        /* His report of 26 December: the figure card said four saves and the chart said "Nothing to
+           plot yet", on the same page, from the same account. Two reads and two day-key round trips
+           were the cause - the rows were grouped under one key and the axis looked them up under
+           another, and a key built by string concatenation is a key that can differ by a separator.
+           One list of instants now: the days are derived from the saves themselves, grouped by their
+           local day, and the axis is built from the same numbers. There is nothing left to disagree.
+           The range comes from the data - first save to last, a week as the shortest span it will
+           draw, ending on the newest save - so four saves on one day draw a week, not a fortnight. */
+        const dayMs = 86400000;
+        const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+        const saveInstants = (saves || [])
+          .map((r) => (window.HYT_TIME && typeof window.HYT_TIME.instant === 'function'
+            ? window.HYT_TIME.instant(r.created_at, 'saves created_at')
+            : new Date(r.created_at)))
+          .filter((d) => d instanceof Date && !isNaN(d.getTime()));
+        const perDay = new Map();
+        saveInstants.forEach((d) => { const t = startOfDay(d); perDay.set(t, (perDay.get(t) || 0) + 1); });
+        const dayTimes = Array.from(perDay.keys()).sort((a, b) => a - b);
+        if (dayTimes.length) {
+          const firstT = dayTimes[0];
+          const lastT = dayTimes[dayTimes.length - 1];
+          const spanDays = Math.max(7, Math.round((lastT - firstT) / dayMs) + 1);
+          const startT = lastT - (spanDays - 1) * dayMs;
+          const step = Math.max(1, Math.round(spanDays / 7));
+          const rows = [];
+          for (let t = startT; t <= lastT; t += dayMs) {
+            const n = perDay.get(t) || 0;
+            const dt = new Date(t);
+            const i = rows.length;
+            const labelled = i === 0 || t === lastT || i % step === 0;
+            rows.push({ axis: labelled ? String(dt.getDate()) : '', value: n,
+              tip: dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ': ' + n + (n === 1 ? ' saved' : ' saved') });
           }
+          cards.push(C.card({ title: 'Saved per day', body: C.columns(rows) }));
+        } else if (saves) {
+          /* An account with nothing saved still gets the card, saying so. A missing card reads as a
+             broken page; a card that says nothing has been saved yet reads as a product. */
+          cards.push(C.card({ title: 'Saved per day',
+            body: '<p class="text-muted" style="margin:0;">Nothing saved yet. Save a course and the days you save on appear here.</p>' }));
         }
         const apps = serverLists.applications;
         if (apps && apps.length) {
@@ -1811,7 +1953,12 @@
          * are named rather than summed into one number, because "12 follows" reads the same whether
          * it is twelve providers or twelve tracks, and those are not the same thing. */
         const follows = followState.rows;
-        if (follows.length) {
+        /* The split: "Who you follow" and the Following list are the same thing twice on one page,
+           and the card said so itself - "See them, and leave one, below" - pointing at the list
+           directly under it. The list stays, because it is what a person acts on: the names, the
+           Unfollow buttons and Browse Providers. The count this card drew is the same count the
+           list's own heading carries. */
+        if (false && follows.length) {
           const KIND = { provider: 'providers', employer: 'employers', company: 'employers', person: 'people', track: 'tracks' };
           const byKind = {};
           follows.forEach((f) => {
@@ -1934,6 +2081,16 @@
         const rowForCourse = (id) => courseRows.find((r) => String(r.course_external || '') === String(resolveCourseId(id))
           || String(r.target_key || '') === 'course:' + String(id));
         const cardFromSaveRow = (id, row) => {
+          /* A card that has already finished drawing is drawn again from what it finished as, not
+             from the save's row. The panel redraws when the catalogue lands, and a redraw used to put
+             the stub back on a card that already held its about, its duration, its level and its
+             star - measured at 1440: the prose emptied on all four saved cards at 4.7s and came back
+             270ms later, which the reader sees as the card changing its mind. */
+          const held = window.HYT_CARDS && typeof window.HYT_CARDS.drawnCardItem === 'function'
+            ? window.HYT_CARDS.drawnCardItem('course', resolveCourseId(id)) : null;
+          if (held) {
+            try { return window.HYT_CARDS.renderUnifiedCard(held, 'course', { inPages: true }); } catch (e) {}
+          }
           const stub = {
             id: resolveCourseId(id),
             title: row.course_title || 'A course you saved',
@@ -1942,6 +2099,15 @@
             description: '',
             skills: [],
             track: '',
+            /* THE SAVE'S OWN ROW IS NOT THE RECORD, AND THIS CARD SAID SO BY STANDING STILL. A row
+               carries the provider, the platform and the track; it carries no about, no duration,
+               no level and no rating, so a card drawn from it alone was a stub of the card the
+               reader had saved - and because the stub asked for nothing, the record that would have
+               completed it was never fetched. Marking it as an index row is what makes this card
+               ask the same question every other card asks, and `fillCardRecords` draws the answer:
+               the about, the duration, the level and the rating all arrive from the one record the
+               course's own card on the catalogue is drawn from. */
+            __index: true,
           };
           try {
             return window.HYT_CARDS.renderUnifiedCard(stub, 'course', { inPages: true });
@@ -2051,6 +2217,7 @@
         if (savedGrid) {
           const cards = matched.length ? groupedHtml(groupOf(matched)) : '';
           if (cards) savedGrid.innerHTML = cards;
+          if (window.HYT_ROWS_IN) window.HYT_ROWS_IN.play(savedGrid, !!cards);
           else if (otherSaves.length) savedGrid.innerHTML = '<p class="text-muted">No courses or internships saved yet.</p>';
           /* A count above zero with no card drawn is a grid that has not been given its rows
              yet, not an empty account. The retry above is what draws them; until it does, this
@@ -2907,7 +3074,7 @@
 
         document.getElementById('settings-avatar-file').addEventListener('change', async (e) => {
           const file = e.target.files && e.target.files[0];
-          if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
+          if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.prepareAvatar) return;
           const errBox = document.getElementById('settings-avatar-error');
           if (file.size > 2 * 1024 * 1024) {
             pendingAvatarUrl = '';
@@ -2916,7 +3083,7 @@
             return;
           }
           try {
-            pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+            pendingAvatarUrl = await window.HYT_WORKSPACE.prepareAvatar(file);
           } catch (error) {
             pendingAvatarUrl = '';
             if (errBox) { errBox.style.display = 'block'; errBox.textContent = String((error && error.message) || error); }
@@ -4101,6 +4268,24 @@
 <!-- The frame layer: the four figures, the CV panel, the roadmaps and milestones panels,
      and each section's bar. It reads what the page already read; it invents nothing. -->
 <script src="../js/student-frame.js" defer></script>
+<script src="../js/site-tour.js"></script>
+    <script>
+      /* The first-visit tour: three steps on the workspace, once per browser. Each step names the
+         thing it points at; a step whose target is not on this page is skipped by the tour itself,
+         and a person who skips or presses Escape never sees it again. */
+      (function () {
+        var start = function () {
+          if (!window.HYT_TOUR) return;
+          window.HYT_TOUR.start([
+            { sel: 'nav.hyt-dock, .hyt-ws-bottomnav, .hyt-side-dock', title: 'Your workspace', body: 'Everything you use is on this rail: your track, your roadmap, saved items and messages.' },
+            { sel: 'a[href*="roadmap"], [data-nav="roadmap"]', title: 'The roadmap', body: 'Your plan lives here: the steps, in order, and what is done.' },
+            { sel: 'input[type="search"], .hyt-search input', title: 'Search', body: 'Courses, tracks and roles, from anywhere in the workspace.' }
+          ]);
+        };
+        if (document.readyState === 'complete') setTimeout(start, 1200);
+        else window.addEventListener('load', function () { setTimeout(start, 1200); });
+      })();
+    </script>
 <!-- /@@body -->
 
 </body>

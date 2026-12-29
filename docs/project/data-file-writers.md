@@ -69,12 +69,12 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `catalogue-index.json` | `scripts/build/catalogue-index.js` (candidate: write-call scan) |  |
 | `check-status.json` | `scripts/ci/write-check-status.js` (candidate: write-call scan) |  |
 | `closed-job-postings.json` | `scripts/ingestion/ats-jobs-ingestion.js` (candidate: write-call scan) |  |
-| `closed-postings.json` | no writer found | no script writes it; not established whether hand-authored |
+| `closed-postings.json` | `scripts/ci/opportunity-link-health.js`, `scripts/ci/restore-closed-postings.js` | the pass archives a closed row, the repair restores one and records it under `restored` |
 | `company-logos.json` | `scripts/covers/harvest-company-logos.js` (candidate: write-call scan) |  |
 | `constellation.json` | no writer found | authored content (export provenance map) |
 | `country-courses.json` | `scripts/export/frontend-data.js` |  |
 | `counts.json` | **MORE THAN ONE**: `scripts/build/write-counts.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
-| `course-instructors.json` | `scripts/ingestion/coursera-instructors.js` |  |
+| `course-instructors.json` | `scripts/ingestion/coursera-instructors.js` | the script is ready; what it waits on is the Coursera API answer, parked since 22 December 2026, and not anything about itself |
 | `course-shards/` | `scripts/build/course-shards.js` (candidate: write-call scan) |  |
 | `courses-arabic.json` | `scripts/export/frontend-data.js` |  |
 | `courses-catalog.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js` |  |
@@ -92,7 +92,7 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `manual-postings.json` | `scripts/ci/manual-link-health.js` (candidate: write-call scan) | edited by hand in the admin tool (export provenance map) |
 | `mark-ink.json` | `scripts/ci/mark-ink.js` (candidate: write-call scan) |  |
 | `mark-source.json` | `scripts/ci/mark-source.js` (candidate: write-call scan) |  |
-| `opportunities.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
+| `opportunities.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js`, `scripts/ci/restore-closed-postings.js` | the repair restores a row the pass removed while its page still served it |
 | `provider-connectors.csv` | `scripts/admin/provider-csv.js` (candidate: write-call scan) |  |
 | `provider-connectors.json` | `scripts/admin/build-provider-connectors.js` (candidate: write-call scan) |  |
 | `provider-courses.json` | `scripts/export/frontend-data.js` |  |
@@ -126,9 +126,9 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `catalogue-generation.json` | no writer found | written by backend/lib/catalogue-copies.js (its own constant) |
 | `catalogue-written.json` | **MORE THAN ONE**: `backend/lib/catalogue-copies.js`, `scripts/export/frontend-data.js` |  |
 | `closed-job-postings.json` | `scripts/ingestion/ats-jobs-ingestion.js` (candidate: write-call scan) |  |
-| `closed-postings.json` | no writer found | no script writes it; not established whether hand-authored |
+| `closed-postings.json` | `scripts/ci/opportunity-link-health.js`, `scripts/ci/restore-closed-postings.js` | the pass archives a closed row, the repair restores one and records it under `restored` |
 | `company-logo-sources.json` | `scripts/covers/harvest-company-logos.js` (candidate: write-call scan) |  |
-| `course-corrections.json` | `scripts/restore-collection-courses.js` (candidate: write-call scan) |  |
+| `course-corrections.json` | `scripts/restore-collection-courses.js` (candidate: write-call scan) | a repair tool a person runs when a collection loses its courses, not a pipeline step |
 | `course-enrichment.json` | `scripts/enrichment/build-course-enrichment.js` (candidate: write-call scan) |  |
 | `courses/` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/build/skill-courses.js`, `scripts/ci/coursera-linkcheck.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
 | `courses-catalog.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js` |  |
@@ -145,8 +145,8 @@ still a trap and it belongs beside the writers rather than in a footnote.
 | `known-duplicate-courses.json` | no writer found | no script writes it; not established whether hand-authored |
 | `manual-link-health.json` | `scripts/ci/manual-link-health.js` (candidate: write-call scan) |  |
 | `merged-course-ids.json` | no writer found | no script writes it; not established whether hand-authored |
-| `opportunities.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js` |  |
-| `page-reads/` | **MORE THAN ONE**: `scripts/enrichment/read-course-pages.js`, `scripts/ingestion/read-pages.js`, `scripts/ingestion/read-postings.js` |  |
+| `opportunities.json` | **MORE THAN ONE**: `scripts/build/build-master-registry.js`, `scripts/export/frontend-data.js`, `scripts/ingestion/reverse-api-ingestion.js`, `scripts/ci/restore-closed-postings.js` | the repair restores a row the pass removed while its page still served it |
+| `page-reads/` | **MORE THAN ONE**: `scripts/enrichment/read-course-pages.js`, `scripts/ingestion/read-postings.js` |  |
 | `posting-images.json` | `scripts/ingestion/harvest-posting-images.js` (candidate: write-call scan) |  |
 | `provider-countries.json` | no writer found | no script writes it; not established whether hand-authored |
 | `provider-course-order.json` | no writer found | no script writes it; not established whether hand-authored |
@@ -190,8 +190,8 @@ Four verdicts, and they mean different things:
 
 | File | Verdict | Evidence |
 | --- | --- | --- |
-| `frontend/data/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` | `SHIPPED_ARCHIVE` at :48, written at :205 |
-| `database/registry/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` | `ARCHIVE` at :45, same writer |
+| `frontend/data/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` and `scripts/ci/restore-closed-postings.js` | `SHIPPED_ARCHIVE` at :48, written at :205; the repair writes it with the registry copy so the pair stays in step |
+| `database/registry/closed-postings.json` | PRODUCED BY `scripts/ci/opportunity-link-health.js` and `scripts/ci/restore-closed-postings.js` | `ARCHIVE` at :45, same writer |
 | `frontend/data/descriptions/` | PRODUCED BY `scripts/export/frontend-data.js` | the export writes it from the database, :747; declared the same in `data-pipeline.js` |
 | `database/registry/catalogue-generation.json` | PRODUCED BY `backend/lib/catalogue-copies.js` | `GENERATION_RECORD` :67, written :511-521 |
 | `database/registry/removed-rows-dropped.json` | PRODUCED BY `backend/lib/catalogue-copies.js` | `DROPPED_RECORD` :66, written :424-500 |
@@ -218,12 +218,22 @@ Four verdicts, and they mean different things:
 | `database/registry/merged-course-ids.json` | STILL UNKNOWN | `MAP` in `course-merges.js` :55 is read at :278 and written nowhere in that file |
 | `database/registry/provider-countries.json` | STILL UNKNOWN, and nothing reads it either | no reference in `scripts/`, `backend/` or `tools-roadmap/` |
 | `database/registry/unplaced-universities.json` | STILL UNKNOWN, and nothing reads it either | no reference anywhere in the tree |
-| `database/registry/free-platforms.json` | STILL UNKNOWN, and nothing reads it either | no reference anywhere in the tree |
+| `database/registry/free-platforms.json` | STILL UNKNOWN, and only a test reads it | no writer anywhere; read by `tests/free-claims.test.js` (:26) and named in a comment in `frontend/js/labels.js` (:430), so the shipped page itself does not read it |
 
-Three of those are worth acting on separately, and this document does not act on them: `provider-countries.json`,
-`unplaced-universities.json` and `free-platforms.json` are named by nothing, read by nothing and written
-by nothing. A shipped file in that state is either a fixture waiting for a reader or a file that should
-go, and only the owner can say which.
+Three of those are worth acting on separately, and this document does not act on them. `provider-countries.json`
+is named by nothing and read by nothing, and so is `unplaced-universities.json`; `free-platforms.json` is
+read only by `tests/free-claims.test.js`, so a test holds a shipped list that no page reads. A file in that
+state is either a fixture waiting for a reader or a file that should go, and only the owner can say which.
+This paragraph said all three were read by nothing; the free-platforms row was wrong, corrected on 26
+December 2026 by reading `tests/free-claims.test.js` rather than the absence of a hit in the first scan.
+
+Two more files are read by nothing, and the reason is different from the three above: they are records of
+providers that no longer exist. `database/registry/ingestion-state/mit-learn.json` and
+`openlearn-dataset.json` sit in a directory that `scripts/ingestion/run-providers.js` scans (:41), but
+neither slug is in `frontend/data/providers.json` any more, so the state is kept for a source that is gone.
+`database/registry/provider-merges.json` is read by nothing either: the only mention of it in the tree is
+inside the prose of the `providers` floor's `why`, which cites it as the record of seven merged rows. A
+record nothing reads is not a record a check can trust; if the merge list matters, something has to read it.
 
 The twelve files under NOTHING WRITES IT are **inputs, not outputs**, and that distinction is the
 whole of what a reader needs from this list. They are read by scripts and by checks, so they matter, and
@@ -235,3 +245,56 @@ writer.
 
 If one of them is later given a writer, the row moves from this table to the one above, and the check
 that reads it starts meaning something stronger.
+
+## Two numbers for one word, found on 26 December 2026
+
+This list answers who writes a file. It cannot see the same quantity written twice, and this section is
+what that failure looks like when it is measured. Each entry was found by running the producers and
+comparing their output, not by reading the files.
+
+### Jobs: 2,266 rows, 2,264 postings, and a guard watching the wrong one
+
+- `frontend/data/jobs-live.json` holds **2,266** rows and 2,266 distinct addresses.
+- `frontend/data/counts.json` says **2,264**, because its producer (`backend/lib/counts-from-files.js`)
+  keeps the distinct live postings, the rule the jobs page itself lists by.
+- `frontend/data/provider-mix.json` said 2,266: it counted rows, with no live rule.
+- `database/registry/data-floor.json` recorded a floor of **2,266**, measured from the file's rows, so
+  `node scripts/ci/data-floor.js --no-loss` printed `ok no-loss jobs: 2266 >= 2266` while the page
+  printed 2,264. Both files' own `--check` passed. The two rows that separate the numbers are
+  "AI Evaluation Product Manager" (its board landed off the posting on 16 December) and "Growth Marketing
+  Manager" (HTTP 404 on 16 December).
+
+What changed, and the rule behind it:
+
+- **One function decides what a page lists.** `listedPostings` in `frontend/js/posting-live.js` is
+  distinct addresses that are still live; counts.json's producer and the provider-mix build both call it,
+  so the two files cannot answer one question two ways again.
+- **The floor keeps counting rows, and now says so.** Its entry is named `jobRows`, not `jobs`. The floor
+  exists to notice a file losing rows, and a dead posting stays in the file until the harvest removes it;
+  measuring the live rule there would go red on a night that correctly dropped one. The name carries the
+  quantity, so a reader does not have to know which file a bare `jobs` meant.
+- **The rule this produced, and it belongs beside the guard rather than in a commit message:** a guard
+  must assert the quantity the user sees, or say in its own name which other quantity it asserts. This
+  guard was green at a number no page printed, and only a person comparing two files would have found it.
+
+### Providers and courses: three totals nobody read, and one that looked like a conflict
+
+- `frontend/data/provider-coverage.json` carried `total_providers` 5,300, `total_courses` 7,876 and
+  `with_courses` 1,117, written once by the harvest and dated 2026-12-08, while `counts.json` said 5,476,
+  33,102 and 1,262 on 2026-12-25. Only `via_platform_partner` and `own_course_pages` are rewritten by a
+  writer (`scripts/admin/build-provider-connectors.js`). Nothing in the tree read the other three, so they
+  are **removed** rather than derived: a derived figure with no consumer is a producer to maintain for a
+  number nobody prints. A reader who wants providers and courses reads `counts.json`.
+- **Courses are not a conflict, and this is the trap.** The floor's `courses` is 32,645 because it measures
+  `courses-catalog.json`; `counts.json` says 33,102 because it is `catalogueCourses` 32,645 plus
+  `handAddedCourses` 457. Two numbers, one word, no disagreement: the difference is the hand-added rows,
+  and `node scripts/build/write-counts.js --check` says counts.json is what the files produce. Said once
+  here so it is not re-derived as a bug.
+
+### The 670 files a filename scan calls unread
+
+A scan for a data file's own name in the code reports **670** files in `frontend/data` and `database/` with
+no reader. 665 of them are the shard directories, and they are read: `course-shard.js:68`,
+`provider-shard.js:70`, `catalog-store.js:2003` and `description-shards.js:47` build the path from an id,
+and the job description shards are reached the same way. A filename scan cannot see a constructed path, so
+it reports the shards as dead and would have someone delete a catalogue. Read the loader before the scan.
