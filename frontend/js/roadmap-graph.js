@@ -1548,6 +1548,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       .catch(function () { done(''); });
   }
 
+  /* A READ THE SERVER ASKED US TO SLOW DOWN ON IS NOT A PRESS THAT FAILED. The lite API answers 429
+     when it is busy - the suite's own helpers carry the same retry for their setup calls - and an
+     open that met one said "That roadmap could not be opened just now" and left the page on the
+     roadmap the person had pressed away from. One more ask, six hundred milliseconds later, and
+     never a loop. */
+  function fetchProject(base, wanted) {
+    var url = base + API_PATH + '/projects/' + encodeURIComponent(wanted);
+    var opts = /** @type {any} */ ({ headers: apiHeaders(), cache: 'no-store' });
+    return window.fetch(url, opts).then(function (res) {
+      if (res.status !== 429 && res.status !== 503) return res;
+      return new Promise(function (done) { setTimeout(done, 600); }).then(function () {
+        return window.fetch(url, opts);
+      });
+    });
+  }
+
   function openProject(id) {
     /* The person's choice outranks a read that was already in flight: the boot read adopts the
        account's newest plan for the track, and at a phone width it lands late enough that it used
@@ -1560,9 +1576,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* the person's own counter: the page's derived writes cannot outrank a press */
     var askedAt = personRevisionNow();
     var mine = (openIssue += 1);
-    return window.fetch(base + API_PATH + '/projects/' + encodeURIComponent(wanted), {
-      headers: apiHeaders(), cache: 'no-store'
-    }).then(function (res) { return res.ok ? res.json() : null; }).then(function (body) {
+    /* WHAT THE PAGE WAS ON WHEN THIS PRESS WAS MADE, AND WHETHER A LEAVE CAME AFTER IT. The press is
+       the newest thing the person said, and these two are what say so when the answer arrives late:
+       see the refusal below. */
+    var pressFrom = String(state.projectId || '');
+    var pressLeave = leaveRevision;
+    return fetchProject(base, wanted).then(function (res) { return res.ok ? res.json() : null; }).then(function (body) {
       var project = body && body.project ? body.project : null;
       if (!project) return false;
       /* A NEWER OPEN WAS ISSUED WHILE THIS ONE WAS OUT: the person's last press decides, and this
@@ -1588,9 +1607,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          this answer in place of it would delete work they can see. The answer is dropped, the plan
          they are working on stays, and the open is offered again rather than repeated behind their
          back. Measured: without this, a box added after pressing a project went 1 -> 0. */
-      if (!adoptAnswer(incoming, askedAt, 'openProject', 'person')) {
-        announce('Your change was saved first. Open that roadmap again when you are ready and it will come up as it is.');
-        return false;
+      var took = adoptAnswer(incoming, askedAt, 'openProject', 'person');
+      if (!took) {
+        /* A PRESS IS NOT UNDONE BY A WRITE THAT WAS NOT A PRESS. The counter this answer was
+           compared against moves for every write the page makes, so a write that landed while the
+           open was out - the plan being saved as the page laid its canvas out, the strip's own
+           bookkeeping, the plan this press was leaving - refused the answer and left the reader on
+           the roadmap they had just pressed away from. Measured on a loaded mobile shard on
+           29 December: press the second plan, and the page stayed on the first for the full thirty
+           seconds the case waits.
+
+           The rule the page keeps instead: a press decides which plan is open until another press
+           says otherwise. So the answer is taken when no newer press has happened, no leave has
+           happened since, and the page is still on the plan it was on when this one was made - that
+           is a page where nothing the person did changed which roadmap is open, so this answer is
+           the newest thing there is. Any other case keeps the refusal above. */
+        var untouched = mine === openIssue && pressLeave === leaveRevision
+          && String(state.projectId || '') === pressFrom;
+        if (!untouched) {
+          announce('Your change was saved first. Open that roadmap again when you are ready and it will come up as it is.');
+          return false;
+        }
+        adoptAnswer(incoming, undefined, 'openProject-after-a-write', 'person');
       }
       incoming.projectId = String(project.projectId);
       noteAdopt('openProject', incoming.projectId, wasPid);
