@@ -1579,7 +1579,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!base || !window.fetch || !hasToken() || !wanted) return Promise.resolve(false);
     /* the person's own counter: the page's derived writes cannot outrank a press */
     var askedAt = personRevisionNow();
-    var mine = (openIssue += 1);
+    /* A COUNTER THAT MOVES ON AN OPEN COUNTS THE PAGE'S OWN ACTIVITY, NOT THE READER'S. It moved on
+       every open, so a repaint that re-opened the plan the page was already on superseded a press
+       that was still in flight and threw away the answer the press was waiting for - the fault of
+       29 December, one layer down. It moves on a press that changes which plan is open. An open of
+       the plan the page is already on is not a press: it is the page catching up with itself. */
+    var mine = String(state.projectId || '') !== wanted ? (openIssue += 1) : openIssue;
     /* WHAT THE PAGE WAS ON WHEN THIS PRESS WAS MADE, AND WHETHER A LEAVE CAME AFTER IT. The press is
        the newest thing the person said, and these two are what say so when the answer arrives late:
        see the refusal below. */
