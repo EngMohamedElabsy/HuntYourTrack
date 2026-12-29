@@ -574,6 +574,11 @@
     return t;
   }
 
+  /**
+   * How many catalogue records list a skill.
+   * @param {unknown} name the skill as written; case and spacing do not matter
+   * @returns {number} the number of records that list it, 0 when none does
+   */
   function skillFrequency(name) {
     var v = buildVocab();
     return v.freq[String(name || '').toLowerCase()] || 0;
@@ -613,6 +618,11 @@
     computing: 'computers-ai'
   };
 
+  /**
+   * The canonical faculty slug for a value a page holds.
+   * @param {unknown} value a slug, a label, or whatever the caller has in hand
+   * @returns {string} the canonical slug, or '' when the value names no faculty
+   */
   function catalogueFaculty(value) {
     var k = String(value || '').trim().toLowerCase();
     if (!k) return '';
@@ -2516,6 +2526,16 @@
      track records no skill at all, or it records too few for a shape to mean anything. The old
      sentence printed the first for both, so a track with one skilled course of 28 told the reader
      that none of its courses listed a skill. */
+  /**
+   * The sentence the radar prints when a track records too few skills to plot.
+   * @param {string} track the track slug
+   * @param {number} total how many courses the track holds
+   * @param {number} skilled how many of them record a skill
+   * @param {number} axes how many skills the track's courses record. The name says axes and the
+   *   value is a count - it is printed as a number and compared to 1 below, so the count is what
+   *   the function was written against.
+   * @returns {string} the sentence, ready to print
+   */
   function radarThinSentence(track, total, skilled, axes) {
     var name = trackLabel(track) || track;
     if (!skilled) {
