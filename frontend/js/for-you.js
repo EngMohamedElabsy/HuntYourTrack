@@ -2449,6 +2449,51 @@
   var RADAR_MIN_COURSES = 3;
   var RADAR_MIN_AXES = 3;
 
+  /**
+   * The profile as the radar reads it: the skills the reader named, and the skills the CV check
+   * found in the browser.
+   * @typedef {Object} RadarProfile
+   * @property {string[]} [skills]
+   * @property {{found?: string[]}} [cv]
+   */
+
+  /**
+   * One track's rows, counted once: how many of its rows record a skill, how many rows each skill
+   * appears on, how many of the reader's own skills it carries, and how many of its rows they saved.
+   * @typedef {Object} RadarRow
+   * @property {string} track
+   * @property {number} courses rows of this track that record a skill
+   * @property {Object<string, number>} skills skill -> how many of those rows carry it
+   * @property {number} overlap how many of the reader's named skills the track carries at all
+   * @property {number} saved rows of this track the reader saved
+   * @property {Object<string, number>} savedWithSkill skill -> how many of the saved rows carry it
+   */
+
+  /**
+   * The track the card draws, and which of the four facts picked it.
+   * @typedef {Object} RadarPick
+   * @property {string} track the track slug, or '' when there is nothing to draw
+   * @property {string} reason 'account', 'role', 'skills', 'saved', 'none', or one of the
+   *   '-empty' reasons that say the reader's own track records no skills
+   * @property {string} [roleTrack] the reader's own track, when the pick needs to name it
+   */
+
+  /**
+   * What the chart plots: the axes, the track's share of each, the ones the reader has evidence
+   * for, and which of the axes carry a coverage mark.
+   * @typedef {Object} RadarShape
+   * @property {string[]} axes skill names, most-leaned-on first
+   * @property {number[]} values each axis as a percentage of the track's skilled rows
+   * @property {string[]} have the axes the reader has evidence for
+   * @property {number[]} marks the indexes of `axes` that carry a coverage mark
+   * @property {number} courses how many of the track's rows record a skill
+   */
+
+  /**
+   * The reader's skills, lower-cased and deduplicated, named and CV-found together.
+   * @param {RadarProfile|null} p the profile
+   * @returns {string[]} skill names, lower case, each once
+   */
   function radarNamedSkills(p) {
     var out = [];
     var seen = {};
@@ -2465,9 +2510,14 @@
     return out;
   }
 
+  /**
+   * The ids of the courses the reader has saved.
+   * @returns {Object<string, boolean>} course id -> true
+   */
   function radarSavedIds() {
     var store = window.HYT_CATALOG;
     var favs = (store && typeof store.getFavorites === 'function') ? (store.getFavorites() || {}) : {};
+    /** @type {Object<string, boolean>} */
     var ids = {};
     (Array.isArray(favs.courses) ? favs.courses : []).forEach(function (raw) {
       var id = window.hytResolveCourseId ? window.hytResolveCourseId(raw) : raw;
@@ -2479,7 +2529,14 @@
   /* One pass over the catalogue, per track: how many of its rows record a skill, how many rows
      each skill appears on, how many of the reader's own skills it carries, and how many of its
      rows the reader has saved. */
+  /**
+   * One pass over the catalogue, per track.
+   * @param {string[]} named the reader's skills, lower case
+   * @param {Object<string, boolean>} saved the course ids they saved
+   * @returns {Object<string, RadarRow>} track slug -> its counts
+   */
   function radarTracks(named, saved) {
+    /** @type {Object<string, RadarRow>} */
     var byTrack = {};
     DATA.courses.forEach(function (c) {
       var track = String((c && c.track) || '');
@@ -2507,6 +2564,14 @@
     return byTrack;
   }
 
+  /**
+   * The one track the card draws.
+   * @param {Object<string, RadarRow>} byTrack every track's counts
+   * @param {string[]} named the reader's skills, lower case
+   * @param {Object<string, string>} roleTracks the tracks the target role reads like
+   * @param {string|null} accountTrack the track the account itself names, when it names one
+   * @returns {RadarPick} the track, and which fact picked it
+   */
   function radarPickTrack(byTrack, named, roleTracks, accountTrack) {
     /* The track the account itself carries comes first. The card's job is to show the track the
        reader is on and the skills that track teaches; drawing some other track because the reader's
@@ -2566,12 +2631,23 @@
   var RADAR_RING = 27;         // radius of the outer ring, in the box's own units
   var RADAR_LABEL_PULL = 1.2;  // how far past the ring a name's anchor sits
 
+  /**
+   * Which side of the box an axis name sits on, for the label's own alignment.
+   * @param {number} cos the axis angle's cosine
+   * @returns {string} 'is-left', 'is-right' or 'is-center'
+   */
   function radarLabelSide(cos) {
     if (cos < -0.34) return 'is-left';
     if (cos > 0.34) return 'is-right';
     return 'is-center';
   }
 
+  /**
+   * One polygon's points, in the box's own units.
+   * @param {string[]} axes the axis names, one point each
+   * @param {number[]} values each axis as a percentage, clamped to 0..1
+   * @returns {string} the points attribute's value
+   */
   function radarPoints(axes, values) {
     var n = axes.length;
     return values.map(function (v, i) {
@@ -2581,6 +2657,13 @@
     }).join(' ');
   }
 
+  /**
+   * The chart itself: rings, spokes, one polygon per series, and a dot on each covered axis.
+   * @param {string[]} axes the axis names
+   * @param {{values: number[], color: string}[]} series the polygons to draw
+   * @param {number[]} marks the indexes of the axes the reader has evidence for
+   * @returns {string} the chart's markup
+   */
   function radarSvg(axes, series, marks) {
     var n = axes.length;
     var rings = [0.25, 0.5, 0.75, 1].map(function (f) {
@@ -2622,6 +2705,13 @@
   /* The eight skills the track leans on most, each as a share of the track's skilled courses, and
      which of them the reader has evidence for. Pulled out of the card so a test can hold the
      numbers the chart plots against a recount of the shipped catalogue. */
+  /**
+   * The numbers the chart plots for one track, pulled out of the card so a test can hold them
+   * against a recount of the shipped catalogue.
+   * @param {RadarRow} row the track's counts
+   * @param {string[]} named the reader's skills, lower case
+   * @returns {RadarShape} the axes, the values, the coverage, and the marks
+   */
   function radarShape(row, named) {
     var axes = Object.keys(row.skills).sort(function (a, b) {
       return row.skills[b] - row.skills[a] || a.localeCompare(b);
@@ -2678,6 +2768,12 @@
   /* The card, or the sentence that says why there is no card. `onlyTrack` names the track to draw
      when the caller already knows which one it wants - the catalogue test asks for each track in
      turn - and the page passes nothing, so the pick below decides. */
+  /**
+   * The track card: the reader's track, what they have of it, and the chart.
+   * @param {RadarProfile|null} p the profile
+   * @param {string} [onlyTrack] draw this track instead of picking one
+   * @returns {string} the card's markup
+   */
   function radarCard(p, onlyTrack) {
     var named = radarNamedSkills(p);
     var saved = radarSavedIds();
