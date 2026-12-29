@@ -166,10 +166,6 @@
        navigation now: three links on one row, a divider between them, no boxes, and the panel
        itself carries no card frame, so the page ends on navigation rather than on three empty
        cards that look like a list that failed to load. */
-    /* Three rows that carry the weight of what they do: an icon on a plate, the name and the line
-       under it, and the arrow at the far edge of the row. They were three lines of small text with
-       a divider between them, which read as a footnote under a large page. */
-    #student-recommended-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
     .hyt-rec-link {
       display: flex;
       align-items: center;
@@ -424,8 +420,6 @@
     .hyt-follow-row .hyt-follow-courses { margin:.35rem 0 0; padding-left:calc(32px + .55rem); }
     .hyt-follow-courses ul { margin:.25rem 0; padding-inline-start:1.15rem; }
     html.hyt-auth-pending #student-followed-updates-card,
-    html.hyt-auth-pending #student-recommended-grid,
-    html.hyt-auth-pending .hyt-panel-card:has(#student-recommended-grid),
     html.hyt-auth-pending #optional-cv-banner { display: none !important; }
     html.hyt-auth-pending #hyt-dash-skeleton {
       display: block;
@@ -568,10 +562,11 @@
 
       </aside>
 
-      <div id="student-recommended-panel" style="padding:.35rem .25rem 0;">
-        <p class="text-muted" id="student-recommended-basis" style="margin:0 0 .5rem;font-size:.84rem;"></p>
-        <div class="hyt-rec-groups" id="student-recommended-grid"></div>
-      </div>
+      <!-- The three rows that stood here - My Courses, My Internships, My Jobs - are My Track's,
+           not the overview's: each one opened a tab of the same name in the For you tabs, so the
+           dashboard carried a second door to another page's lists. The owner's correction of 29
+           December: they belong to My Track only, and on the dashboard the account's saves are one
+           Saved figure. The rows are drawn in frontend/js/for-you.js, where the tabs live. -->
     </section>
 
     <!-- Section 2: Roadmap. The same surface the public page mounts, not a picture of one:
@@ -1312,6 +1307,16 @@
            The card is the record of people you follow; with nobody followed there is no record to
            show, and the Browse Providers button it carried is in the dock and on that page. */
         if (card) card.style.display = rows.length ? '' : 'none';
+        /* An empty rail is not a column. With nobody followed the card above is hidden and the
+           overview's grid still gave the rail its column, so the summary beside it was drawn at
+           half the width with a blank half under nothing - measured at 1440 on 29 December. The
+           attribute is what the overview's layout reads (frontend/css/role-boards.css), and it is
+           set from the same list the card is hidden from, so the two cannot disagree. */
+        const rail = card ? card.parentNode : null;
+        if (rail && rail.getAttribute && rail.hasAttribute && rail.classList && rail.classList.contains('hyt-role-rail')) {
+          if (rows.length) rail.removeAttribute('data-empty');
+          else rail.setAttribute('data-empty', '1');
+        }
         /* The number the heading carries. When the "Who you follow" card was switched off, the
            reason given was that the Following list's heading carried the same count - and it did
            not, so the number left the page entirely and a student had no reading of how many
@@ -1546,92 +1551,6 @@
        * account, and the tracks of the courses they have saved. When it knows none of those it
        * says so, because a filled card that lies is worse than an empty one that admits it.
        * tests/student-recommendations.spec.ts fails if catalogue order comes back. */
-      function renderRecommended() {
-        const grid = document.getElementById('student-recommended-grid');
-        const basisEl = document.getElementById('student-recommended-basis');
-        if (!grid || !window.HYT_CATALOG || !window.HYT_CARDS) return;
-        const say = (text) => { if (basisEl) { basisEl.textContent = text; basisEl.hidden = !text; } };
-        const escRec = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const matcher = window.HYT_FOR_YOU;
-        if (!matcher || typeof matcher.contextFor !== 'function' || typeof matcher.scoreRecord !== 'function') {
-          grid.innerHTML = '';
-          say('The matcher that picks these is not loaded on this page, so nothing is recommended here rather than something arbitrary.');
-          return;
-        }
-
-        const profile = typeof matcher.profile === 'function' ? matcher.profile() : null;
-        const faculty = String((currentUser && currentUser.faculty) || '').trim();
-        const fromServer = serverFavoriteIds();
-        const favObj = fromServer || (window.HYT_CATALOG.getFavorites ? window.HYT_CATALOG.getFavorites() : { courses: [], opportunities: [] });
-        const savedTracks = [];
-        (favObj.courses || []).forEach((id) => {
-          const resolved = window.hytResolveCourseId ? window.hytResolveCourseId(id) : id;
-          const c = window.HYT_CATALOG.getCourseById ? window.HYT_CATALOG.getCourseById(resolved) : null;
-          if (c && c.track) savedTracks.push(c.track);
-        });
-
-        const role = String((profile && profile.targetRole) || '').trim();
-        const skills = (profile && Array.isArray(profile.skills)) ? profile.skills : [];
-        /* The account's own answer about itself: the track the wizard, an enrolment or a CV check
-           wrote, and the skills a CV check read out of the student's file. The tabs score from the
-           same three facts (js/for-you.js accountEvidence), so the panel that says whether it knows
-           anything has to read them too - otherwise it tells a student with a track and a CV full
-           of skills that it knows nothing, while the tabs under it fill from both. */
-        const acct = currentUser || {};
-        const acctOnb = acct.onboarding && typeof acct.onboarding === 'object' ? acct.onboarding : null;
-        const acctTrack = String(acct.careerTrack || (acctOnb && acctOnb.careerTrack) || '').trim();
-        const acctSkills = [].concat(
-          Array.isArray(acct.skills) ? acct.skills : [],
-          acctOnb && Array.isArray(acctOnb.skills) ? acctOnb.skills : [],
-          acct.cv && Array.isArray(acct.cv.skills) ? acct.cv.skills : []
-        ).filter((s) => String(s || '').trim());
-        const known = [];
-        if (role) known.push('your target role (' + role + ')');
-        if (skills.length) known.push(skills.length + ' skill' + (skills.length === 1 ? '' : 's') + ' on your profile');
-        if (faculty) known.push('the faculty on your account');
-        if (acctTrack) known.push('the track on your account');
-        if (acctSkills.length) known.push(acctSkills.length + ' skill' + (acctSkills.length === 1 ? '' : 's') + ' your CV check read');
-        if (savedTracks.length) known.push(savedTracks.length === 1
-          ? 'the track of the course you saved'
-          : savedTracks.length + ' tracks of the courses you saved');
-        if (!known.length) {
-          grid.innerHTML = '';
-          say('Nothing is picked here yet. Pick a faculty in Settings, or save a course, and the picks fill in.');
-          return;
-        }
-
-        /* Recommendations live in the For you tabs, one list per kind: courses under My Courses,
-           internships under My Internships, postings under My Jobs. The dashboard used to draw a
-           second, mixed list of its own here - four courses and two postings in one grid, with no
-           way to tell which was which - and that duplication is what the owner asked to remove.
-           This panel draws no cards, reads no catalogue and loads no postings of its own, and it
-           carries no standing sentence explaining itself: the one sentence it keeps is the reason
-           it is empty, written above and hidden again as soon as there is something to show. */
-        /* His note of 26 December: three lines of small text with an arrow, floating under a large
-           empty area, were the weakest thing on the page - and they are doing a card's job, because
-           they take the reader somewhere. They keep the job and get the weight of it: an icon, the
-           label, the line that says what is inside, and the arrow at the far edge, as three rows
-           that look deliberate. Not a fourth row, and not the blocks that were removed. */
-        const ICON = {
-          courses: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>',
-          internships: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3 12.5h18"/></svg>',
-          jobs: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6.5L12 3l8 3.5V21"/><path d="M9.5 21v-6h5v6"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>'
-        };
-        const LINK_ROWS = [
-          { tab: 'courses', label: 'My Courses', note: 'the courses that fit you' },
-          { tab: 'internships', label: 'My Internships', note: 'the internships that fit you' },
-          { tab: 'jobs', label: 'My Jobs', note: 'the postings that fit you' }
-        ];
-        grid.innerHTML = LINK_ROWS.map((row) =>
-          '<a class="hyt-rec-link" href="#for-you" data-fy-open="' + row.tab + '">' +
-            '<span class="hyt-rec-icon" aria-hidden="true">' + (ICON[row.tab] || '') + '</span>' +
-            '<span class="hyt-rec-text"><strong>' + escRec(row.label) + '</strong>' +
-              '<span>' + escRec(row.note) + '</span></span>' +
-            '<span class="hyt-rec-go" aria-hidden="true">→</span>' +
-          '</a>'
-        ).join('');
-        say('');
-      }
 
       /* Server mode: saves and applications live on the account, not on this device.
        *
@@ -1824,9 +1743,6 @@
             readServerList('applications').then(redraw),
           ]);
           renderSavedAndApps();
-          /* the recommendations read the tracks of the courses this account saved, so they are
-             drawn again once those rows exist */
-          renderRecommended();
           try { renderKpiShapes(); } catch (e) {}
           /* The figure row above the panels is drawn once by js/student-frame.js and refused a second
              draw, so a save made after this page loaded left the Saved figure at the number it had
@@ -3354,7 +3270,6 @@
         // copies, and a save that the server refused says so instead of pretending.
         renderStudentSupportChats();
         catalogueReady.then(() => {
-          renderRecommended();
           loadFollows();
           renderSavedAndApps();
         });
@@ -3718,7 +3633,6 @@
             if (window.HYT_FOR_YOU && typeof window.HYT_FOR_YOU.cvFromCheck === 'function') {
               try {
                 window.HYT_FOR_YOU.cvFromCheck(data, file.name);
-                if (typeof renderRecommended === 'function') renderRecommended();
               } catch (err) { /* the panel above already carries the answer; a redraw is not worth a failure */ }
             }
             if (ats !== null) {
