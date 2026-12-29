@@ -10,8 +10,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const shard = require('../../frontend/js/course-shard');
-const generator = require('../../scripts/build/course-shards');
+const shard = require('../frontend/js/course-shard');
+const generator = require('../scripts/build/course-shards');
 
 const COURSE = { id: 'course-eng-civil-01', title: 'Engineering Mechanics I', provider: 'MIT' };
 
@@ -101,10 +101,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 function manualPostingsWith(fetchImpl) {
-    const code = fs.readFileSync(path.join(__dirname, '..', '../frontend/js/manual-postings.js'), 'utf8');
+    const code = fs.readFileSync(path.join(__dirname, '../frontend/js/manual-postings.js'), 'utf8');
+    /* the page loads the drawn-row rule before this file, so the sandbox does too */
+    const rule = fs.readFileSync(path.join(__dirname, '../frontend/js/manual-row-visible.js'), 'utf8');
     const window = { location: { pathname: '/pages/details.html' } };
     const sandbox = { window, fetch: fetchImpl, console, Date, isNaN, Promise, String, Array, JSON };
     vm.createContext(sandbox);
+    vm.runInContext(rule, sandbox);
     vm.runInContext(code, sandbox);
     return window.HYT_MANUAL;
 }

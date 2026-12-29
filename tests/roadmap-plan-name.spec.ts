@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
-import { chooseTrack } from './support/track-pick';
+import { chooseTrackWithLadder } from './support/track-pick';
 
 /* The plan picker is a combobox, not a <select>: #hyt-roadmap-pick is an <input role="combobox">
  * and the plans live in #hyt-roadmap-pick-list as [role="option"] rows. A query for
@@ -17,8 +17,8 @@ import { chooseTrack } from './support/track-pick';
 
 const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
-/* Named, not taken off the menu. */
-const TRACK = 'agriculture';
+/* No track is named: chooseTrackWithLadder takes the first one the menu offers that draws a
+   ladder, because a named track fails at the name rather than measuring a plan. */
 test.setTimeout(150_000);
 
 async function student(page: any) {
@@ -45,7 +45,7 @@ test('a plan made from the track menu is named by the student, not by its track'
      selectOption sets the value and dispatches a synthetic change, which the page draws, announces
      and never writes - measured, no request left the page and the account stayed empty. See
      tests/support/track-pick.ts. */
-  await chooseTrack(page, TRACK);
+  const track = await chooseTrackWithLadder(page);
   /* Choosing a track writes a plan at once, under the product's default name - a box or a track
      press is a person's work and it must not wait for a form. The form still opens, and what it
      does now is a RENAME: the row on the account takes the name the student types. This assertion
@@ -76,7 +76,7 @@ test('a plan made from the track menu is named by the student, not by its track'
   await expect.poll(async () => (await account()).map((r) => r.name).join('|'), { timeout: 30000 }).toBe('Cloud Foundations');
   const rows = await account();
   expect(rows[0].name).not.toBe(rows[0].track);
-  expect(rows[0].track).toBe(TRACK);
+  expect(rows[0].track).toBe(track);
   /* and the name is what the picker shows */
   await expect.poll(async () => page.locator('#hyt-roadmap-pick-list [role="option"]').evaluateAll((els: Element[]) =>
     (els as HTMLOptionElement[]).map((o) => o.textContent || '').join('|')), { timeout: 20000 }).toContain('Cloud Foundations');
@@ -109,7 +109,7 @@ test('the own-box form has its layers and puts the box on the plan and the accou
      and by name, like the case above it: selectOption is a synthetic change, which the page draws
      and never writes, and reading the menu before it has filled threw "options[0]: expected object,
      got undefined" under load. */
-  await chooseTrack(page, TRACK);
+  await chooseTrackWithLadder(page);
   /* naming the plan is the one thing the track write needs */
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
   await page.fill('#hyt-project-name', 'My own path');

@@ -69,3 +69,47 @@ test('a row the fetch wrote and the database did not still stops the run', () =>
   assert.strictEqual(result.status, 1);
   assert.match(result.stderr, /DRIFT courses-catalog\.json: 1 row\(s\) the fetch wrote and the database did not/);
 });
+
+
+/* ONE REMOVAL, ONE EXCUSE. A merge entry in course-corrections.json says "the same course as X: both
+   rows enrol to <url>", so the url it names is the url the surviving row still carries. As a set of
+   names, that url excused every row carrying it: 40 live rows sat outside the loss guard behind a
+   sibling's merge entry on 26 December 2026. The excuse is counted now, so one entry covers one row. */
+const merged = (id, url) => ({ id, enrollmentUrl: url, reason: 'the same course as course-a: both rows enrol to ' + url });
+const corrections = (root, removed) => {
+    const file = path.join(root, 'corrections.json');
+    fs.writeFileSync(file, JSON.stringify({ removed }, null, 2));
+    return file;
+};
+const withExcuses = (fetched, shipped, file) => spawnSync(process.execPath,
+    [SCRIPT, '--fetched', fetched, '--shipped', shipped, '--identities', '--only', 'courses-catalog.json', '--allow-removed', file],
+    { encoding: 'utf-8' });
+
+test('a merge entry excuses the row that went, and not the sibling that carries the same url', () => {
+    const url = 'https://example.invalid/same';
+    /* the fetch writes both rows (the harvest knows nothing about the corrections); the export drops
+       the merged-away one, so one row with that url is missing and one excuse covers it */
+    const fetched = tree({ 'courses-catalog.json': [{ id: 'course-a', enrollmentUrl: url }, { id: 'course-gone', enrollmentUrl: url }] });
+    const shipped = tree({ 'courses-catalog.json': [{ id: 'course-a', enrollmentUrl: url }] });
+    const ok = withExcuses(fetched, shipped, corrections(fetched, [merged('course-gone', url)]));
+    assert.strictEqual(ok.status, 0, `one missing row, one excuse: ${ok.stdout}${ok.stderr}`);
+
+    /* now the sibling is lost from the shipped side as well: two rows missing, one excuse, so the
+       second is a real loss and the guard has to see it */
+    const empty = tree({ 'courses-catalog.json': [] });
+    const lost = withExcuses(fetched, empty, corrections(fetched, [merged('course-gone', url)]));
+    assert.strictEqual(lost.status, 1, 'one excuse cannot cover two rows');
+    assert.match(lost.stderr, /1 row\(s\) the fetch wrote and the database did not/);
+});
+
+test('two merges that name the same url each excuse their own row', () => {
+    const url = 'https://example.invalid/same';
+    const fetched = tree({ 'courses-catalog.json': [
+        { id: 'course-a', enrollmentUrl: url },
+        { id: 'course-gone-1', enrollmentUrl: url },
+        { id: 'course-gone-2', enrollmentUrl: url },
+    ] });
+    const shipped = tree({ 'courses-catalog.json': [{ id: 'course-a', enrollmentUrl: url }] });
+    const run = withExcuses(fetched, shipped, corrections(fetched, [merged('course-gone-1', url), merged('course-gone-2', url)]));
+    assert.strictEqual(run.status, 0, `two entries, two rows: ${run.stdout}${run.stderr}`);
+});

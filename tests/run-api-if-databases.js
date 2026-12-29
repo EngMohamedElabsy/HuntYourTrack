@@ -100,7 +100,7 @@ function reachable({ host, port }) {
 
   // migrate-drop.test.js is here rather than in the Stage 3 list because its end-to-end case
   // needs a real database: it migrates a probe database and resets it twice.
-  const suites = ['backend-modular-api.test.js', 'opportunities-db.test.js', 'internships-paging-complete.test.js', 'account-media-db.test.js', 'admin-thread-visibility-db.test.js', 'arabic-name-search-db.test.js', 'api-flows-db.test.js', 'roadmap-latest-db.test.js', 'mongo-db-name.test.js', 'migrate-drop.test.js', 'schema-preflight-db.test.js', 'opportunities-prune.test.js', 'provider-seat-db.test.js', 'legacy-create-db.test.js', 'session-token-db.test.js', 'track-enroll-db.test.js', 'person-page-fields-db.test.js', 'roadmap-skills-person-db.test.js', 'cv-record-db.test.js', 'employer-owner-seat-db.test.js', 'employer-removed-seat-db.test.js', 'employer-invitation-code-db.test.js', 'admin-employer-delete-dialog-db.test.js'].map((file) => {
+  const suites = ['backend-modular-api.test.js', 'opportunities-db.test.js', 'internships-paging-complete.test.js', 'account-media-db.test.js', 'admin-thread-visibility-db.test.js', 'arabic-name-search-db.test.js', 'api-flows-db.test.js', 'roadmap-latest-db.test.js', 'mongo-db-name.test.js', 'migrate-drop.test.js', 'schema-preflight-db.test.js', 'opportunities-prune.test.js', 'provider-seat-db.test.js', 'legacy-create-db.test.js', 'session-token-db.test.js', 'track-enroll-db.test.js', 'person-page-fields-db.test.js', 'roadmap-skills-person-db.test.js', 'cv-record-db.test.js', 'employer-owner-seat-db.test.js', 'employer-removed-seat-db.test.js', 'employer-invitation-code-db.test.js', 'admin-employer-delete-dialog-db.test.js', 'the-bell-write-rolls-back-db.test.js', 'platform-thread-fold-db.test.js', 'dock-open-pin-close-video-db.test.js', 'dock-closed-panel-db.test.js'].map((file) => {
   /* The suites live in tests/db, and one of them in tests/node; a name alone no longer resolves.
      The folder is found rather than written down, so the next move does not leave this list stale. */
   const folder = ['db', 'node'].map((dir) => path.join(__dirname, dir, file)).find((candidate) => fs.existsSync(candidate));
@@ -108,6 +108,22 @@ function reachable({ host, port }) {
 });
   // These suites share one stack. A posting approved in one file must not move
   // another file's count or pagination while it is reading.
-  const result = spawnSync(process.execPath, ['--test', '--test-force-exit', '--test-concurrency=1', ...suites], { stdio: 'inherit' });
-  process.exit(result.status === null ? 1 : result.status);
+  //
+  // ONE FILE AT A TIME, AND THE LOG SAYS WHICH. These used to go to a single `node --test` call,
+  // which kept them serial but printed one undifferentiated count for twenty-seven files: a log
+  // that says "1180 passed" cannot answer "did the bell rollback spec run", and a suite nobody can
+  // find in the log is a suite nobody reads. Each file is named before it runs, its own counts
+  // follow it, and the exit code is non-zero if any of them failed - so a job step that runs this
+  // can fail, which is the only way its green is worth anything.
+  let failedFiles = 0;
+  for (const file of suites) {
+    const name = path.basename(file);
+    console.log(`[api tests] running ${name}`);
+    const result = spawnSync(process.execPath, ['--test', '--test-force-exit', file], { stdio: 'inherit' });
+    const status = result.status === null ? 1 : result.status;
+    console.log(`[api tests] ${name}: exit ${status}`);
+    if (status !== 0) failedFiles += 1;
+  }
+  console.log(`[api tests] ${suites.length} file(s) run, ${failedFiles} failed`);
+  process.exit(failedFiles === 0 ? 0 : 1);
 })();

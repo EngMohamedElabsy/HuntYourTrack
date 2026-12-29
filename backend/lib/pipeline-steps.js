@@ -118,7 +118,7 @@ const STEPS = [
         if (count(meta.rows_left_out_by_the_board_cap)) figures.push(figure('left out by the board cap', count(meta.rows_left_out_by_the_board_cap), 'the boards returned more than the run ships'));
       }
       if (counts) {
-        figures.push(figure('courses in the catalogue now', count(counts.courses)));
+        figures.push(figure('courses in the catalogue now', count(counts.catalogueCourses !== undefined ? counts.catalogueCourses : counts.courses)));
         figures.push(figure('internships now', count(counts.internships)));
         figures.push(figure('jobs now', count(counts.jobs)));
       }
@@ -325,7 +325,7 @@ const STEPS = [
     short: 'Derived',
     title: 'Everything the catalogue is the source of, rebuilt',
     why: 'These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These stages rebuild them, ask for every card photograph at the size a card draws it, hold the index to the shards that complete its rows, and then hold three of the rebuilt files to the catalogue they came from; the rest are held by the node suite. Two of these stages came out of failures the suite itself reported rather than out of a decision: the internships copies the writer would write are repaired after the settle, and the unbacked ceiling is lowered to what the run measured - a move written into the commit message, so the commit that ships the data is the commit that says why.',
-    stages: ['Write this run\'s record', 'Settle every file derived from the data', 'Repair the internships copies the writer would write', 'Lower the unbacked ceiling to what this run measured', 'Every card photograph is asked for at card size', 'Every row the index names is a row a shard can complete', 'The derived files are what the catalogue produces'],
+    stages: ['Write this run\'s record', 'Every closed posting has two answers', 'Settle every file derived from the data', 'The settle left nothing unsettled', 'Repair the internships copies the writer would write', 'Lower the unbacked ceiling to what this run measured', 'Every card photograph is asked for at card size', 'Every row the index names is a row a shard can complete', 'The derived files are what the catalogue produces'],
     read(root) {
       const figures = [];
       const shards = path.join(root, DATA, 'course-shards');

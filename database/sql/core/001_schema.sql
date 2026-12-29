@@ -1,6 +1,11 @@
 -- HuntYourTrack relational core (MySQL 8.0)
 -- Every table below is used by the running API; no decoration tables.
--- Idempotent: safe to run repeatedly (CREATE TABLE IF NOT EXISTS).
+-- Idempotent: safe to run repeatedly (CREATE TABLE IF NOT EXISTS) - UNTIL 016_accounts.sql, which
+-- RENAMEs app_users to accounts and puts a VIEW of that name in its place. From there on this file
+-- cannot be re-applied: it asks for a table under a name a view now holds. The claim above was true
+-- for the sixteen files between this one and 016 and it is not true of the tree. Nothing re-runs it
+-- (the ledger holds its name), and this sentence is here so nobody reads the header and believes
+-- otherwise.
 
 -- ---------------------------------------------------------------- identity
 CREATE TABLE IF NOT EXISTS app_users (

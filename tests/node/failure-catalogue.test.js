@@ -54,7 +54,11 @@ const FILES = sources(BACKEND);
  * file, and `ETIMEOUT` by backend/mode.js when a probe does not answer; both are caught by the code
  * that raised them, and neither is ever an HTTP answer. The list is checked against the source, so a
  * name in it that no longer exists fails this suite rather than hiding a new one. */
-const INTERNAL_CODES = new Set(['BAD_INPUT', 'ETIMEOUT']);
+/* TIMEOUT is the link-preview module's own reason code, not a failure: GET /link-preview answers
+ * 200 with { card: null, reason: 'TIMEOUT' } when the site did not answer in time, because a link the
+ * server could not read is not something the reader has to act on - the message shows the site and
+ * the path instead. A code that never becomes an HTTP failure has no status and no copy to give it. */
+const INTERNAL_CODES = new Set(['BAD_INPUT', 'ETIMEOUT', 'TIMEOUT']);
 
 /* EVERY FORM A CODE CAN BE NAMED IN, and nothing else.
  *

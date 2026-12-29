@@ -122,6 +122,16 @@ const STEPS = [
         writes: 'frontend/data/job-titles.json',
     },
     {
+        /* The providers page's internship and posting counts. It reads providers.json, opportunities.json
+           and jobs-live.json and writes one small file, and nothing in any workflow ran it: on 26 December
+           the page claimed 318 internships and 2,480 jobs while the files held 301 and 2,266, and the
+           numbers had frozen at the day it was last built by hand. A derived file with no producer is a
+           file that drifts, and it drifts quietly because the only reader is a page. */
+        name: 'provider mix',
+        command: [process.execPath, 'scripts/build/provider-mix.js'],
+        writes: 'frontend/data/provider-mix.json',
+    },
+    {
         /* After the ladders above: this page is written from frontend/data/track-ladders.json, so a
          * run that rebuilt the ladders and stopped here would leave the page describing the plan
          * that was there before it. */

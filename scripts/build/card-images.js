@@ -112,6 +112,16 @@ const claim = (url, id) => {
   used.set(url, id); return true;
 };
 const og = read('card-images-og.json', {});
+/* THE RECORD OF THE PAGE READ, beside the mirror of it. `card-images-og.json` has three writers, and
+   the posting half of it was last written by a script that never reads a posting page: 2,226
+   postings answered by scripts/ingestion/harvest-posting-images.js, 44 of them in the map, and 81
+   banners a page did publish fell to a plate. The registry is the record of that read, so a posting
+   with no picture on its row is drawn from it - and an entry with no url is a page that was read and
+   publishes none, which is an answer, not a gap. */
+const postingReads = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'posting-images.json'), 'utf8')).entries || {}; }
+  catch (err) { return {}; }
+})();
 /* The verdicts from scripts/build/check-card-images.js. A URL that did not answer 200 with an
    image content type is demoted to the record's track placeholder rather than left on the card. */
 const checked = read('card-images-check.json', {});
@@ -206,7 +216,7 @@ const jobRows = read('jobs-live.json', { jobs: [] }).jobs || [];
 const jobPictures = new Map();
 for (const j of jobRows) {
   const id = `job:${jobId(j)}`;
-  const entry = og[id] || {};
+  const entry = og[id] || postingReads[id] || {};
   const own = String((j.image && j.image.url) || j.thumbnail || entry.url || '').trim();
   if (!own) continue;
   if (!jobPictures.has(own)) jobPictures.set(own, new Set());
@@ -215,7 +225,7 @@ for (const j of jobRows) {
 let jobGeneric = 0;
 for (const j of jobRows) {
   const id = `job:${jobId(j)}`;
-  const entry = og[id] || {};
+  const entry = og[id] || postingReads[id] || {};
   const own = String((j.image && j.image.url) || j.thumbnail || entry.url || '').trim();
   const kind = String((j.image && j.image.kind) || entry.kind || '');
   const page = String(j.apply_url || '').trim();

@@ -44,7 +44,7 @@
       { id: 'approvals', label: 'Approvals' }
     ] },
     { key: 'content', label: 'Content', pages: [
-      { id: 'catalog', label: 'Catalog & Providers' },
+      { id: 'catalog', label: 'People & Catalog' },
       /* The postings board carries the export and the full-screen mode the owner asked to keep, and
          it had no route at all: no dock tile, no group page, and no control in the console that
          selected it, so the only way in was typing #postings into the address bar. It belongs in

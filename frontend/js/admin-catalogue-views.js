@@ -245,7 +245,7 @@
 
     /* A link made tonight says ?table=providers. It is the same question in an older word, so it is
        mapped to the view that answers it rather than landing on a blank screen. */
-    var TABLE_ALIAS = { items: 'courses', courses: 'courses', providers: 'providers' };
+    var TABLE_ALIAS = { items: 'courses', courses: 'courses', providers: 'providers', people: 'people' };
 
     function wantedView() {
         var params = new URLSearchParams(window.location.search);
@@ -253,7 +253,9 @@
         if (v) return v;
         var t = params.get('table');
         if (t && TABLE_ALIAS[t]) return TABLE_ALIAS[t];
-        return 'courses';
+        /* The page opens on the accounts table: it is the first tab in this bar and the first
+           question the console answers - who can act here - before what is listed. */
+        return 'people';
     }
 
     /* What a cell prints for a row, in one place: the chip row counts the values a reader can see,
@@ -485,10 +487,15 @@
             + '<p>Every table in the catalogue, one at a time. Each screen states what its own table holds before it draws it.</p>'
             + '</div>'
             + '<div class="hyt-cat-views-bar" role="tablist" aria-label="Which table">'
+            /* The accounts table is on this page but is not drawn by this module: the console's own
+               renderer draws it from the server's account list, and this bar is where a reader
+               switches to it. It is first because it is the page's first table. */
+            + '<button type="button" class="hyt-cat-view-tab" role="tab" id="hyt-cat-view-people"'
+            + ' aria-selected="false" data-view="people">People</button>'
             + VIEWS.map(function (v) {
                 return '<button type="button" class="hyt-cat-view-tab" role="tab" id="hyt-cat-view-' + v.key + '"'
                     + ' aria-selected="false" data-view="' + v.key + '">' + v.label
-                    + ' <em class="hyt-cat-view-count" data-count="' + v.key + '">\u2014</em></button>';
+                    + ' <em class="hyt-cat-view-count" data-view-count="' + v.key + '">\u2014</em></button>';
             }).join('')
             + '</div>'
             + '<div class="hyt-cat-view-panel" id="hyt-cat-view-panel" role="tabpanel" aria-live="polite"></div>';
@@ -499,6 +506,10 @@
         sec.querySelectorAll('.hyt-cat-view-tab').forEach(function (btn) {
             btn.addEventListener('click', function () { show(btn.getAttribute('data-view')); });
         });
+        /* The first paint has to agree with itself: the bar exists only from here, so a view that
+           was shown before this point has marked no tab and the bar would open on the wrong one
+           while the right panel was on screen. One call, after the tabs are wired. */
+        show(wantedView());
     }
 
     /* ── the numbers block, read from the table ─────────────────────────────── */
@@ -733,6 +744,58 @@
         };
         return C.bars(shown.map(function (b) { return { label: labelOf(b), value: b.n, tip: labelOf(b) + ': ' + b.n, muted: b.muted }; }), { subject: subject })
             + missingNote(c, rows.length, field, true);
+    }
+
+    /* ── the analysis strip ────────────────────────────────────────────────────
+       The owner asked (12 December) for a chart and analysis of the catalogue by country, by company
+       and by column, as a strip on this page. It sits above the table, inside the page the bar shows,
+       because it summarises the rows the table below it filters: read second, it would be under a
+       62vh scroll box and missed.
+
+       It costs no read: every figure is counted from the rows the table already read, through
+       fieldCounts() - the one counter this module has - so the strip, the charts and the tab cannot
+       print two answers to one question. */
+    function analysisBars(c, total) {
+        var top = c.buckets.slice(0, 6);
+        var most = top.length ? top[0].n : 0;
+        return top.map(function (b) {
+            var pct = most ? Math.round((b.n / most) * 100) : 0;
+            return '<div class="hyt-cat-an-row">'
+                + '<span class="hyt-cat-an-name" title="' + esc(b.key) + '">' + esc(b.key) + '</span>'
+                + '<span class="hyt-cat-an-bar" role="img" aria-label="' + esc(b.key + ': ' + num(b.n) + ' of ' + num(total) + ' rows') + '">'
+                + '<i style="width:' + pct + '%"></i></span>'
+                + '<span class="hyt-cat-an-n">' + num(b.n) + '</span>'
+                + '</div>';
+        }).join('')
+            + (c.buckets.length > top.length ? '<p class="hyt-cat-an-rest">' + num(c.buckets.length - top.length) + ' more, ' + num(c.values) + ' in all</p>' : '')
+            + (c.missing ? '<p class="hyt-cat-an-rest">' + num(c.missing) + ' rows record nothing here</p>' : '');
+    }
+
+    function analysisHtml(v, rows) {
+        if (!rows || !rows.length) return '';
+        var cols = v.columns || [];
+        var countryCol = cols.filter(function (c) { return c.key === 'region'; })[0];
+        var companyCol = cols.filter(function (c) { return c.key === 'provider' || c.key === 'company'; })[0];
+        var total = rows.length;
+        var byCountry = countryCol ? analysisBars(fieldCounts(rows, 'region', { countries: true }), total) : '';
+        var byCompany = companyCol ? analysisBars(fieldCounts(rows, companyCol.key), total) : '';
+        if (!byCountry && !byCompany) return '';
+        var columns = cols.map(function (col) {
+            var c = fieldCounts(rows, col.key);
+            var filled = total - c.missing;
+            var pct = total ? Math.round((filled / total) * 1000) / 10 : 0;
+            return '<div class="hyt-cat-an-col">'
+                + '<span class="hyt-cat-an-col-label" title="' + esc(col.label) + '">' + esc(col.label) + '</span>'
+                + '<span class="hyt-cat-an-col-bar" role="img" aria-label="' + esc(col.label + ': ' + pct + '% of rows record a value') + '"><i style="width:' + pct + '%"></i></span>'
+                + '<span class="hyt-cat-an-col-value">' + num(c.values) + '</span>'
+                + '</div>';
+        }).join('');
+        return '<div class="hyt-cat-analysis" id="hyt-cat-analysis" aria-label="What this table holds, at a glance">'
+            + (byCountry ? '<div class="hyt-cat-an-block"><h3>By country</h3>' + byCountry + '</div>' : '')
+            + (byCompany ? '<div class="hyt-cat-an-block"><h3>By ' + esc(String(companyCol.label || 'company').toLowerCase()) + '</h3>' + byCompany + '</div>' : '')
+            + '<div class="hyt-cat-an-block"><h3>By column</h3>' + columns
+            + '<p class="hyt-cat-an-rest">the bar is the share of rows that record a value; the number is how many distinct values</p></div>'
+            + '</div>';
     }
 
     function chartsHtml(v, rows) {
@@ -1067,6 +1130,9 @@
     var _winRowH = 0;
     var _winStart = -1;
     var _winCount = 0;
+    /* the box height the last window was painted for, so a size change repaints it and an
+       unchanged one does not */
+    var _winViewH = -1;
 
     function paintCatWindow(v, list) {
         var panel = document.getElementById('hyt-cat-view-panel');
@@ -1077,6 +1143,7 @@
         var total = list.length;
         var rowH = _winRowH || 34;
         var viewH = scroll.clientHeight || 600;
+        _winViewH = scroll.clientHeight;
         var first = Math.max(0, Math.floor(scroll.scrollTop / rowH) - 5);
         var last = Math.min(total, first + Math.ceil(viewH / rowH) + 11);
         if (first === _winStart && last - first === _winCount && tbody.childNodes.length) {
@@ -1122,6 +1189,23 @@
             scroll.addEventListener('scroll', function () {
                 paintCatWindow(v, state.rows || []);
             }, { passive: true });
+            /* THE WINDOW IS AS TALL AS THE BOX IT IS IN, and the box is not that height yet when
+               the first paint measures it: the panel is built and painted in one pass, so the box
+               is measured before the rows it will hold have given it its CSS height. Measured on
+               bfa6a60b at 1280: the box stood 618px tall while the first paint had drawn 12 rows
+               into it and the bar said "Rows 1-12 on screen of 33,087", and nothing repainted
+               until the reader scrolled - a table with 400px of blank space under its last row.
+               The scroll position is not the only thing that moves the window: the box's size
+               does too, so the paint follows both. It repaints only when the height really
+               changed, or writing rows into the box would repaint it again for ever. */
+            if (typeof ResizeObserver === 'function') {
+                var observer = new ResizeObserver(function () {
+                    if (scroll.clientHeight === _winViewH) return;
+                    _winStart = -1;
+                    paintCatWindow(v, state.rows || []);
+                });
+                observer.observe(scroll);
+            }
         }
         paintCatWindow(v, list);
     }
@@ -1382,21 +1466,68 @@
         return String(verdict || '') !== 'dead';
     }
 
+    /* The bar a reader sees is the console's own (js/admin-cat-pages.js), which moves this
+       module's strip into it and adds three pages of its own. That module owns which tab is
+       underlined, because it is the one that finishes last; this one says which view it is
+       showing and leaves the marking alone, so the underline and the panel cannot disagree. */
+    function announce() {
+        try { document.dispatchEvent(new CustomEvent('hyt:cat-view', { detail: { key: state.view } })); } catch (e) {}
+    }
+
     function show(key) {
+        /* The older word for a table is mapped here as well as in wantedView(), because this is the
+           one way in: the console's own bar and its section router call show() with the name they
+           hold, and ?table=items is one of those names. Without this the word reached defOf(),
+           which does not know it and answers with VIEWS[0] - so the link landed on the courses
+           table only because courses happened to be first, and a reordering of VIEWS would have
+           sent it somewhere else with nothing failing. */
+        key = TABLE_ALIAS[key] || key;
+        /* People is the one table on this page this module does not draw. Its markup is the
+           console's own accounts table, so switching to it steps this panel aside and shows that
+           one, and switching to any other view steps it back. */
+        if (key === 'people') {
+            state.view = 'people';
+            var own = document.getElementById('admin-catalog-subpanel-people');
+            var mine = document.getElementById('hyt-cat-view-panel');
+            if (mine) mine.hidden = true;
+            if (own) own.hidden = false;
+            announce();
+            var figures0 = document.getElementById('admin-cat-figures');
+            if (figures0) figures0.style.display = 'none';
+            try { renderAdminUsersTable(); } catch (e) { /* the table keeps what it drew */ }
+            try {
+                var url0 = new URL(window.location.href);
+                url0.searchParams.set('view', 'people');
+                window.history.replaceState({ hytCatView: 'people' }, '', url0.href);
+            } catch (e) { /* no history API: the table still switches */ }
+            return;
+        }
+        var people0 = document.getElementById('admin-catalog-subpanel-people');
+        if (people0) people0.hidden = true;
+        /* ...and the catalogue's figures card comes back with the catalogue's tables. */
+        var figures1 = document.getElementById('admin-cat-figures');
+        if (figures1) figures1.style.display = '';
         var v = defOf(key);
         state.view = v.key;
         var panel = document.getElementById('hyt-cat-view-panel');
         if (!panel) return;
-        document.querySelectorAll('.hyt-cat-view-tab').forEach(function (b) {
-            var on = b.getAttribute('data-view') === v.key;
-            b.classList.toggle('is-active', on);
-            b.setAttribute('aria-selected', on ? 'true' : 'false');
-            panel.setAttribute('aria-labelledby', b.id);
-        });
+        panel.hidden = false;
+        announce();
+        var currentTab = document.getElementById('hyt-cat-view-' + v.key);
+        if (currentTab) panel.setAttribute('aria-labelledby', currentTab.id);
         syncViewUrl(v);
 
         panel.innerHTML = numbersHtml(v, state.data[v.key] === undefined ? null : filtered(v, state.data[v.key]))
             + '<p class="hyt-cat-view-note">Reading the table\u2026</p>';
+        /* The card's fourth tile is the one figure that comes from the server rather than the files
+           - what the catalogue is serving now - and it was only ever asked for on a refresh, so on a
+           plain load it sat as a dash while the other three answered. It is asked for once, on the
+           courses table, and the card repaints from the read the table already made. */
+        if (v.key === 'courses' && state.served == null) {
+            readServed().then(function () {
+                if (state.data[v.key] !== undefined) publish(v, state.data[v.key]);
+            }, function () { /* the dash stays: a count nobody read is not printed */ });
+        }
         read(v).then(function (all) {
             publish(v, all);
             if (state.view !== v.key) return;
@@ -1427,6 +1558,23 @@
         /* The page is a slice of the filtered, searched and ordered list, so the range the bar
            prints and the rows in the table cannot disagree, and a page number left over from a
            longer list is pulled back inside the new one. */
+        /* The strip lives outside the panel on purpose: the console's bar module lifts the table to
+           the top of the panel, so anything drawn inside it ends up under the table. It sits between
+           the figures card and the table, which is where a summary of the rows belongs. */
+        var strip = document.getElementById('hyt-cat-analysis');
+        var html = analysisHtml(v, rows);
+        if (html) {
+            if (!strip) {
+                strip = document.createElement('div');
+                var figs = document.getElementById('admin-cat-figures');
+                var anchor = figs && figs.parentNode ? figs.parentNode : panel.parentNode;
+                if (figs && figs.nextSibling) anchor.insertBefore(strip, figs.nextSibling);
+                else anchor.appendChild(strip);
+            }
+            strip.outerHTML = html;
+        } else if (strip) {
+            strip.remove();
+        }
         panel.innerHTML = numbersHtml(v, rows)
             + figuresHtml(v, rows)
             + extraNotesHtml(v, all)
@@ -1439,7 +1587,7 @@
         /* the console's shapes grow from zero when they are armed; a card drawn after the page
            loaded is not armed by the page's own pass, so it is armed here */
         try { if (window.HYT_CHARTS && window.HYT_CHARTS.arm) window.HYT_CHARTS.arm(panel); } catch (e) {}
-        var count = document.querySelector('[data-count="' + v.key + '"]');
+        var count = document.querySelector('[data-view-count="' + v.key + '"]');
         if (count && all) count.textContent = num(all.length);
         panel.querySelectorAll('[data-filter]').forEach(function (sel) {
             sel.addEventListener('change', function () {
@@ -1602,7 +1750,7 @@
         if (v.approvals) {
             var A = window.HYT_APPROVALS;
             var n = A ? (A.readPosts() || []).length : 0;
-            var el = document.querySelector('[data-count="postings"]');
+            var el = document.querySelector('[data-view-count="postings"]');
             if (el) el.textContent = num(n);
             return;
         }
@@ -1610,7 +1758,7 @@
            table itself uses - including the hand-added rows in Courses. A bar that printed 10,063
            over a table holding 10,520 would be the same catalogue counted two ways on one screen. */
         read(v).then(function (rows) {
-            var el = document.querySelector('[data-count="' + v.key + '"]');
+            var el = document.querySelector('[data-view-count="' + v.key + '"]');
             if (el && rows) el.textContent = num(rows.length);
             /* The figures card at the head of the section carries the rows these tables hold, so
                the read that counts a table publishes it: one read, two places that print it, and
@@ -1618,6 +1766,10 @@
             publish(v, rows);
         }).catch(function () { /* the dash stays: a count nobody read is not printed */ });
     }
+
+    /* One way in from the rest of the console: the overview's Manage controls open this page on
+       its accounts table, and they must not have to know how this bar is built. */
+    window.HYT_CAT_VIEWS = { show: show };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();

@@ -66,6 +66,39 @@ For an intermittent Node test timeout, see [the CI stall notes](node-ci-stall.md
 Playwright shards run two tests at a time, and what more workers actually cost, see
 [the worker-count measurement](playwright-worker-count.md).
 
+## The third thing that stops a hand-made branch: a cancelled pipeline
+
+`.github/workflows/ci.yml` gives every ref its own concurrency group. Until 28 December 2026 every
+pull request and lane branch shared one group, `ci`, so pushing a second branch cancelled the first
+branch's run: a pull request could never finish while another was open, and a cancelled run looks
+like a red to anyone reading the checks while telling them nothing. If a pipeline comes back
+cancelled rather than failed, that is why, and it is fixed at the source rather than worked around.
+
+## The guard that makes the next merge linked
+
+`scripts/ci/pr-closes-an-issue-guard.js`, run in `ci.yml` on every pull request, refuses a body that
+names no issue to close. The body carries one line:
+
+```
+Closes #<issue>
+```
+
+GitHub closes that issue on merge, so the issue's card moves to Done by itself and nobody has to
+sweep the board afterwards. The measurement that produced the rule: on 28 December 2026, 852 of 983
+closed issues had a pull request behind them (87%), but only 770 of 1,874 merges were linked to an
+issue (41%), so 1,104 merges closed nothing the board could trace.
+
+**One door, and it is printed.** A change that genuinely closes no issue - a data rebuild, a
+dependency bump, a revert - carries `Closes: none - <reason>`, and the guard lets it through while
+printing the reason in the check log, so the review sees which door was taken. An exemption with no
+reason is refused.
+
+**Do not backfill the history by number.** 528 of the unlinked pull requests carry a US number in
+their title, and 443 of those numbers point at a different issue than the one the pull request
+actually closed. Matching them mechanically would write wrong links into 443 places, and a wrong
+link is worse than a missing one: a missing link is visibly untraced, while a wrong link is a lie the
+board repeats. The old merges stay unlinked unless a person reads them.
+
 ## Diagram
 
 `deployment.pdf`: the static host, the Actions runner, the compose host, the unapplied

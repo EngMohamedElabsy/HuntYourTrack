@@ -35,7 +35,7 @@ async function api(path, options = {}) {
   return { status: response.status, body };
 }
 
-async function makeUser(role = 'student') {
+async function makeUser(role = 'student', scopes = ADMIN_SCOPES) {
   const email = `threads-${role}-${crypto.randomBytes(4).toString('hex')}@huntyourtrack.test`;
   const password = 'TestPass123!';
   const hash = await bcrypt.hash(password, 4);
@@ -46,7 +46,7 @@ async function makeUser(role = 'student') {
   );
   const id = result.insertId;
   if (role === 'admin') {
-    for (const scope of ADMIN_SCOPES) {
+    for (const scope of scopes) {
       await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [id, scope]);
     }
   }
@@ -116,6 +116,31 @@ test('the admin list leaves out a student-to-student conversation and keeps the 
   assert.ok(salmaList.body.threads.some((t) => t.id === peerId), 'a participant still sees their own conversation');
   const yaraList = await api('/threads', { headers: auth(yara) });
   assert.ok(yaraList.body.threads.some((t) => t.id === peerId), 'the other participant sees it too');
+});
+
+test('a seat without the scope that opens the desk queue is not offered its threads', async () => {
+  /* The list used to be built from routed_to alone, so a seat holding only view_numbers was shown
+     every support conversation and then refused when it opened one: the console offered a row the
+     read answers 403 to. The list now asks mayReadThread, the same function the read asks, so the
+     two cannot disagree. */
+  const supportSeat = await makeUser('admin');
+  const numbersSeat = await makeUser('admin', ['view_numbers']);
+  const salma = await makeUser('student');
+
+  const support = await openThread(salma, { category: 'support', message: 'I need help with my account' });
+  const supportId = support.id || support.threadId;
+
+  const seatList = await api('/threads', { headers: auth(numbersSeat) });
+  assert.equal(seatList.status, 200);
+  assert.ok(!seatList.body.threads.some((t) => t.id === supportId),
+    'the list does not offer a desk conversation this seat cannot open');
+
+  const read = await api(`/threads/${supportId}`, { headers: auth(numbersSeat) });
+  assert.equal(read.status, 403, 'and the read refuses it, which is what the list now agrees with');
+
+  const supportList = await api('/threads', { headers: auth(supportSeat) });
+  assert.ok(supportList.body.threads.some((t) => t.id === supportId),
+    'the seat that answers support still sees it, so nothing was taken away from the desk');
 });
 
 test('a reported conversation comes back to the admin whatever its category', async () => {

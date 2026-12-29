@@ -144,7 +144,12 @@
       ? rows.map(key === 'routes' ? routesRow : pageRow).join('')
       : '<tr><td colspan="7" class="hyt-cat-empty">Nothing to list.</td></tr>';
     var count = document.getElementById(cfg.count);
-    if (count) count.textContent = num(rows.length) + (key === 'routes' ? ' routes' : ' sources');
+    /* Two inventories sit on this page and they are not the same one: this table lists the
+       page-tier sources read out of the ingestion code and the registry files, and the connector
+       panel below lists connector rows from the database. Without the name, "19 sources, 19 not
+       checked yet" read as a contradiction of the 12 connector sources underneath it. The count
+       says which inventory it is counting. */
+    if (count) count.textContent = num(rows.length) + (key === 'routes' ? ' routes' : ' page-tier sources');
     var summary = document.getElementById(cfg.summary);
     if (summary) summary.textContent = summaryFor(rows, lastAt);
     var now = document.getElementById(cfg.now);

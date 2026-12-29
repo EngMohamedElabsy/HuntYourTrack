@@ -30,7 +30,11 @@
         }
     }
 
+    /* The one answer to "who is signed in" for this page, and the token it was asked with. */
+    let _meCache = null;
+
     function setToken(token) {
+        _meCache = null;
         try {
             window.sessionStorage.setItem(TOKEN_KEY, token);
             window.localStorage.setItem(TOKEN_KEY, token);
@@ -40,6 +44,7 @@
     }
 
     function clearToken() {
+        _meCache = null;
         try {
             window.sessionStorage.removeItem(TOKEN_KEY);
             window.localStorage.removeItem(TOKEN_KEY);
@@ -551,7 +556,20 @@
             });
         },
 
-        async me() {
+        /* One session question per page. guard.js, the store and the header all ask who is signed
+           in, and each was a GET /auth/me: three on the console, on every load, for an answer that
+           cannot change without the token changing. The promise is kept and handed to the next
+           caller; setToken and clearToken drop it, so a sign-in or a sign-out is asked again. */
+        me() {
+            const token = getToken();
+            if (_meCache && _meCache.token === token) return _meCache.promise;
+            const promise = this._meUncached();
+            _meCache = { token, promise };
+            promise.catch(() => { if (_meCache && _meCache.promise === promise) _meCache = null; });
+            return promise;
+        },
+
+        async _meUncached() {
             const token = getToken();
             // A token the server never issued is not a session: drop it instead of
             // reading a role out of it. The server issues JWTs, so anything that is not

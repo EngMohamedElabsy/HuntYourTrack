@@ -15,15 +15,46 @@
     return String(fileOrSrc || '').split('?')[0].split('/').pop().toLowerCase();
   }
 
-  window.hytLogoKind = function (fileOrSrc) {
-    return window.HYT_LOGO_KIND.byFile[fileName(fileOrSrc)] || null;
+  /* The classification is measured from each file's ink box, and a measurement can be wrong in one
+     direction: a wide box of letters - an organisation that draws its whole name rather than a cut
+     mark - measures as a symbol when it is a wordmark. The exceptions are recorded here, one line
+     each with the reason beside it, rather than by quietly editing the generated data: the
+     measurement stays the default, and every file that disagrees with it says so in one place that
+     whoever reads the data will find. A file named here is classified as written, whatever the
+     measurement said. */
+  var OVERRIDES = {
+    /* Draws "JOHNS HOPKINS UNIVERSITY" in a 78x26 box: a wordmark whose wide ink box measured as a
+       symbol, which put the provider's name on the card twice - once in the mark, once in the pill. */
+    'johns-hopkins-university.png': 'wordmark'
   };
 
+  /**
+   * The stored classification of one logo file.
+   * @param {string | null | undefined} fileOrSrc the file name or a full URL
+   * @returns {'wordmark' | 'symbol' | 'ambiguous' | null} null when the file is not classified yet
+   */
+  window.hytLogoKind = function (fileOrSrc) {
+    var name = fileName(fileOrSrc);
+    if (OVERRIDES[name]) return OVERRIDES[name];
+    return window.HYT_LOGO_KIND.byFile[name] || null;
+  };
+  window.hytLogoKindOverrides = OVERRIDES;
+
+  /**
+   * Whether the provider's name has to be printed beside the mark.
+   * @param {string | null | undefined} fileOrSrc the same value hytLogoKind takes
+   * @returns {boolean} true for a symbol, an ambiguous mark, or a file not classified yet
+   */
   window.hytLogoShowName = function (fileOrSrc) {
     var kind = window.hytLogoKind(fileOrSrc);
     return kind === 'symbol' || kind === 'ambiguous' || !kind;
   };
 
+  /**
+   * Whether the mark itself is drawn.
+   * @param {string | null | undefined} fileOrSrc the same value hytLogoKind takes
+   * @returns {boolean} true for a wordmark or a symbol
+   */
   window.hytLogoShowMark = function (fileOrSrc) {
     var kind = window.hytLogoKind(fileOrSrc);
     return kind === 'wordmark' || kind === 'symbol';

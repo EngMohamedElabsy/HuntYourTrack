@@ -51,6 +51,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var nodeEls = {};
   /* the notes on the canvas, by id: a note is not a box and is not in nodeEls */
   var noteNodes = {};
+  /* one path per saved stroke, keyed by its id, so a render updates the ink instead of rebuilding it */
+  var strokeEls = {};
   var drawNoteArmed = false, noteDraw = null;
   var nodeHtmlCache = {};
   var edgeEls = {};
@@ -62,7 +64,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The pen: the sheet's own choice of shape, size and colour, used for the next shape it places and
      for nothing else. The toolbar's shape buttons keep placing their plain default - the pen adds a
      way to say what the shape is before it goes down, it does not change what those buttons do. */
-  var penPaint = null, penDragArmed = false;
+  /* Ink: the pen draws freehand, so a stroke in progress is the pointer id, the points so far in
+     board coordinates, and the path being drawn live. Nothing is committed to the plan until the
+     hand comes up, so a stroke is one undo step and one save, not one per point. */
+  var inkArmed = false, inkStroke = null;
+  var INK_MIN_STEP = 2;
   var connectFrom = null;
   /* ── one answer, one rule ─────────────────────────────────────────────────────
      A read is requested, the person works, the answer lands. Every local write bumps this number,
@@ -70,19 +76,59 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      never put in place of the live plan. Seven sites used to do "state = incoming" with nothing
      asked in between, and each decided for itself what "later" meant. */
   var planRevision = 0;
+  /* HOW MANY TIMES THE PERSON HAS LEFT A PLAN. planRevision moves on any write, so it cannot answer
+     "has the person left since this write went out"; this moves only on a leave, which is exactly
+     the question a save's answer has to ask before it adopts an id. */
+  var leaveRevision = 0;
+  /* THE PERSON'S OWN WRITES, COUNTED APART FROM THE PAGE'S.
+   *
+   * planRevision answers "has anything changed since this read was asked", and any write bumps it -
+   * a fit, a ladder, a seed, the person's own box. That is right for a read, which must not land on
+   * top of work. It is wrong for a press: a press is the person's, and the page's own bookkeeping
+   * finishing a moment later is not the person writing. Measured on 2026-12-26 in a full run of the
+   * suite: pressing a roadmap in the picker while the boot's own save was still to land left the
+   * answer to that press dropped (asked at revision 0, answered at 1) and the page stayed on the
+   * plan it had been on, for good - the strip said one plan and the canvas showed another. The
+   * press's answer is compared against this counter instead, so only the person's own work outranks
+   * the person's own press. */
+  var personRevision = 0;
   function revisionNow() { return planRevision; }
+  function personRevisionNow() { return personRevision; }
   /* Answers whether the answer was adopted. A stale one is dropped and the caller re-reads or keeps
      what the person wrote - the plan on the board is the newer of the two by construction. */
-  function adoptAnswer(incoming, askedAt, site) {
+  function adoptAnswer(incoming, askedAt, site, counter) {
     if (!incoming) return false;
-    if (askedAt !== undefined && askedAt !== planRevision) {
+    var now = counter === 'person' ? personRevision : planRevision;
+    if (askedAt !== undefined && askedAt !== now) {
       try {
-        window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: site || '', askedAt: askedAt, revision: planRevision } }));
+        window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: site || '', askedAt: askedAt, revision: now, counter: counter || 'plan' } }));
       } catch (e) { /* old browser */ }
       return false;
     }
+    noteAdopt(site || 'adoptAnswer', incoming.projectId, state.projectId);
     state = incoming;
     return true;
+  }
+
+  /* WHICH PATH PUT A PROJECT ID ON THE PAGE, WHEN A PRESS AND THE PAGE DISAGREE ABOUT WHICH PLAN IS
+     OPEN. Two cases in tests/roadmap-project-files.spec.ts report that disagreement in opposite
+     directions - the leave case leaves an id behind after the press, the press case opens a newer
+     project than the chip that was pressed - and neither reproduces on demand: the ids in a log say
+     what the page ended on, never which write or read put it there. So with window.__HYT_ADOPT_LOG
+     set before the page loads - a flag no page sets, only a spec - every adoption of a project id is
+     recorded with the path that made it, the id adopted, the id the page held before, the leave
+     revision and the moment. Nothing is recorded, and nothing is exposed, when the flag is absent.
+     Every name in here is this file's own: state and leaveRevision are the module's, declared above,
+     and the callers pass their own locals rather than reaching into another function's. */
+  var adoptLog = [];
+  function noteAdopt(path, adopted, from) {
+    if (!window.__HYT_ADOPT_LOG) return;
+    try {
+      adoptLog.push({ t: Date.now(), path: String(path || ''), adopted: String(adopted == null ? '' : adopted),
+        from: String(from == null ? '' : from), leave: leaveRevision, held: String(state.projectId || '') });
+      if (adoptLog.length > 60) adoptLog.shift();
+      window.__HYT_ADOPT_LOG_ENTRIES = adoptLog;
+    } catch (e) { /* a diagnostic must never break the page */ }
   }
   /* the saved course being dragged right now, if any: what lets the page take a drop the board
      cannot see */
@@ -108,6 +154,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* A change made while the gate is closed is held, not dropped: the person's box is written the
      moment the page has finished opening, without waiting for a next change that may never come. */
   var heldPush = false;
+  /* Every write this page makes, newest last, so a failure can say which one made a second plan
+     instead of only that two exist. Measured 26 December: the create flow came back with "Python
+     path" beside "My first roadmap" and nothing on the page said which write created the second.
+     A write that carries no projectId while the page already has a row creates one; this records
+     what each carried, for whom, and how much it held. */
+  var writeLog = [];
+  try { window.HYT_ROADMAP_WRITES = writeLog; } catch (e) { /* no window, no log */ }
+  function noteWrite(carried, why) {
+    try {
+      writeLog.push({ at: Date.now(), projectId: carried || null, name: String(state.folderName || ''), boxes: (state.ids || []).length, why: why });
+      if (writeLog.length > 20) writeLog.shift();
+    } catch (e) { /* a log that cannot be written is not a reason to fail a save */ }
+  }
   /* the timer that opens the gate if the read it waits on never answers: see apiPush */
   var holdTimer = 0;
   /* A change that arrived while the gate was closed, so the seed marker must not adopt it and the
@@ -154,6 +213,31 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var flowPos = {};
   var flowBox = null;
 
+  /* What "Clear roadmap" takes off the board: everything the person put on it, and nothing that
+     says which plan it is. Read off blank() rather than written out here, because the hand-list this
+     replaces had already lost the shapes, the frames and the ink - a plan that said it was cleared
+     still had drawings on it. */
+  var KEPT_BY_CLEAR = { track: 1, layout: 1, view: 1, folderName: 1, projectId: 1, draft: 1, mine: 1, updatedAt: 1 };
+  function clearBoardFields() {
+    var base = blank();
+    Object.keys(base).forEach(function (k) {
+      if (KEPT_BY_CLEAR[k]) return;
+      state[k] = base[k];
+    });
+  }
+
+  /* "Empty" means nothing on the board at all: no boxes, no notes, no words, no drawings, no ink.
+     It used to mean "no boxes", and two definitions of empty in one page is how a plan holding only
+     a drawing came to have an eraser nobody could press and a Clear button that could not be
+     clicked. Every reader asks this one function - the page's own empty state, the tools row, and
+     the figures above the board. */
+  function boardEmpty(plan) {
+    var p = plan || state;
+    if (!p) return true;
+    return !((p.ids || []).length || (p.cards || []).length || (p.texts || []).length
+      || (p.shapes || []).length || (p.frames || []).length || (p.strokes || []).length);
+  }
+
   function blank() {
     return {
       ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {}, cardText: {}, proofMedia: Object.create(null),
@@ -166,6 +250,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* shapes the person drew: plain geometry with its own paint, and frames that hold boxes.
          Neither is a plan box - no course, no number, no layer. */
       shapes: [], frames: [],
+      /* ink the pen drew: points in board coordinates, a width and a paint. Not a shape and not a
+         step - no kind, no box, no layer - so it lives beside the shapes the way the notes do. */
+      strokes: [],
       /* done is the student's own record that a box is finished, with the day they said so.
          placed is the layer a student put a searched-for course in: the catalogue carries no
          layer for a course, so putting one somewhere is a decision, and it is kept as one. */
@@ -467,6 +554,29 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         lock: k.lock === true
       };
     });
+    /* Ink: what the pen drew. A stroke is points in board coordinates, the width of the nib and its
+       paint - no kind, no box, no layer, because ink is not a step. A field that cannot be read is
+       dropped rather than repaired into a line nobody drew, and the stroke COUNT is what is bounded,
+       never a stroke's own length: a line that stops dead at a cap is a broken line on the board.
+       What keeps a real stroke small is the pen's own sampler - a point is recorded only when the
+       hand has moved, and the points that sit on a straight line between their neighbours are
+       dropped - so the bound here is only a guard against a hostile or broken file. */
+    s.strokes = (Array.isArray(raw.strokes) ? raw.strokes : []).filter(function (k) {
+      return k && typeof k === 'object' && typeof k.id === 'string' && k.id
+        && Array.isArray(k.points) && k.points.length > 1;
+    }).slice(0, 400).map(function (k) {
+      return {
+        id: String(k.id),
+        points: k.points.filter(function (p) {
+          return Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]);
+        }).slice(0, 10000).map(function (p) {
+          return [Math.max(0, Math.round(Number(p[0]))), Math.max(0, Math.round(Number(p[1])))];
+        }),
+        width: Math.max(0.5, Math.min(40, Number(k.width) || 2.5)),
+        nib: PEN_NIBS[k.nib] ? k.nib : 'pen',
+        stroke: isPaint(k.stroke) ? String(k.stroke) : 'var(--color-foreground)'
+      };
+    }).filter(function (k) { return k.points.length > 1; });
     /* Text on the board: the words as written, where they sit and how wide they were placed.
        Kept in the same record as everything else, so a reload puts them back where they were. */
     s.texts = (Array.isArray(raw.texts) ? raw.texts : []).filter(function (t) {
@@ -503,25 +613,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      section opening all save, and each one stamped a fresh updatedAt and queued a PUT - one write
      per view of a plan nobody touched. The snapshot is the fields a person can change; if none of
      them moved, nothing is stamped and nothing is sent. */
+  /* The fingerprint is what save() compares to decide whether anything changed, so it is built from
+     the plan itself - every field it carries as it is saved - and not from a list somebody keeps by
+     hand beside it. That hand-written list lost a field a person can set three times: showNums and
+     the view, then layout, then track, and each time the symptom was the same - the page drew the
+     change, said it was saved, and the next load had the old value. Strokes would have been the
+     fourth, and the fifth is whatever is added next.
+     One field is left out: the stamp the save itself writes, which would make every plan look
+     changed the moment it was saved. Everything else is in, so a field joins the fingerprint in the
+     same step it joins the plan - one rule instead of two that can disagree. */
   function planSnapshot(st) {
     var v = st || state;
-    /* Everything a person can change and the page must remember: the boxes and what they say, the
-       positions they dragged them to, the view they left the canvas at, and whether the step
-       numbers are on. showNums and view were missing here for one cut, and the cost was a numbers
-       toggle that came back on and a canvas that jumped 248px on reload - the page and the saved
-       state disagreeing, which is the fault this whole night has been about. layout is here for the
-       same reason and was missing the same way: the three layout buttons are the person's choice,
-       and without it in this list save() compared the plan to itself, decided nothing had changed
-       and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
-       unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true, v.due, v.proof, v.proofMedia, v.subs,
-      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true,
-      /* the track is the person's choice and it belongs in this list for the same reason layout
-         does. Measured on main: name a project, press Create, choose a track - the state said
-         "Other", the snapshot was identical because it never held the track, save() decided nothing
-         had changed, and nothing was written. The page then said "Saved" and the account kept
-         track "". A field a person can set and the page must remember has to be in here. */
-      v.track]);
+    var out = {};
+    Object.keys(v).filter(function (k) { return k !== 'updatedAt'; }).sort().forEach(function (k) {
+      out[k] = v[k];
+    });
+    return JSON.stringify(out);
   }
 
   var lastSavedSnap = null;
@@ -531,8 +638,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        what it has; it just stops owning it once the account it was opened for has signed out. */
     if (stateOwner !== null && stateOwner !== userKey()) return;
     /* A save is the person's work leaving the page. Anything a read answers from here on was
-       requested before it and is older news; adoptAnswer checks that. */
+       requested before it and is older news; adoptAnswer checks that. A derived write - a fit, a
+       ladder, the numbers a plan arrived without - is the page positioning its own canvas, so it
+       is newer than a read but it is not newer than the person's press. */
+    var derived = !!(opts && opts.derived);
     planRevision += 1;
+    if (!derived) personRevision += 1;
     var snap = planSnapshot();
     if (snap === lastSavedSnap) return;
     lastSavedSnap = snap;
@@ -855,7 +966,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* Which plan this write is for. A PUT sent for the plan being left can answer after the person
        has opened another one, and adopting that answer put the page back on the old plan. */
     var sentProject = String(state.projectId || '');
+    /* THE LEAVE THIS WRITE WAS ISSUED UNDER. A create sent before the person left can answer after
+       they left, and its answer carries the id of the row it made; adopting that id puts the page
+       back into the plan they just closed - measured on a mobile shard, 29 December: "Leave this
+       plan" was pressed, a save that was already out answered, and the strip carried p5 where the
+       case expects none. The row on the account is right either way; the page is what must not
+       follow it. */
+    var sentLeave = leaveRevision;
     var body = JSON.stringify({ track: state.track || '', roadmap: plan, projectId: state.projectId || undefined });
+    noteWrite(sentProject, sentProject ? 'a write for the plan the page knows' : 'a write that creates the row');
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
     window.fetch(base + API_PATH, {
@@ -877,7 +996,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            for the plan being left can land after the person opened another one; adopting it set the
            page back to the old project - measured on roadmap-project-files' "the press decides which
            roadmap opens": the press opened the second roadmap and the id stayed on the first. */
-        if (!sentProject || String(state.projectId || '') === sentProject) adoptProjectAnswer(answer);
+        if (!sentProject || String(state.projectId || '') === sentProject) adoptProjectAnswer(answer, sentProject ? 'save-answer' : 'create-answer', sentLeave);
         planSource = 'account';
         setSaveState('server');
         /* The figures above the canvas say where the plan is kept, and they are drawn from
@@ -908,10 +1027,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* The account answers a save with the project it landed on, which is how a plan written without
      a project id - the path every older caller takes - learns the id of the row it created. */
-  function adoptProjectAnswer(answer) {
+  function adoptProjectAnswer(answer, path, issuedLeave) {
     if (!answer || !answer.projectId) return;
+    /* A LEAVE IS NEWER NEWS THAN THIS ANSWER. The row this write made is on the account, and the
+       page declines to go back into it: the person closed that plan while the write was out, and
+       opening it again is the page overruling them. */
+    if (issuedLeave !== undefined && issuedLeave !== leaveRevision) {
+      noteAdopt(String(path || 'save-answer') + '-after-leave (declined)', answer.projectId, state.projectId);
+      return;
+    }
     var id = String(answer.projectId);
     if (String(state.projectId || '') === id) return;
+    noteAdopt(path || 'save-answer', id, state.projectId);
     state.projectId = id;
     if (answer.name && !state.folderName) state.folderName = String(answer.name).slice(0, 80);
     lastSavedSnap = planSnapshot();
@@ -1314,6 +1441,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        the POST carried "My first roadmap", the field said "Cloud Foundations", the answer set the
        state back to "My first roadmap", and no later write had anything to send. */
     var sentName = projectName();
+    var issuedLeave = leaveRevision;
     var write = window.fetch(base + API_PATH + '/projects', {
       method: 'POST', headers: headers, credentials: 'omit',
       /* THE TRACK THE PAGE IS ON, WHICH IS THE TRACK THE READ WILL ASK FOR. The page reads its
@@ -1329,6 +1457,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       return res.json().then(function (body) {
         var project = body && body.project ? body.project : null;
         if (!project || !project.projectId) return { ok: false, why: 'refused' };
+        /* THE PERSON MAY HAVE LEFT WHILE THIS WRITE WAS OUT. An answer to a write issued before the
+           leave is older news than the press, and adopting its id put the reader back into the
+           roadmap they had just left: measured on tests/roadmap-project-files.spec.ts:173, where
+           "Leave this plan" was pressed and the plan was open again a moment later, which is why
+           the poll for an empty projectId ran its full thirty seconds. clearProject already marks
+           the choice for the reads; this is the write that was not asking. The row is on the
+           account either way - this declines to re-open it, not to save it. */
+        if (issuedLeave !== leaveRevision) {
+          noteAdopt('create-answer-after-leave (declined)', project.projectId, state.projectId);
+          return { ok: true, projectId: String(project.projectId), left: true };
+        }
+        noteAdopt('post-create-answer', project.projectId, state.projectId);
         state.projectId = String(project.projectId);
         state.draft = false;
         /* the row's name is taken only while it is still the name the person is on */
@@ -1346,6 +1486,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (heldPush) openGate();
         return { ok: true, projectId: state.projectId };
       });
+    /* THE CATCH IS ALSO WHERE A BUG IN THE HANDLER GOES TO LOOK LIKE A FAILED WRITE. On 28 December
+       a call added between the response and the adoption named a var of the plan-save function
+       instead of one of this one, so it threw ReferenceError before the id was adopted; the
+       rejection landed here as { why: 'unreachable' }, the badge said Saved, and the next write for
+       that plan carried no projectId, which put a second row on the account for the same project.
+       Keep the handler free of names from another function, and read this catch as "the write did
+       not land OR the handler broke". */
     }).catch(function () { return { ok: false, why: 'unreachable' }; });
     /* The in-flight write is handed to whoever asks while it runs, and dropped the moment it
        settles, so a later press is a new project rather than a stale answer. */
@@ -1359,6 +1506,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      own plan for the track. Closing is not deleting, and nothing is reloaded, so nothing a person
      arranged moves. */
   function clearProject() {
+    /* THE PRESS DECIDES, INCLUDING WHEN THERE IS NOTHING TO CLEAR. A read that was already on the
+       wire is older news than this press, and a read issued after it must not put the person back
+       into a roadmap: measured on 2026-12-26 in a full run of the suite, "Leave this plan" pressed
+       while the boot's read was still out ended with the page on the newest plan, and the strip
+       claimed the person was in a roadmap they had just left. Marking the choice here is what the
+       open press already does; leaving is the same kind of choice. */
+    personPickedProject = true;
+    planRevision += 1;
+    personRevision += 1;
+    leaveRevision += 1;
+    noteAdopt('leave', '', state.projectId);
     if (!state.projectId) return false;
     state.projectId = '';
     state.draft = false;
@@ -1371,6 +1529,59 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* Open a saved project from the list: its own row, read by id, so a track that holds two of
      them opens the one that was pressed. */
+  /* Every open is numbered when it is issued, and an answer that comes back after a newer open was
+     issued is dropped on arrival. The revision check below cannot see this one, and its own comment
+     says so: the older open was issued before the press, so by the time it lands its revision is
+     current and its answer counts as newer. Measured on a loaded mobile shard: a press opened one
+     roadmap and the page went back to the one before it. The guard is taken here, where the open is
+     issued, because adopting the answer is the write that used to move the page. */
+  var openIssue = 0;
+  /** THE PROJECT THE ACCOUNT ALREADY HOLDS FOR THIS TRACK, IF THERE IS EXACTLY ONE. The first-run
+     flow writes the plan as a project and hands the page roadmap.html?track=<track>; the page then
+     asked the track's own plan, found nothing, seeded the ladder again and saved - so a student who
+     had just finished the questions found his Projects list holding the same plan twice, under two
+     names. The account's own list is the only thing that can answer "is this plan already here", so
+     the page asks it before it writes anything. Two projects on a track is a person with two plans,
+     and that person decides which one is open; the page does not guess. Answers with the project id,
+     or '' when there is not exactly one.
+     @param {string} track
+     @param {(found: string) => void} done */
+  function soleTrackProject(track, done) {
+    var base = apiBase();
+    var wanted = String(track || '');
+    if (!base || !window.fetch || !hasToken() || !wanted) { done(''); return; }
+    window.fetch(base + '/roadmaps', { headers: /** @type {any} */ (apiHeaders()), credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        var rows = (body && body.roadmaps) || [];
+        var same = rows.filter(/** @param {any} x */ function (x) {
+          return x && x.projectId && String(x.track || '') === wanted;
+        });
+        done(same.length === 1 ? String(same[0].projectId) : '');
+      })
+      .catch(function () { done(''); });
+  }
+
+  /* A READ THE SERVER ASKED US TO SLOW DOWN ON IS NOT A PRESS THAT FAILED. The lite API answers 429
+     when it is busy - the suite's own helpers carry the same retry for their setup calls - and an
+     open that met one said "That roadmap could not be opened just now" and left the page on the
+     roadmap the person had pressed away from. One more ask, six hundred milliseconds later, and
+     never a loop. */
+  function fetchProject(base, wanted) {
+    var url = base + API_PATH + '/projects/' + encodeURIComponent(wanted);
+    var opts = /** @type {any} */ ({ headers: apiHeaders(), cache: 'no-store' });
+    return window.fetch(url, opts).then(function (res) {
+      /* 429 is the server saying "slow down"; the 5xx pair is the same refusal wearing another
+         number. A 401, 403 or 404 is an answer, not a slow-down, and asking again would only repeat
+         it. */
+      var transient = res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504;
+      if (!transient) return res;
+      return new Promise(function (done) { setTimeout(done, 600); }).then(function () {
+        return window.fetch(url, opts);
+      });
+    });
+  }
+
   function openProject(id) {
     /* The person's choice outranks a read that was already in flight: the boot read adopts the
        account's newest plan for the track, and at a phone width it lands late enough that it used
@@ -1380,12 +1591,42 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var base = apiBase();
     var wanted = String(id == null ? '' : id).trim();
     if (!base || !window.fetch || !hasToken() || !wanted) return Promise.resolve(false);
-    var askedAt = revisionNow();
-    return window.fetch(base + API_PATH + '/projects/' + encodeURIComponent(wanted), {
-      headers: apiHeaders(), cache: 'no-store'
-    }).then(function (res) { return res.ok ? res.json() : null; }).then(function (body) {
+    /* the person's own counter: the page's derived writes cannot outrank a press */
+    var askedAt = personRevisionNow();
+    /* A COUNTER THAT MOVES ON AN OPEN COUNTS THE PAGE'S OWN ACTIVITY, NOT THE READER'S. It moved on
+       every open, so a repaint that re-opened the plan the page was already on superseded a press
+       that was still in flight and threw away the answer the press was waiting for - the fault of
+       29 December, one layer down. It moves on a press that changes which plan is open. An open of
+       the plan the page is already on is not a press: it is the page catching up with itself. */
+    var mine = String(state.projectId || '') !== wanted ? (openIssue += 1) : openIssue;
+    /* WHAT THE PAGE WAS ON WHEN THIS PRESS WAS MADE, AND WHETHER A LEAVE CAME AFTER IT. The press is
+       the newest thing the person said, and these two are what say so when the answer arrives late:
+       see the refusal below. */
+    var pressFrom = String(state.projectId || '');
+    var pressLeave = leaveRevision;
+    return fetchProject(base, wanted).then(function (res) { return res.ok ? res.json() : null; }).then(function (body) {
       var project = body && body.project ? body.project : null;
       if (!project) return false;
+      /* A NEWER OPEN WAS ISSUED WHILE THIS ONE WAS OUT: the person's last press decides, and this
+         answer is not allowed to set the page. Checked before the adoption below, because adopting
+         it is the write that used to put the page back on the roadmap they had just left. */
+      if (mine !== openIssue) {
+        try {
+          window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: 'openProject-superseded', issued: mine, current: openIssue } }));
+        } catch (e) { /* old browser */ }
+        return false;
+      }
+      /* THE PERSON MAY HAVE LEFT WHILE THIS WAS OUT. A leave is newer news than this answer, and
+         taking it puts the reader back in the plan they just closed: measured on a mobile shard on
+         29 December, "Leave this plan" was pressed, the open that was already in flight answered,
+         and the strip carried a plan where the case expects none. The leave guard belongs on every
+         answer that sets a plan, not only on the account's read. */
+      if (pressLeave !== leaveRevision) {
+        try {
+          window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: 'openProject-after-leave', issued: mine, current: openIssue } }));
+        } catch (e) { /* old browser */ }
+        return false;
+      }
       /* WHAT THE PAGE IS ON, BEFORE THIS ANSWER REPLACES IT. The track a person has just chosen is
          theirs, and an open of the project they are already on must not put the row's older track
          back over it: measured under load, the track was chosen while the boot's open was out, the
@@ -1400,11 +1641,23 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          this answer in place of it would delete work they can see. The answer is dropped, the plan
          they are working on stays, and the open is offered again rather than repeated behind their
          back. Measured: without this, a box added after pressing a project went 1 -> 0. */
-      if (!adoptAnswer(incoming, askedAt, 'openProject')) {
+      if (!adoptAnswer(incoming, askedAt, 'openProject', 'person')) {
+        /* A PERSON'S OWN WRITE IS NEVER REPLACED BY AN ANSWER THAT IS OLDER THAN IT, AND A PRESS IS
+           NOT AN EXCEPTION TO THAT. Between 29 and 30 December this refusal had an override: when no
+           newer press had happened, no leave had happened, and the page was still on the plan it was
+           on when the press was made, the answer was taken anyway. That was meant to rescue a press
+           whose answer a derived write had delayed, and it went further than that - the counter it
+           stepped over moves for the person's own work too. Measured on roadmap-adopt-race's picker
+           case: the reader pressed a roadmap, the answer was still out while they added a box, and
+           the override let the stale answer land on top of it, so the box the reader had just made
+           went from one to none. A press says which plan to open; it does not say the reader's work
+           since then may be discarded. A newer press still supersedes an older answer through
+           openIssue, and a leave still refuses one through pressLeave. */
         announce('Your change was saved first. Open that roadmap again when you are ready and it will come up as it is.');
         return false;
       }
       incoming.projectId = String(project.projectId);
+      noteAdopt('openProject', incoming.projectId, wasPid);
       incoming.track = project.track || incoming.track || '';
       /* the same project, and the page already knows the track it was given: that is newer news */
       if (wasTrack && wasPid && wasPid === String(project.projectId)) incoming.track = wasTrack;
@@ -1420,7 +1673,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       lastSavedSnap = planSnapshot();
       planSource = 'account';
       setSaveState('server');
-      save({ localOnly: true });
+      /* the open laid its own canvas out; that is not the person writing */
+      save({ localOnly: true, derived: true });
       document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
       return true;
     }).catch(function () { return false; });
@@ -1759,14 +2013,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* ── undo: one snapshot per change, the last 20 kept ─────────────────────── */
 
+  /* Undo carries the plan, not a list of fields written beside it. That list had lost the shapes,
+     the texts and the ink - so a stroke could not be taken back at all, and the same hand-written
+     habit is what had already cost the save side four fields. Whatever the plan carries is what an
+     undo carries, minus the stamp the save writes: one rule, in the same place as the fingerprint. */
   function snapshot() {
-    return JSON.stringify({ ids: state.ids, pos: state.pos, edges: state.edges, notes: state.notes,
-      custom: state.custom, done: state.done, placed: state.placed, layers: state.layers, cards: state.cards, cardText: state.cardText,
-      due: state.due, proof: state.proof, subs: state.subs,
-      /* The numbers are the person's too. Auto-number rewrites every one of them in a single press,
-         so an undo that took back the arrangement and left the new numbers behind would be half an
-         undo: the boxes would be where they were and read in an order nobody chose. */
-      nums: state.nums, seq: state.seq });
+    return planSnapshot(state);
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -1778,11 +2030,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function restore(raw) {
     var snap;
     try { snap = JSON.parse(raw); } catch (e) { return false; }
-    state.ids = snap.ids; state.pos = snap.pos; state.edges = snap.edges;
-    state.notes = snap.notes; state.custom = snap.custom; state.layers = snap.layers;
-    state.done = snap.done || {}; state.placed = snap.placed || {}; state.cards = snap.cards || []; state.cardText = snap.cardText || {};
-    state.due = snap.due || {}; state.proof = snap.proof || {}; state.subs = snap.subs || {};
-    state.nums = snap.nums || {}; state.seq = Number(snap.seq) || 0;
+    /* the same walk, the other way: every field the plan has takes the snapshot's value, and a field
+       the snapshot does not carry goes back to what a blank plan holds rather than keeping a value
+       nobody asked for */
+    var base = blank();
+    Object.keys(base).forEach(function (k) {
+      state[k] = Object.prototype.hasOwnProperty.call(snap, k) ? snap[k] : base[k];
+    });
     save(); render();
     return true;
   }
@@ -1924,6 +2178,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      clicks. Escape, or the same button, stops it. */
   function setErase(on) {
     eraseArmed = !!on;
+    if (eraseArmed) disarmInk();
     if (eraseArmed && cutArmed) cutArmed = false;
     syncTools();
     if (eraseArmed) {
@@ -2072,13 +2327,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       connect.setAttribute('data-hyt-wired', '1');
       connect.addEventListener('click', function () { setDrawNote(false); connectInNumberOrder(); });
     }
-    SHAPE_KINDS.forEach(function (kind) {
-      var b = document.getElementById('hyt-tool-' + kind);
-      if (b && !b.getAttribute('data-hyt-wired')) {
-        b.setAttribute('data-hyt-wired', '1');
-        b.addEventListener('click', function () { setShapeTool(kind); });
-      }
-    });
+    /* The five plain shapes are not buttons in this row any more: they are the list behind the
+       shapes door, wired once in bindShapesMenu, and a shape pressed there arms the same tool this
+       loop used to arm. One door, one place that listens for it. */
+    bindShapesMenu();
     bindPen();
     var textTool = document.getElementById('hyt-tool-text');
     if (textTool && !textTool.getAttribute('data-hyt-wired')) {
@@ -2115,9 +2367,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         e.preventDefault();
         e.stopPropagation();
         var penAt = worldPoint(e.clientX, e.clientY);
-        if (penDragArmed && penPaint) { beginPenDrag(penAt); return; }
-        addShapeAt(shapeArmed, penAt, penPaint);
-        penPaint = null;
+        addShapeAt(shapeArmed, penAt);
         setShapeTool('');
         return;
       }
@@ -2143,6 +2393,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var hitEdge = e.target.closest('.hyt-edge-hit');
       var note = e.target.closest('.hyt-note');
       var box = e.target.closest('.hyt-cnode');
+      /* ink is something the eraser can take: a drawing with no way out is a drawing nobody dares
+         make. The path only answers the pointer while the eraser is armed, so a stroke under a card
+         cannot swallow the card's own press. */
+      var ink = e.target.closest('.hyt-ink');
+      if (ink && !cutArmed) {
+        e.preventDefault(); e.stopPropagation();
+        removeStroke(ink.getAttribute('data-ink'));
+        return;
+      }
       if (cutArmed) {
         if (hitEdge) {
           e.preventDefault(); e.stopPropagation();
@@ -2189,6 +2448,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' && e.key !== 'Esc') return;
+      /* A floating list is the first thing Escape puts away: it is what is on top of the page, and
+         a person who opened it to look and changed their mind keeps the tool they had armed. */
+      if (shapesSheetEl && !shapesSheetEl.hidden) { e.preventDefault(); e.stopPropagation(); closeShapes(); return; }
       if (textArmed) { e.preventDefault(); e.stopPropagation(); setTextTool(false); return; }
       if (!eraseArmed && !cutArmed) return;
       e.preventDefault(); e.stopPropagation();
@@ -2863,6 +3125,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<p id="hyt-cv-help" class="hyt-sr-only">Roadmap canvas. Tab to a box, arrow keys move it, C starts a connection, C again on another box finishes it, Delete removes a selected arrow. Drag empty space to pan.</p>' +
       '<div class="hyt-cv-world">' +
         '<svg class="hyt-cv-bands" width="10" height="10" aria-hidden="true" focusable="false"></svg>' +
+        /* ink sits over the bands and under the arrows and the boxes: a stroke is something drawn on
+           the board, and a card on top of it must stay readable */
+        '<svg class="hyt-cv-ink" width="10" height="10" aria-hidden="true" focusable="false"><g class="hyt-ink-layer"></g></svg>' +
         '<svg class="hyt-cv-edges" width="10" height="10" role="group" aria-label="Arrows between boxes"><defs></defs><g class="hyt-edge-layer"></g></svg>' +
         '<div class="hyt-cv-nodes"></div>' +
         '<div class="hyt-cv-band-cta"></div>' +
@@ -2873,12 +3138,31 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     el.defs = cv.querySelector('defs');
     el.edgeLayer = cv.querySelector('.hyt-edge-layer');
     el.bands = cv.querySelector('.hyt-cv-bands');
+    el.inkLayer = cv.querySelector('.hyt-ink-layer');
     el.bandCta = cv.querySelector('.hyt-cv-band-cta');
     el.world = cv.querySelector('.hyt-cv-world');
     el.nodes = cv.querySelector('.hyt-cv-nodes');
-    nodeEls = {}; nodeHtmlCache = {}; edgeEls = {}; markerIds = {}; noteNodes = {};
+    nodeEls = {}; nodeHtmlCache = {}; edgeEls = {}; markerIds = {}; noteNodes = {}; strokeEls = {};
     wireViewport(cv);
     applyView();
+  }
+
+  /* The container the bands put their buttons in. It is looked up once when the canvas is built,
+     and a canvas that is rebuilt leaves that reference pointing at a node that is no longer on the
+     page: a control appended to it is appended to nothing, with no error and nothing in the
+     console. That is how the ladder's offer went missing - a band drawn with no way to use it. So
+     the container is resolved from the canvas that is on the page now, every time the bands are
+     drawn, and a canvas that has lost it gets one back rather than losing the control. */
+  function bandCtaHost() {
+    var live = el.cv ? el.cv.querySelector('.hyt-cv-band-cta') : null;
+    if (live) { el.bandCta = live; return live; }
+    if (el.bandCta && el.bandCta.isConnected) return el.bandCta;
+    if (!el.cv) return null;
+    var made = document.createElement('div');
+    made.className = 'hyt-cv-band-cta';
+    el.cv.appendChild(made);
+    el.bandCta = made;
+    return made;
   }
 
   /* ── notes on the canvas ──────────────────────────────────────────────────
@@ -3254,7 +3538,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function setTextTool(on) {
     textArmed = !!on;
-    if (textArmed) { setErase(false); setCut(false); setDrawNote(false); }
+    if (textArmed) { disarmInk(); setErase(false); setCut(false); setDrawNote(false); ensureBoard(); }
     /* Text is placed in board coordinates. Layers and the chain compute every box position on each
        render, so a text placed there would have no position to keep and would never be drawn.
        Arming the tool moves the board to the free canvas, where the click means what it looks like. */
@@ -3565,31 +3849,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
-  function addShapeAt(kind, p, paint) {
+  /* A plain shape, at the default size and in the default ink: the pen draws now, so the only road
+     to a shape is the shapes door, and what it places is the same default it has always placed. */
+  function addShapeAt(kind, p) {
     var id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
     var w = kind === 'ellipse' ? 150 : 180;
     var h = kind === 'ellipse' ? 150 : 110;
     if (isOpenShape(kind)) { w = 200; h = OPEN_SHAPE_H; }
-    /* A pen shape comes down at the size the sheet was set to, in the colour it was set to, and a
-       dragged one at the size of the drag: the drag is the shape's box, and never smaller than the
-       handles need. Everything the pen does not name stays the plain default. */
-    if (paint) {
-      var preset = PEN_SIZES[paint.size] || PEN_SIZES.m;
-      if (isOpenShape(kind)) { w = preset.run; h = OPEN_SHAPE_H; }
-      else if (kind === 'ellipse') { w = preset.box; h = preset.box; }
-      else { w = preset.box; h = Math.round(preset.box * 0.61); }
-    }
     var shape = {
       id: id, kind: kind, x: Math.max(0, Math.round(p.x)), y: Math.max(0, Math.round(p.y)),
-      w: w, h: h, stroke: (paint && paint.stroke) || 'var(--color-foreground)', bg: 'transparent',
-      width: paint ? (PEN_SIZES[paint.size] || PEN_SIZES.m).width : 2, style: 'solid',
+      w: w, h: h, stroke: 'var(--color-foreground)', bg: 'transparent',
+      width: 2, style: 'solid',
       edges: 'round', opacity: 100,
       head: kind === 'arrow' ? 'end' : 'none'
     };
-    if (paint && paint.box) {
-      shape.w = Math.max(SHAPE_MIN, Math.round(paint.box.w));
-      shape.h = Math.max(isOpenShape(kind) ? SHAPE_MIN : SHAPE_MIN, Math.round(paint.box.h));
-    }
     /* drawn over a step: the shape keeps its offset from that step, and follows it */
     var over = boxUnder(shape);
     if (over) {
@@ -3664,18 +3937,216 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     announce(s.lock ? 'Pinned: that drawing will not move by accident. Unpin it in its panel.' : 'Unpinned: that drawing moves again.', 'Undo', undo);
   }
 
+  /* Taking one stroke off the board. The undo step is pushed first, so an eraser that caught the
+     wrong line is one press to put back - and since undo now carries the plan's own fields, the
+     stroke really does come back. */
+  function removeStroke(id) {
+    if (!id) return;
+    var before = (state.strokes || []).length;
+    pushUndo();
+    state.strokes = (state.strokes || []).filter(function (k) { return k.id !== id; });
+    if ((state.strokes || []).length === before) return;
+    save(); render();
+    announce('Stroke erased.', 'Undo', undo);
+  }
+
   function setShapeTool(kind) {
     shapeArmed = shapeArmed === kind ? '' : kind;
-    if (shapeArmed) { setTextTool(false); setErase(false); setCut(false); setDrawNote(false); }
+    if (shapeArmed) { disarmInk(); setTextTool(false); setErase(false); setCut(false); setDrawNote(false); ensureBoard(); }
     SHAPE_KINDS.forEach(function (k) {
       var b = document.getElementById('hyt-tool-' + k);
       if (b) { b.setAttribute('aria-pressed', shapeArmed === k ? 'true' : 'false'); b.classList.toggle('is-on', shapeArmed === k); }
     });
-    /* the pen wears the same pressed state while its shape is armed, so clearing the tool clears it */
+    /* the door wears the armed shape's glyph and the pen wears the same pressed state while its
+       shape is armed, so clearing the tool clears both */
+    paintShapesDoor();
     var penButton = document.getElementById('hyt-tool-pen');
     if (penButton && !shapeArmed) { penButton.setAttribute('aria-pressed', 'false'); penButton.classList.remove('is-on'); }
+    /* a shape chosen from the list is a choice made: the list goes, and the next press is the shape
+       going down. Armed from the keyboard with the list shut, there is nothing to close. */
+    if (shapeArmed) closeShapes();
     if (el.cv) el.cv.classList.toggle('shaping', !!shapeArmed);
     announce(shapeArmed ? 'Click the board where the shape should go.' : '');
+  }
+
+  /* ── a board to work on ────────────────────────────────────────────────────
+     A plan with no boxes, no notes and no drawings is drawn as its own "add your first box" panel
+     instead of a canvas, because a blank board with nothing to press is a dead end. The cost is
+     that a tool which places something has nothing to place it on: the pen grew its own special
+     case for that and the note tool had one before it, so this is the one place they all ask, and
+     a third tool cannot grow a third. */
+  function ensureBoard() {
+    var host = document.getElementById('hyt-graph');
+    if (!host) return;
+    if (el.cv && host.contains(el.cv)) return;
+    render();
+  }
+
+  /* ── ink on the board ──────────────────────────────────────────────────────
+     The pen draws. A stroke is what the hand made: points in board coordinates, the width of the
+     nib and its colour, kept in the plan's own `strokes` list beside the notes and the shapes.
+     Nothing is written until the hand comes up, so a stroke is one save and one undo step.
+
+     Two rules keep a stroke small without ever shortening it: a point is recorded only after the
+     hand has moved a couple of board pixels from the last one, and when the stroke ends the points
+     that sit on a straight line between their neighbours are dropped. A thousand-point curve and a
+     sixty-point curve that look the same save as the sixty - and the last point is always kept, so
+     a long stroke is still drawn end to end. */
+  /* what a stroke actually draws at: the chosen width, times what the nib weighs. A saved stroke
+     without a nib is a pen, and its width is its own - which is what every stroke drawn before the
+     nibs existed is. */
+  function inkWidthFor(nibName, width) {
+    var w = Number(width);
+    if (!isFinite(w) || w <= 0) w = 2.5;
+    return Math.round(w * nibFor(nibName).weight * 100) / 100;
+  }
+
+  function inkPath(points) {
+    if (!points || !points.length) return '';
+    var d = 'M' + points[0][0] + ' ' + points[0][1];
+    for (var i = 1; i < points.length; i += 1) d += 'L' + points[i][0] + ' ' + points[i][1];
+    return d;
+  }
+
+  /* how far a point sits from the line through its neighbours: the test for "this point says
+     nothing the two around it do not already say" */
+  function inkOffLine(b, a, c) {
+    var dx = c[0] - a[0], dy = c[1] - a[1];
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (!len) return Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return Math.abs(dy * b[0] - dx * b[1] + c[0] * a[1] - c[1] * a[0]) / len;
+  }
+
+  function inkSimplify(points) {
+    if (points.length < 3) return points.map(function (p) { return [Math.round(p[0]), Math.round(p[1])]; });
+    var out = [points[0]];
+    for (var i = 1; i < points.length - 1; i += 1) {
+      if (inkOffLine(points[i], out[out.length - 1], points[i + 1]) >= 0.75) out.push(points[i]);
+    }
+    /* the end of the stroke is never dropped: a line that stops short of where the hand stopped is
+       a broken line, and that is the one fault a cap on points would cause */
+    out.push(points[points.length - 1]);
+    return out.map(function (p) { return [Math.round(p[0]), Math.round(p[1])]; });
+  }
+
+  function beginInk(cv, e) {
+    var at = worldPoint(e.clientX, e.clientY);
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('class', 'hyt-ink-live');
+    path.setAttribute('fill', 'none');
+    var nib = nibFor(penChoice.nib);
+    path.setAttribute('stroke', penChoice.stroke);
+    path.setAttribute('stroke-width', String(inkWidthFor(penChoice.nib, penChoice.width)));
+    path.setAttribute('stroke-opacity', String(nib.opacity));
+    path.setAttribute('stroke-linecap', nib.cap);
+    path.setAttribute('stroke-linejoin', nib.join);
+    path.setAttribute('d', 'M' + at.x + ' ' + at.y);
+    if (el.inkLayer) el.inkLayer.appendChild(path);
+    inkStroke = { id: e.pointerId, cv: cv, points: [[at.x, at.y]], path: path };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+    cv.classList.add('inking-live');
+  }
+
+  function extendInk(e) {
+    var at = worldPoint(e.clientX, e.clientY);
+    var last = inkStroke.points[inkStroke.points.length - 1];
+    if (Math.hypot(at.x - last[0], at.y - last[1]) < INK_MIN_STEP) return;
+    inkStroke.points.push([at.x, at.y]);
+    inkStroke.path.setAttribute('d', inkPath(inkStroke.points.map(function (p) {
+      return [Math.round(p[0]), Math.round(p[1])];
+    })));
+  }
+
+  function endInk(e) {
+    var s2 = inkStroke;
+    if (!s2) return;
+    inkStroke = null;
+    if (e && isFinite(e.clientX)) {
+      var end = worldPoint(e.clientX, e.clientY);
+      var last = s2.points[s2.points.length - 1];
+      if (Math.hypot(end.x - last[0], end.y - last[1]) >= 1) s2.points.push([end.x, end.y]);
+    }
+    try { if (s2.cv.hasPointerCapture && s2.cv.hasPointerCapture(s2.id)) s2.cv.releasePointerCapture(s2.id); } catch (err) { /* gone */ }
+    s2.cv.classList.remove('inking-live');
+    if (s2.path.parentNode) s2.path.parentNode.removeChild(s2.path);
+    var points = inkSimplify(s2.points);
+    if (points.length < 2) {
+      announce('A tap is not a stroke: drag on the board to draw.');
+      return;
+    }
+    pushUndo();
+    state.strokes = (state.strokes || []).concat([{
+      id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+      points: points,
+      width: penChoice.width,
+      nib: penChoice.nib,
+      stroke: penChoice.stroke
+    }]);
+    save(); render();
+    announce('Ink on the board. It saves with the plan.');
+  }
+
+  function syncStrokes() {
+    if (!el.inkLayer) return;
+    var list = state.strokes || [];
+    var seen = {};
+    list.forEach(function (k) {
+      if (!k || !k.points || k.points.length < 2) return;
+      seen[k.id] = 1;
+      var p = strokeEls[k.id];
+      if (!p) {
+        p = document.createElementNS(NS, 'path');
+        p.setAttribute('class', 'hyt-ink');
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke-linecap', 'round');
+        p.setAttribute('stroke-linejoin', 'round');
+        p.setAttribute('aria-hidden', 'true');
+        el.inkLayer.appendChild(p);
+        strokeEls[k.id] = p;
+      }
+      p.setAttribute('data-ink', k.id);
+      p.setAttribute('d', inkPath(k.points));
+      var nib = nibFor(k.nib);
+      p.setAttribute('stroke', k.stroke || 'var(--color-foreground)');
+      p.setAttribute('stroke-width', String(inkWidthFor(k.nib, k.width)));
+      p.setAttribute('stroke-opacity', String(nib.opacity));
+      p.setAttribute('stroke-linecap', nib.cap);
+      p.setAttribute('stroke-linejoin', nib.join);
+    });
+    Object.keys(strokeEls).forEach(function (id) {
+      if (!seen[id]) { strokeEls[id].remove(); delete strokeEls[id]; }
+    });
+  }
+
+  /* The pen is a mode: pressing it arms the ink, pressing it again puts it down, and every other
+     tool's press takes it down too - two tools armed at once is a press that does two things. */
+  function paintInkButton() {
+    var b = document.getElementById('hyt-tool-pen');
+    if (!b) return;
+    b.setAttribute('aria-pressed', inkArmed ? 'true' : 'false');
+    b.classList.toggle('is-on', inkArmed);
+    if (el.cv) el.cv.classList.toggle('inking', inkArmed);
+  }
+  function disarmInk() {
+    if (!inkArmed) return;
+    inkArmed = false;
+    paintInkButton();
+  }
+  function setInkTool(on) {
+    inkArmed = !!on;
+    if (inkArmed) {
+      setShapeTool('');
+      setTextTool(false);
+      setErase(false);
+      setCut(false);
+      setDrawNote(false);
+      closeShapes();
+      closePen();
+      /* a pen with nothing to draw on is a mode that cannot draw */
+      ensureBoard();
+    }
+    paintInkButton();
+    announce(inkArmed ? 'Pen on: drag on the board to draw.' : '');
   }
 
   /* ── the pen sheet ─────────────────────────────────────────────────────────
@@ -3684,13 +4155,52 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      pen's own arrow, then draw it with a click or drag it out. Both roads end in the same saved
      `shapes` list, so a pen shape is not a second kind of object - it is the same shape with its
      paint decided before it landed. */
-  var PEN_SIZES = {
-    s: { width: 1.5, box: 130, run: 160, label: 'Small' },
-    m: { width: 2.5, box: 180, run: 200, label: 'Medium' },
-    l: { width: 4, box: 240, run: 260, label: 'Large' }
+  /* The nibs: what the line looks like, drawn as themselves in the sheet. A nib is a character and
+     the width is a separate row that applies to whichever nib is chosen - the way every note app
+     keeps the two apart, because a nib that pins its own size means switching pencil to marker also
+     jumps the width in the middle of a drawing. The weight here multiplies the chosen width; the
+     rest is how the line ends and how solid it is, which is what makes a pencil read as a pencil
+     rather than as a thinner pen. */
+  var PEN_NIBS = {
+    pen: { label: 'Pen', weight: 1, opacity: 1, cap: 'round', join: 'round' },
+    pencil: { label: 'Pencil', weight: 0.7, opacity: 0.8, cap: 'round', join: 'round' },
+    marker: { label: 'Marker', weight: 1.5, opacity: 0.95, cap: 'butt', join: 'bevel' },
+    calligraphy: { label: 'Calligraphy', weight: 1.25, opacity: 1, cap: 'square', join: 'miter' },
+    brush: { label: 'Brush', weight: 1.1, opacity: 0.88, cap: 'round', join: 'round' }
   };
-  var PEN_SHAPE_LABELS = { rect: 'Rectangle', diamond: 'Diamond', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
-  var penChoice = { kind: 'rect', size: 'm', stroke: 'var(--color-foreground)' };
+  var PEN_NIB_ORDER = ['pen', 'pencil', 'marker', 'calligraphy', 'brush'];
+  /* the names the shapes door and the shape's own menu use; they were here before the nibs and
+     they stay where they were */
+  var SHAPE_LABELS = { rect: 'Rectangle', diamond: 'Diamond', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
+  var PEN_WIDTH = { min: 1, max: 20, step: 0.5 };
+  function nibFor(name) { return PEN_NIBS[name] || PEN_NIBS.pen; }
+  function nibIcon(name) {
+    if (name === 'pencil') return '<path d="M3.6 20.4 5.3 15.2 15.7 4.8a2 2 0 0 1 2.8 0l1.7 1.7a2 2 0 0 1 0 2.8L9.8 19.7Z"/><path d="m14.3 6.2 3.5 3.5"/>';
+    if (name === 'marker') return '<path d="M6.2 17.8 10.4 6.2l8.2 3-2.6 8.6Z"/><path d="M6.2 17.8 4.6 20.4l3.2-1"/><path d="M10.4 6.2l8.2 3"/>';
+    if (name === 'calligraphy') return '<path d="M4.2 19.8 13.6 4.6l6.2 3.6-9.4 15.2Z"/><path d="m8.9 12.2 6.2 3.6"/><path d="M13.6 4.6 10 20"/>';
+    if (name === 'brush') return '<path d="M18.6 4.4c-3.2 1.1-6.6 3.3-9.2 6-1.6 1.6-2.7 3.4-3.3 5.2l2.3 2.3c1.8-.6 3.6-1.7 5.2-3.3 2.7-2.6 4.9-6 6-9.2Z"/><path d="M6.1 15.6c-.9.9-1.4 2.3-1.5 4.3 2-.1 3.4-.6 4.3-1.5"/>';
+    return '<path d="M12 2.6 17.4 9v5.6L12 21.4 6.6 14.6V9Z"/><path d="M12 10.6v6"/>';
+  }
+  var penChoice = { nib: 'pen', width: 2.5, stroke: 'var(--color-foreground)' };
+  /* The pen's own settings, remembered in this browser: a person who draws in teal with a large nib
+     should not have to say so again on every visit. They are a tool preference, not part of the plan,
+     so they live beside it rather than inside it - two plans drawn in the same hand should not carry
+     each other's ink. */
+  var PEN_CHOICE_KEY = 'hyt_pen_choice';
+  function readPenChoice() {
+    try {
+      var raw = window.localStorage.getItem(PEN_CHOICE_KEY);
+      if (!raw) return;
+      var v = JSON.parse(raw);
+      if (v && PEN_NIBS[v.nib]) penChoice.nib = v.nib;
+      if (v && isFinite(v.width)) penChoice.width = Math.max(PEN_WIDTH.min, Math.min(PEN_WIDTH.max, Number(v.width)));
+      if (v && isPaint(v.stroke)) penChoice.stroke = v.stroke;
+    } catch (e) { /* private mode, or a value from an older shape: the default stands */ }
+  }
+  function rememberPenChoice() {
+    try { window.localStorage.setItem(PEN_CHOICE_KEY, JSON.stringify(penChoice)); } catch (e) { /* quota */ }
+  }
+  readPenChoice();
   var penSheetEl = null;
 
   function penShapeIcon(kind) {
@@ -3711,18 +4221,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     d.hidden = true;
     d.innerHTML =
       '<p class="hyt-pen-title">Pen</p>' +
-      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-shape-label">Shape</span>' +
-        '<span class="hyt-pen-shapes" role="group" aria-labelledby="hyt-pen-shape-label">' +
-          SHAPE_KINDS.map(function (k) {
-            return '<button type="button" class="hyt-pen-shape" data-pen-shape="' + k + '" aria-pressed="' + (k === 'rect' ? 'true' : 'false') + '" aria-label="' + PEN_SHAPE_LABELS[k] + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + penShapeIcon(k) + '</svg></button>';
+      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-nib-label">Nib</span>' +
+        '<span class="hyt-pen-nibs" role="group" aria-labelledby="hyt-pen-nib-label">' +
+          PEN_NIB_ORDER.map(function (k) {
+            return '<button type="button" class="hyt-pen-nib" data-pen-nib="' + k + '" aria-pressed="' + (k === 'pen' ? 'true' : 'false') + '" aria-label="' + PEN_NIBS[k].label + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">' + nibIcon(k) + '</svg></button>';
           }).join('') +
         '</span>' +
       '</div>' +
-      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-size-label">Size</span>' +
-        '<span class="hyt-pen-sizes" role="group" aria-labelledby="hyt-pen-size-label">' +
-          ['s', 'm', 'l'].map(function (k) {
-            return '<button type="button" class="hyt-pen-size" data-pen-size="' + k + '" aria-pressed="' + (k === 'm' ? 'true' : 'false') + '" aria-label="' + PEN_SIZES[k].label + '">' + k.toUpperCase() + '</button>';
-          }).join('') +
+      '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-width-label">Width</span>' +
+        '<span class="hyt-pen-widths">' +
+          '<input type="number" class="hyt-pen-width" data-pen-width min="' + PEN_WIDTH.min + '" max="' + PEN_WIDTH.max + '" step="' + PEN_WIDTH.step + '" value="2.5" aria-label="Stroke width in pixels">' +
+          '<span class="hyt-pen-px" aria-hidden="true">px</span>' +
+          '<button type="button" class="hyt-pen-gear" data-pen-gear aria-label="Set the width exactly" aria-expanded="false">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg>' +
+          '</button>' +
+          '<input type="range" class="hyt-pen-slider" data-pen-slider min="' + PEN_WIDTH.min + '" max="' + PEN_WIDTH.max + '" step="' + PEN_WIDTH.step + '" value="2.5" aria-label="Stroke width" hidden>' +
         '</span>' +
       '</div>' +
       '<div class="hyt-pen-row"><span class="hyt-pen-label" id="hyt-pen-colour-label">Colour</span>' +
@@ -3730,33 +4243,58 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           STROKE_SWATCHES.map(function (c, i) {
             return '<button type="button" class="hyt-pen-colour" data-pen-colour="' + c + '" style="--sw:' + c + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-label="Colour ' + (i + 1) + '"></button>';
           }).join('') +
-          '<input type="color" class="hyt-pen-picker" aria-label="Another colour" value="' + STROKE_SWATCHES[0] + '" />' +
+          '<label class="hyt-pen-add" title="Another colour"><span aria-hidden="true">+</span>' +
+            '<input type="color" class="hyt-pen-picker" aria-label="Another colour" />' +
+          '</label>' +
         '</span>' +
       '</div>' +
+      '<div class="hyt-pen-sample" aria-hidden="true">' +
+        '<svg viewBox="0 0 296 40" width="296" height="40"><path class="hyt-pen-sample-line" d="M10 22 C 46 8, 82 30, 118 18 S 190 8, 226 22 S 268 30, 288 14" fill="none"/></svg>' +
+      '</div>' +
       '<div class="hyt-pen-actions">' +
-        '<button type="button" class="btn btn-primary hyt-pen-draw" data-pen-action="draw">Draw it</button>' +
-        '<button type="button" class="btn btn-outline hyt-pen-drag" data-pen-action="drag">Drag it</button>' +
+        '<button type="button" class="btn btn-primary hyt-pen-draw" data-pen-action="draw">Draw</button>' +
         '<button type="button" class="hyt-pen-close" data-pen-action="close" aria-label="Close the pen">&times;</button>' +
       '</div>';
     document.body.appendChild(d);
     d.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target : null;
       if (!t) return;
-      var shapeBtn = t.closest('[data-pen-shape]');
-      if (shapeBtn) { penChoice.kind = shapeBtn.getAttribute('data-pen-shape'); paintPenSheet(); return; }
-      var sizeBtn = t.closest('[data-pen-size]');
-      if (sizeBtn) { penChoice.size = sizeBtn.getAttribute('data-pen-size'); paintPenSheet(); return; }
+      var nibBtn = t.closest('[data-pen-nib]');
+      if (nibBtn) { penChoice.nib = nibBtn.getAttribute('data-pen-nib'); rememberPenChoice(); paintPenSheet(); return; }
+      var gearBtn = t.closest('[data-pen-gear]');
+      if (gearBtn) {
+        var slider = d.querySelector('[data-pen-slider]');
+        if (slider) {
+          slider.hidden = !slider.hidden;
+          gearBtn.setAttribute('aria-expanded', slider.hidden ? 'false' : 'true');
+        }
+        return;
+      }
       var colourBtn = t.closest('[data-pen-colour]');
-      if (colourBtn) { penChoice.stroke = colourBtn.getAttribute('data-pen-colour'); paintPenSheet(); return; }
+      if (colourBtn) { penChoice.stroke = colourBtn.getAttribute('data-pen-colour'); rememberPenChoice(); paintPenSheet(); return; }
       var act = t.closest('[data-pen-action]');
       if (!act) return;
       var what = act.getAttribute('data-pen-action');
       if (what === 'close') { closePen(); return; }
-      armPen(what);
+      /* Draw is the one action: it arms the ink and puts the sheet away, so the next press on the
+         board is the stroke going down. The nibs and their widths are the sheet's own rows. */
+      setInkTool(true);
+      closePen();
     });
     d.addEventListener('input', function (e) {
+      var widthField = e.target && e.target.closest ? e.target.closest('[data-pen-width],[data-pen-slider]') : null;
+      if (widthField) {
+        var w = Number(widthField.value);
+        if (isFinite(w)) {
+          penChoice.width = Math.max(PEN_WIDTH.min, Math.min(PEN_WIDTH.max, w));
+          rememberPenChoice();
+          paintPenSheet();
+        }
+        return;
+      }
       if (e.target && e.target.classList && e.target.classList.contains('hyt-pen-picker')) {
         penChoice.stroke = e.target.value;
+        rememberPenChoice();
         paintPenSheet();
       }
     });
@@ -3768,12 +4306,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      answer the shape will be drawn with - there is no second copy of the choice to drift */
   function paintPenSheet() {
     var d = penSheet();
-    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-shape]'), function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-pen-shape') === penChoice.kind ? 'true' : 'false');
+    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-nib]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-pen-nib') === penChoice.nib ? 'true' : 'false');
     });
-    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-size]'), function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-pen-size') === penChoice.size ? 'true' : 'false');
-    });
+    var numField = d.querySelector('[data-pen-width]');
+    if (numField && document.activeElement !== numField) numField.value = String(penChoice.width);
+    var slider = d.querySelector('[data-pen-slider]');
+    if (slider) slider.value = String(penChoice.width);
+    /* the sample is the line itself: same nib, same width, same colour, so the sheet answers what
+       a nib does before a stroke is drawn with it */
+    /* the picker only holds a hex; a palette token is not one, so it keeps the colour it last had */
+    var picker = d.querySelector('.hyt-pen-picker');
+    if (picker && /^#[0-9a-f]{6}$/i.test(String(penChoice.stroke))) picker.value = penChoice.stroke;
+    var line = d.querySelector('.hyt-pen-sample-line');
+    if (line) {
+      var nib = nibFor(penChoice.nib);
+      line.setAttribute('stroke', penChoice.stroke);
+      line.setAttribute('stroke-width', String(inkWidthFor(penChoice.nib, penChoice.width)));
+      line.setAttribute('stroke-opacity', String(nib.opacity));
+      line.setAttribute('stroke-linecap', nib.cap);
+      line.setAttribute('stroke-linejoin', nib.join);
+    }
     Array.prototype.forEach.call(d.querySelectorAll('[data-pen-colour]'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-pen-colour') === penChoice.stroke ? 'true' : 'false');
     });
@@ -3796,10 +4349,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* Under the pen on a wide screen, and a sheet across the bottom on a phone: a panel anchored to a
      button that has scrolled off the strip would land in the wrong place, so it is clamped into the
      window either way. */
-  function placePenSheet() {
-    var d = penSheet();
-    var btn = document.getElementById('hyt-tool-pen');
-    if (!btn || d.hidden) return;
+  function placeUnder(btn, d, width) {
     var r = btn.getBoundingClientRect();
     var narrow = window.innerWidth <= 640;
     if (narrow) {
@@ -3812,69 +4362,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     d.style.right = 'auto';
     d.style.bottom = 'auto';
-    d.style.width = '320px';
-    var left = Math.min(Math.max(8, r.left), window.innerWidth - 328);
+    d.style.width = width + 'px';
+    var left = Math.min(Math.max(8, r.left), window.innerWidth - (width + 8));
     var top = r.bottom + 8;
     var height = d.offsetHeight || 240;
     if (top + height > window.innerHeight - 8) top = Math.max(8, r.top - height - 8);
     d.style.left = left + 'px';
     d.style.top = top + 'px';
   }
-
-  /* Draw it and Drag it both arm the pen's shape; they differ only in what the next gesture on the
-     board does - a click places the preset size, a drag sizes it. The paint is spent on that one
-     shape and cleared, so the next press of a toolbar shape button is the plain default again. */
-  function armPen(how) {
-    penPaint = { kind: penChoice.kind, size: penChoice.size, stroke: penChoice.stroke };
-    penDragArmed = how === 'drag';
-    closePen();
-    if (shapeArmed !== penChoice.kind) setShapeTool(penChoice.kind);
-    else { setShapeTool(''); setShapeTool(penChoice.kind); }
-    var penBtn = document.getElementById('hyt-tool-pen');
-    if (penBtn) { penBtn.setAttribute('aria-pressed', 'true'); penBtn.classList.add('is-on'); }
-    announce(penDragArmed
-      ? 'Drag on the board to draw the ' + PEN_SHAPE_LABELS[penChoice.kind].toLowerCase() + '.'
-      : 'Click the board where the ' + PEN_SHAPE_LABELS[penChoice.kind].toLowerCase() + ' should go.');
+  function placePenSheet() {
+    var d = penSheet();
+    var btn = document.getElementById('hyt-tool-pen');
+    if (!btn || d.hidden) return;
+    placeUnder(btn, d, 320);
   }
-
-  /* A drag draws the shape's box: from where the finger went down to where it came up, in the pen's
-     colour and line. The dashed box under the finger is the same rect the shape will take, in the
-     board's own coordinates, so what is under the hand is what lands. */
-  function beginPenDrag(at) {
-    var paint = penPaint;
-    var start = { x: at.x, y: at.y };
-    var box = { x: at.x, y: at.y, w: 0, h: 0 };
-    var preview = document.createElement('div');
-    preview.className = 'hyt-shape-preview';
-    if (el.nodes) el.nodes.appendChild(preview);
-    function draw(ev) {
-      var p = worldPoint(ev.clientX, ev.clientY);
-      box.x = Math.min(start.x, p.x); box.y = Math.min(start.y, p.y);
-      box.w = Math.abs(p.x - start.x); box.h = Math.abs(p.y - start.y);
-      preview.style.left = box.x + 'px'; preview.style.top = box.y + 'px';
-      preview.style.width = box.w + 'px'; preview.style.height = box.h + 'px';
-    }
-    function up(ev) {
-      document.removeEventListener('pointermove', draw, true);
-      document.removeEventListener('pointerup', up, true);
-      document.removeEventListener('pointercancel', up, true);
-      if (preview.parentNode) preview.parentNode.removeChild(preview);
-      penDragArmed = false;
-      penPaint = null;
-      var w = Math.max(SHAPE_MIN, Math.round(box.w));
-      var h = Math.max(SHAPE_MIN, Math.round(box.h));
-      if (box.w < 6 && box.h < 6) {
-        /* a tap where a drag was asked for still puts the shape down, at the sheet's size */
-        addShapeAt(paint.kind, { x: start.x, y: start.y }, { kind: paint.kind, size: paint.size, stroke: paint.stroke });
-        setShapeTool('');
-        return;
-      }
-      addShapeAt(paint.kind, { x: box.x, y: box.y }, { kind: paint.kind, size: paint.size, stroke: paint.stroke, box: { w: w, h: h } });
-      setShapeTool('');
-    }
-    document.addEventListener('pointermove', draw, true);
-    document.addEventListener('pointerup', up, true);
-    document.addEventListener('pointercancel', up, true);
+  function placeShapesSheet() {
+    var d = shapesSheet();
+    var btn = document.getElementById('hyt-tool-shapes');
+    if (!btn || d.hidden) return;
+    placeUnder(btn, d, 236);
   }
 
   function bindPen() {
@@ -3882,10 +4388,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (penBtn && !penBtn.getAttribute('data-hyt-wired')) {
       penBtn.setAttribute('data-hyt-wired', '1');
       penBtn.addEventListener('click', function (e) {
-        /* the arrow is the sheet's own door; the body of the pen button opens it too, because a
-           person who presses the pen wants to say what they are drawing before they draw it */
-        if (penBtn.classList.contains('is-on')) { setShapeTool(''); penBtn.classList.remove('is-on'); penBtn.setAttribute('aria-pressed', 'false'); penPaint = null; penDragArmed = false; }
-        if (penSheetEl && !penSheetEl.hidden) closePen(); else openPen();
+        /* The pen is an ink tool: pressing it arms the ink, pressing it again puts it down. Width
+           and colour are behind the arrow, so a press that only wants to draw does not have to walk
+           through a sheet first. */
+        if (penSheetEl && !penSheetEl.hidden) { closePen(); return; }
+        setInkTool(!inkArmed);
       });
       var caret = document.getElementById('hyt-pen-caret');
       if (caret) caret.addEventListener('click', function (e) { e.stopPropagation(); openPen(); });
@@ -3905,6 +4412,123 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
+  /* ── the shapes menu ───────────────────────────────────────────────────────
+     The five plain shapes used to be five buttons in the toolbar, one per shape, and the row read
+     as a paragraph of glyphs. They are one door now, the way the pen beside them is one door: the
+     button carries the family's glyph with an arrow at its corner, the arrow opens the list, and a
+     shape pressed in the list arms the same tool the five buttons armed. Nothing about a shape
+     changed - the same five, in the same order, on the same keys - only the door they are reached
+     from.
+
+     The list is built from SHAPE_KINDS, which is the list the buttons were built from, so a shape
+     cannot be in one place and missing from the other. Each row carries the shape's own glyph, its
+     name and the key that arms it: a menu with nothing in it but glyphs is a menu a phone cannot
+     read, and the row this replaces said all three in a tooltip only a mouse could find. */
+  var SHAPE_KEYS = { rect: 'R', diamond: 'D', ellipse: 'O', line: 'L', arrow: 'A' };
+  var SHAPE_NAMES = {
+    rect: 'Rectangle: a plain shape on the board',
+    diamond: 'Diamond: a plain shape on the board',
+    ellipse: 'Ellipse: a plain shape on the board',
+    line: 'Line: a plain line on the board',
+    arrow: 'Arrow: a line with a head on it'
+  };
+  var shapesSheetEl = null;
+  /* the door's own glyph, read once so the armed shape can be taken off it again without a second
+     copy of that markup living down here */
+  var shapesGlyph = '';
+
+  function shapesSheet() {
+    if (shapesSheetEl) return shapesSheetEl;
+    var d = document.createElement('div');
+    d.id = 'hyt-shapes-sheet';
+    /* the pen's sheet look, borrowed: two floating lists on one board should read as one kind of
+       thing, and the list itself is the only part that differs */
+    d.className = 'hyt-pen-sheet hyt-shapes-sheet';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-label', 'Shapes');
+    d.hidden = true;
+    d.innerHTML =
+      '<p class="hyt-pen-title">Shapes</p>' +
+      '<div class="hyt-shapes-list" role="group" aria-label="The plain shapes">' +
+        SHAPE_KINDS.map(function (k) {
+          /* the ids are the ones the five buttons carried, so the tool, its pressed state and the
+             keys are the same object they always were - only the element it is worn by moved */
+          return '<button type="button" id="hyt-tool-' + k + '" class="hyt-shapes-item" data-shape="' + k + '"'
+            + ' aria-pressed="false" aria-label="' + SHAPE_NAMES[k] + '">'
+            + '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + penShapeIcon(k) + '</svg>'
+            + '<span class="hyt-shapes-name">' + SHAPE_LABELS[k] + '</span>'
+            + '<kbd class="hyt-shapes-key">' + SHAPE_KEYS[k] + '</kbd>'
+            + '</button>';
+        }).join('') +
+      '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-shape]') : null;
+      if (!t) return;
+      /* the same press the button made: arm that shape. setShapeTool puts the list away itself,
+         because the keyboard arms a shape with the list already shut and there is nothing to close */
+      setShapeTool(t.getAttribute('data-shape'));
+    });
+    shapesSheetEl = d;
+    return d;
+  }
+
+  /* The door says which shape is armed by wearing its glyph. Five buttons said it by lighting one
+     of five; one button says it by becoming that shape, which is the same sentence in less room. */
+  function paintShapesDoor() {
+    var btn = document.getElementById('hyt-tool-shapes');
+    var svg = document.getElementById('hyt-shapes-glyph');
+    if (!btn || !svg) return;
+    if (!shapesGlyph) shapesGlyph = svg.innerHTML;
+    svg.innerHTML = shapeArmed ? penShapeIcon(shapeArmed) : shapesGlyph;
+    btn.setAttribute('aria-pressed', shapeArmed ? 'true' : 'false');
+    btn.classList.toggle('is-on', !!shapeArmed);
+  }
+
+  function openShapes() {
+    var d = shapesSheet();
+    /* one floating list at a time: two of them open is a page with two doors ajar */
+    closePen();
+    d.hidden = false;
+    placeShapesSheet();
+    var btn = document.getElementById('hyt-tool-shapes');
+    if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.classList.add('is-open'); }
+  }
+  function closeShapes() {
+    var d = shapesSheet();
+    d.hidden = true;
+    var btn = document.getElementById('hyt-tool-shapes');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('is-open'); }
+  }
+
+  function bindShapesMenu() {
+    /* built here rather than on first press, the way the pen's sheet is: the list's own ids have to
+       exist for the pressed state the toolbar paints to have something to paint */
+    shapesSheet();
+    var btn = document.getElementById('hyt-tool-shapes');
+    if (btn && !btn.getAttribute('data-hyt-wired')) {
+      btn.setAttribute('data-hyt-wired', '1');
+      btn.addEventListener('click', function () {
+        /* the body of the door and its arrow do the same thing: a person who presses the shapes
+           wants the shapes, and an arrow that is the only way in is a hit target the size of a dot */
+        if (shapesSheetEl && !shapesSheetEl.hidden) closeShapes(); else openShapes();
+      });
+    }
+    var sheet = shapesSheet();
+    if (sheet && !sheet.getAttribute('data-hyt-sheet-wired')) {
+      sheet.setAttribute('data-hyt-sheet-wired', '1');
+      /* a press outside the list puts it away, the way the pen's sheet does */
+      document.addEventListener('pointerdown', function (e) {
+        if (!shapesSheetEl || shapesSheetEl.hidden) return;
+        if (shapesSheetEl.contains(e.target)) return;
+        if (e.target && e.target.closest && e.target.closest('#hyt-tool-shapes')) return;
+        closeShapes();
+      }, true);
+      window.addEventListener('resize', placeShapesSheet);
+      window.addEventListener('scroll', placeShapesSheet, true);
+    }
+  }
+
   /* The properties panel: it appears when something on the board is selected and goes when nothing
      is. One panel for the board, built once, so its controls are not rebuilt on every render and a
      slider keeps its focus while it is dragged. */
@@ -3912,7 +4536,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The swatches are theme tokens, not hexes: a shape drawn tonight reads in the same ink as the
      board whether the page is light or dark. A colour the person picks from the picker is a value,
      and it is stored as the value they chose. */
-  var STROKE_SWATCHES = ['var(--color-foreground)', 'var(--danger-600)', 'var(--success-600)', 'var(--brand-600)', 'var(--color-muted-foreground)'];
+  /* Ten colours a hand can tell apart, plus whatever the picker hands back. The first is the ink
+     the board already writes in, so the plain pen is still the plain pen; the rest are the pen's own
+     palette tokens, which carry a tone for each theme. */
+  var STROKE_SWATCHES = [
+    'var(--color-foreground)',
+    'var(--pen-ink-red)', 'var(--pen-ink-orange)', 'var(--pen-ink-amber)', 'var(--pen-ink-green)',
+    'var(--pen-ink-teal)', 'var(--pen-ink-blue)', 'var(--pen-ink-violet)', 'var(--pen-ink-pink)',
+    'var(--pen-ink-slate)'
+  ];
   var FILL_SWATCHES = ['var(--danger-100)', 'var(--success-100)', 'var(--brand-100)'];
   function propsPanel() {
     if (propsEl) return propsEl;
@@ -4546,7 +5178,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       [0.45, 0.78].forEach(function (kf) {
         [1, -1].forEach(function (sign) {
           // keep the control points inside the gap so the curve cannot swing back into either box
-          var k = Math.max(12, Math.min(240, dist * kf, (dist - 4) / 2));
+          /* How far a bend that goes round something reaches.
+           *
+           * Three reaches were drawn side by side on one seeded plan on 27 December. A fixed
+           * 240px made the wide arc the owner had already called strange; a fixed 48px pinched the
+           * bend, and he said so in his own words - he wants the turn to look natural, and the
+           * generous curve was much better than the tight one. A fixed number cannot be right for
+           * both a wide gap and a narrow one, so the reach follows the gap between the two boxes:
+           * half the distance between them, never less than 28px, never more than 240. On the
+           * seeded plan that reproduces the generous curve exactly; on a narrow gap it stops short
+           * of pinching.
+           *
+           * Only a pair that leaves and enters on the SAME side is going round something; the
+           * facing pairs keep the full reach they always had. */
+          var sameSide = pair[0] === pair[1];
+          var kCap = sameSide ? Math.max(28, Math.min(240, dist * 0.5)) : 240;
+          var k = Math.max(12, Math.min(kCap, dist * kf, (dist - 4) / 2));
           var bow = bowBase * sign;
           var c1 = { x: a.x + a.dx * k + tx * bow, y: a.y + a.dy * k + ty * bow };
           var c2 = { x: b.x + b.dx * k + tx * bow, y: b.y + b.dy * k + ty * bow };
@@ -5085,7 +5732,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     applyView();
     /* a fit is derived: the page positioned the canvas, the person did not. It is kept on this
        device and not pushed to the account - a fit on every load was one write per view. */
-    save({ localOnly: true });
+    save({ localOnly: true, derived: true });
   }
 
   /* ── from an ordered board to the free canvas ───────────────────────────────
@@ -5456,6 +6103,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function setDrawNote(on) {
     drawNoteArmed = !!on;
+    if (drawNoteArmed) { disarmInk(); ensureBoard(); }
     if (noteDraw) {
       var drawing = noteDraw;
       noteDraw = null;
@@ -5487,6 +6135,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (e.target.closest('.hyt-cnode, .hyt-note')) return;
       if (e.target.closest('.hyt-edge-hit')) return;
       if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
+      if (inkArmed) {
+        /* a press on the board starts a stroke; a press on something already on it belongs to that
+           thing, so a card, a shape or a note is not drawn over by accident */
+        if (e.button !== 0 || inkStroke) return;
+        if (e.target.closest('.hyt-cnode, .hyt-note, .hyt-shape, .hyt-text, .hyt-edge-hit')) return;
+        beginInk(cv, e);
+        e.preventDefault();
+        return;
+      }
       if (drawNoteArmed) {
         if (e.button !== 0 || noteDraw) return;
         var ghost = document.createElement('div');
@@ -5508,6 +6165,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
 
     cv.addEventListener('pointermove', function (e) {
+      if (inkStroke && inkStroke.id === e.pointerId) { extendInk(e); return; }
       if (noteDraw && noteDraw.id === e.pointerId) {
         if (Math.hypot(e.clientX - noteDraw.x, e.clientY - noteDraw.y) < 5 && noteDraw.ghost.hidden) return;
         var box = drawNoteBounds(cv, e);
@@ -5528,6 +6186,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
 
     function endPointer(e) {
+      if (inkStroke && inkStroke.id === e.pointerId) { endInk(e); return; }
       if (noteDraw && noteDraw.id === e.pointerId) {
         var box = null;
         if (e.type === 'pointerup') {
@@ -5968,6 +6627,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function drawBands(res, model) {
     if (!el.bands) return;
+    /* Every control a band carries is appended to el.bandCta, so the reference is resolved here,
+       once, from the canvas that is on the page - see bandCtaHost. Without this the offer is drawn
+       into a container the page no longer holds and the band appears with no button in it. */
+    bandCtaHost();
     /* An empty plan draws no band, no kicker, no heading and no sentence: the canvas holds one
        control and nothing else. The tab strip already says where the reader is and the search
        field already says what it does, so a bordered card with a paragraph in it was the third
@@ -6434,6 +7097,42 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The one control an empty plan carries, on the canvas itself rather than inside the scaled
      world, so it is a control at reading size in the middle of an empty board. Two views draw an
      empty plan (Layers and the chain) and both draw this, so it is one function. */
+  /* The ladder's own offer, for the canvas view.
+   *
+   * The offer is a band control and the band is drawn on the layers; the canvas draws no band at
+   * all, so an empty board whose track carries a ladder had nothing to offer it with and fell back
+   * to the plain "Add your first box" state. Measured 27 December on a project created by name and
+   * then given its track: offer 0, no band, empty state. The canvas's empty state now carries the
+   * same offer - same words, same handler as the band's button - so the ladder is offered wherever
+   * the person is standing. Nothing about the layout or the write changes: only what the empty
+   * state draws.
+   */
+  function drawLadderOfferCta() {
+    var hostBox = document.getElementById('hyt-graph');
+    if (!hostBox || hostBox.querySelector('.hyt-empty-cta')) return;
+    var count = ladderBoxCount();
+    if (!count) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'hyt-empty-cta';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary btn-sm';
+    btn.textContent = 'Put all ' + count + ' steps on my plan';
+    btn.addEventListener('click', function () {
+      if (!state.track) return;
+      seedTrack(state.track);
+      state.seeded = null;
+      state.mine = true;
+      renderRail();
+      render();
+      if (ladderForTrack(state.track)) stackChain();
+      freshView();
+      save();
+    });
+    wrap.appendChild(btn);
+    hostBox.appendChild(wrap);
+  }
+
   function drawEmptyCta() {
     var hostBox = document.getElementById('hyt-graph');
     if (!hostBox || hostBox.querySelector('.hyt-empty-cta')) return;
@@ -6660,7 +7359,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!host) return;
     /* every box has its own number before it is drawn, and a plan that arrived without one
        is given it here once and saved, so the same plan reads the same on the next visit */
-    if (ensureNums()) save({ localOnly: true });
+    if (ensureNums()) save({ localOnly: true, derived: true });
     stepSkillCache = {};
     skillDisplay = {};
     syncJoin();
@@ -6679,6 +7378,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (state.layout === 'layers') {
       renderLayers(host, list);
       syncShapes();
+      syncStrokes();
       placeBoundShapes();
       syncControls();
       return;
@@ -6686,6 +7386,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (state.layout === 'chain') {
       renderChain(host, list);
       syncShapes();
+      syncStrokes();
       placeBoundShapes();
       syncControls();
       return;
@@ -6700,13 +7401,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* A plan carrying a drawing is not an empty plan: a shape on a board with no boxes used to be
        wiped by this branch on the next render, so the pen's first shape on a new plan vanished the
        moment it was drawn. */
-    if (!list.length && !state.cards.length && !(state.shapes || []).length && !drawNoteArmed) {
+    if (boardEmpty() && !drawNoteArmed && !inkArmed && !textArmed && !shapeArmed) {
       host.innerHTML = emptyHtml((undrawnIds() || []).length);
       el.cv = null;
       /* Every empty state that tells a person to add a box lets them add one. Free canvas was the
          one view that carried the sentence without the button, so a new plan in the canvas had
-         nothing on it to press at all. Same control, same handler as the other two views. */
-      drawEmptyCta();
+         nothing on it to press at all. Same control, same handler as the other two views.
+         An empty board whose track carries a ladder is offered that ladder here, because the band
+         that normally carries the offer is a layers control and this view draws no band. */
+      if (ladderBoxCount()) drawLadderOfferCta(); else drawEmptyCta();
       /* An empty canvas is a short host, and the sentence and the button are placed against it, so
          they floated up over the join bar. The empty board keeps the height of a board. */
       /* Tall enough for the sentence that sits above the control. The sentence is placed at 45% of
@@ -6724,6 +7427,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     syncNotes();
     syncTexts();
     syncShapes();
+    syncStrokes();
     ensurePositions();
     list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
@@ -6762,12 +7466,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      owner's rule: a control that cannot act is present and dimmed, never absent. They come back the
      moment there is a box, a note or an own box to act on. */
   function syncPlanFileControls() {
-    var holds = state.ids.length
-      || Object.keys(state.custom || {}).length
-      || (state.cards || []).length
-      || Object.keys(state.notes || {}).length
-      || Object.keys(state.texts || {}).length
-      || (state.edges || []).length;
+    /* "holds something" is the canvas's own answer, not a list written here: this list had lost the
+       drawings and the ink, so a plan holding only a drawing had a Clear button that could not be
+       pressed and a title saying it had nothing to clear. */
+    var holds = !boardEmpty();
     var clear = document.getElementById('hyt-rm-clear');
     if (clear) {
       clear.disabled = !holds;
@@ -6794,6 +7496,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      looked like nothing happened. The page follows the new card instead. */
   function showWhatArrived(id) {
     var tries = 0;
+    /* A TRY COUNT IS NOT A SETTLE BUDGET. The board lays its bands out over more than two frames:
+       measured on a mobile shard on 28 December, the page followed the card while it was still high
+       up, the bands then grew and left it at y=1549 in an 812-tall screen, and both tries were spent
+       before that happened - the press looked dead with the card on the board. So the loop runs on a
+       deadline instead, and stops the moment the card is inside the screen, so it never drags a
+       person back who has scrolled away. */
+    var deadline = Date.now() + 1500;
     /* the board is still settling when the card arrives - a band grows, a column measures - so the
        card can move after the page has followed it. It is checked again on the next frame, twice,
        rather than trusted to have landed inside the screen on the first scroll. */
@@ -6804,7 +7513,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var vh = window.innerHeight || 0;
       var vw = window.innerWidth || 0;
       if (r.top >= 8 && r.bottom <= vh - 8 && r.left >= 0 && r.right <= vw) return;
-      if (tries >= 2) return;
+      if (tries >= 8 || Date.now() > deadline) return;
       tries += 1;
       /* the card is inside the board's own scrolling box, so scrollIntoView scrolls that box and
          leaves the page where it was. The page is moved by the number the card's own position
@@ -6829,6 +7538,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* the board finishes settling after the arrival animation, and the page can be moved once more
        by whatever lays the band out; one late check, after that, is the last word. */
     setTimeout(settle, 320);
+    /* the last word, after the arrival animation and the band layout that follows it */
+    setTimeout(settle, 900);
   }
 
   function add(id, at) {
@@ -6887,13 +7598,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          promises, and the empty state invites the first box. */
       state.ids = [];
       state.layers = 1;
-      save({ localOnly: true });
+      save({ localOnly: true, derived: true });
       return;
     }
     /* One box per node, and the arrows down the path: both come from frontend/js/roadmap-seed.js,
        the same rule the questions page writes a new account's plan with. */
     var seeded = window.HYT_ROADMAP_SEED ? window.HYT_ROADMAP_SEED.planFor(L, track) : null;
-    if (!seeded) { state.ids = []; state.layers = 1; save({ localOnly: true }); return; }
+    if (!seeded) { state.ids = []; state.layers = 1; save({ localOnly: true, derived: true }); return; }
     state.ids = seeded.ids.slice();
     state.layers = seeded.layers;
     seeded.edges.forEach(function (e) {
@@ -7280,18 +7991,47 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* The box's answer, drawn the same way whether the rows came from the site's own search or from
      the catalogue this browser holds. */
+  /* ── the search list is drawn twice for one question, and a press can land between the two ────
+     The box answers from what this browser holds the moment a person types, and the site's own
+     search replaces that list a moment later - so #hyt-rm-results is rebuilt, wholesale, under
+     whatever the pointer is doing. A press delivered in that window was LOST: measured on
+     2026-12-26, a pointerdown on the first hit followed by the page's own rebuild before the
+     release added nothing at all - ids 0 on the plan, no word, no box. The same shape as the
+     picker's rows, in a second list, and the same two rules answer it: the list is not rebuilt
+     while a press is down (the draw waits for the release), and the row the person pressed answers
+     for itself, out of the id captured at the press, not out of the element that sits at those
+     coordinates afterwards. */
+  var hitsPressDown = false;
+  var hitsPressed = '';
+  var hitsPressAt = null;
+  var hitsPending = null;
+
+  /* One way to take a hit, for the pointer's press and for the keyboard alike. */
+  function addHit(id) {
+    if (!id) return;
+    add(id);
+    var box = document.getElementById('hyt-rm-results');
+    var q = document.getElementById('hyt-rm-q');
+    if (q) q.value = '';
+    if (box) box.hidden = true;
+  }
+
   function drawHits(box, hits, emptyWords) {
+    if (hitsPressDown) { hitsPending = { box: box, hits: hits, emptyWords: emptyWords }; return; }
+    hitsPending = null;
     box.innerHTML = hits.length ? hits.map(function (c) {
       return '<button type="button" class="hyt-rm-hit" data-add="' + esc(c.id) + '"><b>' + esc(c.title) +
         '</b><span>' + esc(c.provider) + ' &middot; ' + esc(window.HYT_LABELS ? window.HYT_LABELS.trackLabel(c.track) : '') + '</span><em>Add</em></button>';
     }).join('') : '<p class="hyt-rm-none">' + esc(emptyWords) + '</p>';
     box.hidden = false;
     Array.prototype.forEach.call(box.querySelectorAll('[data-add]'), function (b) {
-      b.addEventListener('click', function () {
-        add(b.getAttribute('data-add'));
-        var q = document.getElementById('hyt-rm-q');
-        if (q) q.value = '';
-        box.hidden = true;
+      /* THE KEYBOARD'S WAY IN. A pointer press is answered by the press itself (wireSearch), because
+         a click is not guaranteed to arrive at all: measured, a rebuild between the press and the
+         release leaves the mousedown target detached and the browser dispatches no click event -
+         the press was silently lost. A keyboard activation has no press, so it answers here. */
+      b.addEventListener('click', function (e) {
+        if (e && e.detail > 0) return;
+        addHit(String(b.getAttribute('data-add') || ''));
       });
     });
   }
@@ -7361,6 +8101,38 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     q.setAttribute('data-hyt-wired', '1');
     var searchTimer = 0;
     var searchSeq = 0;
+    /* THE PRESS IS THE PRESS, AND IT DOES NOT NEED THE ROW TO SURVIVE. A press on a hit is taken
+       here - the row under the pointer at pointerdown, and the release that ends it - and it is
+       answered from the id captured at the press, not from the element that is at those coordinates
+       afterwards. A release that moved more than a finger's width is a scroll or a drag and is not
+       a press. See drawHits for why the click cannot be relied on. */
+    box.addEventListener('pointerdown', function (e) {
+      var row = e.target && e.target.closest ? e.target.closest('[data-add]') : null;
+      hitsPressDown = true;
+      hitsPressed = row ? String(row.getAttribute('data-add') || '') : '';
+      hitsPressAt = { x: e.clientX, y: e.clientY };
+    }, true);
+    var releaseHits = function (e) {
+      if (!hitsPressDown) return;
+      hitsPressDown = false;
+      var id = hitsPressed;
+      var from = hitsPressAt;
+      hitsPressed = '';
+      hitsPressAt = null;
+      if (hitsPending) { var held = hitsPending; hitsPending = null; drawHits(held.box, held.hits, held.emptyWords); }
+      if (!id) return;
+      var moved = from && e && typeof e.clientX === 'number'
+        ? Math.abs(e.clientX - from.x) + Math.abs(e.clientY - from.y) : 0;
+      if (moved > 12) return;
+      addHit(id);
+    };
+    window.addEventListener('pointerup', releaseHits, true);
+    window.addEventListener('pointercancel', function () {
+      if (!hitsPressDown) return;
+      hitsPressDown = false;
+      hitsPressed = '';
+      hitsPressAt = null;
+    }, true);
     /* The site's own search, which is the one that knows all 34,454 courses. The box used to filter
        the catalogue file this browser happened to hold: on a stack that pages the catalogue in, a
        course the site draws in its grid answered "No course matches that" - a claim about the
@@ -7700,9 +8472,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       e.preventDefault();
       if (Object.keys(state.proofMedia).length && !window.confirm('Clear this roadmap and permanently delete its proof pictures?')) return;
       pushUndo();
-      state.proofMedia = Object.create(null);
-      state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.cardText = {}; state.cards = []; state.texts = []; state.edges = []; state.layers = 1;
-      state.nums = {}; state.seq = 0; state.showNums = true; state.done = {}; state.placed = {};
+      clearBoardFields();
       save(); render(); ownLayerOptions();
       announce('Roadmap cleared for this track.', 'Undo', undo);
     }, true);
@@ -7921,24 +8691,48 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         ? 'Start a new project holding a copy of this plan; this one stays as it is'
         : 'Nothing to copy yet: this plan has no boxes.';
     }
-    if (!slot) return;
+    var dateSlot = document.getElementById('hyt-rm-plan-date');
     var F = window.HYT_ROADMAP_FILE;
-    if (!F || !ids) { slot.hidden = true; slot.textContent = ''; return; }
+    if (!F || !ids) {
+      if (slot) { slot.hidden = true; slot.textContent = ''; }
+      if (dateSlot) { dateSlot.hidden = true; dateSlot.textContent = ''; }
+      return;
+    }
+    if (!slot) return;
     slot.hidden = false;
     /* The extension is the part of the name that says what the file is, so it is the one part the
        slot may never cut off. Measured at 1440: the name is 321px and the slot 224px, and the
        ellipsis landed on ".json" - the student read "hyt-roadmap-ai-deeplearning-..." and the
        extension existed only in a tooltip. The name is now two pieces, the stem that shortens and
        the extension that does not, so the file is named as a file at every width. */
-    var name = F.fileName(state.track, new Date());
+    /* The name and the date were one line, and he asked for them apart. The name is the file, so it
+       keeps the whole name it will be saved under - extension and all - and only the day leaves it,
+       to be written under the plus. Both halves come from one date: the plan's own stamp, which is
+       the day it was written, and today only for a plan that has never been saved. A date under the
+       plus that disagreed with the date in the name would be two answers to one question. */
+    var when = new Date(Number(state.updatedAt) || Date.now());
+    var name = F.fileName(state.track, when);
     var ext = '.json';
-    if (name.slice(-ext.length) !== ext) {
-      slot.textContent = name;
+    var shown = name;
+    var dated = /^(.*)-(\d{4})-(\d{2})-(\d{2})(\.json)$/.exec(name);
+    if (dated) shown = dated[1] + dated[5];
+    if (dateSlot) {
+      if (dated) {
+        dateSlot.textContent = readableDate(dated[2] + '-' + dated[3] + '-' + dated[4]);
+        dateSlot.title = 'This plan was written on ' + dateSlot.textContent;
+        dateSlot.hidden = false;
+      } else {
+        dateSlot.textContent = '';
+        dateSlot.hidden = true;
+      }
+    }
+    if (shown.slice(-ext.length) !== ext) {
+      slot.textContent = shown;
     } else {
       slot.textContent = '';
       var stem = document.createElement('span');
       stem.className = 'hyt-rm-file-stem';
-      stem.textContent = name.slice(0, name.length - ext.length);
+      stem.textContent = shown.slice(0, shown.length - ext.length);
       var tail = document.createElement('span');
       tail.className = 'hyt-rm-file-ext';
       tail.textContent = ext;
@@ -8281,7 +9075,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* a close is not an edit: anything the person changed saved when they changed it, and this
        handler only has to keep the derived positions of the last draw. It pushed a plan on every
        page leave, which is the same "a load is a change" mistake in the other direction. */
-    window.addEventListener('beforeunload', function () { save({ localOnly: true }); });
+    window.addEventListener('beforeunload', function () { save({ localOnly: true, derived: true }); });
 
     /* A resize re-measures the canvas and keeps the scale and offset the person is looking at.
        It used to re-fit here, which is the same defect as the one on load: the number changed
@@ -8459,7 +9253,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     items().filter(function (c) { return !c.ach; }).forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
-    save({ localOnly: opts && opts.localOnly ? true : false });
+    save({ localOnly: opts && opts.localOnly ? true : false, derived: true });
   }
 
   /* the canvas takes the height that is left in the window, so a seeded graph
@@ -8532,7 +9326,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* a phone's opening view is derived the same way a fit is: the page positioned the canvas,
        the person did not, so it is kept on this device and not pushed. It was the one derived
        write that still pushed, and a plain dashboard visit wrote the plan back for it. */
-    save({ localOnly: true });
+    save({ localOnly: true, derived: true });
   }
 
   /* a box that just opened its course list covers whatever sat under it: move
@@ -8803,6 +9597,38 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             if (linkSeedTrack) {
               var wanted = linkSeedTrack;
               linkSeedTrack = '';
+              /* THE LADDER GOES ON ONLY WHEN THE PLAN IS NOT ALREADY THERE. The questions write the
+                 plan as a project and the link names the track; seeding here put the same ladder on
+                 a second project, which is the duplicate this page was reported for. See
+                 soleTrackProject above: exactly one project on this track is this plan, and the page
+                 opens it instead of writing another. Anything else - none, or two - seeds as it
+                 always did, because a person with two plans decides which one is open. */
+              if (hasToken() && state.track) {
+                var askedLeave = leaveRevision;
+                soleTrackProject(state.track, /** @param {string} already */ function (already) {
+                  /* THE PERSON MAY HAVE LEFT WHILE THE ACCOUNT WAS ANSWERING. A leave is newer news
+                     than this read, and opening a project over it puts the reader back in the plan
+                     they just closed: measured on tests/roadmap-project-files.spec.ts:119, where the
+                     leave was pressed, this answer landed ten milliseconds later and the id came
+                     back. The same rule the boot read and openProject already apply. */
+                  if (askedLeave !== leaveRevision || personPickedProject) return;
+                  if (already) { openProject(already); return; }
+                  /** @type {any} */
+                  var st = state;
+                  seedTrack(wanted);
+                  st.seeded = null;
+                  st.mine = true;
+                  if (!String(st.folderName || '').trim()) st.folderName = labelForTrack(wanted);
+                  renderRail();
+                  render();
+                  lastSavedSnap = null;
+                  opening = false;
+                  save();
+                  freshView();
+                  planSource = 'account';
+                });
+                return;
+              }
               seedTrack(wanted);
               state.seeded = null;
               state.mine = true;
@@ -8823,6 +9649,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             planSource = 'unread';
           }
           setSaveState('local'); return;
+        }
+        /* THE PLAN CAME BACK WITHOUT ITS PROJECT ID, AND THE ACCOUNT HOLDS IT AS A PROJECT. A plan
+           read by track is the track's plan, not the row the questions wrote, so the id can arrive
+           empty while the project sits on the account; the next save would then write a second copy
+           of it. Exactly one project on this track is this plan - see soleTrackProject - and the id
+           is taken here, before anything is written, so the write lands on that project. Nothing is
+           saved from here: an id is not a change. */
+        if (!state.projectId && hasToken() && state.track) {
+          var readLeave = leaveRevision;
+          soleTrackProject(state.track, /** @param {string} already */ function (already) {
+            if (!already || state.projectId || personPickedProject || readLeave !== leaveRevision) return;
+            state.projectId = already;
+            var nm = String((/** @type {any} */ (state)).folderName || '');
+            document.dispatchEvent(new CustomEvent('hyt:roadmap-project', { detail: { projectId: state.projectId, name: nm } }));
+            document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+          });
         }
         var accountEmpty = !(Array.isArray(remoteDoc.ids) && remoteDoc.ids.length) && !(Array.isArray(remoteDoc.cards) && remoteDoc.cards.length);
         if (accountEmpty && hasToken() && adoptGuestRoadmap(state.track)) { planSource = 'account'; return; }
@@ -8866,11 +9708,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            timestamp moves during boot - so the load now never writes. A real change pushes when it
            happens; the cost of removing this is that an edit made with the server unreachable stays
            local until the next change, which is stated in the patch body. */
+        var readBeforeId = String(state.projectId || '');
         var incoming = adopt(remoteDoc, blank());
         rememberRecordedWidth(incoming);
         incoming.track = state.track || incoming.track;
         /* the row this plan is: a save from this page lands on it, not on whatever is newest */
         incoming.projectId = read.projectId ? String(read.projectId) : '';
+        noteAdopt('boot-track', incoming.projectId, readBeforeId);
         if (!incoming.folderName && read.name) incoming.folderName = String(read.name).slice(0, 80);
         /* THE PERSON WROTE WHILE THIS WAS OUT. The answer is older news than their work: it is
            dropped and the board keeps what they wrote, and the next change they make pushes it. */
@@ -8914,6 +9758,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return apiGet(true).then(function (read) {
           var latest = read && read.doc ? read.doc : null;
           /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
+          /* UNDECIDED, AND DELIBERATELY SO: whether leaving a plan survives a reload. This read
+             adopts the account's newest plan for the track whenever the page opens, so pressing
+             "Leave this plan" clears the canvas and the next visit draws the plan again - the row
+             is still on the account, because the leave never deletes it. That is not a bug to fix
+             in passing: it is a product question about what a plan is, and three answers are
+             plausible - leaving is per-visit and the plan comes back by design; leaving persists as
+             a preference and the page opens empty until a roadmap is picked; or leaving is only
+             ever local and the account row is untouched. The owner has not chosen between them, so
+             nothing here guesses. The in-flight case is fixed in saveProject's answer, which no
+             longer re-opens a plan the person left while the write was out. */
           if (!latest || latest.empty === true || !latest.roadmap) return;
           /* A plan with no track is still a plan. The create form writes one that way when a
              person builds before picking a track, and this gate used to require a track: the
@@ -8934,10 +9788,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           if (!known) {
             announce('Your saved plan is open here, as it was saved. Its track is "' + labelForTrack(latest.track) + '", which this page has no step ladder for, so no steps are listed. Pick a track from the menu to see one.');
           }
+          var latestBeforeId = String(state.projectId || '');
           var incoming = adopt(latest.roadmap, blank());
           rememberRecordedWidth(incoming);
           incoming.track = latest.track;
           incoming.projectId = latest.projectId ? String(latest.projectId) : '';
+          noteAdopt('boot-latest', incoming.projectId, latestBeforeId);
           if (!incoming.folderName && latest.name) incoming.folderName = String(latest.name).slice(0, 80);
           if (!adoptAnswer(incoming, latestAskedAt, 'boot-latest')) return;
           rememberTrack(latest.track);
@@ -8950,7 +9806,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              so it is kept on this device and not written back to the account on a plain visit */
           else if (ladderForTrack(latest.track)) { stackChain({ localOnly: true }); freshView(); }
           else fitView();
-          save({ localOnly: true });
+          /* the boot laid out the plan it just adopted: derived, so it cannot outrank a press */
+          save({ localOnly: true, derived: true });
           planSource = 'account';
           setSaveState('server');
       }).then(function () { settleGate(lastReadDoc); });
@@ -8976,6 +9833,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   window.HYT_ROADMAP = {
     get state() { return state; },
+    /* read-only: what adopted or opened a project id, when window.__HYT_ADOPT_LOG asked for it */
+    adoptLog: function () { return (window.__HYT_ADOPT_LOG && window.__HYT_ADOPT_LOG_ENTRIES) || []; },
+    /* read-only: whether the board holds nothing at all - the one answer the page, the tools row
+       and the figures all ask */
+    boardEmpty: boardEmpty,
+    /* read-only: the fingerprint save() compares, so a spec can hold it to the plan's own fields
+       instead of to a list beside them */
+    planFingerprint: planSnapshot,
     items: items,
     toggleDone: toggleDone,
     progress: progress,

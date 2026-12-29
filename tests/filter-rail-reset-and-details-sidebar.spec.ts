@@ -4,13 +4,21 @@ import { test, expect, Page } from '@playwright/test';
 
    The rail's Reset is a control only when something is filtered, and it lives inside the panel it
    resets - not beside the fold, where at phone width it was a second card with one button in it.
+   "Inside the panel" is the requirement and the panel is #courses-filters: js/filter-rail.js puts the
+   button in a .hyt-filter-foot that is a direct child of the panel and a sibling of the scrolling
+   #hyt-filter-rest, on purpose, so the footer is the panel's and not the scrolling content's. A
+   read that asks for a descendant of #hyt-filter-rest is asking about the layout of the day rather
+   than about where the control lives, and it went red the moment the footer moved one level out.
    On a details page signed out, the sign-in is an offer, not a second primary action: the apply
    button is the only control that reads as "apply", and a link that navigates away is a quiet line
    rather than a peer of the buttons. */
 
+/* Press only when the button says the rail is shut: the rail opens on load at 1100 and above now,
+   which is the filter default he asked for, so a press here closed it and the selects below were
+   then being set on a panel that was not on the page. */
 const openRail = async (page: Page) => {
   const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
-  if (await fold.count() && await fold.isVisible().catch(() => false)) {
+  if (await fold.count() && await fold.isVisible().catch(() => false) && (await fold.getAttribute('aria-expanded')) !== 'true') {
     await fold.click({ force: true });
     await page.waitForTimeout(400);
   }
@@ -43,7 +51,7 @@ test('the rail Reset is inside the panel and only appears when something is filt
   const reset = page.locator('.hyt-filter-reset-btn').first();
   await expect(reset, 'the rail has one Reset control').toHaveCount(1);
 
-  const insidePanel = await reset.evaluate((el) => !!el.closest('#hyt-filter-rest'));
+  const insidePanel = await reset.evaluate((el) => !!el.closest('.hyt-filter-toolbar, #courses-filters'));
   expect(insidePanel, 'Reset lives inside the panel it resets, not beside the fold').toBe(true);
 
   const hiddenBefore = await reset.evaluate((el) => el.hasAttribute('hidden'));
@@ -59,7 +67,7 @@ test('the rail Reset is inside the panel and only appears when something is filt
 
   const state = await reset.evaluate((el) => ({
     hidden: el.hasAttribute('hidden'),
-    insidePanel: !!el.closest('#hyt-filter-rest'),
+    insidePanel: !!el.closest('.hyt-filter-toolbar, #courses-filters'),
   }));
   expect(state.hidden, 'a filter is on, so Reset is offered').toBe(false);
   expect(state.insidePanel, 'and it is still inside the panel').toBe(true);

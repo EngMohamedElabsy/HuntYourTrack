@@ -23,7 +23,7 @@ body.auth-page {
     justify-content: space-between;
     align-items: center;
     background: transparent;
-    z-index: 100;
+    z-index: var(--z-overlay-1);
 }
 
 .auth-nav-actions {
@@ -99,7 +99,7 @@ body.auth-page {
 .auth-visual-hero {
     position: absolute;
     inset: 0;
-    z-index: 2;
+    z-index: var(--z-raise-1);
     overflow: hidden;
     background: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-600) 52%, var(--brand-400) 100%);
     color: var(--neutral-0);
@@ -129,7 +129,7 @@ body.auth-page {
 
 .auth-sweep-copy {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base-2);
     margin-top: auto;
     margin-bottom: auto;
 }
@@ -178,7 +178,7 @@ body.auth-page {
 .auth-orbs {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: var(--z-base-1);
     pointer-events: none;
     overflow: hidden;
 }
@@ -296,7 +296,7 @@ body.auth-page {
     justify-content: flex-start;
     background: var(--color-card);
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base-2);
     overflow-y: auto;
 }
 
@@ -631,7 +631,7 @@ body.auth-page {
     .auth-sweep-inner:has(.auth-demo) .auth-orbs { opacity: 0.45; }
     .auth-sweep-inner > .auth-demo {
         position: relative;
-        z-index: 1;
+        z-index: var(--z-base-2);
     }
     .auth-visual-hero .auth-demo {
         margin-top: auto;

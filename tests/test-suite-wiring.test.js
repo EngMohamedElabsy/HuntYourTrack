@@ -57,6 +57,7 @@ const WORKFLOW_FILE = path.join(ROOT, '.github', 'workflows', 'ci.yml');
 /* Tests that cannot run without a database, and where they do run instead. A reason has to say
    what is missing, so the next person can tell a deliberate exclusion from a forgotten file. */
 const EXCLUDED = {
+  'the-bell-write-rolls-back-db.test.js': 'needs MySQL and MongoDB: it forces the second notification insert to fail and then counts the rows in three tables either side of the rollback, so the assertion is about a real transaction rather than about a stub; tests/run-api-if-databases.js runs it in the npm test chain whenever both answer',
   'backend-modular-api.test.js': 'asserts a health check answers 200, which needs a server and a database; tests/run-api-if-databases.js runs it in the npm test chain whenever both answer',
   'api-flows-db.test.js': 'needs MySQL and MongoDB; it is not behind tests/run-api-if-databases.js, so it runs when a person points it at a live pair',
   'mongo-db-name.test.js': 'needs a running MongoDB to read the database name from the connection; not behind tests/run-api-if-databases.js',
@@ -64,6 +65,7 @@ const EXCLUDED = {
   'internships-paging-complete.test.js': 'needs MySQL and MongoDB: it walks every page of /internships so the assertion is about paging a real database, not about a stub; tests/run-api-if-databases.js runs it in the npm test chain whenever both answer',
   'opportunities-prune.test.js': 'needs a running MongoDB; it creates and drops its own huntyourtrack_prune_test database, and tests/run-api-if-databases.js runs it in the npm test chain whenever both databases answer',
   'roadmap-latest-db.test.js': 'needs MySQL and MongoDB: it writes two tracks with a gap between them so the assertion is about order, not about a row; tests/run-api-if-databases.js runs it in the npm test chain whenever both databases answer',
+  'platform-thread-fold-db.test.js': 'needs MySQL and MongoDB: it folds a legacy support thread onto the keyed one and counts the messages either side of the fold, so the assertion is about rows in two databases rather than about a stub; tests/run-api-if-databases.js runs it in the npm test chain whenever both answer',
   'schema-preflight-db.test.js': 'needs a real MySQL: it migrates a probe database, removes one migration from its ledger and asserts the app answers 503; tests/run-api-if-databases.js runs it whenever a database answers',
   'provider-seat-db.test.js': 'needs MySQL and MongoDB: it provisions real provider seats, signs them in through /auth/login and reads their rows; tests/run-api-if-databases.js runs it in the npm test chain whenever both databases answer',
   'session-token-db.test.js': 'needs MySQL and MongoDB: it registers a real account, signs it in for a real session cookie and reads the account endpoints back; tests/run-api-if-databases.js runs it in the Data Path job, which is the only job with both databases',
@@ -79,6 +81,8 @@ const EXCLUDED = {
   'employer-removed-seat-db.test.js': 'needs MySQL and MongoDB: it builds a company with one active seat, has the owner remove it, then drives nine employer paths with the removed seat\'s token and reads employer_postings back to prove nothing was written; tests/run-api-if-databases.js runs it when both answer',
   'employer-invitation-code-db.test.js': 'needs MySQL and MongoDB: it issues, revokes and uses real company invitations and reads the 410 body back to prove the code and the fix line name the invitation rather than a quiz; tests/run-api-if-databases.js runs it when both answer',
   'admin-employer-delete-dialog-db.test.js': 'needs MySQL and MongoDB and a browser: it creates an employer holding one posting and one waiting application, signs in to the console, deletes the employer through the People table, answers the console\'s own second question once with Keep the account and once with Delete and take them with it, and reads the rows back to prove the cancel changed nothing and the confirm took the postings and closed the application; tests/run-api-if-databases.js runs it when both databases answer',
+  'dock-closed-panel-db.test.js': 'needs MySQL, MongoDB and a browser: it signs a real student in, opens the dock and hit-tests every row against the panel behind it, which a stub cannot show; tests/run-api-if-databases.js runs it in the compose stack, and it went green there on run 51908832955',
+  'dock-open-pin-close-video-db.test.js': 'needs MySQL, MongoDB, a browser and a video-capable one at that: it records the dock opening, pinning and closing in one take and asserts the frames it measured, which nothing in the node job can do; tests/run-api-if-databases.js runs it in the compose stack, and it went green there on run 51908832955',
 };
 
 /* The suites live in three places and this guard reads all three: tests/node for the ones that run

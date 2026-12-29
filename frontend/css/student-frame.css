@@ -77,7 +77,7 @@ body.hyt-ws-body .hyt-ws-topbar {
   backdrop-filter: blur(14px);
   position: sticky;
   top: 0;
-  z-index: 60;
+  z-index: var(--z-chrome-6);
 }
 
 body.hyt-ws-body .hyt-ws-topbar-inner {
@@ -126,6 +126,23 @@ body.hyt-ws-body .hyt-ws-topbar nav a[aria-current="page"] {
   color: var(--sf-ink);
   background: color-mix(in srgb, var(--sf-ink) 8%, transparent);
   border-color: var(--sf-line);
+}
+
+/* One height across the bar. The site links are 38 square and the account chip is 38 tall (a
+   28px avatar inside 5px of padding and a border), but the theme switch and the bell kept
+   .nav-util-btn's 40px min-height, so one row carried three heights: 38 nav, 40 controls, 38
+   chip. Measured on 26 December at 1440: nav 38x38, theme and bell 44x40, chip 145x38. The
+   utility controls take the same 38 box, with the glyph centred in it. Below the dock's
+   breakpoint the cluster draws 44px round controls of its own and this rule stays out of it. */
+@media (min-width: 769px) {
+  body.hyt-ws-body .hyt-ws-topbar .hyt-ws-user-cluster .nav-util-btn {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
 }
 
 /* the search pill */
@@ -189,7 +206,7 @@ body.hyt-ws-body .hyt-ws-topbar .hyt-account-role {
     border: 1px solid var(--sf-line);
     box-shadow: var(--sf-shadow);
     backdrop-filter: blur(18px);
-    z-index: 55;
+    z-index: var(--z-chrome-5);
   }
 }
 
@@ -337,7 +354,47 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
   flex-wrap: wrap;
 }
 
-.sf-secbar-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.sf-secbar-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; position: relative; }
+
+/* The fill that says which tab is open. It is drawn once, under the words, and moved from the tab
+   that was open to the tab that was pressed - the pill slides rather than blinking out in one place
+   and on in another. The owner asked for that shape on 12 December, when the My Track bar was
+   designed.
+
+   Only a bar whose tabs all sit on one row gets it: a wrapped bar has no straight line to slide
+   along, so it keeps the plain active fill it has always had (the script takes .has-pill off when
+   the open tab is not on the first tab's row). Nothing about the fill itself changes - the same
+   accent, radius and shadow the active tab already carried. */
+.sf-secbar-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 36px;
+  border-radius: var(--radius-lg);
+  background: var(--sf-accent);
+  box-shadow: var(--shadow-action);
+  pointer-events: none;
+  opacity: 0;
+  /* A token rather than a raw 0, because the z-index guard requires it and the computed value is the
+     same number: --z-base-1 is 0 in style.css, and every page that loads this sheet loads that one.
+     This was pre-existing debt on main, paid here because the merge gate needs a green branch. */
+  z-index: var(--z-base-1);
+  transition: transform .34s var(--motion-ease-out, cubic-bezier(.23, 1, .32, 1)),
+              width .34s var(--motion-ease-out, cubic-bezier(.23, 1, .32, 1)),
+              opacity .12s linear;
+}
+
+.sf-secbar.has-pill .sf-secbar-pill { opacity: 1; }
+/* the same rule as the pill above: --z-base-2 is 1, so the tab still paints one step over it */
+.sf-secbar.has-pill .sf-secbar-tab { position: relative; z-index: var(--z-base-2); }
+
+/* the words and the count sit on the pill, so the tab itself carries no fill while the pill does */
+.sf-secbar.has-pill .sf-secbar-tab[aria-selected="true"],
+.sf-secbar.has-pill .sf-secbar-tab.is-active { background: transparent; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-secbar-pill { transition: none; }
+}
 
 /* A filter bar over no rows is four controls that cannot change anything: the Saved section takes
    the bar off the page at zero rows (js/student-frame.js syncSavedBar) and the display above would
@@ -703,7 +760,7 @@ body.hyt-ws-body textarea:focus {
   background: var(--sf-page);
   margin: 0 auto 10px;
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base-2);
   display: grid;
   place-items: center;
   color: transparent;
@@ -1033,6 +1090,20 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
 body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > * {
   grid-column: 1 / -1 !important;
   grid-row: auto !important;
+  /* One rhythm down the page. The section is a grid with a 16px row gap, so a child's own bottom
+     margin was a second gap stacked on it: the CV panel sat 34px above the row under it while
+     every other pair of blocks was 16 apart. Measured on 26 December at 1440, before this: 32 to
+     the CV panel, 34 after it, 16 everywhere else. The margins are the gap's alone. */
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* The figures slot is a position, not a block: student-frame.js inserts #sf-figures against it.
+   As a grid item it was an empty row of its own, so the figures and the CV panel had two gaps
+   between them (32px) where every other pair had one. Out of the flow, the insertion point is
+   unchanged. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-student-figures-slot {
+  display: none;
 }
 
 body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures {
@@ -1040,6 +1111,43 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin: 0;
+}
+
+/* 26 December, the split: the overview is the figure card, the saved chart beside the list of who
+   the reader follows, then the three link rows, and it ends there. This sits after the slot and the
+   figure card on purpose - the slot is out of the flow and the figure card is the band that spans
+   both columns, so the two cells this rule names (the board and the rail) are decided after the
+   band they sit under, not before it. Only above 1000px: the single-column stacking above is what
+   keeps two panels from landing in one row on an empty account, and it still holds below this. */
+@media (min-width: 1000px) {
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) !important;
+  }
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures {
+    grid-column: 1 / -1 !important;
+  }
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #student-charts {
+    grid-column: 1 !important;
+    align-self: start;
+  }
+  body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail {
+    grid-column: 2 !important;
+    align-self: start;
+    position: static;
+  }
+}
+
+/* The bar on the saved chart is a bar, not a block. Seven columns across the overview's first
+   column give each one about a hundred pixels, so a single save drew a solid blue block that
+   wide, and on a quiet account that block is the only thing on the card. 40px is a cap and not a
+   size: a column narrower than that still fills its own column, so a full week still reads as a
+   week, and a single save reads as a bar with air around it. The axis label stays centred in the
+   column, which is what centres the bar over it. Scoped to this chart: every other page's columns
+   are the shape they were. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #student-charts .hyt-col > i {
+  max-width: 40px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* --------------------------------------------------------- the rail at 375

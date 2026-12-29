@@ -40,7 +40,12 @@ const siteFigures = (page: Page) => page.evaluate(async () => {
     try { handAdded = (await manual.forKind('course')).length; } catch { handAdded = null; }
   }
   return {
-    courses: counts.courses || (store ? store.getAllCourses().length : 0),
+    /* counts.catalogueCourses, not counts.courses: the band's first figure says "courses from the
+       catalogue" and, since 26 December, prints the catalogue's own count. counts.courses is that
+       figure plus the rows an administrator added by hand, which the band prints beside it as
+       "+N added by hand" - the three numbers for one list that the page now separates, and the
+       filter line's "All N" is the two added together. */
+    courses: counts.catalogueCourses || counts.courses || (store ? store.getAllCourses().length : 0),
     handAdded,
     internships: counts.internships ?? null,
     jobs: (window as any).__hytJobsListed ?? null,
@@ -80,7 +85,9 @@ const expectSiteFigures = async (page: Page) => {
 
 async function openRail(page: Page) {
   const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
-  if (await fold.isVisible()) {
+  /* Press only when the button says the rail is shut: the rail opens on load at 1100 and above now, which is the filter default he asked for, so a
+     press here closed it and this step then waited for an open the press had taken away. */
+  if (await fold.isVisible() && (await fold.getAttribute('aria-expanded')) !== 'true') {
     await fold.click();
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
   }

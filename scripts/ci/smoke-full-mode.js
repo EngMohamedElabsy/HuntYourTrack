@@ -113,7 +113,13 @@ function checks({ courseId, courseTitle, providerSlug, providerName }) {
       role: 'visitor',
       path: `/pages/details.html?id=${encodeURIComponent(courseId)}`,
       heading: new RegExp(escapeRe(courseTitle.slice(0, 40))),
-      text: /COURSE/,
+      /* No badge text is required here. The course details page carried a COURSE badge until
+         28 December 20:51, when he asked for it to come off: "no COURSE badge on the details
+         header - the breadcrumb says it, and a page that is only ever one kind of record does not
+         need to announce which" (frontend/pages/details.html:1102). The walk kept asking for a
+         word the page no longer prints, so it sat out its own 25s page timeout and failed a page
+         that had already drawn. The heading is the check that this page is the record asked for;
+         the badge was never the thing being verified. */
     },
     {
       name: 'search',
@@ -139,6 +145,23 @@ function checks({ courseId, courseTitle, providerSlug, providerName }) {
       path: '/pages/student.html',
       heading: /Welcome back/i,
       hidden: ['#hyt-student-empty'],
+      /* What the page opens on. The greeting is filled from the account the moment /auth/me answers,
+         so a name in it is the proof that the session resolved and the page drew rather than sat in
+         its skeleton. This check used to ask for /Applications/, which lives in the Saved section -
+         a section this page does not open on - so it could only pass when the section happened to be
+         the one showing, and when it was not it waited out the whole 25 s deadline and failed on a
+         page that had drawn in under two seconds. The section is checked by walking to it below. */
+      text: /Welcome back,\s*\S/,
+    },
+    {
+      /* The same page, walked to the section the greeting does not show: the address names it and
+         the workspace opens on it, which is how a reader gets there. Two checks because they are two
+         claims - the page arrives, and the section is reachable - and one check could only make one
+         of them while pretending to make both. */
+      name: 'student saved and applications',
+      role: 'student',
+      path: '/pages/student.html#saved',
+      heading: /^Saved$/,
       text: /Applications/,
     },
     {
@@ -212,7 +235,9 @@ async function runCheck(browser, check) {
     /* A role page with no session is a 302 to the sign-in page, and the browser reports the sign-in
      * page's own 200. Landing somewhere other than where we asked is the failure. */
     const landed = new URL(page.url()).pathname;
-    if (landed !== check.path.split('?')[0]) failures.push(`landed on ${landed}`);
+    /* The address may name a section (#saved) or carry a query (?q=python); what landed has to be
+     * the page, not the fragment, or a check that walks to a section would report itself as bounced. */
+    if (landed !== check.path.split(/[?#]/)[0]) failures.push(`landed on ${landed}`);
 
     if (check.heading) {
       const heading = await waitForHeading(page, check.heading);

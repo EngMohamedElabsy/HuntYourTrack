@@ -841,6 +841,10 @@ html { font-size: calc(100% * var(--text-scale, 1)); }
   --level-intermediate-ink: #ffc27a;
   --level-intermediate-ink-light: #8a4a06;
   --level-advanced: #d2453f;
+  /* 26 Dec 2026: the fill the advanced chip is painted with. White on --level-advanced reads 4.50,
+     exactly the 4.5 floor and no margin, so the chip takes this step darker (5.20 with white) while
+     the token above stays the level's colour everywhere else. */
+  --level-advanced-solid: #c13f3a;
   --level-advanced-ink: #ff9d97;
   --level-advanced-ink-light: #8f2420;
   /* the shape tokens the shell reads; one value each, here */
@@ -2703,6 +2707,22 @@ html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{backgr
   --hyt-level-hard: var(--level-advanced);
   --hyt-level-mid: var(--level-intermediate);
   --hyt-level-easy: var(--level-beginner);
+  /* The course card's own fills, 28 December 2026. The card block in screens.css spends these rather
+     than writing a hex at the point of use: one name per fill the card paints, and the white that
+     sits on every one of them. Fixed values on purpose - they are the colours he picked, and a theme
+     that repainted them would stop being the card he asked for. */
+  --hyt-card-ink-solid: #ffffff;
+  --hyt-card-indigo-fill: #5b21b6;
+  --hyt-card-indigo-soft: #818cf8;
+  --hyt-card-track-fill: #9333ea;
+  --hyt-card-skill-fill: #0f766e;
+  --hyt-card-rose-fill: #be185d;
+  --hyt-card-teal-fill: #0d9488;
+  --hyt-card-danger-fill: #dc2626;
+  --hyt-card-skill-grad-from: #6f6ff4;
+  --hyt-card-skill-grad-to: #8a80f7;
+  --hyt-card-track-grad-from: #4f46e5;
+  --hyt-card-track-grad-to: #6d5cf5;
 }
 [data-theme="dark"] {
   --hyt-acquired-green: #34d399;
@@ -2735,4 +2755,34 @@ html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{backgr
   html[data-palette="night-violet"]:root:root:root {
     --brand-ink: contrast-color(var(--brand));
   }
+}
+
+/* ── the pen's palette ────────────────────────────────────────────────────────
+   Ten colours a hand can tell apart at a stroke's width, not the five semantic
+   tokens a surface uses. A note app's palette is vivid on a dark board and has to
+   stay readable on a white one, so each hue carries two tones: the vivid tone for
+   the dark board, and a deeper one for the light board where the vivid tone would
+   wash out. The pen sheet offers these by name, and a stroke keeps the token rather
+   than a hex, so a theme switch moves the ink with everything else. */
+:root {
+  --pen-ink-red:    #ff6b6b;
+  --pen-ink-orange: #ff9f43;
+  --pen-ink-amber:  #ffd166;
+  --pen-ink-green:  #4ade80;
+  --pen-ink-teal:   #2dd4bf;
+  --pen-ink-blue:   #60a5fa;
+  --pen-ink-violet: #a78bfa;
+  --pen-ink-pink:   #f472b6;
+  --pen-ink-slate:  #94a3b8;
+}
+html[data-theme="light"]:root:root {
+  --pen-ink-red:    #d92d20;
+  --pen-ink-orange: #dc6803;
+  --pen-ink-amber:  #b7791f;
+  --pen-ink-green:  #15803d;
+  --pen-ink-teal:   #0f766e;
+  --pen-ink-blue:   #1d4ed8;
+  --pen-ink-violet: #6d28d9;
+  --pen-ink-pink:   #be185d;
+  --pen-ink-slate:  #475569;
 }

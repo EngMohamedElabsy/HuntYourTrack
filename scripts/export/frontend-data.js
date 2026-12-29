@@ -27,8 +27,11 @@ const { pool } = require('../../backend/db/mysql');
 const mongo = require('../../backend/db/mongo');
 const { mirrorDrift, twinDrift, pairCoverage, EXPORT_WRITTEN } = require('../../backend/lib/export-mirrors');
 const { copyDisagreements, describeDisagreements } = require('../../backend/lib/catalogue-copies');
+/* The same file the floor guard writes when it refuses: one name for it, in backend/lib/refusal.js. */
+const { writeRefusal, clearRefusal } = require('../../backend/lib/refusal');
 
 const ROOT = path.join(__dirname, '..', '..');
+const REGISTRY_DIR = path.join(ROOT, 'database', 'registry');
 
 /** the description the corrections document says each id should hold, where it says anything */
 function correctionDescriptions() {
@@ -852,8 +855,21 @@ async function main() {
   // file that is empty for the same reason. Nothing is written when a floor is missed.
   const below = floorFailures(built, null, MERGE, treeFloors(), FOLD);
   if (below.length) {
-    for (const line of below) console.error(`FLOOR ${line}`);
-    console.error(`\n${below.length} shipped output(s) are below the row count they must hold; nothing was written.`);
+    /* THE REFUSAL IS A FILE TOO. On 28 December this is where the nightly stopped, and its reason -
+       which file, which floor, how many rows short - existed only in a job log nobody could read. The
+       lines go through one `say` that both prints and records, so the artifact cannot disagree with
+       the console, and the floor guard writes the same file with its own `mode`. */
+    const printed = [];
+    const say = (line) => { printed.push(line); console.error(line); };
+    for (const line of below) say(`FLOOR ${line}`);
+    say('');
+    say(`${below.length} shipped output(s) are below the row count they must hold; nothing was written.`);
+    writeRefusal({
+      dir: REGISTRY_DIR,
+      mode: 'export-floor',
+      command: process.argv.slice(1).map((part) => path.relative(ROOT, part) || part).join(' '),
+      lines: printed
+    });
     await pool.end();
     await mongo.close();
     process.exit(1);
@@ -994,6 +1010,9 @@ async function main() {
     console.error(`\n${failures} file(s) differ from what the database holds. Run: npm run data:export`);
     process.exit(1);
   }
+  /* An export that passes leaves no refusal behind, so the file's presence in the failure artifact
+     means this run was stopped rather than that one once was. */
+  clearRefusal(REGISTRY_DIR);
   if (check) console.log('frontend/data matches the database');
 }
 

@@ -467,6 +467,7 @@ test('a hand-added row whose link is recorded dead is not in the list, and is st
        before this rule the courses page still listed them and still counted them, so the page
        offered courses whose own record says the link does not answer. */
     const vm = require('node:vm');
+    const rule = fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'manual-row-visible.js'), 'utf8');
     const source = fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'manual-postings.js'), 'utf8');
     const doc = {
         generated: '2026-12-12',
@@ -479,6 +480,12 @@ test('a hand-added row whose link is recorded dead is not in the list, and is st
     };
     const context = { window: { location: { pathname: '/index.html' } }, fetch: async () => ({ ok: true, json: async () => doc }), console };
     vm.createContext(context);
+    /* The rule that decides a drawn row is its own file, loaded before this one on every page and
+       required by the producer that writes counts.json. A page that skipped it must fail here rather
+       than count a dead link, so the sandbox without it is checked first. */
+    assert.throws(() => { vm.runInContext(source, context); }, /manual-row-visible\.js must load before/,
+        'the module refuses to run without the one rule, instead of quietly drawing every row');
+    vm.runInContext(rule, context);
     vm.runInContext(source, context);
     const manualFront = context.window.HYT_MANUAL;
     assert.ok(manualFront, 'the module publishes itself on window');

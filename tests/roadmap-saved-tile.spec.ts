@@ -25,11 +25,17 @@ test('after a box is saved the header says where the plan is, and the row agrees
   await signIn(page, email, { origin: SITE });
   await page.goto(SITE + '/pages/roadmap.html');
 
-  const kept = page.locator('#sf-figures [data-figure="kept"] .hyt-kpi-value');
+  /* The four-figure strip left the page at the owner's request, and it was carrying two separate
+     honesty claims: that a local plan is only in this browser, and that a saved plan is on the
+     account. Both moved to the status region, which is now the only place either sentence lives -
+     so this reads the region rather than the deleted tile, and a future change that deletes the
+     region fails this test and the failed-write test together, which is the correct outcome. */
+  const kept = () => page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]'))
+    .map((n) => (n.textContent || '')).join(' '));
   await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible({ timeout: 25000 });
   /* before the save the tile is whatever the empty read left it as; the fault this holds is the
      one after the save, so that is what is asserted below */
-  const beforeSave = (await kept.textContent()) || '';
+  const beforeSave = await kept();
 
   await page.getByRole('button', { name: 'Add your first box' }).click();
   const pushed = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/roadmap'), { timeout: 20000 });
@@ -38,8 +44,9 @@ test('after a box is saved the header says where the plan is, and the row agrees
   expect((await pushed).ok(), 'the save reached the account').toBe(true);
 
   /* the tile now says the plan is on the account, and the row the PUT wrote is there */
-  await expect(kept).toContainText('On your account', { timeout: 15000 });
-  expect(beforeSave, 'the tile changed when the plan reached the account').not.toContain('On your account');
+  await expect.poll(kept, { timeout: 15000 }).toContain('Saved to your account');
+  expect(beforeSave, 'the page said where the plan was, and it changed when the plan reached the account')
+    .not.toContain('Saved to your account');
   const row = await (await fetch(API + '/roadmap', { headers: { Authorization: 'Bearer ' + token } })).json();
   expect(row.empty, 'the account holds the plan the tile is describing').toBeFalsy();
   expect(row.roadmap.ids.length).toBe(1);

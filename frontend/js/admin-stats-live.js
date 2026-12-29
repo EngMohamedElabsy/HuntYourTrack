@@ -18,10 +18,24 @@
     return '';
   }
 
+  /* The words that belong to a figure this script paints. A card names where its number came from,
+     so the moment the number becomes the database's the label has to say so: "Courses in the export"
+     over the table's own count is the fault this page exists to avoid, and it would have been
+     introduced by the paint that fixed the number. */
+  var SERVER_LABELS = {
+    'kpi-total-courses': 'Courses in the database',
+    'kpi-total-jobs': 'Live postings in the database',
+    'kpi-total-opps': 'Internships in the database',
+    'kpi-total-providers': 'Providers in the database'
+  };
+
   function set(id, value) {
     var el = document.getElementById(id);
     if (!el || value === undefined || value === null) return;
     el.textContent = Number(value).toLocaleString();
+    var card = el.closest ? el.closest('.hyt-kpi8-card') : null;
+    var label = card ? card.querySelector('.hyt-kpi8-label') : null;
+    if (label && SERVER_LABELS[id]) label.textContent = SERVER_LABELS[id];
   }
 
   function num(v) { return (v === undefined || v === null || v === '' || isNaN(Number(v))) ? null : Number(v); }
@@ -73,6 +87,10 @@
     if (!d) return;
     publishCounts(d);
     var c = d.counts || {};
+    /* kpi-total-users has no element on purpose: the accounts card (kpi-accounts) owns that
+       figure under a stricter rule - the account rows the page can read, or /admin/stats only
+       when the seat cannot read them - and giving this id a card would put the server's total
+       over a device count. The line stays as the record of that decision. */
     set('kpi-total-users', c.users !== undefined ? c.users : (d.users && d.users.total));
     set('kpi-total-courses', c.courses);
     set('kpi-total-opps', c.internships);
@@ -92,10 +110,15 @@
   function run() {
     var t = token();
     if (!t) return;
-    fetch(cfg.baseUrl + '/admin/stats', { headers: { Authorization: 'Bearer ' + t }, credentials: 'omit' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { paint(j && (j.data || j)); })
-      .catch(function () {});
+    /* The page asked for these figures before this file ran: window.__HYT_ADMIN_EARLY.stats is the
+       promise for the same GET, made early on purpose so the tiles are not behind the rest of the
+       page. Asking again here was the console asking one question twice on every load. */
+    var early = window.__HYT_ADMIN_EARLY && window.__HYT_ADMIN_EARLY.stats;
+    var read = early && typeof early.then === 'function'
+      ? early.then(function (r) { return r && typeof r.json === 'function' ? (r.ok ? r.json() : null) : r; })
+      : fetch(cfg.baseUrl + '/admin/stats', { headers: { Authorization: 'Bearer ' + t }, credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : null; });
+    read.then(function (j) { paint(j && (j.data || j)); }).catch(function () {});
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 900); });

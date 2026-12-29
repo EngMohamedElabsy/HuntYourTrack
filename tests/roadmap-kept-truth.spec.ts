@@ -13,12 +13,20 @@ import { shot } from './support/shots';
 const SITE = process.env.ROADMAP_KEPT_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
 
+/* THE CLAIM MOVED, THE CLAIM DID NOT GO. This read the "Saved" figure - [data-figure="kept"], a
+ * .hyt-kpi-value and a .hyt-kpi-caption - until the four-figure strip was removed from the page on
+ * 27 December at the owner's request. The figure is gone; the thing it was telling the truth about
+ * is not. The status region carries it now: #hyt-save-state has a data-state of server, pending,
+ * local or none, and a title that says where the plan is and what that means. So the two facts this
+ * spec has always held the page to are read from there - it must not say the plan is on the account,
+ * and it must say where the plan actually is - and the figure is not restored to keep a test alive. */
 const kept = (page: any) => page.evaluate(() => {
-  const el = document.querySelector('[data-figure="kept"]') as HTMLElement | null;
+  const el = document.getElementById('hyt-save-state') as HTMLElement | null;
   if (!el) return null;
   return {
-    value: (el.querySelector('.hyt-kpi-value') as HTMLElement | null)?.textContent || '',
-    caption: (el.querySelector('.hyt-kpi-caption') as HTMLElement | null)?.textContent || '',
+    state: el.getAttribute('data-state') || '',
+    label: (el.textContent || '').trim(),
+    title: el.getAttribute('title') || '',
     boxes: (window as any).HYT_ROADMAP.state.ids.length,
     projectId: (window as any).HYT_ROADMAP.state.projectId || '',
   };
@@ -56,8 +64,7 @@ test('the Saved figure does not claim the account when the write is refused', as
   expect(refused, 'a write was attempted and refused').toBeGreaterThan(0);
   expect(k!.boxes, 'the box is on the canvas').toBe(1);
   expect(k!.projectId, 'no project on the account').toBe('');
-  expect(k!.value, 'the figure does not say the plan is on the account').not.toBe('On your account');
-  expect(k!.value, 'the figure says where it is').toBe('This browser only');
-  expect(k!.caption, 'and says what state it is in, not an instruction that would not help').toBe('Not on your account yet.');
+  expect(k!.state, 'the status region does not claim the plan is on the account').not.toBe('server');
+  expect(k!.title, 'and says where the plan is').toMatch(/this browser/i);
   await page.screenshot({ path: shot('kept-truth-failed-write.png') });
 });

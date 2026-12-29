@@ -108,12 +108,34 @@ function assertComplete(files) {
     }
   };
   walk(SQL_ROOT);
+  /* database/sql/checks holds diagnostics, not schema.
+   *
+   * A file in there is a query a person runs to answer a question about a database - checks/
+   * duplicate-threads.sql decides whether the doubling it describes is a conversation created twice
+   * or one conversation holding the same words twice - and it must never be replayed as a migration.
+   * The rule above is that every .sql under database/sql is in the replay order, and that rule is
+   * right for schema; applied to a diagnostic it says the guard is describing a schema nobody runs,
+   * which is not what happened.
+   *
+   * So the exemption is narrow in both directions, because an exemption with only one direction is a
+   * place a real migration can hide: a checks/ file that is missing from the replay order is fine,
+   * and a checks/ file that IS named in the replay order is a failure - the migrator would run a
+   * diagnostic as if it were schema, on every database built from scratch. */
+  const CHECKS_DIR = path.join(SQL_ROOT, 'checks');
+  const isDiagnostic = (f) => path.resolve(f).startsWith(path.resolve(CHECKS_DIR) + path.sep);
   const replayed = new Set(files.map((f) => path.resolve(f)));
-  const missing = all.filter((f) => !replayed.has(path.resolve(f)));
+  const schema = all.filter((f) => !isDiagnostic(f));
+  const missing = schema.filter((f) => !replayed.has(path.resolve(f)));
   if (missing.length) {
-    throw new Error(`${all.length} .sql file(s) live under database/sql and the replayed order names ${replayed.size}; `
+    throw new Error(`${schema.length} schema .sql file(s) live under database/sql and the replayed order names ${replayed.size}; `
       + `missing: ${missing.map((f) => path.relative(ROOT, f)).join(', ')}. `
       + 'Add them to database/sql/manifest.json, or the guard is describing a schema nobody runs.');
+  }
+  const replayedDiagnostics = all.filter((f) => isDiagnostic(f) && replayed.has(path.resolve(f)));
+  if (replayedDiagnostics.length) {
+    throw new Error(`${replayedDiagnostics.map((f) => path.relative(ROOT, f)).join(', ')} is a diagnostic under `
+      + 'database/sql/checks and is named in the replay order. Diagnostics are not migrations: the migrator would '
+      + 'run it as schema on every database built from scratch. Remove it from database/sql/manifest.json.');
   }
 }
 

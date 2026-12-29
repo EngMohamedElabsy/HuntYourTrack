@@ -22,6 +22,11 @@ either folder would have been a guess about who the table belongs to.
 The order below is the order `../manifest.json` gives them, which is the order they ran in. It is
 not a sort of the file names.
 
+**This table is a copy, and the manifest is the authority.** It exists so a reader of this folder
+sees where its files sit in the run without opening the JSON. It is checked:
+`tests/migration-readme-order-matches-the-manifest.test.js` fails when a seq here is not the seq
+there, so the copy cannot drift silently - which is the failure a second copy has every time.
+
 | seq | file | what it does |
 | --- | --- | --- |
 | 1 | `001_users_rbac.sql` | first generation: `roles`, `users` |

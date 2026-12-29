@@ -169,7 +169,11 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
     throw new Error(`sign-in did not leave auth.html. url=${page.url()} status=${JSON.stringify(status)} console=${JSON.stringify(consoleLines)}`);
   }
 
-  await page.goto(`${base}/pages/admin.html#users`);
+  /* #users never named a section - the dock rejects an unknown hash and opens the console's
+     default, which is Overview - so this used to reach the accounts table only because the table
+     was somewhere the default view showed. The table is a page of the catalogue section now, and
+     the address says which page, so the console opens on it. */
+  await page.goto(`${base}/pages/admin.html?view=people#catalog`);
   const row = page.locator('#admin-users-tbody tr', { hasText: employer.email });
   await row.waitFor({ state: 'visible', timeout: 20000 });
 

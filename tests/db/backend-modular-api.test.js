@@ -176,14 +176,14 @@ async function runTestSuite() {
            went when the two database trees stopped being a pair, and courses-catalog.json and the
            job skills moved too. Three files live here now, and a hardcoded list that names the old
            ones fails on files nobody removed - the list is what was stale, not the data. */
-        const nosqlFiles = ['ats-jobs-skills.json', 'ats_keywords.json', 'courses-arabic.json'];
+        const nosqlFiles = ['ats-jobs-skills.json', 'ats_keywords.json'];
         for (const file of nosqlFiles) {
             const p = path.join(__dirname, '..', '..', 'database', 'nosql', file);
             assert(fs.existsSync(p), `Missing NoSQL file: ${file}`);
             const content = JSON.parse(fs.readFileSync(p, 'utf-8'));
             assert(content !== null && typeof content === 'object', `${file} must be valid JSON`);
         }
-        console.log('  ✓ All 3 modular NoSQL JSON catalogs validated.');
+        console.log('  ✓ All 2 modular NoSQL JSON catalogs validated.');
 
         // [9/10] Course Completion Verification & Dynamic CV Builder
         console.log('--- [9/10] Testing Course Verification & Dynamic CV Generation ---');

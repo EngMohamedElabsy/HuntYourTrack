@@ -10,7 +10,14 @@
     "it and would be applied a second time against live data. Moving a file between",
     "folders is safe for exactly that reason: the name travels with it.",
     "",
-    "A new migration goes at the end of this list, in the folder that owns it."
+    "A new migration goes at the end of this list, in the folder that owns it.",
+    "",
+    "Two kinds of file are in this list. A guarded one looks its columns up in information_schema and",
+    "prepares the ALTER only when it is needed, so it is a no-op on a second run and correct on a",
+    "database that skipped a file (055 and 070 are the pattern: MODIFY if present, ADD if not). The",
+    "other kind carries a bare ALTER, and it is correct only because schema_migrations holds its name.",
+    "That is the whole reason for the rule above about renaming: for 32 of the 77 files here, a new",
+    "name means a second run, and a second run means an error at best and a duplicated row at worst."
   ],
   "folders": [
     "core",

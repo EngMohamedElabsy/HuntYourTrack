@@ -15,12 +15,30 @@ const rail = (page: any) => page.locator('[data-facet="subtrack"]');
 const rowNamed = (page: any, name: string) => rail(page).locator('.hyt-facet-check', { hasText: name });
 const countLine = async (page: any) => Number(((await page.locator('.hyt-filter-head-count').first().textContent()) || '').replace(/[^\d]/g, ''));
 
+/* Two presses, because that is what the page asks for now: the Filters button opens the rail on a
+   phone, and the sub-track section is one row until it is opened, its list inside the body that row
+   reveals. Every assertion below is the one it was before; the list is simply one press further in.
+
+   THE SECTION'S OWN aria-expanded DECIDES WHETHER IT IS OPEN, NOT A ROW'S VISIBILITY. A closed
+   section is collapsed with grid-template-rows: 0fr and opacity: 0 (css/search-rail.css), which
+   leaves its rows with their own boxes: isVisible() answers true for a row inside a section nobody
+   has opened. This helper used to ask exactly that, so on a loaded machine - where the rows had
+   been laid out by the time it asked - it read "already open", pressed nothing, and every tick
+   that followed was intercepted by the section's own head and .hyt-filter-rest until the test
+   spent its whole sixty seconds. It passed on a quiet machine only because the probe then ran
+   before the rows existed. The state of the section is the section's own attribute, so this reads
+   it, presses the row when it says closed, and waits for it to say open before touching a box. */
 async function openRail(page: any) {
-  const first = rail(page).locator('.hyt-facet-check').first();
-  if (await first.isVisible().catch(() => false)) return;
   const toggle = page.getByRole('button', { name: 'Filters', exact: true });
-  if (await toggle.isVisible().catch(() => false)) await toggle.click();
-  await expect(first).toBeVisible({ timeout: 20000 });
+  if (await toggle.isVisible().catch(() => false) && (await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+    await expect(toggle, 'the Filters button opens the rail').toHaveAttribute('aria-expanded', 'true', { timeout: 20000 });
+  }
+  const head = page.locator('button.hyt-facet-head[aria-controls="search-facet-body-subtrack"]');
+  await expect(head, 'the sub-track section is a row that opens').toBeVisible({ timeout: 20000 });
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+  await expect(head, 'the sub-track section is open').toHaveAttribute('aria-expanded', 'true', { timeout: 20000 });
+  await expect(rail(page).locator('.hyt-facet-check').first()).toBeVisible({ timeout: 20000 });
 }
 
 test('the sub-track list shows one row per idea, not one per spelling', async ({ page }) => {

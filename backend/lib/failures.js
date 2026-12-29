@@ -65,6 +65,16 @@ const CODES = {
     message: '?all=1 is not supported on this list. Page it with ?page= and ?limit=.',
     example: 'GET /api/v1/jobs?all=1',
   },
+  URL_REQUIRED: {
+    status: 400,
+    title: 'A link preview needs a link',
+    means: 'The request asked for a preview of a link and did not say which link.',
+    cause: 'The client called /link-preview with no url parameter, or with one that is only spaces. The chat sends the link a person typed, so this code means a card was asked for before a link was chosen.',
+    raisedBy: 'backend/routes/link-preview.api.routes.js (GET /link-preview) and backend/lite/routes.js, the same route in the demo build',
+    fix: 'Send the link with the request: GET /api/v1/link-preview?url=<the link>. From a page, the card was asked for before a link was picked; pick one and it asks again.',
+    message: 'A link preview needs a link to preview.',
+    example: 'GET /api/v1/link-preview with no url parameter',
+  },
 
   /* ---------------------------------------------------------------- 401 - who is asking */
   AUTH_REQUIRED: {

@@ -9,6 +9,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { queryAll, one, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
+const access = require('../lib/thread-access');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const mongo = require('../db/mongo');
@@ -80,6 +81,45 @@ async function syncThreadDoc(threadId) {
   );
 }
 
+/* The platform conversation a person already had before the pair key existed.
+ *
+ * 033 gave a conversation between two accounts a key, and 034 backfilled one for a conversation with
+ * the platform - but only the rows that were there when it ran, and only if nothing else had already
+ * claimed the key. A row written before either, or left unkeyed by a merge that was never done, is
+ * the same conversation as the keyed one: same person, no second participant, no key. Two rows for
+ * one conversation is exactly what the page draws twice, which is why the route below does not just
+ * create a third.
+ */
+async function legacyPlatformThread(userId, exceptId) {
+  return one(
+    `SELECT * FROM message_threads
+      WHERE participant_a = ? AND participant_b IS NULL AND pair_key IS NULL
+        AND id <> COALESCE(?, '')
+      ORDER BY created_at ASC LIMIT 1`,
+    [userId, exceptId || null]
+  );
+}
+
+/* One conversation, not two: the legacy row's messages move into the keyed thread and the legacy row
+ * goes, in one transaction. A merge moves messages; a delete would lose them, so nothing here deletes
+ * a message. The count and the last-message time are recomputed from the rows that are left rather
+ * than added up, because a legacy row's own counter may already disagree with its messages. */
+async function foldLegacyInto(legacyId, keepId) {
+  return transaction(async (conn) => {
+    const [moved] = await conn.execute('UPDATE messages SET thread_id = ? WHERE thread_id = ?', [keepId, legacyId]);
+    const [[agg]] = await conn.execute(
+      'SELECT COUNT(*) AS n, MAX(created_at) AS last FROM messages WHERE thread_id = ?',
+      [keepId]
+    );
+    await conn.execute(
+      'UPDATE message_threads SET message_count = ?, last_message_at = COALESCE(?, last_message_at) WHERE id = ?',
+      [Number((agg && agg.n) || 0), (agg && agg.last) || null, keepId]
+    );
+    await conn.execute('DELETE FROM message_threads WHERE id = ?', [legacyId]);
+    return Number((moved && moved.affectedRows) || 0);
+  });
+}
+
 /* Writing a message into a thread, in one transaction.
  *
  * These were three statements with no transaction: INSERT the message, UPDATE the thread's counter
@@ -87,6 +127,89 @@ async function syncThreadDoc(threadId) {
  * thread's count did not know about, or a thread with a message and a count of zero - a state that
  * half-happened with nothing telling the page. It is the same transaction for the ordinary reply and
  * for the reuse path below, so both are equally safe. */
+/* The bell, told in the same breath as the message.
+ *
+ * Until now nothing wrote a notification when a message was appended: the bell read the
+ * notifications table, and that table was only ever written by an admin ping and the trust routes.
+ * So a message could land and the bell could not know, which is what the owner reported as "the bell
+ * does not alert when a message actually arrives".
+ *
+ * The row is written inside appendToThread's transaction, so the two cannot disagree: no
+ * notification for a message that did not land, and no landed message the bell was not told about.
+ * The recipient is the other account on the thread. A thread with no second account is a
+ * conversation with the platform, and the platform is every admin except the sender - the same
+ * reading 033's platform:<id> key takes.
+ */
+/* Where a person reads their messages, per role. The section anchor is part of it because the three
+   surfaces do not name that section the same thing: a student's messages live in #support, an
+   employer's and an admin's in #messages. An admin used to fall through this map to the student page,
+   so a support message from a student linked an admin to a page an admin cannot use. */
+const SURFACE_FOR_ROLE = {
+  student: { page: 'student.html', section: 'support' },
+  employer: { page: 'employer.html', section: 'messages' },
+  admin: { page: 'admin.html', section: 'messages' },
+  /* a provider's page carries no workspace sections; the page itself is the destination */
+  provider: { page: 'provider.html', section: '' }
+};
+
+/* The destination is the surface, the conversation and the section: the query names the thread the
+   panel should open, and the hash opens the section it lives in. The hash stays the section because
+   that is what the workspace already routes on - a hash carrying the thread id would land on a page
+   whose section never opened. */
+function linkToThread(role, threadId) {
+  const surface = SURFACE_FOR_ROLE[role] || SURFACE_FOR_ROLE.student;
+  const hash = surface.section ? '#' + surface.section : '';
+  return surface.page + '?thread=' + encodeURIComponent(String(threadId)) + hash;
+}
+
+async function notifyThreadRecipients(conn, threadId, sender, text) {
+  const [rows] = await conn.execute(
+    'SELECT subject, participant_a, participant_b FROM message_threads WHERE id = ?',
+    [threadId]
+  );
+  const thread = rows[0];
+  if (!thread) return;
+  const body = String(text || '').slice(0, 500);
+  const fromStaff = String(sender.role) === 'admin';
+  const title = fromStaff ? 'New message from the HuntYourTrack team' : `New message: ${String(thread.subject || 'a conversation').slice(0, 80)}`;
+
+  let recipients = [];
+  if (thread.participant_b) {
+    /* a conversation between two accounts: the other one, and never the sender */
+    const other = String(thread.participant_a) === String(sender.id) ? thread.participant_b : thread.participant_a;
+    if (other && String(other) !== String(sender.id)) recipients = [other];
+  } else {
+    /* A platform thread: the other side is the platform itself, and who that is depends on the
+       thread rather than on who is typing. The person who raised it decides:
+         - a student or an employer raised it: they are the one waiting, so a staff answer goes to
+           them, and a message from them goes to the desk;
+         - a member of staff raised it: the desk is the other side, so every other admin is told -
+           staff asking staff still needs a bell, because the other admins are the ones who answer. */
+    const customer = thread.participant_a;
+    const [custRows] = await conn.execute('SELECT role FROM app_users WHERE id = ?', [customer]);
+    const customerIsStaff = String((custRows[0] || {}).role || '') === 'admin';
+    if (fromStaff && !customerIsStaff) {
+      if (customer && String(customer) !== String(sender.id)) recipients = [customer];
+    } else {
+      const [admins] = await conn.execute("SELECT id FROM app_users WHERE role = 'admin' AND id <> ?", [sender.id]);
+      recipients = admins.map((a) => a.id);
+    }
+  }
+  if (!recipients.length) return;
+
+  const [people] = await conn.execute(
+    `SELECT id, role FROM app_users WHERE id IN (${recipients.map(() => '?').join(',')})`,
+    recipients
+  );
+  for (const person of people) {
+    await conn.execute(
+      'INSERT INTO notifications (user_id, kind, title, body, link, read_at) VALUES (?, ?, ?, ?, ?, NULL)',
+      [person.id, 'message', title.slice(0, 255), body, linkToThread(person.role, threadId)]
+    );
+  }
+}
+
+
 async function appendToThread(threadId, user, text, replyToId) {
   return transaction(async (conn) => {
     const [result] = await conn.execute(
@@ -97,6 +220,7 @@ async function appendToThread(threadId, user, text, replyToId) {
       'UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW(), status = ? WHERE id = ?',
       ['open', threadId]
     );
+    await notifyThreadRecipients(conn, threadId, user, text);
     return result.insertId;
   });
 }
@@ -130,6 +254,11 @@ async function readThreadMessages(threadId, viewerId) {
        these with new Date() and prints them in the reader's own zone */
     created_at: isoAt(m.created_at),
     read_at: isoAt(m.read_at),
+    /* Which messages are the reader's own. The panel cannot work it out: on a conversation between
+       two students every row is sender_role 'student', so "from the admin" - the rule that decides
+       what is unread on a platform thread - matches nothing there and the thread was never marked
+       read. The reader's id is known here, so it is answered here. */
+    mine: viewerId !== undefined && viewerId !== null && String(m.sender_id) === String(viewerId),
     reply_to: m.reply_to_id
       ? { id: m.reply_to_id, sender_name: m.reply_sender_name || null, body: m.reply_to_body || null }
       : null,
@@ -190,7 +319,28 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
      provider_admin with one rule. */
   const pairKey = otherId ? pairKeyOf(req.user.id, otherId) : `platform:${req.user.id}`;
 
-  const existing = pairKey ? await one('SELECT * FROM message_threads WHERE pair_key = ?', [pairKey]) : null;
+  let existing = pairKey ? await one('SELECT * FROM message_threads WHERE pair_key = ?', [pairKey]) : null;
+  /* ONE CONVERSATION PER PERSON WITH THE PLATFORM, including the ones that predate the key.
+     Found by its key and an older unkeyed row also on the page: the keyed thread absorbs the older
+     one now, rather than leaving two conversations with one title until the person happens to write
+     again. Found nothing: the person's own unkeyed row is adopted - given the key it should have had -
+     instead of a second conversation being created beside it. */
+  if (!otherId) {
+    if (existing) {
+      const legacy = await legacyPlatformThread(req.user.id, existing.id);
+      if (legacy) {
+        const moved = await foldLegacyInto(legacy.id, existing.id);
+        await mongo.logEvent('thread.fold', { actorId: req.user.id, threadId: existing.id, folded: legacy.id, moved, pairKey });
+      }
+    } else {
+      const legacy = await legacyPlatformThread(req.user.id, null);
+      if (legacy) {
+        await queryAll('UPDATE message_threads SET pair_key = ? WHERE id = ?', [pairKey, legacy.id]);
+        await mongo.logEvent('thread.adopt', { actorId: req.user.id, threadId: legacy.id, pairKey });
+        existing = await one('SELECT * FROM message_threads WHERE id = ?', [legacy.id]);
+      }
+    }
+  }
   if (existing) {
     if (text) await appendToThread(existing.id, req.user, text);
     await syncThreadDoc(existing.id);
@@ -212,6 +362,10 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
           [threadId, req.user.id, req.user.role, text.slice(0, 8000)]
         );
         await conn.execute('UPDATE message_threads SET message_count = message_count + 1, last_message_at = NOW() WHERE id = ?', [threadId]);
+        /* The first message of a conversation rings the bell too. This path inserts its own row
+           rather than going through appendToThread, so it has to say so here: the one message every
+           conversation starts with was the one message no notification was written for. */
+        await notifyThreadRecipients(conn, threadId, req.user, text);
       }
     });
   } catch (err) {
@@ -273,7 +427,20 @@ router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
    * pill: the page stated the opposite of the database, and no notification could correct it while
    * the mark itself was a literal. The lite layer has answered with the report's status since the
    * thread was introduced (threadRow); this is the same rule on the SQL side. */
-  const threads = rows.map((r) => Object.assign({}, r, {
+  /* THE LIST MAY NOT OFFER WHAT THE READ WILL REFUSE. An administrator's list was built from
+     routed_to alone, so a seat without the scope that opens that queue - the view_numbers seat -
+     was shown desk conversations that GET /threads/:id answers 403 to, and the console offered a
+     row it could not open. The rule is not restated here: mayReadThread decides, with the report
+     state the join already returned, so the list and the read cannot drift apart. A second copy of
+     a permission is how the third copy gets written. */
+  const visible = isAdmin
+    ? rows.filter((r) => access.mayReadThread({
+        user: req.user,
+        thread: r,
+        reported: access.REPORTED_STATES.includes(String(r.report_status || '')),
+      }))
+    : rows;
+  const threads = visible.map((r) => Object.assign({}, r, {
     created_at: isoAt(r.created_at),
     updated_at: isoAt(r.updated_at),
     last_message_at: isoAt(r.last_message_at),
@@ -284,8 +451,15 @@ router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
 router.get('/threads/:id', requireAuth, asyncHandler(async (req, res) => {
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [String(req.params.id)]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
-  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
+  /* An administrator reads a thread only when it is reported: a role is not a permission, and the
+     scope that handles reports is what the product says opens a conversation. See
+     backend/lib/thread-access.js for the rule and tests/admin-thread-scope.test.js for its truth table. */
+  const allowed = access.mayReadThread({
+    user: req.user,
+    thread,
+    reported: access.isParticipant(req.user, thread) ? false : await access.threadIsReported(thread.id),
+  });
+  if (!allowed) throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
   const messages = await readThreadMessages(thread.id, req.user.id);
   let doc = null;
   try {
@@ -315,8 +489,12 @@ router.post('/messages', requireAuth, asyncHandler(async (req, res) => {
   if (!text) throw new ApiError(400, 'Message text is required.');
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [threadId]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
-  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
+  const allowed = access.mayReadThread({
+    user: req.user,
+    thread,
+    reported: access.isParticipant(req.user, thread) ? false : await access.threadIsReported(thread.id),
+  });
+  if (!allowed) throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
 
   /* A reply quotes one message OF THIS CONVERSATION. A pointer into another thread would draw a
      quote the reader of this thread cannot open, so it is refused here rather than stored. */
@@ -360,8 +538,13 @@ router.post('/messages/:id/reactions', requireAuth, asyncHandler(async (req, res
   if (!message) throw new ApiError(404, 'Message not found.');
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [message.thread_id]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
-  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
+  /* The same rule as the read route: a report an administrator is handling, not a role. */
+  const allowed = access.mayReadThread({
+    user: req.user,
+    thread,
+    reported: access.isParticipant(req.user, thread) ? false : await access.threadIsReported(thread.id),
+  });
+  if (!allowed) throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
 
   const emoji = String(body.emoji || '').trim().slice(0, 24);
   if (!emoji) {
@@ -398,8 +581,12 @@ router.post('/messages/:id/reactions', requireAuth, asyncHandler(async (req, res
 router.post('/threads/:id/read', requireAuth, asyncHandler(async (req, res) => {
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [String(req.params.id)]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
-  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
+  const allowed = access.mayReadThread({
+    user: req.user,
+    thread,
+    reported: access.isParticipant(req.user, thread) ? false : await access.threadIsReported(thread.id),
+  });
+  if (!allowed) throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
   const result = await queryAll(
     'UPDATE messages SET read_at = NOW() WHERE thread_id = ? AND read_at IS NULL AND sender_id <> ?',
     [thread.id, req.user.id]

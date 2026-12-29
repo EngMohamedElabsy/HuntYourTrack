@@ -117,11 +117,11 @@ test('a floor file that is missing fails the run instead of skipping the check',
 test('a count with no floor recorded is a failure, not a skip', () => {
     const t = tree();
     const doc = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
-    delete doc.counts.jobs;
+    delete doc.counts.jobRows;
     fs.writeFileSync(t.floor, JSON.stringify(doc));
     const out = run(['--no-loss'], t.data, t.floor);
     assert.equal(out.status, 1);
-    assert.match(out.stderr, /jobs: no floor recorded/);
+    assert.match(out.stderr, /jobRows: no floor recorded/);
 });
 
 test('raising the floor never lowers it', () => {
@@ -157,7 +157,7 @@ test('raising the floor moves it up on a fuller run, and keeps the tolerances', 
 
 test('the shipped floor file covers every count the run measures', () => {
     const doc = JSON.parse(fs.readFileSync(REAL_FLOOR, 'utf-8'));
-    for (const name of ['courses', 'providers', 'jobs', 'internships', 'arabicEditions', 'descriptionEntries', 'jobDescriptions', 'countryKeys']) {
+    for (const name of ['courses', 'providers', 'jobRows', 'internships', 'arabicEditions', 'descriptionEntries', 'jobDescriptions', 'countryKeys']) {
         assert.ok(doc.counts[name], `${name} has a floor`);
         assert.ok(Number.isFinite(Number(doc.counts[name].floor)), `${name} has a number`);
         assert.ok(Number.isFinite(Number(doc.counts[name].tolerance)), `${name} has a tolerance`);
@@ -259,4 +259,92 @@ test('a declaration that does not match what disappeared cannot explain a fall',
     const out = run(['--sync', '--merged-file', mergedFile, '--dedupe-file', lying], t.data, t.floor);
     assert.equal(out.status, 1);
     assert.match(out.stderr, /declared folded and are still in the catalogue|nothing declared them/);
+});
+
+
+/* THE OTHER DIRECTION. sync() is the nightly's floor step and it is the one place the record may move:
+   down by the rows a run explained, and UP to what a green run actually produced. The test above holds
+   the fall; nothing held the rise, so deleting the branch that raises would have left every test green
+   and the floor stuck at whatever a thin night left it. A floor that never rises is a guard that
+   forgets, and the next thin night passes against a number nobody earned. */
+/* A REFUSAL NAMES ITSELF IN A FILE, BECAUSE THE LOG IS NOT ALWAYS READABLE.
+   On 27 December a night stopped on this guard and its reason existed only in the job's console
+   output, which GitHub serves to a signed-in browser or an admin token - so the day went on guessing
+   at which of the guard's two questions had fired. The workflow uploads its failure artifact whatever
+   else happens, so the refusal writes the lines it printed beside the floor, and a run that passes
+   removes the file: what the artifact carries means this run, not one once. */
+test('a refusal writes the lines it printed, and a passing run leaves no file behind', () => {
+    const t = tree();
+    const refusal = path.join(path.dirname(t.floor), 'data-floor-failure.json');
+    const kept = truncateCatalogue(t.data, 4000);
+
+    const out = run(['--no-loss'], t.data, t.floor);
+    assert.equal(out.status, 1);
+    assert.ok(fs.existsSync(refusal), 'the refusal was not written beside the floor');
+    const doc = JSON.parse(fs.readFileSync(refusal, 'utf-8'));
+    assert.equal(doc.mode, 'no-loss');
+    assert.match(doc.command, /data-floor\.js --no-loss/);
+
+    /* VERBATIM, NOT SUMMARISED. Every line the console got, in the order it got it, tags and all: a
+       reader holding the console's key must be able to read this file without a second one. */
+    const printed = String(out.stderr).split('\n');
+    for (const line of doc.lines) assert.ok(printed.includes(line), `the file says "${line}" and the console did not`);
+    assert.ok(doc.lines.some((line) => line.startsWith(`NO-LOSS courses ${kept} is below the no-loss count`)), 'the shortfall is not named in the file');
+    assert.ok(doc.lines.includes('The repository was not committed.'), 'the closing line is missing');
+
+    /* and the next run that passes clears it, so the artifact cannot carry last night's refusal */
+    const catalogue = path.join(t.data, 'courses-catalog.json');
+    fs.unlinkSync(catalogue);
+    fs.symlinkSync(path.join(REAL_DATA, 'courses-catalog.json'), catalogue);
+    const ok = run(['--no-loss'], t.data, t.floor);
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.equal(fs.existsSync(refusal), false, 'a passing run left the refusal behind');
+});
+
+/* AND THE SAME FOR THE FLOOR SYNC, which is step 43 and the place the next unknown sits: the run has
+   never got that far, and a night that stops there with no reason in the artifact costs the same
+   afternoon again. Same file, same verbatim lines, `mode` says which question was asked. */
+test('a floor sync that refuses also writes its reason, and a sync that passes clears it', () => {
+    const t = tree();
+    const refusal = path.join(path.dirname(t.floor), 'data-floor-failure.json');
+    const mergedFile = path.join(t.dir, 'merged.json');
+    fs.writeFileSync(mergedFile, JSON.stringify({ removed: 0 }));
+    const kept = truncateCatalogue(t.data, 4000);
+
+    const out = run(['--sync', '--merged-file', mergedFile], t.data, t.floor);
+    assert.equal(out.status, 1);
+    assert.ok(fs.existsSync(refusal), 'the floor sync refused and wrote no reason');
+    const doc = JSON.parse(fs.readFileSync(refusal, 'utf-8'));
+    assert.equal(doc.mode, 'floor-sync');
+    assert.match(doc.command, /--sync/);
+    const printed = String(out.stderr).split('\n');
+    for (const line of doc.lines) assert.ok(printed.includes(line), `the file says "${line}" and the console did not`);
+    assert.ok(doc.lines.some((line) => line.startsWith('FLOOR-SYNC courses:')), `the fall is not named in the file: ${doc.lines.join(' | ')}`);
+
+    /* a sync that explains the fall passes and clears the file */
+    const full = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
+    full.counts.courses.floor = kept;
+    fs.writeFileSync(t.floor, JSON.stringify(full, null, 2));
+    const ok = run(['--sync', '--merged-file', mergedFile], t.data, t.floor);
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.equal(fs.existsSync(refusal), false, 'a passing sync left the refusal behind');
+});
+
+test('the floor rises to a run that produced more than it', () => {
+    const t = tree();
+    const floor = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
+    const actual = JSON.parse(fs.readFileSync(path.join(t.data, 'courses-catalog.json'), 'utf-8')).length;
+    floor.counts.courses.floor = 1000;
+    fs.writeFileSync(t.floor, JSON.stringify(floor, null, 2));
+    const mergedFile = path.join(t.dir, 'merged.json');
+    fs.writeFileSync(mergedFile, JSON.stringify({ removed: 0 }));
+
+    const out = run(['--sync', '--merged-file', mergedFile], t.data, t.floor);
+    assert.strictEqual(out.status, 0, out.stderr);
+    assert.match(out.stdout, new RegExp(`floor synced: courses 1000 -> ${actual}`), 'the rise is printed, not silent');
+    const after = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
+    assert.strictEqual(after.counts.courses.floor, actual, 'the record now holds what the run produced');
+    /* and the count it did not move is left exactly as it was */
+    const untouched = Object.entries(floor.counts).filter(([name]) => name !== 'courses').map(([name, v]) => [name, v.floor]);
+    for (const [name, was] of untouched) assert.strictEqual(after.counts[name].floor, was, `${name} was not moved by a rise in courses`);
 });

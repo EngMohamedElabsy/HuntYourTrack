@@ -84,6 +84,15 @@
   var lastDocs = '';
   var lastPick = '';
   var pressedId = '';
+  /* THE PRESS ALREADY HONOURED, AND WHEN. The press is taken at pointerdown and used by the click
+     that follows it; if the same click is delivered twice - a second listener, a repaint that
+     re-dispatches, a spec that sends both events itself - the second delivery finds pressedId
+     already cleared and opens the row the pointer ENDED on, which is the row the person did not
+     press. Measured on a desktop shard, 29 December: pointerdown on the first chip, click on the
+     second, and the page opened the second. So the honoured press is remembered for a moment, and a
+     delivery that lands on a different row inside that moment is the same press arriving twice. */
+  var pressUsed = '';
+  var pressUsedAt = 0;
   var pressedAt = 0;
 
   function saveDocs() {
@@ -112,9 +121,16 @@
     var active = currentId();
     /* The plus is the file row's own new-file control, so it is there even when no file is open:
        he asked for it beside the open files, where a file manager puts it. */
-    var plus = '<button type="button" class="hyt-doc-plus" id="hyt-open-docs-plus" title="New roadmap" aria-label="New roadmap">'
+    /* The plus, and the day this plan was written under it. The two travel together in one column so
+       the date sits under the button rather than beside it in the strip, and the row of chips keeps
+       the height it had. The date is written by the canvas, in the same function that names the
+       file, so the name and the date cannot come from two different days. */
+    var plus = '<span class="hyt-doc-plus-wrap">'
+      + '<button type="button" class="hyt-doc-plus" id="hyt-open-docs-plus" title="New roadmap" aria-label="New roadmap">'
       + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
-      + '</button>';
+      + '</button>'
+      + '<span class="hyt-doc-plus-date" id="hyt-rm-plan-date" hidden></span>'
+      + '</span>';
     docsHost.hidden = false;
     var html = openDocs.map(function (d) {
       var isOn = String(d.id) === active;
@@ -147,10 +163,21 @@
       var closeBtn = t.closest('[data-close]');
       if (closeBtn) { e.preventDefault(); e.stopPropagation(); closeDoc(closeBtn.getAttribute('data-close')); return; }
       var openBtn = t.closest('[data-open]');
-      var pressed = pressedId && (Date.now() - pressedAt) < 5000 ? pressedId : '';
+      var held = !!(pressedId && (Date.now() - pressedAt) < 5000);
+      var pressed = held ? pressedId : '';
       pressedId = '';
-      var wanted = pressed || (openBtn ? String(openBtn.getAttribute('data-open') || '') : '');
-      if (wanted) openDoc(wanted);
+      var clicked = openBtn ? String(openBtn.getAttribute('data-open') || '') : '';
+      /* A CLICK THAT IS NOT THE PRESS, ARRIVING AS THE SAME PRESS A SECOND TIME. Nothing was pressed
+         for this delivery, and it lands on a row other than the one the press just opened: it is the
+         same click delivered again, and honouring it opens the row the pointer ended on. A real
+         second press has its own pointerdown, so it is never in this position. */
+      if (!held && pressUsed && clicked && clicked !== pressUsed && (Date.now() - pressUsedAt) < 1000) return;
+      var wanted = pressed || clicked;
+      if (wanted) {
+        pressUsed = wanted;
+        pressUsedAt = Date.now();
+        openDoc(wanted);
+      }
     });
     docsHost.addEventListener('pointerdown', function (e) {
       var row = e.target && e.target.closest ? e.target.closest('[data-open]') : null;
@@ -279,6 +306,9 @@
   var pickTyped = false;
   var lastPickHtml = '';
   var lastPickOpen = false;
+  /* true between the press on a row and its release: see paintPick */
+  var pressDown = false;
+  var paintHeld = false;
 
   function pickList() { return document.getElementById('hyt-roadmap-pick-list'); }
   function pickCombo() { return document.getElementById('hyt-roadmap-combo'); }
@@ -362,11 +392,18 @@
     if (list) {
       /* The list is only rewritten when it would look different. A repaint that changes nothing
          leaves the rows as they are, so the element under a pointer is the same element a moment
-         later - which is what keeps a press landing on the row it was aimed at. */
-      if (html !== lastPickHtml || open !== lastPickOpen) {
+         later - which is what keeps a press landing on the row it was aimed at.
+         AND NOT AT ALL WHILE A PRESS IS DOWN. Rewriting the rows resets the list's scroll, so a
+         row that had been scrolled out of view lands under a pointer that is already pressing -
+         the press then lands on the wrong roadmap. A press is one gesture: the list it was aimed
+         at is the list it gets, and a repaint that arrived in the middle of it is drawn on
+         release. */
+      if ((html !== lastPickHtml || open !== lastPickOpen) && !pressDown) {
         list.innerHTML = html;
         lastPickHtml = html;
         lastPickOpen = open;
+      } else if ((html !== lastPickHtml || open !== lastPickOpen) && pressDown) {
+        paintHeld = true;
       }
       list.hidden = !open;
     }
@@ -422,9 +459,17 @@
   }
 
   /* Choosing a row: a roadmap opens into the plan, or the typed name is begun through the form
-     that already owns beginning one. */
-  function choosePickRow(n) {
-    var row = pickRows[n];
+     that already owns beginning one.
+
+     THE ROW IS THE ONE THE PERSON PRESSED, NOT WHATEVER SITS AT ITS INDEX NOW. The list is rebuilt
+     from a read that can land at any moment, and a press used to be resolved by reading an index
+     back out of the rebuilt array: when the list had been redrawn between the aim and the press,
+     the index named a different roadmap than the one under the pointer. Measured on 2026-12-26 in a
+     full run of the suite - press "Leave this plan" and a roadmap opens; press a roadmap and the
+     plan is left - and it was the same two failures the browser job had been re-running for. So a
+     pressed element answers for itself, out of its own data-pick/data-id/data-name, and the index
+     is only the keyboard's way in. */
+  function chooseRow(row) {
     if (!row) return;
     if (row.kind === 'first') {
       /* the select's empty value, kept: out of the document, tabs untouched */
@@ -456,6 +501,12 @@
     /* the form keeps the name it was given, so a person who then picks a track sees the same
        name rather than an empty box */
     if (!nameField.value) nameField.value = row.name;
+  }
+
+  /* The keyboard's way in: Enter takes the row it is on, by index, and that index is read from the
+     list the same event just painted. */
+  function choosePickRow(n) {
+    chooseRow(pickRows[n]);
   }
 
   /* ── moving the open roadmap into a folder ──────────────────────────────── */
@@ -784,17 +835,27 @@
          carries state across events is a picker that can be re-entered by a repaint, and a page
          that re-enters its own press path is a page that can stop answering. mousedown is stopped
          so the field keeps focus and the list does not close before the click arrives. */
+      var release = function () {
+        if (!pressDown) return;
+        pressDown = false;
+        if (paintHeld) { paintHeld = false; paintPick(); }
+      };
+      window.addEventListener('pointerup', release, true);
+      window.addEventListener('pointercancel', release, true);
       listHost.addEventListener('pointerdown', function (e) {
         var row = e.target && e.target.closest ? e.target.closest('[data-pick]') : null;
         if (!row) return;
         e.preventDefault();
-        var n = -1;
-        if (row.getAttribute('data-pick') === 'create') {
-          for (var i = 0; i < pickRows.length; i++) { if (pickRows[i].kind === 'create') { n = i; break; } }
-        } else {
-          n = Number(row.getAttribute('data-n'));
+        pressDown = true;
+        var kind = String(row.getAttribute('data-pick') || '');
+        var label = row.querySelector ? row.querySelector('.hyt-roadmap-pick-row-name') : null;
+        if (kind === 'doc') {
+          chooseRow({ kind: 'doc', id: String(row.getAttribute('data-id') || ''), name: String((label && label.textContent) || '') });
+        } else if (kind === 'first') {
+          chooseRow({ kind: 'first' });
+        } else if (kind === 'create') {
+          chooseRow({ kind: 'create', name: String(row.getAttribute('data-name') || '') });
         }
-        choosePickRow(n);
       });
     }
     pick.addEventListener('blur', function () { setTimeout(function () { if (pickOpen) closePick(); }, 120); });
@@ -855,7 +916,16 @@
       clearTimeout(reloadTimer);
       reloadTimer = setTimeout(load, 1200);
     });
-    document.addEventListener('hyt:roadmap-project', function () { load(); });
+    document.addEventListener('hyt:roadmap-project', function (e) {
+      /* A project that has just been created or opened arrives here with its id. It goes through
+         openDoc(), which is the one function that does the whole job of opening a project - the
+         chip, the current id and the read - so a tab is added where tabs are added rather than in
+         a third place that would drift from it. Measured 27 December: this listener called load(),
+         which refreshed the row list and never added a chip, so a project created by name had no
+         tab and nothing ever added one. */
+      var id = e && e.detail && e.detail.projectId ? String(e.detail.projectId) : '';
+      if (id) openDoc(id); else load();
+    });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
     /* No ladder of blind retries. Three timed re-reads asked the same question whether or not the
        first had answered, and the only case they were there for is a session that arrives a beat

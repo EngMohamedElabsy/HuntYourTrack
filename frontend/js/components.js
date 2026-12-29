@@ -79,6 +79,10 @@ function openOpportunityDetails(oppId) {
     if (!opp) return;
 
     
+    /* The Applicants line in this dialog prints opp.applicantsCount, which is now the number of
+       application rows the API counted for this posting (backend/lib/shapes.js internshipOut and
+       jobOut). It is not the dataset's applicants_count column, which this dialog used to print as
+       if it were a count of people who applied here. */
     /* Every one of these is the record's own text, so each is escaped where it is printed: the
        dialog is built as one template and assigned to innerHTML, and a description that arrived
        with a tag in it would otherwise become that tag on the page. */
@@ -146,7 +150,7 @@ function openOpportunityDetails(oppId) {
                 </div>
                 <div class="opp-fact-pill" style="padding: 0.6rem 0.8rem;">
                     ${opp.applicantsCount ? `<span class="fact-label">Applicants:</span>
-                    <span style="font-weight: 700;">${opp.applicantsCount} candidates</span>` : ''}
+                    <span style="font-weight: 700;">${opp.applicantsCount} ${opp.applicantsCount === 1 ? 'candidate' : 'candidates'}</span>` : ''}
                 </div>
             </div>
 
@@ -412,6 +416,45 @@ window.hytApplyInApp = function (id, detailsUrl) {
         return;
     }
     if (detailsUrl && window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(detailsUrl);
+};
+
+/**
+ * The primary control on a posting, which leaves the site: file the application, then let the link
+ * open their page.
+ *
+ * The press that means "I applied" is this one, not a second press under it, so the row is written
+ * from here. Nothing waits on the request - the reader pressed a control that says it opens their
+ * site, and it opens whether or not the server answered - and the panel behind it re-reads the
+ * account's list once the answer lands, so the page says what was recorded without a reload.
+ *
+ * Returns true, always: the anchor's own navigation is the promise this control makes.
+ */
+/**
+ * Whether this page can record an application from the primary control: the store is loaded and it
+ * knows how to add one. A page asks this instead of reaching for the store itself, because a public
+ * record page that names an account endpoint has to carry the sign-in guard and a role list, and a
+ * record opened from a search result is not an account page.
+ */
+window.hytCanRecordOnPrimary = function () {
+    try {
+        const server = window.HYT_SERVER;
+        return !!(server && server.applications && typeof server.applications.add === 'function');
+    } catch (e) { return false; }
+};
+
+window.hytRecordOnPrimary = function (event, type, id) {
+    try {
+        const server = window.HYT_SERVER;
+        if (server && server.applications && typeof server.applications.add === 'function') {
+            const kind = type === 'job' ? 'job' : 'internship';
+            Promise.resolve(server.applications.add(kind, id, null)).then(function () {
+                if (window.HYT_DETAILS_APPLIED && typeof window.HYT_DETAILS_APPLIED.refresh === 'function') {
+                    try { window.HYT_DETAILS_APPLIED.refresh(); } catch (e) { /* the panel keeps what it drew */ }
+                }
+            }).catch(function () { /* the press still opens their site; the panel shows no record */ });
+        }
+    } catch (e) { /* a page without the store still opens their site */ }
+    return true;
 };
 
 function closeOpportunityApply() {

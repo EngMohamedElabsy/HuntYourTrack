@@ -23,7 +23,11 @@ test('the map strip names the file its internships figure counts', () => {
   const start = galaxy.indexOf("' disciplines in this map</span>'");
   const strip = galaxy.slice(start, galaxy.indexOf("' jobs</a></span>'", start));
   assert.ok(strip.length > 100, 'the strip is where this test looks');
-  assert.match(strip, /' internships from the catalogue<\/a><\/span>'/, 'the figure says it counts the catalogue file, not the site list');
+  /* The label changed on 26 December, at the owner's decision: the list this strip counts is the one
+     the band above describes - the catalogue's rows plus any posting an employer has had approved -
+     so "from the catalogue" was false in exactly the state that band exists to describe. The words
+     are now the internships page's own, and they are true whether or not an employer has posted. */
+  assert.match(strip, /' internships and programs<\/a><\/span>'/, 'the figure names the list it counts, in the internships page\'s own words');
   assert.match(strip, /' catalog courses<\/a><\/span>'/, 'and its neighbour still names the catalogue it counts');
 });
 

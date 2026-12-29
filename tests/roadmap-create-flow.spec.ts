@@ -83,7 +83,12 @@ test(`[${LANE}] a course added through the search box is a box, and it survives 
      account - measured once as p2 track "Other" and p3 track "" both called "Python path". The
      reader cannot tell those apart, so the count is part of what this test holds. */
   const rows = await account();
-  expect(rows.length, `one plan, not ${rows.length}: ` + JSON.stringify(rows.map((r) => r.name))).toBe(1);
+  /* The page keeps a log of every write it made and what each one carried, because "two plans" is a
+     symptom and the cause is which write created the second: a write with no projectId on a plan that
+     already has a row makes one. Printed here so the next failure says so itself. */
+  const writes = await page.evaluate(() => (window as any).HYT_ROADMAP_WRITES || []);
+  expect(rows.length, `one plan, not ${rows.length}: ` + JSON.stringify(rows.map((r) => r.name))
+    + ' | writes: ' + JSON.stringify(writes.map((w: any) => (w.projectId ? 'id' : 'no-id') + ' ' + w.name + ' (' + w.boxes + ' boxes)'))).toBe(1);
   expect(rows[0].name).toBe('Python path');
   await page.reload();
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 30000 });
@@ -133,15 +138,20 @@ test(`[${LANE}] a write that does not land says so instead of claiming the accou
   await hits.first().click();
   await expect.poll(async () => page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]'))
     .map((n) => (n.textContent || '')).join(' ')), { timeout: 20000 }).toContain('did not reach your account');
-  const kept = await page.evaluate(() => {
-    const el = document.querySelector('#sf-figures');
-    return el ? (el as HTMLElement).innerText : '';
-  });
-  /* The tile's own words for a plan the account does not hold, measured on this tree after a
-     forced 500: "Saved This browser only Not on your account yet." The older caption this line
-     quoted ("In this browser") is gone from the surface, and the page was telling the truth all
-     along - the write failed on purpose and the status said so. */
-  expect(kept).toContain('This browser only');
+  const kept = await page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]'))
+    .map((n) => (n.textContent || '')).join(' '));
+  /* Where the sentence lives, and why it moved. The page used to say "This browser only" in three
+     places - this status region, the rail's saved label, and a figures tile - and the owner asked
+     for the repetition to go, so the four figures left the page. The sentence did not disappear
+     with them: a write that does not land still has to say so where a person is looking when it
+     fails, which is the status region this test already polls. The assertion is the claim, not the
+     tile: after a failed write the page says the plan is in this browser only instead of implying
+     the account has it. */
+  /* The status region's own sentence, which is where the claim lives now: a forced 500 leaves it
+     reading "Saved  That did not reach your account. The plan is saved in this browser." The tile
+     this line used to read said "This browser only"; the tile is gone and the sentence is not, so
+     the assertion follows the words to the surface that carries them. */
+  expect(kept).toContain('saved in this browser');
 });
 
 test(`[${LANE}] the page does not explain itself above the band`, async ({ page }) => {

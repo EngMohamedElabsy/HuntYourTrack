@@ -13,6 +13,23 @@ const mongo = require('../db/mongo');
 
 const router = express.Router();
 
+/* HOW MANY PEOPLE APPLIED, per posting, for the page being served.
+ *
+ * The card and the details dialog print "Applicants: N candidates", and that N used to be the
+ * dataset's applicants_count - a published figure, not a count of anything that happened here. One
+ * query per page reads the application rows instead, keyed by the column that names the posting:
+ * internship_id, job_id, or posting_id for an employer's approved posting. A posting with no rows is
+ * absent from the map and reads as 0, which the card prints as nothing. */
+async function applicationCounts(column, ids) {
+  const wanted = (ids || []).filter((id) => id !== null && id !== undefined);
+  if (!wanted.length) return new Map();
+  const rows = await queryAll(
+    `SELECT ${column} AS id, COUNT(*) AS n FROM applications WHERE ${column} IN (${wanted.map(() => '?').join(',')}) GROUP BY ${column}`,
+    wanted
+  );
+  return new Map(rows.map((row) => [String(row.id), Number(row.n)]));
+}
+
 async function skillsMap(table, column, ids) {
   if (!ids.length) return new Map();
   const rows = await queryAll(
@@ -94,8 +111,11 @@ router.get('/internships', asyncHandler(async (req, res) => {
     )
     : [];
   const skills = await skillsMap('internship_skills', 'internship_id', rows.map((r) => r.id));
+  const applied = await applicationCounts('internship_id', rows.map((r) => r.id));
+  const appliedPostings = await applicationCounts('posting_id', extra.map((p) => p.id));
   const items = extra.slice(offset, offset + leading)
-    .concat(rows.map((r) => internshipOut(r, skills.get(r.id) || [])));
+    .map((posting) => Object.assign({}, posting, { applicantsCount: appliedPostings.get(String(posting.id)) || 0 }))
+    .concat(rows.map((r) => internshipOut(r, skills.get(r.id) || [], applied.get(String(r.id)) || 0)));
   /* The total names its parts. This list is the harvested catalogue plus the employer postings an
      admin approved, and the two counts are not the same figure: counts.json counts only what a
      collector fetched (310), while this list also carries a posting an employer submitted (1), so
@@ -147,7 +167,8 @@ router.get('/jobs', asyncHandler(async (req, res) => {
     params
   );
   const skills = await skillsMap('job_skills', 'job_id', rows.map((r) => r.id));
-  res.json(paged(rows.map((r) => jobOut(r, skills.get(r.id) || [])), countRow.total, page, limit, 'jobs'));
+  const applied = await applicationCounts('job_id', rows.map((r) => r.id));
+  res.json(paged(rows.map((r) => jobOut(r, skills.get(r.id) || [], applied.get(String(r.id)) || 0)), countRow.total, page, limit, 'jobs'));
 }));
 
 router.get('/jobs/:id', asyncHandler(async (req, res) => {

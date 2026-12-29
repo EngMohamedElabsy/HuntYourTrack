@@ -201,9 +201,26 @@ function explainIdentities(wantText, haveText, excused) {
   const shippedSet = new Set(shippedIds);
   const fetchedSet = new Set(fetchedIds);
 
-  const missing = fetchedIds.filter((id) => !shippedSet.has(id) && !excused.has(id));
+  /* Rows, not names: the fetch can write the same url twice (a merged pair), and the shipped side can
+     hold it once. The difference is by count, so one excuse covers one row and a second row missing
+     with the same name is a failure. */
+  const left = new Map();
+  for (const id of shippedIds) left.set(id, (left.get(id) || 0) + 1);
+  const missingAll = [];
+  for (const id of fetchedIds) {
+    const n = left.get(id) || 0;
+    if (n > 0) left.set(id, n - 1);
+    else missingAll.push(id);
+  }
+  const excuseLeft = new Map(excused || []);
+  const missing = [];
+  let excusedHere = 0;
+  for (const id of missingAll) {
+    const n = excuseLeft.get(id) || 0;
+    if (n > 0) { excuseLeft.set(id, n - 1); excusedHere += 1; continue; }
+    missing.push(id);
+  }
   const invented = shippedIds.filter((id) => !fetchedSet.has(id));
-  const excusedHere = fetchedIds.filter((id) => !shippedSet.has(id) && excused.has(id)).length;
   const named = (list) => `${list.length}${list.length ? ` (${list.slice(0, 5).join(', ')}${list.length > 5 ? ', ...' : ''})` : ''}`;
 
   if (missing.length || invented.length) {
@@ -227,7 +244,7 @@ function explainIdentities(wantText, haveText, excused) {
   }
   const order = fetchedIds.join('\u0000') === shippedIds.join('\u0000') ? '' : 'the rows are the same but in a different order; ';
   const notes = [`${shippedIds.length} row(s) on both sides`, `${changed} with fields the export derives`, excusedHere ? `${excusedHere} removed by the corrections document` : ''].filter(Boolean);
-  return { note: `${order}${notes.join(', ')}` };
+  return { note: `${order}${notes.join(', ')}`, excusedHere };
 }
 
 /* ------------------------------------------------------------------ run */
@@ -242,21 +259,30 @@ if (!fs.existsSync(fetched) || !fs.existsSync(shipped)) {
   process.exit(2);
 }
 
-/** the ids a document says are not courses any more, and so cannot be in the projection */
+/**
+ * The ids a document says are not courses any more, and how many removed entries name each.
+ *
+ * A count and not a set, because one entry has to excuse one row. A merge entry says "the same course
+ * as X: both rows enrol to <url>", and the url it names is the url the SURVIVING row still carries -
+ * so as a set, that url excused every row carrying it, and 40 live rows sat outside the loss guard
+ * behind a sibling's merge entry (measured 26 December 2026). A count makes the excuse cover the row
+ * that went and nothing else: two rows missing with one url, one excuse, one failure.
+ */
 function excusedIds(file) {
-  const out = new Set();
+  const out = new Map();
   if (!file) return out;
+  const add = (name) => { const key = String(name); out.set(key, (out.get(key) || 0) + 1); };
   try {
     const doc = JSON.parse(fs.readFileSync(file, 'utf-8'));
     for (const entry of doc.removed || []) {
       // a removed row is named by its id and by the link it pointed at, and the comparison runs on
-      // the link, so every name the document gives it has to be excused
+      // the link, so every name the document gives it is a name this can excuse
       if (entry && typeof entry === 'object') {
         for (const field of ['id', 'enrollmentUrl', 'applyUrl', 'apply_url', 'slug']) {
-          if (entry[field]) out.add(String(entry[field]));
+          if (entry[field]) add(entry[field]);
         }
       } else {
-        out.add(String(entry));
+        add(entry);
       }
     }
   } catch (err) {

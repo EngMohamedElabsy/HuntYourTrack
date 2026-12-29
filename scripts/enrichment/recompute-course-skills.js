@@ -26,7 +26,6 @@ const { inferSkillsFromOwnText, splitParagraphs } = require(path.join(__dirname,
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const REGISTRY = path.join(ROOT, 'database', 'registry', 'courses-catalog.json');
-const NOSQL = path.join(ROOT, 'database', 'nosql', 'courses-catalog.json');
 const SHIPPED = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
 
 const write = process.argv.includes('--write');
@@ -123,8 +122,9 @@ if (!write) {
 
 writeRows(REGISTRY, registryRows);
 
-/* database/nosql/courses-catalog.json is retired (60c3d498, #3181); this used to rewrite it beside
-   the registry copy. Two copies now: the registry (the seed's input) and the shipped excerpt. */
+/* Two copies: the registry (the seed's input) and the shipped excerpt. database/nosql/courses-catalog.json
+   was the third and is retired (60c3d498, #3181); the constant that named it stayed in this file after
+   the deletion, so the first --write would have recreated it. */
 
 /* The shipped copy keeps its own shape - truncated descriptions, its own key order - and only its
    skills change, so a diff of this file is the skills and nothing else. */
@@ -156,4 +156,4 @@ for (let i = 0; i < shippedRows.length; i += 1) {
 }
 writeRows(SHIPPED, shippedRows);
 
-console.log('\nwritten:', path.relative(ROOT, REGISTRY), fs.existsSync(NOSQL) ? path.relative(ROOT, NOSQL) : '(no nosql copy)', path.relative(ROOT, SHIPPED));
+console.log('\nwritten:', path.relative(ROOT, REGISTRY), path.relative(ROOT, SHIPPED));

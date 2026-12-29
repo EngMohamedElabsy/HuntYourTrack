@@ -34,7 +34,13 @@
     messages: '<path d="M4 6.4A2.4 2.4 0 0 1 6.4 4h11.2A2.4 2.4 0 0 1 20 6.4v7.2a2.4 2.4 0 0 1-2.4 2.4H10l-4.6 3.4a.6.6 0 0 1-.96-.48V16.2A2.4 2.4 0 0 1 4 13.6Z"/>',
     profile: '<circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.4a7.2 7.2 0 0 1 14.4 0"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3.6v2.2M12 18.2v2.2M4.6 12H6.8M17.2 12h2.2M6.8 6.8l1.6 1.6M15.6 15.6l1.6 1.6M17.2 6.8l-1.6 1.6M8.4 15.6l-1.6 1.6"/>',
-    search: '<circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.4 20.4"/>'
+    search: '<circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.4 20.4"/>',
+    /* three glyphs the catalogue rail already drew inline, moved into the set rather than redrawn:
+       the same shapes the courses filter row carries, on the same grid and stroke as everything
+       else here, so the filter sections do not start a second vocabulary. */
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/>',
+    building: '<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10"/><path d="M8 7h3M8 11h3M8 15h3M2 21h20"/>',
+    speech: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>'
   };
 
   /* Optical scale: how much of the box a glyph should occupy so that it reads the same weight as
@@ -43,7 +49,8 @@
   var OPTICAL = {
     saved: 0.9, applied: 1, certificate: 0.92, overlap: 1,
     home: 0.98, courses: 0.94, internships: 1, jobs: 1,
-    roadmap: 1, messages: 0.96, profile: 0.96, settings: 0.94, search: 1
+    roadmap: 1, messages: 0.96, profile: 0.96, settings: 0.94, search: 1,
+    globe: 1, building: 0.96, speech: 0.96
   };
 
   function svg(name, px) {

@@ -99,20 +99,19 @@
             <button type="button" id="hyt-tool-text" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Text: put writing on the board where you click" data-tip="Text — press, then click the board and type where the words should sit">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
             </button>
-            <button type="button" id="hyt-tool-rect" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Rectangle: a plain shape on the board" data-tip="Rectangle — press, then click the board where the shape should go (R)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
-            </button>
-            <button type="button" id="hyt-tool-diamond" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Diamond: a plain shape on the board" data-tip="Diamond — press, then click the board where the shape should go (D)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12Z"/></svg>
-            </button>
-            <button type="button" id="hyt-tool-ellipse" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Ellipse: a plain shape on the board" data-tip="Ellipse — press, then click the board where the shape should go (O)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>
-            </button>
-            <button type="button" id="hyt-tool-line" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Line: a plain line on the board" data-tip="Line — press, then click the board where the line should go (L)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="19" x2="20" y2="5"/></svg>
-            </button>
-            <button type="button" id="hyt-tool-arrow" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Arrow: a line with a head on it" data-tip="Arrow — press, then click the board where the arrow should point (A)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="19" x2="19" y2="6"/><polyline points="11 5.5 19.5 5.5 19.5 14"/></svg>
+            <!-- The five plain shapes used to be five buttons in this row, and five buttons for one
+                 family is a row a person reads as a paragraph - the toolbar was half shapes. They
+                 are one door now, wearing the family's glyph with an arrow beside it: the same
+                 pattern the pen next to it already uses. What a shape does has not changed - the
+                 same five shapes, in the same order, from the same tool, on the same keys
+                 (R, D, O, L, A). The arrow opens the list and so does the button, and the armed
+                 shape takes the glyph's place, so the row still says which shape is on without
+                 five buttons standing there to say it. -->
+            <button type="button" id="hyt-tool-shapes" class="hyt-tool-btn hyt-tool-icon hyt-shapes-btn" aria-pressed="false" aria-expanded="false" aria-controls="hyt-shapes-sheet" aria-label="Shapes: pick a shape, then click the board where it should go" data-tip="Shapes — pick a shape, then click the board where it should go (R, D, O, L, A)">
+                <svg id="hyt-shapes-glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>
+                <span class="hyt-pen-caret" id="hyt-shapes-caret" aria-hidden="true">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
             </button>
             <button type="button" id="hyt-tool-pen" class="hyt-tool-btn hyt-tool-icon hyt-pen-btn" data-canvas-only aria-pressed="false" aria-expanded="false" aria-controls="hyt-pen-sheet" aria-label="Pen: choose a shape, its size and its colour, then draw it" data-tip="Pen — shape, size and colour in one sheet, then draw it or drag it">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
@@ -838,7 +837,10 @@
      rather than absent, so the row keeps its height and its place and nothing below it shifts when
      the first step lands. Undo and redo keep their own state - they are disabled by history, not by
      an empty board. */
-  var TOOLS_NEED_A_BOX = ['hyt-tool-join', 'hyt-tool-connect', 'hyt-tool-erase',
+  /* The eraser is not here: it is enabled by anything it can remove, which includes ink, and it is
+     decided below. It used to wait for a box, so a plan holding only a drawing had an eraser that
+     could not be pressed - a drawing with no way out. */
+  var TOOLS_NEED_A_BOX = ['hyt-tool-join', 'hyt-tool-connect',
     'hyt-tool-cut', 'hyt-tidy', 'hyt-add-note', 'hyt-draw-note', 'hyt-reset-layout'];
   /* These four act on positions the person placed by hand, which only the free canvas keeps. On
      Layers and the chain every box sits where the layout computed it, so they dim rather than
@@ -848,7 +850,7 @@
   function paintToolState() {
     var R = window.HYT_ROADMAP;
     var plan = R && R.state ? R.state : null;
-    var empty = !plan || !plan.ids || !plan.ids.length;
+    var empty = (R && typeof R.boardEmpty === 'function') ? R.boardEmpty(plan) : (!plan || !plan.ids || !plan.ids.length);
     /* the page needs to know the board is empty, not only the tools: an empty board carries no
        tools row and no join row at all, so the one way to start sits directly under the tabs */
     var surface = document.getElementById('hyt-roadmap-surface');
@@ -858,6 +860,12 @@
       var el = document.getElementById(id);
       if (el) el.disabled = empty || (!onCanvas && TOOLS_NEED_CANVAS.indexOf(id) >= 0);
     });
+    /* The eraser answers to whatever is on the board that it can take: a box, a note, or a stroke
+       of ink. */
+    var eraserBtn = document.getElementById('hyt-tool-erase');
+    if (eraserBtn) {
+      eraserBtn.disabled = !plan || !(((plan.ids || []).length) || ((plan.cards || []).length) || ((plan.strokes || []).length));
+    }
     /* one box cannot be joined to another, so the join row waits for the second */
     var cannotJoin = !plan || !plan.ids || plan.ids.length < 2;
     JOIN_NEEDS_BOXES.forEach(function (id) {

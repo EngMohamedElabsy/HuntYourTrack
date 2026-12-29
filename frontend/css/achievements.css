@@ -226,7 +226,7 @@
     position: absolute;
     inset-inline: 0;
     top: calc(100% + 4px);
-    z-index: 30;
+    z-index: var(--z-chrome-1);
     max-height: 15rem;
     overflow: auto;
     margin: 0;
