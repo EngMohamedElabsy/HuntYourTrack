@@ -1328,22 +1328,35 @@
         const sig = JSON.stringify(rows.map((r) => [r.type, r.targetId, r.name, r.available === false]));
         if (sig === followRowsSig && listEl.childElementCount) return;
         followRowsSig = sig;
-        /* What the reader had open survives a redraw that does change the list. */
-        const opened = {};
-        listEl.querySelectorAll('[data-follow-courses]').forEach((d) => {
-          const row = rows[Number(d.getAttribute('data-follow-courses'))];
-          if (!row) return;
-          const body = d.querySelector('.hyt-follow-courses');
-          const state = body ? body.getAttribute('data-state') : null;
-          if (d.open || state) opened[row.type + '|' + row.targetId] = { open: d.open, html: body ? body.innerHTML : '', state };
-        });
-        listEl.innerHTML = rows.map((r, i) => {
+        /* A ROW THAT IS ALREADY THERE IS UPDATED WHERE IT IS, NOT BUILT AGAIN.
+         *
+         * This used to write listEl.innerHTML from the whole list on every redraw, which threw away
+         * the group a reader had opened and the courses it had already answered with, and then put
+         * them back by setting details.open - and setting open fires a toggle event, which the
+         * container's own listener below cannot tell apart from the reader opening the row. So a
+         * redraw re-ran the read and drew "Loading..." over a body that had already answered or
+         * already failed: measured on 29 Dec 2026 at 375x812, one redraw took a failed row back to
+         * loading, and the "Try again" button it was offering went with it, which is also why a
+         * press aimed at that button found nothing to press. A node is now built only when there
+         * was no row there, so nothing settled is overwritten and no toggle is fired. */
+        const describe = (r) => {
           const person = r.type === 'person';
           const company = r.type === 'company' || r.type === 'employer';
-          const label = person ? 'Person' : company ? 'Employer' : r.type === 'provider' ? 'Provider' : 'Track';
-          const href = person && r.available !== false ? 'person.html?id=' + encodeURIComponent(r.targetId)
-            : r.type === 'provider' && r.providerSlug ? 'provider.html?id=' + encodeURIComponent(r.providerSlug) : '';
-          const canReadCourses = person ? r.available !== false && r.targetId : company || r.type === 'provider';
+          return {
+            label: person ? 'Person' : company ? 'Employer' : r.type === 'provider' ? 'Provider' : 'Track',
+            href: person && r.available !== false ? 'person.html?id=' + encodeURIComponent(r.targetId)
+              : r.type === 'provider' && r.providerSlug ? 'provider.html?id=' + encodeURIComponent(r.providerSlug) : '',
+            canReadCourses: person ? r.available !== false && r.targetId : company || r.type === 'provider',
+          };
+        };
+        /* What a row says about itself is also what decides whether the markup already standing for
+           it still fits: one reading of the row feeds both, so the two cannot drift apart. */
+        const shapeOf = (r) => {
+          const d = describe(r);
+          return JSON.stringify([r.type, r.name, d.label, d.href, d.canReadCourses]);
+        };
+        const rowHtml = (r, i) => {
+          const { label, href, canReadCourses } = describe(r);
           /* The provider's own mark, from the registry every other surface draws from - a wordmark
              where that is the file, a symbol where there is one - and the initials that slot already
              carries when there is no file at all, so a row with no mark is a row with letters in it
@@ -1371,19 +1384,44 @@
             </details>
             ${unfollow}
           </div>`;
-        }).join('');
-        Object.keys(opened).forEach((key) => {
-          const saved = opened[key];
-          const row = rows.find((r) => r.type + '|' + r.targetId === key);
-          if (!row) return;
-          const i = rows.indexOf(row);
-          const details = listEl.querySelector('[data-follow-courses="' + i + '"]');
-          const body = details ? details.querySelector('.hyt-follow-courses') : null;
-          if (!details || !body) return;
-          if (saved.html) body.innerHTML = saved.html;
-          if (saved.state) body.setAttribute('data-state', saved.state);
-          if (saved.open) details.open = true;
+        };
+        /* Reconcile the list against the rows, in order. A node that is already there is moved only
+           if the order changed, its mark is redrawn if the registry now describes a different one,
+           and nothing else about it is touched: the group stays as open as the reader left it and
+           the courses it is showing stay on screen. */
+        const existing = new Map();
+        Array.prototype.forEach.call(listEl.children, (el) => {
+          const key = el.getAttribute('data-follow-key');
+          if (key) existing.set(key, el);
         });
+        const desired = rows.map((r, i) => {
+          const key = r.type + '|' + r.targetId;
+          const shape = shapeOf(r);
+          const have = existing.get(key);
+          let node = have;
+          if (!have || have.getAttribute('data-follow-shape') !== shape) {
+            const holder = document.createElement('div');
+            holder.innerHTML = rowHtml(r, i);
+            node = holder.firstElementChild;
+            node.setAttribute('data-follow-key', key);
+            node.setAttribute('data-follow-shape', shape);
+            if (have && have.parentNode) have.parentNode.replaceChild(node, have);
+          }
+          const details = node.querySelector('[data-follow-courses]');
+          if (details) details.setAttribute('data-follow-courses', String(i));
+          const unfollow = node.querySelector('[data-unfollow]');
+          if (unfollow) unfollow.setAttribute('data-unfollow', String(i));
+          const markEl = node.querySelector('.hyt-follow-mark');
+          const mark = window.HYT_LOGOS && typeof window.HYT_LOGOS.renderLogoBox === 'function'
+            ? window.HYT_LOGOS.renderLogoBox(r.name, '', 32) : '';
+          if (markEl && markEl.innerHTML !== mark) markEl.innerHTML = mark;
+          return node;
+        });
+        desired.forEach((node, i) => {
+          const at = listEl.children[i];
+          if (at !== node) listEl.insertBefore(node, at || null);
+        });
+        while (listEl.children.length > desired.length) listEl.removeChild(listEl.lastElementChild);
       }
 
       /* ONE BOUND, THE SAME ONE EVERY OTHER READ HAS. js/server-mode.js bounds every request on every

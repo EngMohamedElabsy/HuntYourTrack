@@ -396,3 +396,76 @@ test('a read that never answers ends, instead of leaving the row reading for eve
   expect(await body.getAttribute('data-reason'), 'the row says a timeout is a timeout').toBe('timeout');
   await expect(body.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
+
+test('a redraw of the list leaves an answered row answered and a failed row failed', async ({ page }) => {
+  /* A REDRAW IS NOT A RE-READ. renderFollowedUpdates rebuilt the whole list on every redraw and put
+     back what had been open by setting details.open, and setting open fires a toggle event that the
+     container's listener cannot tell apart from a reader opening the row - so the redraw re-ran the
+     read and drew "Loading..." over a body that had already answered, or had already failed and was
+     offering "Try again". Measured on 29 Dec 2026: one redraw took a failed row back to loading and
+     the button went with it. The redraw asserted here is the one the page makes for itself when the
+     logo registry lands, and what is asserted is the row's own state, not how long anything took. */
+  const origin = 'http://127.0.0.1:4322';
+  const api = origin + '/api/v1';
+  const password = 'LocalFixtureFollow2026!';
+  const answersName = 'Answered Fixture ' + randomUUID().slice(0, 8);
+  const failsName = 'Failing Fixture ' + randomUUID().slice(0, 8);
+  async function register(displayName: string) {
+    const email = `redraw-${randomUUID()}@example.com`;
+    const r = await page.request.post(api + '/auth/register', { data: { email, password, name: displayName } });
+    expect(r.status()).toBe(201);
+    const { token, user } = await r.json();
+    return { email, headers: { Authorization: `Bearer ${token}` }, id: user.id };
+  }
+  const answers = await register(answersName);
+  const fails = await register(failsName);
+  const reader = await register('Redraw Reader');
+  for (const [who, title] of [[answers, 'A course that answers'], [fails, 'A course that fails']] as const) {
+    const payload = Buffer.from(JSON.stringify({ v: 1, name: title,
+      courses: [{ title, from: 'Course publisher', url: 'https://example.com/redraw' }] })).toString('base64url');
+    expect((await page.request.post(api + '/profile/publish', { headers: who.headers, data: { payload } })).status()).toBe(201);
+    expect((await page.request.post(api + '/follows', { headers: reader.headers, data: { targetId: who.id, targetType: 'person' } })).status()).toBe(201);
+  }
+
+  /* one person's read answers, the other's fails, and each read is counted so a redraw that re-fires
+     one is caught as the second request it is */
+  const reads = new Map<string, number>();
+  await page.route('**/api/v1/people/*/public', async (route) => {
+    const url = route.request().url();
+    reads.set(url, (reads.get(url) || 0) + 1);
+    if (url.includes(fails.id)) return route.fulfill({ status: 500, body: 'nope' });
+    return route.continue();
+  });
+  const readCount = () => [...reads.values()].reduce((a, b) => a + b, 0);
+
+  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
+  await page.locator('#login-email').fill(reader.email);
+  await page.locator('#login-password').fill(password);
+  await page.locator('#login-submit-btn').click();
+  await page.waitForURL('**/student.html*');
+  await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
+
+  const rowFor = (name: string) => page.locator('#student-followed-updates-list .hyt-follow-row')
+    .filter({ has: page.getByRole('button', { name: 'Unfollow ' + name, exact: true }) });
+  const answered = rowFor(answersName);
+  const failed = rowFor(failsName);
+  await answered.locator('summary').click();
+  await failed.locator('summary').click();
+  const answeredBody = answered.locator('.hyt-follow-courses');
+  const failedBody = failed.locator('.hyt-follow-courses');
+  await expect(answeredBody).toHaveAttribute('data-state', 'ready', { timeout: 20000 });
+  await expect(failedBody).toHaveAttribute('data-state', 'failed', { timeout: 20000 });
+  const readsBefore = readCount();
+  expect(readsBefore, 'each row read once to get here').toBe(2);
+
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('hyt:logo-kinds')));
+  await page.waitForTimeout(1000);
+
+  expect(await answeredBody.getAttribute('data-state'), 'an answered row is still answered').toBe('ready');
+  expect(await failedBody.getAttribute('data-state'), 'a failed row is still failed').toBe('failed');
+  expect(await failedBody.getAttribute('data-reason'), 'and it still says what failed').toBe('http-500');
+  await expect(failedBody.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(answeredBody.getByRole('link', { name: 'A course that answers' })).toHaveAttribute('href', 'https://example.com/redraw');
+  expect(await answered.locator('details').evaluate((d) => (d as HTMLDetailsElement).open), 'the group stays open').toBe(true);
+  expect(readCount(), 'the redraw did not read anything again').toBe(readsBefore);
+});
