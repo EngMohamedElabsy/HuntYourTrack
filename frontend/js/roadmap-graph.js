@@ -1544,12 +1544,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      which of the entry points asked for it. Nothing is recorded when the flag is absent. */
   var openLog = [];
   function noteOpen(wanted, from, press) {
-    if (!window.__HYT_ADOPT_LOG) return;
+    /* the flag and the log are window names no page declares, only a spec sets them: read them
+       through a cast so checkJs does not count a diagnostic as a missing declaration */
+    var w = /** @type {any} */ (window);
+    if (!w.__HYT_ADOPT_LOG) return;
     try {
       openLog.push({ t: Date.now(), wanted: String(wanted == null ? '' : wanted), held: String(state.projectId || ''),
         press: !!press, from: String(from || 'unknown'), issue: openIssue, leave: leaveRevision });
       if (openLog.length > 80) openLog.shift();
-      window.__HYT_OPEN_LOG_ENTRIES = openLog;
+      w.__HYT_OPEN_LOG_ENTRIES = openLog;
     } catch (e) { /* a diagnostic must never break the page */ }
   }
   /** THE PROJECT THE ACCOUNT ALREADY HOLDS FOR THIS TRACK, IF THERE IS EXACTLY ONE. The first-run
@@ -9852,7 +9855,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     get state() { return state; },
     /* read-only: what adopted or opened a project id, when window.__HYT_ADOPT_LOG asked for it */
     adoptLog: function () { return (window.__HYT_ADOPT_LOG && window.__HYT_ADOPT_LOG_ENTRIES) || []; },
-    openLog: function () { return (window.__HYT_ADOPT_LOG && window.__HYT_OPEN_LOG_ENTRIES) || []; },
+    openLog: function () { var w = /** @type {any} */ (window); return (w.__HYT_ADOPT_LOG && w.__HYT_OPEN_LOG_ENTRIES) || []; },
     /* read-only: whether the board holds nothing at all - the one answer the page, the tools row
        and the figures all ask */
     boardEmpty: boardEmpty,
