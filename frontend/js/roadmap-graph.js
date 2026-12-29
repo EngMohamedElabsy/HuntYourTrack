@@ -1557,7 +1557,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var url = base + API_PATH + '/projects/' + encodeURIComponent(wanted);
     var opts = /** @type {any} */ ({ headers: apiHeaders(), cache: 'no-store' });
     return window.fetch(url, opts).then(function (res) {
-      if (res.status !== 429 && res.status !== 503) return res;
+      /* 429 is the server saying "slow down"; the 5xx pair is the same refusal wearing another
+         number. A 401, 403 or 404 is an answer, not a slow-down, and asking again would only repeat
+         it. */
+      var transient = res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504;
+      if (!transient) return res;
       return new Promise(function (done) { setTimeout(done, 600); }).then(function () {
         return window.fetch(url, opts);
       });

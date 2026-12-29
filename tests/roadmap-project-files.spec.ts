@@ -508,6 +508,7 @@ test('an open the server asks us to slow down on is asked once more, and the pla
      second plan, and the page stayed on the first for the whole thirty seconds the case waits.
 
      One refusal, then the real answer: the press must survive one. */
+  await page.addInitScript(() => { (window as any).__HYT_ADOPT_LOG = true; });
   const { token, track } = await freshStudent(page);
   const first = await make(token, track, 'First plan');
   const second = await make(token, track, 'Second plan');
@@ -532,6 +533,11 @@ test('an open the server asks us to slow down on is asked once more, and the pla
   });
 
   await choosePlan(page, second);
-  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(second);
+  try {
+    await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(second);
+  } catch (err) {
+    const log = await page.evaluate(() => (window as any).HYT_ROADMAP.adoptLog());
+    throw new Error(`the press did not open ${second} after one refusal; asks=${asked}; adoptions=${JSON.stringify(log)}`);
+  }
   expect(asked, 'the open was asked again after the refusal').toBeGreaterThan(1);
 });
