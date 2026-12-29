@@ -84,6 +84,15 @@
   var lastDocs = '';
   var lastPick = '';
   var pressedId = '';
+  /* THE PRESS ALREADY HONOURED, AND WHEN. The press is taken at pointerdown and used by the click
+     that follows it; if the same click is delivered twice - a second listener, a repaint that
+     re-dispatches, a spec that sends both events itself - the second delivery finds pressedId
+     already cleared and opens the row the pointer ENDED on, which is the row the person did not
+     press. Measured on a desktop shard, 29 December: pointerdown on the first chip, click on the
+     second, and the page opened the second. So the honoured press is remembered for a moment, and a
+     delivery that lands on a different row inside that moment is the same press arriving twice. */
+  var pressUsed = '';
+  var pressUsedAt = 0;
   var pressedAt = 0;
 
   function saveDocs() {
@@ -154,10 +163,21 @@
       var closeBtn = t.closest('[data-close]');
       if (closeBtn) { e.preventDefault(); e.stopPropagation(); closeDoc(closeBtn.getAttribute('data-close')); return; }
       var openBtn = t.closest('[data-open]');
-      var pressed = pressedId && (Date.now() - pressedAt) < 5000 ? pressedId : '';
+      var held = !!(pressedId && (Date.now() - pressedAt) < 5000);
+      var pressed = held ? pressedId : '';
       pressedId = '';
-      var wanted = pressed || (openBtn ? String(openBtn.getAttribute('data-open') || '') : '');
-      if (wanted) openDoc(wanted);
+      var clicked = openBtn ? String(openBtn.getAttribute('data-open') || '') : '';
+      /* A CLICK THAT IS NOT THE PRESS, ARRIVING AS THE SAME PRESS A SECOND TIME. Nothing was pressed
+         for this delivery, and it lands on a row other than the one the press just opened: it is the
+         same click delivered again, and honouring it opens the row the pointer ended on. A real
+         second press has its own pointerdown, so it is never in this position. */
+      if (!held && pressUsed && clicked && clicked !== pressUsed && (Date.now() - pressUsedAt) < 1000) return;
+      var wanted = pressed || clicked;
+      if (wanted) {
+        pressUsed = wanted;
+        pressUsedAt = Date.now();
+        openDoc(wanted);
+      }
     });
     docsHost.addEventListener('pointerdown', function (e) {
       var row = e.target && e.target.closest ? e.target.closest('[data-open]') : null;
