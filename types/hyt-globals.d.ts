@@ -473,6 +473,8 @@ declare global {
     hytRecordOnPrimary?: (event: any, type: any, id: any) => boolean;
     /** frontend/js/region-mark.js:157 */
     hytRegionMark?: (value: any) => string;
+    /** frontend/js/region-mark.js:158 */
+    hytRegionMarkReady?: any;
     /** frontend/js/course-ids.js:13 */
     hytResolveCourseId?: (id: any) => string;
     /** frontend/js/shared-shell.js:464, frontend/js/topbar-account.js:663 */

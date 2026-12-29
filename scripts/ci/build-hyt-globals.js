@@ -19,6 +19,12 @@
  *    the frontend assigns `root.HYT_X` from a UMD wrapper, so the aliases are read
  *    from the file (the parameter of the wrapper that receives `window`) as well as
  *    the usual names.
+ *  - A getter installed with Object.defineProperty(window, 'hytX', { get }) is a
+ *    global too, and there is no assignment for the scan above to find. The name is
+ *    a string literal and the shape is the getter's return type
+ *    (window.hytRegionMarkReady in js/region-mark.js is installed that way, and
+ *    leaving it out made three reads in js/popover-menu.js TS2551 - "did you mean
+ *    hytRegionMark", a different global - once hytRegionMark was declared).
  *
  * Usage:
  *   node scripts/ci/build-hyt-globals.js           # write types/hyt-globals.d.ts
@@ -144,6 +150,37 @@ function collect(program, inline, scratch) {
     const aliases = globalAliases(sf);
     const label = isInline ? 'inline script in ' + inline.get(sf.fileName) : path.relative(root, sf.fileName).split(path.sep).join('/');
     const visit = (node) => {
+      if (ts.isCallExpression(node) && node.arguments.length >= 3) {
+        const callee = node.expression;
+        const isDefine = ts.isPropertyAccessExpression(callee) && callee.name.text === 'defineProperty' &&
+          ts.isIdentifier(callee.expression) && callee.expression.text === 'Object';
+        const key = node.arguments[1];
+        const desc = node.arguments[2];
+        const target = node.arguments[0];
+        const onGlobal = ts.isIdentifier(target) && aliases.has(target.text);
+        if (isDefine && onGlobal && ts.isStringLiteral(key) &&
+            GLOBAL_NAME.test(key.text) && ts.isObjectLiteralExpression(desc)) {
+          let text = 'any';
+          for (const prop of desc.properties) {
+            if (!ts.isPropertyAssignment(prop) || !ts.isIdentifier(prop.name)) continue;
+            const type = checker.getTypeAtLocation(prop.initializer);
+            const sig = type.getCallSignatures()[0];
+            if (prop.name.text === 'get' && sig) {
+              text = checker.typeToString(sig.getReturnType(), node,
+                ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias);
+              break;
+            }
+            if (prop.name.text === 'value') {
+              text = checker.typeToString(type, node,
+                ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias);
+              break;
+            }
+          }
+          const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+          if (!sites.has(key.text)) sites.set(key.text, []);
+          sites.get(key.text).push({ where: label + ':' + line, text });
+        }
+      }
       if (ts.isBinaryExpression(node)) {
         const op = node.operatorToken.kind;
         if (op === ts.SyntaxKind.EqualsToken || op === ts.SyntaxKind.BarBarEqualsToken ||

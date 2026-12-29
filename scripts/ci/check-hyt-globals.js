@@ -11,6 +11,8 @@
  * What counts as setting one: an assignment through any object reference -
  * `window.HYT_X = ...`, `root.HYT_X = ...` from a UMD wrapper, `window['HYT_X'] = ...`
  * - in frontend/js or in a page's inline script. A comparison is not an assignment.
+ * A getter installed with `Object.defineProperty(window, 'hytX', { get })` sets one
+ * too, and it has no assignment to match, so that form is read as well.
  *
  * It also prints the reverse: a name declared here that nothing sets. That is not a
  * failure (a global can be set by something outside this tree), but a declaration
@@ -51,6 +53,7 @@ function assigned() {
   const patterns = [
     /(?:^|[^\w$.])[A-Za-z_$][\w$]*\.([A-Za-z_$][\w$]*)\s*=(?!=)/g,
     /\[\s*['"]([A-Za-z_$][\w$]*)['"]\s*\]\s*=(?!=)/g,
+    /defineProperty\s*\(\s*[A-Za-z_$][\w$]*\s*,\s*['"]([A-Za-z_$][\w$]*)['"]/g,
   ];
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8');
