@@ -34,8 +34,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const store = fs.readFileSync(path.resolve(__dirname, '../frontend/js/catalog-store.js'), 'utf8');
-const identity = fs.readFileSync(path.resolve(__dirname, '../frontend/js/job-identity.js'), 'utf8');
+const store = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/catalog-store.js'), 'utf8');
+const identity = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/job-identity.js'), 'utf8');
 
 function harness() {
   const document = {
@@ -91,10 +91,10 @@ test('a course card offers the provider\'s page, and the record is still one pre
   assert.equal(icons.length, 1, 'and the square beside Save is the deliberate second route to it: ' + icons.map((a) => a.tag).join(' | '));
   assert.equal(decode(icons[0].href), 'pages/details.html?type=course&id=course-1', 'both go to the same record');
   /* The provider visit is inside the record too, and it is the record's own enrollment address. */
-  const detailsPage = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/details.html'), 'utf8');
+  const detailsPage = fs.readFileSync(path.resolve(__dirname, '../../frontend/pages/details.html'), 'utf8');
   assert.ok(/View the course/.test(detailsPage), 'the record offers the provider visit: View the course');
   assert.ok(/item\.enrollmentUrl/.test(detailsPage), 'and the address it opens is the record\'s own enrollment address');
-  const catalogue = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../frontend/data/courses-catalog.json'), 'utf8'));
+  const catalogue = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../frontend/data/courses-catalog.json'), 'utf8'));
   const rows = Array.isArray(catalogue) ? catalogue : (catalogue.courses || catalogue.rows || []);
   assert.ok(rows.some((r) => r.id === 'course-ai-02'), 'the shipped catalogue still answers for a course id');
 });
@@ -139,7 +139,7 @@ test('a job card offers the posting, and the record is still one press away on t
   assert.equal(offsite.length, 2, 'one anchor that leaves the site per face: ' + list.map((a) => a.href).join(' | '));
   assert.ok(offsite.every((a) => decode(a.href) === 'https://jobs.example.test/apply/1'), 'both go to the posting: ' + offsite.map((a) => a.href).join(' | '));
   /* The employer's page is inside the record too. */
-  const detailsPage = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/details.html'), 'utf8');
+  const detailsPage = fs.readFileSync(path.resolve(__dirname, '../../frontend/pages/details.html'), 'utf8');
   assert.ok(/Apply on partner site/.test(detailsPage), 'the record offers the employer\'s page: Apply on partner site');
   assert.ok(/item\.applyUrl/.test(detailsPage), 'and it opens the posting\'s own apply address');
 });

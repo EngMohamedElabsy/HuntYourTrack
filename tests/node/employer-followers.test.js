@@ -17,7 +17,7 @@ process.env.LITE_STATE_FILE = path.join(os.tmpdir(), `hyt-followers-test-${proce
 process.env.SEED_DEMO_ADMIN = 'true';
 process.env.LITE_ADMIN_PASSWORD = 'HuntYourTrack2026!';
 
-const { createApp } = require('../backend/app');
+const { createApp } = require('../../backend/app');
 
 let server;
 let base;
@@ -107,7 +107,7 @@ test('a student cannot read an employer\'s follower count', async () => {
 });
 
 test('the page prints the count as a sentence, and prints nothing when there is none', () => {
-  const page = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'pages', 'employer.html'), 'utf8');
+  const page = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'pages', 'employer.html'), 'utf8');
   assert.match(page, /id="emp-followers-line"/);
   // it is a line under the header, not a fifth cell in the four-stage strip
   assert.strictEqual((page.match(/id="emp-kpi-followers"/g) || []).length, 0);

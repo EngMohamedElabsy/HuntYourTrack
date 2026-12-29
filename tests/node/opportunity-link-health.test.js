@@ -14,9 +14,9 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, boardOf, titleKey } = require('../scripts/ci/opportunity-link-health.js');
+const { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, boardOf, titleKey } = require('../../scripts/ci/opportunity-link-health.js');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const inventory = (postings, extra) => ({ status: 200, postings, complete: true, ...(extra || {}) });
 
 test('the board a link points at, and the posting id it names', () => {
