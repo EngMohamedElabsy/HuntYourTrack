@@ -9178,6 +9178,27 @@ html[data-theme] .hyt-card-track .hyt-pill,
 .card-back-header .card-back-title { flex: 1 1 auto; min-width: 0; }
 .card-back-header .btn-flip-card-back { flex: 0 0 auto; margin-left: auto; }
 
+/* THE CARD ITSELF IS NOT A HIT TARGET; ITS FACES ARE.
+   A press at the centre of the track card's own back control reached `.track-card` and never the
+   button, on some runs and not others at the same viewport and the same settle time: on a fully
+   turned card document.elementFromPoint returned the button's label span while the mousedown that
+   followed landed on the article. Two hit tests disagreeing, the main thread finding the button and
+   the compositor stopping on the transformed ancestor, is what makes it run-dependent. The article
+   sits above both faces in the hit chain, so gating the faces cannot help: it has to leave the chain.
+   Measured with a real click that must clear the flipped class: 1280 gave 1 of 4 with the faces
+   gated and 4 of 4 with the article out of the chain, 1440 gave 4 of 4.
+   The hover is untouched: an ancestor of the hovered face still matches :hover when it is not itself
+   a hit target, so the card's own highlight keeps firing. Read against the deployed site at 1440 with
+   the pointer parked on the card: card and face both rgb(37, 99, 235) with the same shadow, the same
+   values with and without this change. */
+.track-card { pointer-events: none; }
+.track-card-face { pointer-events: auto; }
+
+/* And only the face turned towards the reader takes it, so a hit cannot stop on the culled face. */
+.track-card .track-card-back { pointer-events: none; }
+.track-card.flipped .track-card-front { pointer-events: none; }
+.track-card.flipped .track-card-back { pointer-events: auto; }
+
 /* 29 December, his voice note: "the card is not divided and organised - it reads as a card on a
    card". The two labelled facts were boxes inside a box and the About was a third box: three levels
    of frame where the card needs one. The facts now share ONE frame, the same border and radius the
