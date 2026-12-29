@@ -3674,15 +3674,6 @@ function langAttrFor(item) {
                                    says which it is. */
                                 const langValue = sayLanguage(langLabel || item.language);
                                 const regionValue = sayPlace(oppWhere || regionLabel);
-                                /* 28 December, main's second relay of his own words: the language and its
-                                   region are one closed box - the language at the left of it and the region
-                                   beside it - not two facts floating on a bare row. */
-                                const langBox = (langValue || regionValue)
-                                    ? `<div class="hyt-back-langbox">${
-                                        langValue ? `<span class="hyt-back-langbox-half"><span class="hyt-back-langbox-label">Language</span><span class="hyt-back-langbox-value">${escapeHtml(langValue)}</span></span>` : ''
-                                    }${langValue && regionValue ? '<span class="hyt-back-langbox-split" aria-hidden="true"></span>' : ''
-                                    }${regionValue ? `<span class="hyt-back-langbox-half"><span class="hyt-back-langbox-label">Region</span><span class="hyt-back-langbox-value">${escapeHtml(regionValue)}</span></span>` : ''
-                                    }</div>` : '';
                                 /* 28 December, his row by name: free or paid. The words come from the one
                                    helper that knows what a row's flag means - a row marked free on a
                                    platform that is not free prints "Free to audit", because the teaching
@@ -3699,17 +3690,36 @@ function langAttrFor(item) {
                                    pointed at - the language/region box - so each fact is a labelled box with
                                    the question as its label and the record's own answer under it. Nothing here
                                    is invented: a box exists only where the record states the fact. */
-                                const factBoxes = [
-                                    ['How long is it?', String(timeValue || '').trim()],
-                                    ['What does it cost?', freeValue],
-                                    ['Who is it for?', String(forLine || '').trim()]
-                                ].filter(([, value]) => value);
-                                const specHtml = factBoxes.map(([label, value]) =>
-                                    `<div class="hyt-back-factbox hyt-back-spec-row"><span class="hyt-back-factbox-label">${escapeHtml(label)}</span><span class="hyt-back-factbox-value">${escapeHtml(value)}</span></div>`).join('');
-                                /* 28 December, his order read back to us: the boxed language comes first,
-                                   then the time, then free or paid, then who it is for, and About is last,
+                                /* 29 December, 12:45, his voice note: the back's facts are ONE table, not
+                                   two. The language/region box he liked and the box of questions under it
+                                   were two frames of two different widths, so the division read as two
+                                   blocks that had nothing to do with each other. One frame now holds both,
+                                   with the same width, the same row height and the same division - a
+                                   labelled cell carrying its own mark beside its word, a hairline, the
+                                   next cell - so the language is the table's first row rather than a box
+                                   above it. A cell exists only where the record states the fact, never as
+                                   a dash, and a row left with one cell gives that cell the full width
+                                   instead of half a row of nothing. */
+                                const backCell = (mark, label, value, wide) =>
+                                    `<div class="hyt-back-tcell hyt-back-spec-row${wide ? ' hyt-back-tcell--wide' : ''}"><span class="hyt-back-tlabel">${mark}<span>${escapeHtml(label)}</span></span><span class="hyt-back-tvalue">${escapeHtml(value)}</span></div>`;
+                                const backRow = (cells) => {
+                                    const filled = cells.filter(Boolean);
+                                    return filled.length ? `<div class="hyt-back-trow">${filled.join('')}</div>` : '';
+                                };
+                                const timeCellValue = String(timeValue || '').trim();
+                                const forCellValue = String(forLine || '').trim();
+                                const langCells = [];
+                                if (langValue) langCells.push(backCell(ICON_LANG, 'Language', langValue, !regionValue));
+                                if (regionValue) langCells.push(backCell(ICON_PLACE, 'Region', regionValue, !langValue));
+                                const timeCell = timeCellValue ? backCell(ICON_TIME, 'How long is it?', timeCellValue, !freeValue) : '';
+                                const costCell = freeValue ? backCell(ICON_COST, 'What does it cost?', freeValue, !timeCellValue) : '';
+                                const forCell = forCellValue ? backCell(ICON_FOR, 'Who is it for?', forCellValue, true) : '';
+                                /* 28 December, his order read back to us, kept: language and region first,
+                                   then the time, then free or paid, then who it is for, and About last,
                                    above the way back. */
-                                return `${langBox}${specHtml ? `<div class="hyt-back-facts">${specHtml}</div>` : ''}`;
+                                return (langCells.length || timeCell || costCell || forCell)
+                                    ? `<div class="hyt-back-table">${backRow(langCells)}${backRow([timeCell, costCell])}${backRow([forCell])}</div>`
+                                    : '';
                             })()}
                             ${desc ? `<div class="hyt-back-block hyt-back-block--desc" data-back-about data-about-fixed>
                                 <p class="hyt-back-about" data-about-full="${escapeHtml(backDesc)}">${escapeHtml(backDesc)}</p>
@@ -3908,6 +3918,19 @@ function langAttrFor(item) {
                    paragraph, so it sits under the box rather than inside it. */
                 blocks.appendChild(more);
                 fitBackPanel(card);
+                /* 29 December, main's note: the box's scroll edge must fall between two lines, never
+                   through one. A box that ends mid-glyph reads as a rendering fault rather than as
+                   more to read. The height is rounded down to a whole number of the paragraph's line
+                   boxes, so the cut always lands in the gutter; a box whose text already fits is left
+                   alone, and nothing is added to say there is more - the scroll is the same scroll. */
+                /* Measured after the panel has given the box its room: at this point in the turn the
+                   box has not been laid out against the card yet, so its height here is its content
+                   height and snapping to that would let flex shrink it back through a line. */
+                if (typeof requestAnimationFrame === 'function') {
+                    requestAnimationFrame(() => requestAnimationFrame(() => snapAboutToLines(card)));
+                } else {
+                    snapAboutToLines(card);
+                }
             })
             .catch(() => { /* the card keeps whatever it already shows */ });
     }
@@ -4052,6 +4075,46 @@ function langAttrFor(item) {
        when the panel is taller than the card the last one steps aside instead of the text shrinking
        or a sentence being cut through. Measured on a home row card at 390 (297 wide) before this:
        the panel wanted 71px more than the card had, and the touch test could not scroll it. */
+    /* Round the About box's height down to a whole number of line boxes. Only a box whose text runs
+       past it is touched: a box that already fits keeps its content-sized height exactly. */
+    function snapAboutToLines(card) {
+        const block = card && card.querySelector ? card.querySelector('.hyt-back-block--desc') : null;
+        if (!block) return;
+        if (block.scrollHeight - block.clientHeight <= 1) return;
+        const para = block.querySelector('.hyt-back-outcome') || block.querySelector('.hyt-back-about');
+        if (!para) return;
+        /* The line box is measured from the paragraph's own first line, not read off a computed
+           style: a line-height of "normal" has no number in it, and guessing one put the cut back
+           through the glyphs. A range over the text returns one rectangle per line, and the card may
+           be drawn under a transform, so its scale is divided out to get layout pixels. */
+        const range = document.createRange();
+        range.selectNodeContents(para);
+        const rects = range.getClientRects();
+        if (!rects.length) return;
+        const scale = card.offsetWidth ? (card.getBoundingClientRect().width / card.offsetWidth) : 1;
+        const lineHeight = rects[0].height / (scale || 1);
+        if (!lineHeight || !isFinite(lineHeight)) return;
+        const blockStyle = getComputedStyle(block);
+        const padTop = parseFloat(blockStyle.paddingTop) || 0;
+        const padBottom = parseFloat(blockStyle.paddingBottom) || 0;
+        const border = (parseFloat(blockStyle.borderTopWidth) || 0)
+            + (parseFloat(blockStyle.borderBottomWidth) || 0);
+        /* Measured off the rectangles, not off padding numbers: where the first line box starts, and
+           where the box's own bottom edge is, are the two positions that decide how many whole lines
+           are visible. The remainder is subtracted from the box's height, so the cut always falls in
+           the gutter between two lines whatever the padding or the line height turn out to be. */
+        const boxRect = block.getBoundingClientRect();
+        const borderBottom = parseFloat(getComputedStyle(block).borderBottomWidth) || 0;
+        const firstLineTop = rects[0].top;
+        const room = (boxRect.bottom - borderBottom - (parseFloat(getComputedStyle(block).paddingBottom) || 0)) - firstLineTop;
+        const lines = Math.floor((room + 0.5) / lineHeight);
+        if (lines < 1) return;
+        const wanted = (lines * lineHeight) + (parseFloat(getComputedStyle(block).paddingBottom) || 0) + borderBottom;
+        const current = block.clientHeight;
+        if (wanted >= current - 0.5) return;
+        block.style.maxHeight = `${(current - (current - wanted))}px`;
+    }
+
     function fitBackPanel(card) {
         const panel = card && card.querySelector ? card.querySelector('.hyt-back-details-panel') : null;
         if (!panel) return;
