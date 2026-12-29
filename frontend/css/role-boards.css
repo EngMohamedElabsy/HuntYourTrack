@@ -122,6 +122,20 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
     align-content: start;
 }
 
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail[data-empty="1"] {
+    display: none;
+}
+
+/* With nothing in the rail, the overview is one column and the summary takes the width the rail
+   would have held. The attribute is set by pages/student.html from the same list that hides the
+   Following card, so an empty rail and a one-column board are one state, never two. Written as the
+   section's own template rather than as a wider #student-charts: that rule is set with !important
+   further down (frontend/css/student-frame.css), and a column that no longer exists is the smaller
+   thing to say. */
+body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active:has(> .hyt-role-rail[data-empty="1"]) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 /* the rail is narrower than the board, so a heading and its action share the row only when
    they fit: let them wrap instead of squeezing the title into four lines */
 body[data-hyt-role="student"] .hyt-role-rail > .hyt-panel-card > div:first-child {
