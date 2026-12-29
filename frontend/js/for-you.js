@@ -37,6 +37,12 @@
     'junior senior intern internship entry level role job position work working student ' +
     'graduate traineeship training program programme').split(' ');
 
+  /**
+   * The words a phrase is compared by: lower case, punctuation stripped, one-letter words and
+   * stopwords dropped.
+   * @param {unknown} value the phrase, or nothing at all
+   * @returns {string[]} the words that carry meaning
+   */
   function tokens(value) {
     return String(value || '').toLowerCase()
       .replace(/[^a-z0-9+#.]+/g, ' ')
@@ -44,12 +50,23 @@
       .filter(function (t) { return t.length > 1 && STOPWORDS.indexOf(t) < 0; });
   }
 
+  /**
+   * How many words two token lists have in common.
+   * @param {string[]} a one list of words
+   * @param {string[]} b the other
+   * @returns {number} the number of words in both, counting repeats in `a`
+   */
   function overlapCount(a, b) {
     var n = 0;
     for (var i = 0; i < a.length; i++) if (b.indexOf(a[i]) >= 0) n++;
     return n;
   }
 
+  /**
+   * Hold a signal inside the range the weights are written for.
+   * @param {number} v the raw signal
+   * @returns {number} v, or the nearer end of 0 to 1
+   */
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 
   /* A card the reader cannot read gives up a little fit.
@@ -62,6 +79,11 @@
   var READABLE_LANGS = ['en', 'english', 'anglais', 'ar', 'arabic'];
   var LANGUAGE_PENALTY = 0.98;
 
+  /**
+   * Whether the reader can read a record's language.
+   * @param {unknown} raw the record's language field; a record that states none counts as readable
+   * @returns {boolean} true when any of the languages it names is one the reader reads
+   */
   function readableLanguage(raw) {
     var s = String(raw || '').trim().toLowerCase();
     if (!s) return true;
@@ -487,6 +509,12 @@
     return VOCAB;
   }
 
+  /**
+   * A skill's name as the catalogue spells it.
+   * @param {unknown} name the skill as a record or a profile writes it
+   * @returns {string} the catalogue's spelling, the name as given when the catalogue has no
+   *   alias for it, or '' for nothing at all
+   */
   function canonicalSkill(name) {
     var v = buildVocab();
     var raw = String(name || '').trim();
@@ -944,6 +972,16 @@
    * and it is the only one a posting's title can give. So the match stays and the sentence stops
    * claiming more than it found: it names the shared word whenever the title does not carry the
    * whole role. */
+  /**
+   * The sentence a title's match with the target role earns.
+   * @param {ForYouContext} ctx what the profile points at
+   * @param {string[]} titleTokens the record's title words - read by nobody; the sentence only
+   *   needs the count, which is passed as `ov`
+   * @param {number} ov how many of the role's words the title carries
+   * @param {string} [subject] which title was matched - read by nobody either; both call sites
+   *   read "your target role" the same way
+   * @returns {string} the sentence, or '' when there is no target role to match
+   */
   function roleOverlapPhrase(ctx, titleTokens, ov, subject) {
     if (!ctx.targetTokens.length) return '';
     /* The rule the matcher applied is not a reason a reader accepts: "its title shares the word
