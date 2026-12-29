@@ -1536,6 +1536,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      roadmap and the page went back to the one before it. The guard is taken here, where the open is
      issued, because adopting the answer is the write that used to move the page. */
   var openIssue = 0;
+  /* THE PLAN THE NEWEST PRESS ASKED FOR. A press is a number taken here, and an answer is only
+     ever allowed to set the page when it is the answer to the newest press. Without this a press
+     for the plan the page was already on took no number of its own, shared the number of the
+     press before it, and the older answer was then free to land on top of the newer press. */
+  var pressWanted = '';
   /** THE PROJECT THE ACCOUNT ALREADY HOLDS FOR THIS TRACK, IF THERE IS EXACTLY ONE. The first-run
      flow writes the plan as a project and hands the page roadmap.html?track=<track>; the page then
      asked the track's own plan, found nothing, seeded the ladder again and saved - so a student who
@@ -1582,7 +1587,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
-  function openProject(id) {
+  function openProject(id, opts) {
     /* The person's choice outranks a read that was already in flight: the boot read adopts the
        account's newest plan for the track, and at a phone width it lands late enough that it used
        to overwrite the document the person had just opened - the click opened one roadmap and the
@@ -1598,7 +1603,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        that was still in flight and threw away the answer the press was waiting for - the fault of
        29 December, one layer down. It moves on a press that changes which plan is open. An open of
        the plan the page is already on is not a press: it is the page catching up with itself. */
-    var mine = String(state.projectId || '') !== wanted ? (openIssue += 1) : openIssue;
+    /* A PRESS TAKES A NUMBER OF ITS OWN, EVERY TIME, INCLUDING WHEN IT PRESSES THE PLAN THE
+       PAGE IS ALREADY ON. The page's own re-open of the plan it is on is not a press and keeps the
+       number it finds, so a repaint still cannot supersede a press that is in flight. */
+    var press = !!(opts && opts.press);
+    var mine;
+    if (press) { pressWanted = wanted; mine = (openIssue += 1); }
+    else { mine = String(state.projectId || '') !== wanted ? (openIssue += 1) : openIssue; }
     /* WHAT THE PAGE WAS ON WHEN THIS PRESS WAS MADE, AND WHETHER A LEAVE CAME AFTER IT. The press is
        the newest thing the person said, and these two are what say so when the answer arrives late:
        see the refusal below. */
@@ -1624,6 +1635,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (pressLeave !== leaveRevision) {
         try {
           window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: 'openProject-after-leave', issued: mine, current: openIssue } }));
+        } catch (e) { /* old browser */ }
+        return false;
+      }
+      /* THE PAGE CONVERGING ON AN OLDER PLAN IS NOT NEWS. An answer that is not the answer to the
+         newest press - a repaint re-opening the plan the person pressed away from, a save answer
+         naming the plan they left - cannot set the page, however late it lands. Without this the
+         two openings raced and the last one to answer decided, which is the fault measured on the
+         desktop shard on 29 December. */
+      if (pressWanted && wanted !== pressWanted) {
+        try {
+          window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: 'openProject-not-the-press', issued: mine, current: openIssue, wanted: wanted, press: pressWanted } }));
         } catch (e) { /* old browser */ }
         return false;
       }

@@ -176,7 +176,7 @@
       if (wanted) {
         pressUsed = wanted;
         pressUsedAt = Date.now();
-        openDoc(wanted);
+        openDoc(wanted, { press: true });
       }
     });
     docsHost.addEventListener('pointerdown', function (e) {
@@ -253,7 +253,7 @@
     }).catch(function () { say('That roadmap could not be moved just now.'); });
   }
 
-  function openDoc(id) {
+  function openDoc(id, opts) {
     var R = graph();
     if (!id || !R || typeof R.openProject !== 'function') return;
     delete closed[String(id)];
@@ -263,7 +263,7 @@
       paintDocs();
     }
     if (String(R.projectId()) === String(id)) return;
-    R.openProject(id).then(function (opened) {
+    R.openProject(id, opts).then(function (opened) {
       if (!opened) say('That roadmap could not be opened just now.');
       paintAll();
       load();
@@ -485,7 +485,7 @@
       pick.value = row.name;
       pickTyped = false;
       closePick();
-      openDoc(row.id);
+      openDoc(row.id, { press: true });
       return;
     }
     var form = document.getElementById('hyt-project-form');
