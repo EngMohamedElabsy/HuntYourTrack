@@ -872,6 +872,64 @@
   }
 
   /* ── one record against the profile ───────────────────────────────────── */
+  /**
+   * A catalogue row or a posting, as the scorer reads it. Every field is optional: a course, an
+   * internship and a job each carry a different subset, and the scorer guards each one before it
+   * uses it.
+   * @typedef {Object} ForYouRecord
+   * @property {string} [id]
+   * @property {string[]} [skills] the skills the row names, in any spelling
+   * @property {string} [title]
+   * @property {string} [titleEn]
+   * @property {string} [track]
+   * @property {string} [faculty]
+   * @property {string} [facultyTrack] the opportunities page's faculty, filled in even when a posting names no discipline
+   * @property {string} [discipline]
+   * @property {string} [country]
+   * @property {string} [location]
+   * @property {string} [locationEn]
+   * @property {boolean} [remote]
+   * @property {string} [language]
+   */
+
+  /**
+   * What the profile points at, built once per profile change (buildContext below).
+   * @typedef {Object} ForYouContext
+   * @property {Object<string, string>} skills the profile's skills, keyed by lower-case name
+   * @property {number} skillCount
+   * @property {string} targetRole
+   * @property {string[]} targetTokens
+   * @property {Object<string, string>} targetTracks track slug -> what pointed at it: 'saved', 'account' or 'skills'
+   * @property {Object<string, string>} targetFaculties faculty -> what pointed at it: 'saved' or 'account'
+   * @property {string} country
+   * @property {string} city
+   * @property {boolean} remoteOk
+   * @property {string} [key] the profile this context was built from
+   */
+
+  /**
+   * One record scored against the profile, and everything the card is allowed to say about it.
+   * @typedef {Object} ForYouScore
+   * @property {ForYouRecord|null} record
+   * @property {'course'|'internship'|'job'} kind
+   * @property {number} fit 0 to 1
+   * @property {number} pct fit as the whole percentage a card prints
+   * @property {boolean} hasSkillData whether the record lists any skill at all
+   * @property {string[]} matched the record's skills the profile also has
+   * @property {string[]} gaps the record's skills the profile lacks, rarest first
+   * @property {string[]} reasons the sentences a card may print, in the order it found them
+   * @property {boolean} fits whether the record may be listed at all
+   * @property {boolean} recommended whether it is worth opening
+   * @property {string} recReason why it was recommended, empty when it was not
+   * @property {string} label the chip: '78% fit', 'no overlap', 'in your faculty', or ''
+   * @property {number|null} skillSignal
+   * @property {number|null} roleSignal
+   * @property {number|null} trackSignal
+   * @property {number|null} placeSignal
+   * @property {number} sortKey records with skills sort above records without
+   * @property {number} coherence 1 for the student's track, 0.5 for their faculty, 0 otherwise
+   * @property {number} rarity how rare the rarest skill it matched is
+   */
   // Weights: skills 0.5, title 0.2, track 0.2, place 0.1. A signal the record cannot supply
   // (no skills field, no country) is left out of the mean instead of counting as zero, and
   // the card says which signals were used. A record with no skills field never gets a
@@ -897,7 +955,15 @@
     return (whole ? 'Matches' : 'Partly matches') + ' your target role, ' + ctx.targetRole;
   }
 
+  /**
+   * Score one record against the profile.
+   * @param {ForYouRecord|null} record the row as the page loaded it
+   * @param {'course'|'internship'|'job'} kind which catalogue the row came from
+   * @param {ForYouContext} ctx what the profile points at
+   * @returns {ForYouScore} the score, and the sentences a card may print about it
+   */
   function scoreRecord(record, kind, ctx) {
+    /** @type {ForYouScore} */
     var out = {
       record: record,
       kind: kind,
@@ -915,7 +981,9 @@
       roleSignal: null,
       trackSignal: null,
       placeSignal: null,
-      sortKey: 0
+      sortKey: 0,
+      coherence: 0,
+      rarity: 0
     };
     if (!record || !ctx) return out;
 
@@ -1126,6 +1194,13 @@
     return out;
   }
 
+  /**
+   * Score every record in a list and keep the ones that fit, best first.
+   * @param {ForYouRecord[]} records the rows the tab loaded
+   * @param {'course'|'internship'|'job'} kind which catalogue they came from
+   * @param {ForYouContext} ctx what the profile points at
+   * @returns {ForYouScore[]} the records that fit, sorted by sortKey
+   */
   function scoreList(records, kind, ctx) {
     var out = [];
     records.forEach(function (r) {
@@ -2104,6 +2179,11 @@
     return group === 'training' ? 'Training / Fellowship' : 'Internship';
   }
 
+  /**
+   * The rows and the kind behind one For you tab.
+   * @param {string} tab 'courses', 'internships', or anything else for the postings tab
+   * @returns {{records: ForYouRecord[], kind: 'course'|'internship'|'job', noun: string}} what to score, and the noun the tab prints
+   */
   function tabSource(tab) {
     if (tab === 'courses') return { records: DATA.courses, kind: 'course', noun: 'courses' };
     if (tab === 'internships') return { records: DATA.opps, kind: 'internship', noun: 'internships' };
