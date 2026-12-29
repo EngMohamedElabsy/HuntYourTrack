@@ -151,7 +151,22 @@
 <script src="../js/opportunity-label.js"></script>
 <script src="../js/card-identity.js"></script>
 <script src="../js/job-identity.js"></script>
-<script src="../js/card-images.js"></script>
+<!-- The picture map for every card. As a plain <script> it was 8.6 MB parsed before anything
+     after it could run, and no card's words need it: measured 29 Dec 2026, it alone held the
+     parser for 3.3 s on a cold load of this page. The courses page already loads it beside the
+     page for the same reason; the search page now does the same, and the cards already drawn
+     take their covers when it lands (repaintCardCovers in frontend/js/catalog-store.js listens
+     for hyt:card-images). -->
+<script>
+  (function () {
+    var s = document.createElement('script');
+    s.src = '../js/card-images.js';
+    s.async = true;
+    try { s.fetchPriority = 'high'; } catch (e) {}
+    s.onload = function () { try { document.dispatchEvent(new Event('hyt:card-images')); } catch (e) {} };
+    document.head.appendChild(s);
+  })();
+</script>
 <script src="../js/home-covers.js"></script>
 <script src="../js/language-tags.js"></script>
 <script src="../js/catalog-store.js"></script>

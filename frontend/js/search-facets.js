@@ -376,11 +376,29 @@
             /* A ticked value with nothing left under it still gets a row: hiding it would silently
                drop the reader's choice, and the zero is the honest answer to "what does this do now". */
             for (const chosen of state[key]) if (!counts.has(chosen)) counts.set(chosen, 0);
-            const signature = JSON.stringify([...counts].sort());
-            if (list.dataset.options !== signature) {
+            /* WHICH ROWS EXIST, NOT HOW MANY EACH ONE HOLDS.
+               This used to key the rebuild on the counts, so a single tick - which changes every
+               number in the list - replaced every row in every list. That is a list rebuilt under
+               the reader's hand: the box they just ticked is a different element a frame later, the
+               keyboard focus goes with the old one, and a pointer that was over a row is over
+               nothing. It is also why a case that ticks four boxes spent its whole budget: each
+               tick waited for a control the page kept replacing. A tick changes the numbers, so
+               the numbers are what gets written; the rows are rebuilt only when the set of values
+               itself changes. */
+            const values = [...counts.keys()]
+                .sort((a, b) => format(key, a).localeCompare(format(key, b)));
+            const signature = JSON.stringify(values);
+            if (list.dataset.options === signature) {
+                for (const row of list.querySelectorAll('.hyt-facet-check')) {
+                    const box = row.querySelector('input');
+                    const cell = row.querySelector('.hyt-facet-check-count');
+                    if (!box || !cell) continue;
+                    const text = (counts.get(box.value) || 0).toLocaleString('en-US');
+                    if (cell.textContent !== text) cell.textContent = text;
+                }
+            } else {
                 list.dataset.options = signature;
-                list.replaceChildren(...[...counts.keys()]
-                    .sort((a, b) => format(key, a).localeCompare(format(key, b)))
+                list.replaceChildren(...values
                     .map(value => {
                         const id = `search-facet-${key}-${String(value).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
                         const row = document.createElement('label');
