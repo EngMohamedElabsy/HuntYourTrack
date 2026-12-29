@@ -46,17 +46,16 @@ test('the student dashboard renders the shipped catalogue and disables its write
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_CATALOG
     && (window as any).HYT_CATALOG.getAllCourses().length)).toBeGreaterThan(1000);
 
-  /* The recommendation card with nothing known about the visitor: no cards, and a sentence
-     that says why. This card used to print the first four courses in catalogue order for
-     everybody under a heading that said "For Your Track", so a filled grid here is the old
-     shape coming back. tests/student-recommendations.spec.ts holds the other half. */
-  const cards = page.locator('#student-recommended-grid > *');
-  await expect.poll(async () => cards.count()).toBe(0);
-  /* The basis line says what to do rather than describing the reader's account: "Nothing is picked
-     here yet. Pick a faculty in Settings, or save a course, and the picks fill in." The rule this
-     holds is unchanged - an empty state says something, and it says it once. */
-  await expect(page.locator('#student-recommended-basis')).toContainText(/nothing is picked here yet/i);
-  await expect(page.locator('#student-recommended-basis')).toContainText(/pick a faculty in settings|save a course/i);
+  /* THE LANDING CARRIES NO RECOMMENDATIONS PANEL. The three rows that named My Courses / My
+     Internships / My Jobs opened the For you tabs and are the tabs' business: his correction of
+     29 December put them in My Track and left the dashboard one Saved figure. This used to read
+     the panel's grid and its basis sentence; it now holds the panel's absence, and the four
+     figures that are the overview instead. tests/student-recommendations.spec.ts holds the other
+     half - that For you still carries all three lists. */
+  await expect(page.locator('#student-recommended-panel')).toHaveCount(0);
+  await expect(page.locator('#student-recommended-basis')).toHaveCount(0);
+  await expect(page.locator('#student-recommended-grid')).toHaveCount(0);
+  await expect(page.locator('#sf-figures .hyt-kpi-card')).toHaveCount(4);
 
   // The account's own lists are empty here, and the page says why rather than filling them.
   /* Zero is the answer here, and zero is also where a count starts, so without the settled read

@@ -57,25 +57,20 @@ async function signUp(page: import('@playwright/test').Page) {
   null, { timeout: 60000 });
 }
 
-/* The dashboard panel settles by drawing its three links and, only when it has nothing to show,
- * by writing one sentence saying why. The tab settles by drawing its cards or its empty line.
- * Both are read only after they stop changing, because a read that lands between the clear and
- * the write sees "" and reports a sentence as missing that the page had not written yet.
- * A settled panel may hold no sentence at all: that is the state this file now expects once the
- * account is known, so the wait cannot require text the way it did when the panel carried a
- * standing explanation. */
+/* The overview settles when its figures row has filled from the reads it owns, and it is read only
+ * then: a page caught between the dash and the number reports a figure as missing that had not been
+ * written yet.
+ *
+ * THIS WAIT USED TO GATE ON THE RECOMMENDATIONS PANEL - #student-recommended-basis and
+ * #student-recommended-grid - because that panel was the last thing the overview drew. The panel is
+ * gone (29 December: the three rows that named My Courses / My Internships / My Jobs belong to My
+ * Track, and the dashboard's answer is one Saved figure), so the wait reads the row that is there.
+ * What it waits for is unchanged in kind: the overview's own last write. */
 async function overviewSettled(page: import('@playwright/test').Page) {
   await page.waitForFunction(() => {
-    const basis = document.getElementById('student-recommended-basis');
-    const grid = document.getElementById('student-recommended-grid');
-    if (!basis || !grid) return false;
-    const text = (basis.textContent || '').trim();
-    const w = window as any;
-    const count = grid.children.length;
-    const prev = w.__ovSettled;
-    w.__ovSettled = { text, count, frames: prev && prev.text === text && prev.count === count ? prev.frames + 1 : 0 };
-    return w.__ovSettled.frames >= 2;
-  }, null, { timeout: 20000 });
+    const row = document.getElementById('sf-figures');
+    return !!row && row.getAttribute('data-sf-filled') === '1';
+  }, null, { timeout: 30000 });
 }
 
 async function openTab(page: import('@playwright/test').Page, tab: string) {
@@ -115,22 +110,25 @@ async function setProfile(page: import('@playwright/test').Page, profile: { targ
   null, { timeout: 60000 });
 }
 
-test('with nothing known the dashboard says so, and the tab says nothing fits', async ({ page }) => {
+test('with nothing known the dashboard carries its four figures and no recommendation panel, and the tab says nothing fits', async ({ page }) => {
   await signUp(page);
   await overviewSettled(page);
   const overview = await page.evaluate(() => ({
-    basis: (document.getElementById('student-recommended-basis') || {}).textContent || '',
-    cards: document.querySelectorAll('#student-recommended-grid .hyt-rec-item, #student-recommended-grid .hyt-unified-card').length,
-    links: document.querySelectorAll('#student-recommended-grid [data-fy-open]').length
+    panel: document.querySelectorAll('#student-recommended-panel, #student-recommended-basis, #student-recommended-grid').length,
+    figures: Array.from(document.querySelectorAll('#sf-figures .hyt-kpi-label')).map((n) => (n.textContent || '').trim()),
   }));
-  /* the same sentence the dashboard carries: what to do next, said once */
-  expect(overview.basis.toLowerCase()).toContain('nothing is picked here yet');
-  expect(overview.basis.toLowerCase()).toMatch(/pick a faculty in settings|save a course/);
-  expect(overview.basis.toLowerCase()).not.toContain('picked for you');
-  expect(overview.cards, 'the dashboard draws no recommendation cards of its own').toBe(0);
-  expect(overview.links, 'no list to point at when nothing is known').toBe(0);
+  /* The landing's recommendations panel is gone, and this holds its absence rather than dropping
+     the case: a panel coming back here is a second door to My Track on the dashboard, which is
+     what the owner had removed. */
+  expect(overview.panel, 'the landing carries no recommendations panel').toBe(0);
+  expect(overview.figures, 'the four figures are the overview, in his order').toEqual(['Saved', 'Roadmaps', 'CV overlap', 'Badges']);
 
   await openTab(page, 'courses');
+  /* and For you still holds all three lists: the feature moved nowhere, it lost its second door.
+     The tabs are built when the section opens, which is why they are read here and not at load. */
+  const tabs = await page.evaluate(() => ['courses', 'internships', 'jobs']
+    .map((t) => !!document.getElementById('hyt-fy-tab-' + t)));
+  expect(tabs, 'For you still holds My Courses, My Internships and My Jobs').toEqual([true, true, true]);
   const tab = await readTab(page, 'courses');
   expect(tab.count, 'an empty tab may not be filled from catalogue order').toBe(0);
   expect(tab.empty.toLowerCase()).toContain('nothing');
@@ -142,18 +140,20 @@ test('a profile fills the tabs, each card with its fit chip, and not in catalogu
   await overviewSettled(page);
 
   const overview = await page.evaluate(() => ({
-    basis: (document.getElementById('student-recommended-basis') || {}).textContent || '',
-    links: Array.from(document.querySelectorAll('#student-recommended-grid [data-fy-open]')).map((a) => a.getAttribute('data-fy-open')),
-    cards: document.querySelectorAll('#student-recommended-grid .hyt-rec-item, #student-recommended-grid .hyt-unified-card').length
+    panel: document.querySelectorAll('#student-recommended-panel, #student-recommended-basis, #student-recommended-grid').length,
+    figures: document.querySelectorAll('#sf-figures .hyt-kpi-card').length,
   }));
-  /* The panel carries no standing sentence about itself: the owner asked for the explanatory
-     line under a title to go, and this was one. What it keeps is the three links and, only when
-     it is empty, the reason. A basis line coming back here is that chatter returning. */
-  expect(overview.basis.trim(), 'the panel carries no standing explanation of itself').toBe('');
-  expect(overview.links).toEqual(['courses', 'internships', 'jobs']);
-  expect(overview.cards, 'the cards live in the tabs, not on the dashboard').toBe(0);
+  /* A profile changes the tabs' lists, not the landing: the dashboard still carries its four
+     figures and no recommendations panel, and all three lists are still in For you. Asserted here
+     as well as in the empty case, because "no panel" is a property of the page and not of an
+     account with nothing in it. */
+  expect(overview.panel, 'the landing carries no recommendations panel, profile or not').toBe(0);
+  expect(overview.figures, 'the landing carries its four figures').toBe(4);
 
   await openTab(page, 'courses');
+  const tabs = await page.evaluate(() => ['courses', 'internships', 'jobs']
+    .map((t) => !!document.getElementById('hyt-fy-tab-' + t)));
+  expect(tabs, 'For you still holds My Courses, My Internships and My Jobs').toEqual([true, true, true]);
   const tab = await readTab(page, 'courses');
   expect(tab.count).toBeGreaterThan(0);
   tab.chips.forEach((chip, i) => expect(chip.length, 'card ' + i + ' carries a fit chip').toBeGreaterThan(0));
@@ -303,9 +303,9 @@ test('a faculty and nothing else fills the courses tab from that faculty, and sa
   null, { timeout: 60000 });
 
   await overviewSettled(page);
-  const links = await page.evaluate(() => Array.from(
-    document.querySelectorAll('#student-recommended-grid [data-fy-open]')).map((a) => a.getAttribute('data-fy-open')));
-  expect(links, 'the panel points at the lists it can now fill').toEqual(['courses', 'internships', 'jobs']);
+  /* The panel that pointed at the three lists is gone from the landing (29 December); what it
+     pointed at is the tab this test then opens and reads. */
+  expect(await page.locator('#student-recommended-panel').count(), 'the landing carries no recommendations panel').toBe(0);
 
   await openTab(page, 'courses');
   const tab = await readTab(page, 'courses');
