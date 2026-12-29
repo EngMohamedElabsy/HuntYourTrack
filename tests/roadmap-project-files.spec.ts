@@ -455,3 +455,46 @@ test('an answer that arrives after a newer press does not put the page back', as
   const after = await page.evaluate(() => (window as any).HYT_ROADMAP.projectId());
   expect(after, `the held answer for ${held} landed on top of the newer press for ${pressed}`).toBe(pressed);
 });
+
+test('a plan pressed while its own answer is still out opens, and the page stays on it', async ({ page }) => {
+  /* THE OTHER HALF OF THE PRESS RULE. The case above presses one plan and then another while the
+     first answer is out. This one holds the answer to the press itself: the person presses a plan,
+     nothing has answered, and the answer arrives afterwards. The press is the newest thing the
+     person said, so the page must end on the plan that was pressed - not on the one it was on, and
+     not on whatever the strip painted in between.
+
+     The answer is held by replacing window.fetch for one project id, the way the case below does it:
+     a route handler that waits deadlocks this one, and the hold has to be released from inside the
+     test at a moment of its choosing. */
+  const { token, track } = await freshStudent(page);
+  const first = await make(token, track, 'First plan');
+  const second = await make(token, track, 'Second plan');
+  await page.reload();
+  const pick = page.locator('#hyt-roadmap-pick');
+  await expect(pick).toBeVisible({ timeout: 30000 });
+  await choosePlan(page, first);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(first);
+
+  await page.evaluate((id) => {
+    const w = window as any;
+    const real = w.fetch.bind(window);
+    w.__heldAsked = false;
+    w.__heldRelease = null;
+    w.fetch = function (url: any, opts: any) {
+      if (String(url).indexOf('/projects/' + id) !== -1 && !w.__heldRelease) {
+        w.__heldAsked = true;
+        return new Promise((resolve, reject) => {
+          w.__heldRelease = function () { real(url, opts).then(resolve, reject); };
+        });
+      }
+      return real(url, opts);
+    };
+  }, second);
+
+  await choosePlan(page, second);
+  await expect.poll(async () => page.evaluate(() => (window as any).__heldAsked), { timeout: 20000 }).toBe(true);
+  await page.evaluate(() => { const w = window as any; if (w.__heldRelease) w.__heldRelease(); });
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(second);
+  await page.waitForTimeout(2000);
+  expect(await page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), 'the press decides, and it stays decided').toBe(second);
+});
