@@ -69,6 +69,7 @@ const DUPLICATES_RECORD = path.join('database', 'registry', 'catalogue-duplicate
 /* Rows kept although a run's fetch did not return them: the record that makes "absent from the API"
    a fact about the listing rather than a deletion. */
 const KEPT_RECORD = path.join('database', 'registry', 'rows-kept.json');
+const REPLACED_RECORD = path.join('database', 'registry', 'catalogue-replaced-records.json');
 
 /** The copies a catalogue write is held to, as paths from the repository root. */
 /* database/nosql/courses-catalog.json was the third copy until 60c3d498 (#3181) deleted it: 61 MB,
@@ -536,6 +537,60 @@ function writeKeptRecord(options = {}) {
   return { file, added: doc.rows.length };
 }
 
+/**
+ * The rows a fetch replaced in the catalogue, with what the row said before and after.
+ *
+ * A REPLACEMENT IS NOT NOISE, AND A RENAME IS THE REASON THIS FILE EXISTS. The merge prints one line
+ * per record it replaces, and that line goes to the job log; on 29 December the log was the one place
+ * nobody could read, so a course that had been renamed upstream - and therefore had two records for
+ * one id - was found by a seed refusing the registry hours later. This record is the same fact in a
+ * file the run's artifact carries: the id, the day, what the row said, what it says now, and why the
+ * merge kept the one it kept.
+ *
+ * Keyed by id and rewritten whole: a course renamed once stays renamed, and the record says the
+ * latest answer rather than every night it was re-read.
+ */
+function recordReplaced(replaced, options = {}) {
+  const root = options.root || ROOT;
+  const file = path.join(root, options.file || REPLACED_RECORD);
+  const today = String(options.today || new Date().toISOString()).slice(0, 10);
+  const doc = readReplaced({ root, file: options.file || REPLACED_RECORD });
+  const seen = new Map(doc.rows.map((row) => [String(row && row.id), row]));
+  let added = 0;
+  for (const row of replaced || []) {
+    const id = String((row && row.id) || '');
+    if (!id) continue;
+    seen.set(id, {
+      id,
+      day: today,
+      why: String((row && row.why) || ''),
+      was: (row && row.was) || {},
+      now: (row && row.now) || {},
+    });
+    added += 1;
+  }
+  if (!added) return { added: 0, file };
+  const out = {
+    note: 'Rows a run\'s fetch replaced in the catalogue, with what the row said before and after and why the merge kept the record it kept. Written by the catalogue merge in scripts/ingestion/reverse-api-ingestion.js, one record per id, rewritten whole so the latest answer stands. A row whose title or url changed here was renamed at the source: the id is the same course, the page is not.',
+    rows: [...seen.values()].sort((a, b) => String(a.id).localeCompare(String(b.id))),
+  };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`, 'utf8');
+  return { added, file };
+}
+
+/** Read that record; an unreadable file is an empty record, and a caller that cares checks `rows`. */
+function readReplaced(options = {}) {
+  const root = options.root || ROOT;
+  const file = path.join(root, options.file || REPLACED_RECORD);
+  try {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return { rows: Array.isArray(doc && doc.rows) ? doc.rows : [] };
+  } catch (err) {
+    return { rows: [] };
+  }
+}
+
 /** Add this run's dropped ids to the record. Returns how many were new, so a quiet night writes nothing. */
 function recordDropped(dropped, options = {}) {
   const root = options.root || ROOT;
@@ -727,6 +782,9 @@ function describeDisagreements(problems, shipped = path.join('frontend', 'data',
 }
 
 module.exports = {
+    recordReplaced,
+    readReplaced,
+    REPLACED_RECORD,
   CATALOGUE_COPIES,
   DROPPED_RECORD,
   GENERATION_RECORD,

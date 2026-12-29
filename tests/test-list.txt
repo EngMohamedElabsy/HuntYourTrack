@@ -1,3 +1,4 @@
+tests/a-renamed-course-is-one-row.test.js
 tests/node/a-5xx-on-the-legacy-surface-keeps-no-driver-text.test.js
 tests/node/a-check-puts-back-only-what-it-wrote.test.js
 tests/node/a-correction-reaches-every-copy.test.js
