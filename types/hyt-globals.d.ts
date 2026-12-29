@@ -447,14 +447,14 @@ declare global {
     hytI18n?: I18nManager;
     /** frontend/js/catalog-store.js:44 */
     hytLabelCase?: (value: any) => any;
-    /** frontend/js/logo-kind.js:31 */
-    hytLogoKind?: (fileOrSrc: any) => any;
     /** frontend/js/logo-kind.js:36 */
+    hytLogoKind?: (fileOrSrc: string | null | undefined) => "wordmark" | "symbol" | "ambiguous" | null;
+    /** frontend/js/logo-kind.js:41 */
     hytLogoKindOverrides?: { 'johns-hopkins-university.png': string; };
-    /** frontend/js/logo-kind.js:43 */
-    hytLogoShowMark?: (fileOrSrc: any) => boolean;
-    /** frontend/js/logo-kind.js:38 */
-    hytLogoShowName?: (fileOrSrc: any) => boolean;
+    /** frontend/js/logo-kind.js:58 */
+    hytLogoShowMark?: (fileOrSrc: string | null | undefined) => boolean;
+    /** frontend/js/logo-kind.js:48 */
+    hytLogoShowName?: (fileOrSrc: string | null | undefined) => boolean;
     /** frontend/js/popover-menu.js:745 */
     hytMenu?: { attach: (select: any, opts: any) => any; attachAll: (root: any) => any[]; mount: (host: any, options: any) => any; reducedMotion: () => any; };
     /** inline script in frontend/index.html:241 */

@@ -28,6 +28,11 @@
     'johns-hopkins-university.png': 'wordmark'
   };
 
+  /**
+   * The stored classification of one logo file.
+   * @param {string | null | undefined} fileOrSrc the file name or a full URL
+   * @returns {'wordmark' | 'symbol' | 'ambiguous' | null} null when the file is not classified yet
+   */
   window.hytLogoKind = function (fileOrSrc) {
     var name = fileName(fileOrSrc);
     if (OVERRIDES[name]) return OVERRIDES[name];
@@ -35,11 +40,21 @@
   };
   window.hytLogoKindOverrides = OVERRIDES;
 
+  /**
+   * Whether the provider's name has to be printed beside the mark.
+   * @param {string | null | undefined} fileOrSrc the same value hytLogoKind takes
+   * @returns {boolean} true for a symbol, an ambiguous mark, or a file not classified yet
+   */
   window.hytLogoShowName = function (fileOrSrc) {
     var kind = window.hytLogoKind(fileOrSrc);
     return kind === 'symbol' || kind === 'ambiguous' || !kind;
   };
 
+  /**
+   * Whether the mark itself is drawn.
+   * @param {string | null | undefined} fileOrSrc the same value hytLogoKind takes
+   * @returns {boolean} true for a wordmark or a symbol
+   */
   window.hytLogoShowMark = function (fileOrSrc) {
     var kind = window.hytLogoKind(fileOrSrc);
     return kind === 'wordmark' || kind === 'symbol';
