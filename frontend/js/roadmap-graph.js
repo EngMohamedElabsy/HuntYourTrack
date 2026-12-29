@@ -1641,28 +1641,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          this answer in place of it would delete work they can see. The answer is dropped, the plan
          they are working on stays, and the open is offered again rather than repeated behind their
          back. Measured: without this, a box added after pressing a project went 1 -> 0. */
-      var took = adoptAnswer(incoming, askedAt, 'openProject', 'person');
-      if (!took) {
-        /* A PRESS IS NOT UNDONE BY A WRITE THAT WAS NOT A PRESS. The counter this answer was
-           compared against moves for every write the page makes, so a write that landed while the
-           open was out - the plan being saved as the page laid its canvas out, the strip's own
-           bookkeeping, the plan this press was leaving - refused the answer and left the reader on
-           the roadmap they had just pressed away from. Measured on a loaded mobile shard on
-           29 December: press the second plan, and the page stayed on the first for the full thirty
-           seconds the case waits.
-
-           The rule the page keeps instead: a press decides which plan is open until another press
-           says otherwise. So the answer is taken when no newer press has happened, no leave has
-           happened since, and the page is still on the plan it was on when this one was made - that
-           is a page where nothing the person did changed which roadmap is open, so this answer is
-           the newest thing there is. Any other case keeps the refusal above. */
-        var untouched = mine === openIssue && pressLeave === leaveRevision
-          && String(state.projectId || '') === pressFrom;
-        if (!untouched) {
-          announce('Your change was saved first. Open that roadmap again when you are ready and it will come up as it is.');
-          return false;
-        }
-        adoptAnswer(incoming, undefined, 'openProject-after-a-write', 'person');
+      if (!adoptAnswer(incoming, askedAt, 'openProject', 'person')) {
+        /* A PERSON'S OWN WRITE IS NEVER REPLACED BY AN ANSWER THAT IS OLDER THAN IT, AND A PRESS IS
+           NOT AN EXCEPTION TO THAT. Between 29 and 30 December this refusal had an override: when no
+           newer press had happened, no leave had happened, and the page was still on the plan it was
+           on when the press was made, the answer was taken anyway. That was meant to rescue a press
+           whose answer a derived write had delayed, and it went further than that - the counter it
+           stepped over moves for the person's own work too. Measured on roadmap-adopt-race's picker
+           case: the reader pressed a roadmap, the answer was still out while they added a box, and
+           the override let the stale answer land on top of it, so the box the reader had just made
+           went from one to none. A press says which plan to open; it does not say the reader's work
+           since then may be discarded. A newer press still supersedes an older answer through
+           openIssue, and a leave still refuses one through pressLeave. */
+        announce('Your change was saved first. Open that roadmap again when you are ready and it will come up as it is.');
+        return false;
       }
       incoming.projectId = String(project.projectId);
       noteAdopt('openProject', incoming.projectId, wasPid);
