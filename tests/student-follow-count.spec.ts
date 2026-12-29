@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { pressClear } from './support/press-clear';
 
 /* The overview counts the follows the account holds, in the space that used to be blank, and a
  * row in the Followed Providers & Employers panel can be left from there.
@@ -347,7 +348,10 @@ test('a row that could not read its courses offers a way back without a reload',
   await expect(body).toHaveAttribute('data-state', 'failed', { timeout: 20000 });
   expect(await body.getAttribute('data-reason'), 'the row says what failed').toBe('http-500');
 
-  await body.getByRole('button', { name: 'Try again' }).click();
+  /* the dock sits across the bottom at phone width, and this row is near the foot of the page:
+     a press made where the button is "in view" can land on the dock. A reader scrolls it clear
+     first. */
+  await pressClear(body.getByRole('button', { name: 'Try again' }));
   await expect(body).toHaveAttribute('data-state', 'ready', { timeout: 20000 });
   await expect(body.getByRole('link', { name: 'A course worth retrying for' })).toHaveAttribute('href', 'https://example.com/retry');
 });
