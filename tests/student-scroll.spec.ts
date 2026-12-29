@@ -40,7 +40,15 @@ async function primeDashboard(page: import('@playwright/test').Page, rich = fals
     const json = (body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (url.includes('/auth/me')) return json(Object.assign({ user: STUDENT }, STUDENT));
     if (url.includes('/applications')) return json({ applications: rich ? APPLICATIONS : [] });
-    if (url.includes('/saves')) return json({ saves: rich ? SAVES : [] });
+    /* THE FIELD THE SERVER ANSWERS, IN THE SHAPE THE SERVER ANSWERS IT. This stub used to answer
+       `{saves}` alone. The page's store reads `data.saved || data.saves`, so the chart drew the 40
+       rows; js/student-frame.js reads `data.saved` only, which is what
+       backend/routes/social.api.routes.js:509 answers, so the Saved figure beside the chart read 0
+       and the page said two things about one fact in one screen. The lite route answers both
+       fields; this stub now answers both, so a spec that reads either one sees the same account. */
+    if (url.includes('/saves')) {
+      return json({ success: true, count: rich ? SAVES.length : 0, saved: rich ? SAVES : [], saves: rich ? SAVES : [] });
+    }
     /* THE TWO ROADMAP READS ANSWER WHAT THE SERVER ANSWERS. They used to fall through to `{}`, and
        the dashboard reads GET /roadmap to decide whether a plan exists: `{}` is a roadmap object with
        nothing in it, so the figure said "Roadmaps 1 - Saved on your account" and the panel drew
@@ -88,6 +96,14 @@ test('a scroll on the dashboard stays where it is put', async ({ page }) => {
      900. Nothing about the product changes; the case finally has a page to scroll. */
   if (page.viewportSize()!.width <= 560) await page.setViewportSize({ width: 375, height: 480 });
   await openDashboard(page, true);
+
+  /* THE FIGURE AND THE CHART COUNT THE SAME ROWS. The board is the thing this page is about, and
+     the row this case guards was opened for a page that told a student something untrue about
+     their own account: it read "Nothing saved yet" with saves on it. A stub that answers the saves
+     under a key one reader does not know is exactly how that comes back unnoticed, so the figure
+     beside the chart is asserted here as well. */
+  await expect(page.locator('#sf-figure-total-saved')).toHaveText(String(SAVES.length));
+  await expect(page.locator('#student-charts')).not.toContainText('Nothing saved yet');
 
   const dims = await page.evaluate(() => {
     const el = document.querySelector('.ltr-layout') as HTMLElement;
@@ -183,9 +199,14 @@ test('the page does not move under a reader who starts scrolling before it settl
   /* THE READER, NOT THE NUMBERS. The overview's chart board is filled after the reads answer and
      redrawn as the page settles; measured at 375x480 on 28 December it read 487px at load, 108px
      about 1.6s in and 487px again by 2.5s, so the page lost and regained 379px under a reader who
-     had already started scrolling. The board now holds the tallest height it has had as a floor,
-     and this case is the one that would notice if that stopped being true: it scrolls half a
-     second after load, while the redraw is still coming, and holds the page to that position. */
+     had already started scrolling. The floor that held the tallest height was reverted the same
+     day (f6f98abf, reverted as eb11a54e) because it reserved space the page never filled. What
+     holds the height now is the shape: a card is only taken off the board when a copy of it is
+     already in the column it was meant to move to, and #sf-overview-left is not in this page, so
+     the two cards stay where the page drew them and the board never loses them. This case is the
+     one that would notice if that stopped being true: it scrolls half a second after load, while
+     the redraw is still coming, and holds the page to that position. Measured on 29 December at
+     375x480 with 40 saves and 6 applications: document 1278 and scrollTop 798 at all 26 samples. */
   if (page.viewportSize()!.width > 560) {
     test.skip(true, 'the overview fits a desktop viewport, so there is no scroll position to hold');
   }
