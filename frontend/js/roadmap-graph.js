@@ -1536,6 +1536,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      roadmap and the page went back to the one before it. The guard is taken here, where the open is
      issued, because adopting the answer is the write that used to move the page. */
   var openIssue = 0;
+  /* WHICH PATH ASKED FOR AN OPEN, AND WHAT THE PAGE HELD WHEN IT DID. A red case says which plan the
+     page ended on, never which call moved it: four openings in 550ms looked like two presses racing
+     and could not have been, because a press for the plan already open never reaches here. With
+     window.__HYT_ADOPT_LOG set before the page loads - a flag no page sets, only a spec - every open
+     is recorded with the plan it wanted, the plan the page held, whether it came from a press, and
+     which of the entry points asked for it. Nothing is recorded when the flag is absent. */
+  var openLog = [];
+  function noteOpen(wanted, from, press) {
+    /* the flag and the log are window names no page declares, only a spec sets them: read them
+       through a cast so checkJs does not count a diagnostic as a missing declaration */
+    var w = /** @type {any} */ (window);
+    if (!w.__HYT_ADOPT_LOG) return;
+    try {
+      openLog.push({ t: Date.now(), wanted: String(wanted == null ? '' : wanted), held: String(state.projectId || ''),
+        press: !!press, from: String(from || 'unknown'), issue: openIssue, leave: leaveRevision });
+      if (openLog.length > 80) openLog.shift();
+      w.__HYT_OPEN_LOG_ENTRIES = openLog;
+    } catch (e) { /* a diagnostic must never break the page */ }
+  }
   /** THE PROJECT THE ACCOUNT ALREADY HOLDS FOR THIS TRACK, IF THERE IS EXACTLY ONE. The first-run
      flow writes the plan as a project and hands the page roadmap.html?track=<track>; the page then
      asked the track's own plan, found nothing, seeded the ladder again and saved - so a student who
@@ -1582,7 +1601,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
-  function openProject(id) {
+  function openProject(id, opts) {
     /* The person's choice outranks a read that was already in flight: the boot read adopts the
        account's newest plan for the track, and at a phone width it lands late enough that it used
        to overwrite the document the person had just opened - the click opened one roadmap and the
@@ -1599,6 +1618,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        29 December, one layer down. It moves on a press that changes which plan is open. An open of
        the plan the page is already on is not a press: it is the page catching up with itself. */
     var mine = String(state.projectId || '') !== wanted ? (openIssue += 1) : openIssue;
+    noteOpen(wanted, opts && opts.from, !!(opts && opts.press));
     /* WHAT THE PAGE WAS ON WHEN THIS PRESS WAS MADE, AND WHETHER A LEAVE CAME AFTER IT. The press is
        the newest thing the person said, and these two are what say so when the answer arrives late:
        see the refusal below. */
@@ -9542,7 +9562,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!askedProject && state.projectId) askedProject = String(state.projectId);
       if (askedProject) {
         setTimeout(function () {
-          openProject(askedProject).then(function (opened) {
+          openProject(askedProject, { from: 'boot-asked' }).then(function (opened) {
             if (!opened) announce('That project could not be opened just now.');
           });
         }, 0);
@@ -9612,7 +9632,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                      leave was pressed, this answer landed ten milliseconds later and the id came
                      back. The same rule the boot read and openProject already apply. */
                   if (askedLeave !== leaveRevision || personPickedProject) return;
-                  if (already) { openProject(already); return; }
+                  if (already) { openProject(already, { from: 'boot-track' }); return; }
                   /** @type {any} */
                   var st = state;
                   seedTrack(wanted);
@@ -9835,6 +9855,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     get state() { return state; },
     /* read-only: what adopted or opened a project id, when window.__HYT_ADOPT_LOG asked for it */
     adoptLog: function () { return (window.__HYT_ADOPT_LOG && window.__HYT_ADOPT_LOG_ENTRIES) || []; },
+    openLog: function () { var w = /** @type {any} */ (window); return (w.__HYT_ADOPT_LOG && w.__HYT_OPEN_LOG_ENTRIES) || []; },
     /* read-only: whether the board holds nothing at all - the one answer the page, the tools row
        and the figures all ask */
     boardEmpty: boardEmpty,

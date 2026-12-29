@@ -56,6 +56,8 @@ test(`[${LANE}] the handoff from the questions opens on its ladder, and the plan
 });
 
 test(`[${LANE}] a course added through the search box is a box, and it survives a reload and a sign-out`, async ({ page }) => {
+  /* the page's own record of which path asked for an open, so a red here names it */
+  await page.addInitScript(() => { (window as any).__HYT_ADOPT_LOG = true; });
   const { email, account } = await student(page);
   await page.goto(SITE + '/pages/roadmap.html');
   await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
@@ -88,7 +90,8 @@ test(`[${LANE}] a course added through the search box is a box, and it survives 
      already has a row makes one. Printed here so the next failure says so itself. */
   const writes = await page.evaluate(() => (window as any).HYT_ROADMAP_WRITES || []);
   expect(rows.length, `one plan, not ${rows.length}: ` + JSON.stringify(rows.map((r) => r.name))
-    + ' | writes: ' + JSON.stringify(writes.map((w: any) => (w.projectId ? 'id' : 'no-id') + ' ' + w.name + ' (' + w.boxes + ' boxes)'))).toBe(1);
+    + ' | writes: ' + JSON.stringify(writes.map((w: any) => (w.projectId ? 'id' : 'no-id') + ' ' + w.name + ' (' + w.boxes + ' boxes)'))
+    + ' | opens: ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.openLog()))).toBe(1);
   expect(rows[0].name).toBe('Python path');
   await page.reload();
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 30000 });

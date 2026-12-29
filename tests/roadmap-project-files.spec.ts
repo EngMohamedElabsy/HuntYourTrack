@@ -179,6 +179,7 @@ test('the strip carries the open roadmap, and the picker is a select in it', asy
   } catch (err) {
     /* the ids alone cannot say which write or read put the id back: the page's own log can */
     console.log('ADOPT ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.adoptLog())));
+    console.log('OPENS ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.openLog())));
     throw err;
   }
   await expect(page.locator('#hyt-open-docs .hyt-doc.is-on')).toHaveCount(0);
@@ -332,6 +333,7 @@ test('the press decides which roadmap opens, whatever the strip does before the 
   } catch (err) {
     /* which adoption or open moved the page after the press: the page's own log, in order */
     console.log('ADOPT ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.adoptLog())));
+    console.log('OPENS ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.openLog())));
     throw new Error(`the press opened ${opened} instead of ${first}; the strip's host heard press=${String(heard)} `
       + `and the chip was connected when it was dispatched: ${chipWasConnected}`);
   }

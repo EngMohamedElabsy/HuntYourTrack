@@ -176,7 +176,7 @@
       if (wanted) {
         pressUsed = wanted;
         pressUsedAt = Date.now();
-        openDoc(wanted);
+        openDoc(wanted, { press: true, from: 'strip-click' });
       }
     });
     docsHost.addEventListener('pointerdown', function (e) {
@@ -253,7 +253,7 @@
     }).catch(function () { say('That roadmap could not be moved just now.'); });
   }
 
-  function openDoc(id) {
+  function openDoc(id, opts) {
     var R = graph();
     if (!id || !R || typeof R.openProject !== 'function') return;
     delete closed[String(id)];
@@ -263,7 +263,7 @@
       paintDocs();
     }
     if (String(R.projectId()) === String(id)) return;
-    R.openProject(id).then(function (opened) {
+    R.openProject(id, opts).then(function (opened) {
       if (!opened) say('That roadmap could not be opened just now.');
       paintAll();
       load();
@@ -277,7 +277,7 @@
     saveDocs();
     if (!wasActive) { paintAll(); return; }
     var next = openDocs[openDocs.length - 1];
-    if (next) { openDoc(next.id); return; }
+    if (next) { openDoc(next.id, { from: 'close-next' }); return; }
     var R = graph();
     if (R && typeof R.clearProject === 'function') R.clearProject();
     paintAll();
@@ -485,7 +485,7 @@
       pick.value = row.name;
       pickTyped = false;
       closePick();
-      openDoc(row.id);
+      openDoc(row.id, { press: true, from: 'picker-row' });
       return;
     }
     var form = document.getElementById('hyt-project-form');
@@ -697,7 +697,7 @@
     }
     var first = firstRow();
     if (first) {
-      openDoc(String(first.projectId));
+      openDoc(String(first.projectId), { from: 'load-first' });
       say('Opened "' + nameOf(first) + '".');
       return;
     }
@@ -924,7 +924,7 @@
          which refreshed the row list and never added a chip, so a project created by name had no
          tab and nothing ever added one. */
       var id = e && e.detail && e.detail.projectId ? String(e.detail.projectId) : '';
-      if (id) openDoc(id); else load();
+      if (id) openDoc(id, { from: 'project-event' }); else load();
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
     /* No ladder of blind retries. Three timed re-reads asked the same question whether or not the
