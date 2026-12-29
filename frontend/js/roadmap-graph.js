@@ -1602,6 +1602,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         } catch (e) { /* old browser */ }
         return false;
       }
+      /* THE PERSON MAY HAVE LEFT WHILE THIS WAS OUT. A leave is newer news than this answer, and
+         taking it puts the reader back in the plan they just closed: measured on a mobile shard on
+         29 December, "Leave this plan" was pressed, the open that was already in flight answered,
+         and the strip carried a plan where the case expects none. The leave guard belongs on every
+         answer that sets a plan, not only on the account's read. */
+      if (pressLeave !== leaveRevision) {
+        try {
+          window.dispatchEvent(new CustomEvent('hyt:roadmap-answer-dropped', { detail: { site: 'openProject-after-leave', issued: mine, current: openIssue } }));
+        } catch (e) { /* old browser */ }
+        return false;
+      }
       /* WHAT THE PAGE IS ON, BEFORE THIS ANSWER REPLACES IT. The track a person has just chosen is
          theirs, and an open of the project they are already on must not put the row's older track
          back over it: measured under load, the track was chosen while the boot's open was out, the
