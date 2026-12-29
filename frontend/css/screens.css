@@ -9220,3 +9220,91 @@ html[data-theme] .hyt-card-track .hyt-pill,
 .hyt-3d-back .hyt-back-facts > .hyt-back-factbox + .hyt-back-factbox {
   border-top: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent);
 }
+
+/* ── 29 December, 12:45, his voice note: the back's facts are ONE table ─────────────────────────
+   He named the language/region box and the box of questions under it as one problem: the language
+   box was narrower than the box below it, so the two were not the same size, not the same division,
+   and the language word carried no mark. The markup now draws both as one frame, and this is the
+   frame: one border, one radius, one width, a hairline between the rows and a vertical hairline
+   between the cells of a row, so every fact is cut the same way and the two tables read as one. */
+.hyt-3d-back .hyt-back-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  flex: 0 0 auto;
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 14%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+  overflow: hidden;
+}
+.hyt-3d-back .hyt-back-trow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.hyt-3d-back .hyt-back-trow + .hyt-back-trow { border-top: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent); }
+.hyt-3d-back .hyt-back-tcell { display: flex; flex-direction: column; gap: .18rem; min-width: 0; padding: .5rem .7rem; }
+.hyt-3d-back .hyt-back-tcell + .hyt-back-tcell { border-left: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent); }
+.hyt-3d-back .hyt-back-tcell--wide { grid-column: 1 / -1; }
+.hyt-3d-back .hyt-back-tlabel {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .64rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--color-muted-foreground);
+}
+.hyt-3d-back .hyt-back-tlabel > svg { flex: 0 0 auto; width: 13px; height: 13px; }
+.hyt-3d-back .hyt-back-tvalue { font-size: .84rem; font-weight: 600; line-height: 1.35; color: var(--color-foreground); overflow-wrap: anywhere; }
+
+/* 29 December, 12:45, his voice note, first point: the back's title takes its real size. He read a
+   line that broke while a word would still have fitted on it, because the title was measured by a
+   clamp and a hidden overflow rather than by the width it really has. No clamp on the back, no
+   hidden overflow, no narrowed box: the title wraps where its own width ends, one line or three. */
+.hyt-3d-back .hyt-back-head { width: 100%; max-width: none; }
+.hyt-3d-back .hyt-back-head > .hyt-card-title,
+.hyt-3d-back .hyt-card-title {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.hyt-3d-back .hyt-card-title a {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  text-wrap: wrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+}
+
+/* 29 December, main's correction of that: the box may reach the foot only if the words reach it too.
+   The six-line clamp goes, so the paragraph is the whole description; the box is content-sized when
+   the prose is short and stops growing where the card stops, scrolling its own text when the prose
+   is longer than the room. That is the card's existing rule - one fixed size, a long back scrolls
+   inside it - applied to the one block that carries prose, and no space is reserved that nothing
+   fills. */
+.hyt-3d-back .hyt-back-details-panel:has(.hyt-back-block--desc) .hyt-back-blocks { flex: 1 1 auto !important; min-height: 0 !important; }
+.hyt-3d-back .hyt-back-blocks > .hyt-back-block--desc {
+  flex: 0 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+}
+.hyt-3d-back .hyt-back-block--desc .hyt-back-about,
+.hyt-3d-back .hyt-back-block--desc .hyt-back-outcome {
+  -webkit-line-clamp: unset !important;
+  display: block !important;
+  overflow: visible !important;
+}
