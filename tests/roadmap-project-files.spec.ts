@@ -455,3 +455,48 @@ test('an answer that arrives after a newer press does not put the page back', as
   const after = await page.evaluate(() => (window as any).HYT_ROADMAP.projectId());
   expect(after, `the held answer for ${held} landed on top of the newer press for ${pressed}`).toBe(pressed);
 });
+
+test('two presses in flight: the last one decides, and an older answer never lands', async ({ page }) => {
+  /* THE INVARIANT THIS HOLDS. A press is the newest thing the person said, so the last press decides
+     which plan is open, and an answer issued before it never lands after it. Two presses in flight is
+     the shape that broke that: the second press was for the plan the page was already on, so it took
+     no number of its own, and the answer to the first press was then free to land on top of it.
+     Measured on a desktop shard, 29 December: the page ended on the plan the reader had pressed away
+     from, and the adopt log showed four openings in 550ms, each adopting the other's plan. */
+  await page.addInitScript(() => { (window as any).__HYT_ADOPT_LOG = true; });
+  const { token, track } = await freshStudent(page);
+  const first = await make(token, track, 'Pressed plan');
+  const second = await make(token, track, 'Other plan');
+  await page.reload();
+  const pick = page.locator('#hyt-roadmap-pick');
+  await expect(pick).toBeVisible({ timeout: 30000 });
+  await choosePlan(page, first);
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(first);
+
+  /* both answers are held, so both presses are out at the same time */
+  const held: Array<() => void> = [];
+  await page.route(/\/api\/v1\/roadmap\/projects\/[^/]+$/, async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const answer = await route.fetch();
+    await new Promise<void>((resolve) => held.push(resolve));
+    return route.fulfill({ response: answer });
+  });
+  const chip = (id: string) => page.locator('#hyt-open-docs [data-open="' + id + '"]');
+  await expect(chip(first)).toHaveCount(1);
+  await expect(chip(second)).toHaveCount(1);
+
+  await chip(second).click();
+  await expect.poll(() => held.length, { timeout: 20000 }).toBeGreaterThan(0);
+  /* the second press is for the plan the page is already on, and it is still a press */
+  await chip(first).click();
+  await expect.poll(() => held.length, { timeout: 20000 }).toBeGreaterThan(1);
+
+  /* the older answer is released last: the order that lets it land on top if nothing holds it back */
+  held[1]();
+  await page.waitForTimeout(500);
+  held[0]();
+  await page.waitForTimeout(2000);
+  const opened = await page.evaluate(() => (window as any).HYT_ROADMAP.projectId());
+  console.log('PRESS-RACE ' + JSON.stringify(await page.evaluate(() => (window as any).HYT_ROADMAP.adoptLog())));
+  expect(opened, 'the last press decides which roadmap is open').toBe(first);
+});
