@@ -1860,28 +1860,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   /**
-   * One row of the Done panel: a box the student marked done, or a record from their achievements.
-   *
-   * The two kinds share a list, and the fields only one kind carries say which it is: `record` is
-   * true on an achievement, and `proofKind` says whether its evidence was checked or is only on
-   * file. frontend/js/roadmap-done.js reads both - it draws the Achievement badge, the evidence
-   * line and no Reopen button from them - so a row without them is a row that panel cannot draw.
-   * @typedef {Object} DoneRow
-   * @property {string} id
-   * @property {string} title
-   * @property {boolean} own
-   * @property {boolean} step
-   * @property {number|null} layer
-   * @property {string} layerName
-   * @property {string} at the day it was finished, as the record carries it
-   * @property {string} proof a link to what proves it, or ''
-   * @property {string} text
-   * @property {string} provider
-   * @property {boolean} [record] true when the row is an achievement rather than a box marked done
-   * @property {string} [proofKind] 'checked', 'attached', or whatever the achievements section says
-   */
-
-  /**
    * Everything in the Done panel, newest first: the boxes the student marked done, then the
    * records their achievements section holds.
    * @returns {DoneRow[]} the rows, sorted by day and then by title
