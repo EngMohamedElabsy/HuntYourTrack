@@ -2561,7 +2561,7 @@
    * @property {boolean} [fromCheck]
    * @property {string} [at]
    * @property {number} [skillCount]
-   * @property {Object[]} [gaps]
+   * @property {CvGap[]} [gaps]
    * @property {number|null} [atsScore]
    * @property {string} [atsScoreBasis]
    * @property {number} [postings]
@@ -4388,7 +4388,7 @@
    * @property {{languages?: string[]}} [profile] what the check read as the reader's own facts
    * @property {number} [atsScore]
    * @property {string} [atsScoreBasis]
-   * @property {Object[]} [matches] the postings it matched, counted not read
+   * @property {unknown[]} [matches] the postings it matched, counted and never read
    */
 
   /**
@@ -4490,6 +4490,12 @@
     context: context,
     /* A context built from this profile plus what the caller knows: {faculty, tracks}. Not
        cached, because it is built for one call from state the profile does not hold. */
+    /**
+     * A context built from this profile plus what the caller knows that it does not.
+     * @param {{faculty?: string, faculties?: string[], tracks?: string[]}|null} [extra] the
+     *   account's faculty, faculties and tracks, when the page holds them
+     * @returns {ForYouContext} what the matcher reads
+     */
     contextFor: function (extra) { return buildContext(readProfile(), extra); },
     /* The CV check's skills and gaps, written where the cards are scored from. */
     cvFromCheck: cvFromCheck,
@@ -4497,11 +4503,30 @@
     /* How many records in the catalogue list a skill. A caller that prints a reason can say which
        of two matched skills is the rarer one instead of printing the same sentence on every card. */
     skillFrequency: skillFrequency,
+    /**
+     * One record scored against the profile, with the cached context when the caller has none.
+     * @param {ForYouRecord|null} record the row as the page loaded it
+     * @param {'course'|'internship'|'job'} kind which catalogue it came from
+     * @param {ForYouContext} [ctx] the context, when the caller already holds one
+     * @returns {ForYouScore} the score, and the sentences a card may print about it
+     */
     scoreRecord: function (record, kind, ctx) { return scoreRecord(record, kind, ctx || context()); },
     /* The list and the order a tab draws, so a test can hold the ranking without a browser's grid. */
+    /**
+     * Every record in a list that fits, best first, with the cached context when the caller has none.
+     * @param {ForYouRecord[]} records the rows the tab loaded; an empty list when left out
+     * @param {'course'|'internship'|'job'} kind which catalogue they came from
+     * @param {ForYouContext} [ctx] the context, when the caller already holds one
+     * @returns {ForYouScore[]} the records that fit
+     */
     scoreList: function (records, kind, ctx) { return scoreList(records || [], kind, ctx || context()); },
     /* The list a tab draws, through the same path the page uses - which is also the path that
        records the render, so a test can hold "a rendered list carries its profile" without a DOM. */
+    /**
+     * The records one tab would list for this profile.
+     * @param {string} [tab] the tab; the postings tab when left out
+     * @returns {ForYouScore[]} the records that fit, best first
+     */
     /**
      * The records one tab would list for this profile.
      * @param {string} [tab] the tab; the postings tab when left out
