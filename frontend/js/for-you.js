@@ -304,6 +304,13 @@
    * without this the same list would be recorded again on every repaint. */
   var RENDER_RECORDED = {};
 
+  /**
+   * Record that a list was drawn under a profile, once per distinct pair.
+   * @param {string} tab the tab the list was drawn on
+   * @param {ForYouProfile} profile the profile it was drawn under
+   * @param {ForYouScore[]} list the scored records that were drawn
+   * @returns {void}
+   */
   function recordRender(tab, profile, list) {
     if (!profile || profileIsEmpty(profile) || !list || !list.length) return;
     var ids = list.map(function (m) { return String((m.record && m.record.id) || ''); }).filter(Boolean);
@@ -1401,6 +1408,12 @@
     return '<div class="hyt-fy-why">' + rows.join('') + '</div>';
   }
 
+  /**
+   * Paint the For you marks onto a unified catalogue card.
+   * @param {Element|null} el the card
+   * @param {ForYouScore|null} m its score, or null when it has none
+   * @returns {void}
+   */
   function decorateUnified(el, m) {
     if (!el || !m || el.getAttribute('data-fy') === '1') return;
     el.setAttribute('data-fy', '1');
@@ -1433,6 +1446,12 @@
     }
   }
 
+  /**
+   * Paint the For you marks onto a compact card.
+   * @param {Element|null} el the card
+   * @param {ForYouScore|null} m its score, or null when it has none
+   * @returns {void}
+   */
   function decorateCompact(el, m) {
     if (!el || !m || el.getAttribute('data-fy') === '1') return;
     el.setAttribute('data-fy', '1');
@@ -1445,6 +1464,12 @@
     }
   }
 
+  /**
+   * Paint the For you marks onto a posting card.
+   * @param {Element|null} el the card
+   * @param {ForYouScore|null} m its score, or null when it has none
+   * @returns {void}
+   */
   function decorateJob(el, m) {
     if (!el || !m || el.getAttribute('data-fy') === '1') return;
     el.setAttribute('data-fy', '1');
@@ -1662,6 +1687,11 @@
     return null;
   }
 
+  /**
+   * Paint every card under a scope, if there is a profile to paint from.
+   * @param {ParentNode} [root] the scope to paint; the whole document when left out
+   * @returns {void}
+   */
   function decorateAll(root) {
     var scope = root || document;
     if (!DATA.loaded) return;
