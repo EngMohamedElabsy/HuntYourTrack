@@ -116,6 +116,37 @@
   }
 
   /* ── the chips: what is open ────────────────────────────────────────────── */
+  /* THE CHIPS ARE PATCHED WHERE THEY STAND, NOT REBUILT. This used to assign docsHost.innerHTML in
+     one go, which replaced every chip node - the node a press is on, the node a drag started from,
+     and the plus with the date under it - every time any chip's words changed. The words change on
+     their own schedule: a new chip says "Roadmap" until the account's list answers with the plan's
+     name, and the read that answers is debounced 1200ms behind the last change event, so the strip
+     rebuilt itself about 1.2s after a plan was created - inside the window the specs act in, and
+     inside the window a person acts in too. A chip is now updated where it is: the label, the
+     folder and the is-on class are set on the node that is already there, and a node is created or
+     removed only when a roadmap is opened or closed. */
+  function chipInner(d, isOn) {
+    var folder = folderOfRow(d.id);
+    var label = docName(d);
+    var icon = folder ? iconFiled() : iconFile();
+    var title = folder ? label + ' - in ' + folder : label + ' - stands on its own';
+    return '<button type="button" class="hyt-doc-name" data-open="' + esc(d.id) + '"'
+      + (isOn ? ' aria-current="true"' : '')
+      + ' title="' + esc(title) + '" aria-label="' + esc(title) + '">'
+      + icon + '<span class="hyt-doc-label">' + esc(label) + '</span>'
+      + (folder ? '<span class="hyt-doc-folder">' + esc(folder) + '</span>' : '')
+      + '</button>'
+      + '<button type="button" class="hyt-doc-close" data-close="' + esc(d.id) + '" aria-label="Close ' + esc(label) + '">'
+      + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+      + '</button>';
+  }
+
+  function chipHtml(d, active) {
+    var isOn = String(d.id) === String(active);
+    return '<span class="hyt-doc' + (isOn ? ' is-on' : '') + '" draggable="true" data-doc="' + esc(d.id) + '">'
+      + chipInner(d, isOn) + '</span>';
+  }
+
   function paintDocs() {
     if (!docsHost) return;
     var active = currentId();
@@ -132,26 +163,51 @@
       + '<span class="hyt-doc-plus-date" id="hyt-rm-plan-date" hidden></span>'
       + '</span>';
     docsHost.hidden = false;
-    var html = openDocs.map(function (d) {
-      var isOn = String(d.id) === active;
-      var folder = folderOfRow(d.id);
-      var label = docName(d);
-      var icon = folder ? iconFiled() : iconFile();
-      var title = folder ? label + ' - in ' + folder : label + ' - stands on its own';
-      return '<span class="hyt-doc' + (isOn ? ' is-on' : '') + '" draggable="true" data-doc="' + esc(d.id) + '">'
-        + '<button type="button" class="hyt-doc-name" data-open="' + esc(d.id) + '"'
-        + (isOn ? ' aria-current="true"' : '')
-        + ' title="' + esc(title) + '" aria-label="' + esc(title) + '">'
-        + icon + '<span class="hyt-doc-label">' + esc(label) + '</span>'
-        + (folder ? '<span class="hyt-doc-folder">' + esc(folder) + '</span>' : '')
-        + '</button>'
-        + '<button type="button" class="hyt-doc-close" data-close="' + esc(d.id) + '" aria-label="Close ' + esc(label) + '">'
-        + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-        + '</button></span>';
-    }).join('') + plus;
+    var html = openDocs.map(function (d) { return chipHtml(d, active); }).join('') + plus;
     if (html === lastDocs) return;
     lastDocs = html;
-    docsHost.innerHTML = html;
+    syncDocs(active, plus);
+  }
+
+  /* The same markup, applied to the nodes that are already in the strip. */
+  function syncDocs(active, plusHtml) {
+    var wanted = openDocs.map(function (d) { return String(d.id); });
+    var held = {};
+    Array.prototype.forEach.call(docsHost.querySelectorAll('.hyt-doc'), function (node) {
+      held[String(node.getAttribute('data-doc'))] = node;
+    });
+    Object.keys(held).forEach(function (id) {
+      if (wanted.indexOf(id) < 0) docsHost.removeChild(held[id]);
+    });
+    /* The plus and the date under it are one node, and the canvas writes the date into it: it is
+       kept rather than rebuilt, so the date does not vanish on every repaint. */
+    var plusWrap = docsHost.querySelector('.hyt-doc-plus-wrap');
+    if (!plusWrap) {
+      var box = document.createElement('span');
+      box.innerHTML = plusHtml;
+      plusWrap = box.firstChild;
+      docsHost.appendChild(plusWrap);
+    } else if (docsHost.lastChild !== plusWrap) {
+      docsHost.appendChild(plusWrap);
+    }
+    openDocs.forEach(function (d, i) {
+      var id = String(d.id);
+      var isOn = id === String(active);
+      var node = held[id];
+      if (!node) {
+        var shell = document.createElement('span');
+        shell.innerHTML = chipHtml(d, active);
+        node = shell.firstChild;
+      }
+      if (node.classList.contains('is-on') !== isOn) node.classList.toggle('is-on', isOn);
+      var inner = chipInner(d, isOn);
+      if (node.getAttribute('data-hyt-inner') !== inner) {
+        node.innerHTML = inner;
+        node.setAttribute('data-hyt-inner', inner);
+      }
+      var at = docsHost.children[i] || null;
+      if (at !== node) docsHost.insertBefore(node, at);
+    });
   }
 
   function wireDocs() {
@@ -183,6 +239,8 @@
       var row = e.target && e.target.closest ? e.target.closest('[data-open]') : null;
       pressedId = row ? String(row.getAttribute('data-open') || '') : '';
       pressedAt = Date.now();
+      dragSeen = false;
+      refusedNoted = false;
     }, true);
     docsHost.addEventListener('click', function (e) {
       var t = e.target;
@@ -197,11 +255,36 @@
     /* A tab dragged onto another tab joins that tab's folder: the file metaphor he asked for - a
        file goes into the folder it is dropped on, and onto a file that stands alone it comes out of
        whatever folder it was in. */
+    /* WHAT THE DRAG SAW, WHEN SOMEONE ASKS. A drop the browser refuses (no dragstart ever reached
+       the strip, so nothing called preventDefault) and a drop that lands on a chip whose roadmap
+       has no folder both leave the roadmap exactly where it was, and the poll watching for the move
+       cannot tell the two apart - both read as an empty folder. With window.HYT_DRAG_LOG set
+       before the page loads, which no page sets and only a spec does, each ending records what it
+       saw. Off by default: nothing is recorded and nothing behaves differently. */
+    var dragSeen = false;
+    var refusedNoted = false;
+    function dragNote(what, extra) {
+      try {
+        /** @type {any[]|undefined} */
+        var log = window.HYT_DRAG_LOG;
+        if (!log) return;
+        if (!Array.isArray(log)) {
+          log = /** @type {any[]} */ ([]);
+          window.HYT_DRAG_LOG = log;
+        }
+        var row = { at: Math.round(performance.now()), what: what };
+        if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) row[k] = extra[k];
+        log.push(row);
+      } catch (e) { /* a note is not worth a broken drag */ }
+    }
     var dragging = '';
     docsHost.addEventListener('dragstart', function (e) {
       var chip = e.target && e.target.closest ? e.target.closest('[data-doc]') : null;
       if (!chip) return;
       dragging = String(chip.getAttribute('data-doc') || '');
+      dragSeen = true;
+      refusedNoted = false;
+      dragNote('dragstart', { doc: dragging });
       if (e.dataTransfer) {
         e.dataTransfer.effectAllowed = 'move';
         try { e.dataTransfer.setData('text/plain', dragging); } catch (err) { /* older browser */ }
@@ -209,12 +292,27 @@
       chip.classList.add('is-dragging');
     });
     docsHost.addEventListener('dragend', function () {
+      dragNote('dragend', { dragging: dragging, sawStart: dragSeen });
       dragging = '';
+      dragSeen = false;
+      refusedNoted = false;
       Array.prototype.forEach.call(docsHost.querySelectorAll('.hyt-doc'), function (n) { n.classList.remove('is-dragging', 'is-drop-on'); });
     });
     docsHost.addEventListener('dragover', function (e) {
       var chip = e.target && e.target.closest ? e.target.closest('[data-doc]') : null;
-      if (!chip || !dragging || String(chip.getAttribute('data-doc')) === dragging) return;
+      if (!chip || !dragging || String(chip.getAttribute('data-doc')) === dragging) {
+        /* once per drag: the browser will refuse this drop, and this says why */
+        if (!refusedNoted) {
+          refusedNoted = true;
+          dragNote('dragover-refused', {
+            onto: chip ? String(chip.getAttribute('data-doc') || '') : '',
+            dragging: dragging,
+            sawStart: dragSeen,
+            same: !!(chip && dragging && String(chip.getAttribute('data-doc')) === dragging)
+          });
+        }
+        return;
+      }
       e.preventDefault();
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
       chip.classList.add('is-drop-on');
@@ -229,9 +327,12 @@
       e.preventDefault();
       var onto = String(chip.getAttribute('data-doc') || '');
       var from = dragging || (e.dataTransfer ? String(e.dataTransfer.getData('text/plain') || '') : '');
+      var carried = dragging;
       dragging = '';
-      if (!from || !onto || from === onto) return;
       var folder = folderOfRow(onto);
+      dragNote('drop', { from: from, onto: onto, folder: folder, sawStart: dragSeen, carried: carried });
+      if (!from || !onto || from === onto) return;
+      if (!folder) dragNote('drop-no-folder', { from: from, onto: onto });
       moveTo(from, folder);
     });
   }
