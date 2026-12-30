@@ -26,6 +26,12 @@
  *    leaving it out made three reads in js/popover-menu.js TS2551 - "did you mean
  *    hytRegionMark", a different global - once hytRegionMark was declared).
  *
+ * One consequence worth knowing before measuring anything: a page script's exported
+ * function is typed by the assignment site, and the assignment site is typed by this
+ * file. So a change to a signature in frontend/js is not measurable until this file is
+ * regenerated - the first measure after the change reports TS2322 at the assignment
+ * against the shape the previous run wrote. Regenerate, then measure.
+ *
  * Usage:
  *   node scripts/ci/build-hyt-globals.js           # write types/hyt-globals.d.ts
  *   node scripts/ci/build-hyt-globals.js --check   # exit 1 if the file is stale
