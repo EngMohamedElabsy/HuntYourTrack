@@ -1456,6 +1456,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* Save is the call that puts the draft in Projects. It answers what happened rather than
      throwing, because the page prints the reason under the list. */
   var saveInFlight = null;
+  /**
+   * What a write of the plan answered.
+   *
+   * `ok` says the row was written, `projectId` is the row it landed on, `left` says the person had
+   * already left this plan while the write was out (the answer is older news than the press), and
+   * `why` says which kind of refusal it was. Every field is optional because the answers are: a
+   * refusal carries no row, an answer to a leave carries no name.
+   * @typedef {Object} PlanWrite
+   * @property {boolean} ok
+   * @property {string} [why]
+   * @property {number} [status]
+   * @property {string} [projectId]
+   * @property {boolean} [left]
+   */
+
   function saveProject() {
     /* One press is one project. Two callers reach this for the same press - the Projects panel's
        auto-save, which fires on the change the Create button causes, and the Create button itself
@@ -1490,6 +1505,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        state back to "My first roadmap", and no later write had anything to send. */
     var sentName = projectName();
     var issuedLeave = leaveRevision;
+    /** @type {Promise<PlanWrite>} */
     var write = window.fetch(base + API_PATH + '/projects', {
       method: 'POST', headers: headers, credentials: 'omit',
       /* THE TRACK THE PAGE IS ON, WHICH IS THE TRACK THE READ WILL ASK FOR. The page reads its
@@ -1500,9 +1516,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          page's own statement of which track it is on, so the write records it when state has not
          caught up yet. */
       body: JSON.stringify({ name: projectName(), track: state.track || String((document.getElementById('hyt-rm-track') || {}).value || ''), roadmap: state })
-    }).then(function (res) {
+    }).then(/** @returns {PlanWrite|Promise<PlanWrite>} */ function (res) {
       if (!res.ok) return { ok: false, why: 'refused', status: res.status };
-      return res.json().then(function (body) {
+      return res.json().then(/** @returns {PlanWrite} */ function (body) {
         var project = body && body.project ? body.project : null;
         if (!project || !project.projectId) return { ok: false, why: 'refused' };
         /* THE PERSON MAY HAVE LEFT WHILE THIS WRITE WAS OUT. An answer to a write issued before the
@@ -8938,7 +8954,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!file) return;
     var reader = new FileReader();
     reader.onerror = function () { announce('That file could not be read, so nothing was imported.'); };
-    reader.onload = function () { importPlanText(String(reader.result || ''), file.name || ''); };
+    /* the file's own name is not passed: importPlanText takes the text and reads the plan's name
+       out of the file itself, and the second argument here was dropped by the callee every time.
+       If a plan should fall back to the name of the file it came from, this is the line that
+       would carry it and importPlanText would need to take it. */
+    reader.onload = function () { importPlanText(String(reader.result || '')); };
     reader.readAsText(file);
   }
 
