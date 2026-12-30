@@ -7763,7 +7763,12 @@ function langAttrFor(item) {
                 if (following) {
                     if (idx >= 0) list.splice(idx, 1);
                 } else if (idx < 0) {
-                    const result = targetType === 'person' && row ? this.fromRow(row) : {};
+                    /* The row is written in the shape the account answered with, whatever the
+                       target is. This spread fromRow only for a person, so every other follow
+                       landed in this browser's copy with no publishedCourses and no provider slug:
+                       the row the reader had just made could not be read back, and its courses
+                       group said so in red until the page next read the whole list. */
+                    const result = row ? this.fromRow(row) : {};
                     list.unshift({ userEmail: email, userName, target: name, targetType, serverId: row && row.id != null ? row.id : null, ...result, at: new Date().toISOString() });
                     if (targetType !== 'person' && window.HYT_NOTIFICATIONS) {
                         window.HYT_NOTIFICATIONS.push({
