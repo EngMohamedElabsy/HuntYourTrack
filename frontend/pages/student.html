@@ -1316,7 +1316,13 @@
           const company = r.type === 'company' || r.type === 'employer';
           return {
             label: person ? 'Person' : company ? 'Employer' : r.type === 'provider' ? 'Provider' : 'Track',
-            href: person && r.available !== false ? 'person.html?id=' + encodeURIComponent(r.targetId)
+            /* A person row's name is never a link: with an id the row opens that person's courses
+               underneath it instead, and with no id there was nothing to open. But the href was
+               built out of whatever the row held, so a follow whose answer came back without a
+               targetId - which is how the demo API answers every person follow - drew a name that
+               looked pressable, did nothing when pressed, and landed on "That person could not be
+               opened" if it was followed. The condition is the id, not the row type. */
+            href: person && r.targetId && r.available !== false ? 'person.html?id=' + encodeURIComponent(r.targetId)
               : r.type === 'provider' && r.providerSlug ? 'provider.html?id=' + encodeURIComponent(r.providerSlug) : '',
             canReadCourses: person ? r.available !== false && r.targetId : company || r.type === 'provider',
           };
