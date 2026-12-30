@@ -6854,6 +6854,10 @@
     <script src="../js/admin-catalogue-views.js"></script>
     <script src="../js/admin-cat-pages.js"></script>
     <script src="../js/admin-groups.js"></script>
+    <!-- Column widths a reader can drag. The console's tables are measured once at 1440, and a
+         width measured once is wrong for the row in front of you; the script drives the colgroup
+         so a redraw keeps what the reader set. -->
+    <script src="../js/table-columns.js"></script>
 <script>
 /* Full screen for the postings export. The chrome above the rows steps aside - the figures block,
    the strips above the section and the site bar - and the table keeps its own header, its count, its
