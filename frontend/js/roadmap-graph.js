@@ -3674,7 +3674,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
   /* a paint is either a theme token or a colour the person picked */
   function isPaint(v) {
-    return /^#[0-9a-f]{6}$/i.test(String(v || '')) || /^var\(--[a-z0-9-]+\)$/i.test(String(v || '')) || String(v) === 'transparent';
+    return /^#[0-9a-f]{6}$/i.test(String(v || '')) || /^var\(--[a-z0-9-]+\)$/i.test(String(v || '')) || /^grad:[a-z-]+$/i.test(String(v || '')) || String(v) === 'transparent';
   }
 
   function dashFor(style) {
@@ -4095,6 +4095,48 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return Math.round(w * nibFor(nibName).weight * 100) / 100;
   }
 
+  /* A stroke's paint is either a colour or a gradient, and a gradient is a reference to a
+     definition inside the same SVG: url(#id) resolves against the document, so the definition is
+     written once into the board's ink layer and once into the sheet's sample, and both are the same
+     two stops. objectBoundingBox units are the default, so one definition paints every stroke that
+     names it however big the stroke is - which is why the gradient is defined per gradient and not
+     per stroke. */
+  var INK_GRADIENTS = [
+    { id: 'dawn', label: 'Dawn', from: 'var(--pen-ink-amber)', to: 'var(--pen-ink-pink)' },
+    { id: 'sea', label: 'Sea', from: 'var(--pen-ink-teal)', to: 'var(--pen-ink-blue)' },
+    { id: 'moss', label: 'Moss', from: 'var(--pen-ink-green)', to: 'var(--pen-ink-teal)' }
+  ];
+  function inkGradientOf(paint) {
+    var m = /^grad:([a-z-]+)$/.exec(String(paint || ''));
+    if (!m) return null;
+    for (var i = 0; i < INK_GRADIENTS.length; i += 1) if (INK_GRADIENTS[i].id === m[1]) return INK_GRADIENTS[i];
+    return null;
+  }
+  function inkPaintOn(svgRoot, paint) {
+    var g = inkGradientOf(paint);
+    if (!g || !svgRoot) return paint;
+    var id = 'hyt-ink-grad-' + g.id;
+    if (!svgRoot.querySelector('#' + id)) {
+      var defs = svgRoot.querySelector('defs');
+      if (!defs) {
+        defs = document.createElementNS(NS, 'defs');
+        svgRoot.insertBefore(defs, svgRoot.firstChild);
+      }
+      var grad = document.createElementNS(NS, 'linearGradient');
+      grad.setAttribute('id', id);
+      grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0');
+      grad.setAttribute('x2', '1'); grad.setAttribute('y2', '1');
+      [[g.from, '0'], [g.to, '1']].forEach(function (stop) {
+        var el2 = document.createElementNS(NS, 'stop');
+        el2.setAttribute('offset', stop[1]);
+        el2.setAttribute('stop-color', stop[0]);
+        grad.appendChild(el2);
+      });
+      defs.appendChild(grad);
+    }
+    return 'url(#' + id + ')';
+  }
+
   /* The stroke is a curve, not a chain of straight pieces.
 
      A hand moves in arcs and a pointer reports points along them; joined with straight lines those
@@ -4249,7 +4291,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     path.setAttribute('class', 'hyt-ink-live');
     path.setAttribute('fill', 'none');
     var nib = nibFor(penChoice.nib);
-    path.setAttribute('stroke', penChoice.stroke);
+    path.setAttribute('stroke', inkPaintOn(/** @type {SVGElement} */ (path).ownerSVGElement, penChoice.stroke));
     path.setAttribute('stroke-width', String(inkWidthFor(penChoice.nib, penChoice.width)));
     path.setAttribute('stroke-opacity', String(nib.opacity));
     path.setAttribute('stroke-linecap', nib.cap);
@@ -4321,7 +4363,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       p.setAttribute('data-ink', k.id);
       p.setAttribute('d', inkPath(k.points));
       var nib = nibFor(k.nib);
-      p.setAttribute('stroke', k.stroke || 'var(--color-foreground)');
+      p.setAttribute('stroke', inkPaintOn(p.ownerSVGElement, k.stroke || 'var(--color-foreground)'));
       p.setAttribute('stroke-width', String(inkWidthFor(k.nib, k.width)));
       p.setAttribute('stroke-opacity', String(nib.opacity));
       p.setAttribute('stroke-linecap', nib.cap);
@@ -4457,6 +4499,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           STROKE_SWATCHES.map(function (c, i) {
             return '<button type="button" class="hyt-pen-colour" data-pen-colour="' + c + '" style="--sw:' + c + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-label="Colour ' + (i + 1) + '"></button>';
           }).join('') +
+          INK_GRADIENTS.map(function (g) {
+            return '<button type="button" class="hyt-pen-colour hyt-pen-gradient" data-pen-grad="grad:' + g.id + '" style="--sw:linear-gradient(135deg,' + g.from + ',' + g.to + ')" aria-pressed="false" aria-label="' + g.label + ' gradient"></button>';
+          }).join('') +
           '<label class="hyt-pen-add" title="Another colour"><span aria-hidden="true">+</span>' +
             '<input type="color" class="hyt-pen-picker" aria-label="Another colour" />' +
           '</label>' +
@@ -4484,6 +4529,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         }
         return;
       }
+      var gradBtn = /** @type {Element} */ (t).closest('[data-pen-grad]');
+      if (gradBtn) { penChoice.stroke = gradBtn.getAttribute('data-pen-grad'); rememberPenChoice(); paintPenSheet(); return; }
       var colourBtn = t.closest('[data-pen-colour]');
       if (colourBtn) { penChoice.stroke = colourBtn.getAttribute('data-pen-colour'); rememberPenChoice(); paintPenSheet(); return; }
       var act = t.closest('[data-pen-action]');
@@ -4535,7 +4582,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var line = d.querySelector('.hyt-pen-sample-line');
     if (line) {
       var nib = nibFor(penChoice.nib);
-      line.setAttribute('stroke', penChoice.stroke);
+      line.setAttribute('stroke', inkPaintOn(line.ownerSVGElement, penChoice.stroke));
       line.setAttribute('stroke-width', String(inkWidthFor(penChoice.nib, penChoice.width)));
       line.setAttribute('stroke-opacity', String(nib.opacity));
       line.setAttribute('stroke-linecap', nib.cap);
@@ -4543,6 +4590,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     Array.prototype.forEach.call(d.querySelectorAll('[data-pen-colour]'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-pen-colour') === penChoice.stroke ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-grad]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-pen-grad') === penChoice.stroke ? 'true' : 'false');
     });
   }
 
