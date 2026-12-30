@@ -968,6 +968,8 @@
    * @property {string} [locationEn]
    * @property {boolean} [remote]
    * @property {string} [language]
+   * @property {number} [rating] the course's own rating, printed on the card
+   * @property {number} [reviewsCount] how many reviews that rating is built from
    */
 
   /**
@@ -2310,6 +2312,11 @@
    * skills gets six, and the tab says where they came from and how many there were to choose from. */
   var SHORT_LIST = 6;
 
+  /**
+   * Every record on one tab that fits the profile, scored and sorted, cached per profile.
+   * @param {string} tab the tab's name: 'courses', 'internships' or the postings tab
+   * @returns {ForYouScore[]} the records that fit, best first
+   */
   function scoredPool(tab) {
     var ctx = context();
     if (!ctx || ctx.empty) return [];
@@ -3133,6 +3140,11 @@
       fmtN(total) + ' that fit you';
   }
 
+  /**
+   * Draw one For you tab: its list, its count line and its pager.
+   * @param {string} tab the tab's name, or 'all' for the merged list
+   * @returns {void}
+   */
   function renderTab(tab) {
     /* The merged list is one more view of the same page, drawn by its own function because its
        population is three lists rather than one. Everything that addresses a view by id - the pager,
@@ -4146,6 +4158,10 @@
     if (on) renderRecommendedView();
   }
 
+  /**
+   * Draw the "recommended for you" view over a catalogue page's own list.
+   * @returns {void}
+   */
   function renderRecommendedView() {
     var host = document.getElementById('hyt-fy-cat-view');
     if (!host || host.hidden) return;
@@ -4477,6 +4493,11 @@
     scoreList: function (records, kind, ctx) { return scoreList(records || [], kind, ctx || context()); },
     /* The list a tab draws, through the same path the page uses - which is also the path that
        records the render, so a test can hold "a rendered list carries its profile" without a DOM. */
+    /**
+     * The records one tab would list for this profile.
+     * @param {string} [tab] the tab; the postings tab when left out
+     * @returns {ForYouScore[]} the records that fit, best first
+     */
     renderedList: function (tab) { return scoredPool(tab || 'jobs'); },
     decorateAll: decorateAll,
     refresh: repaintMarks,
