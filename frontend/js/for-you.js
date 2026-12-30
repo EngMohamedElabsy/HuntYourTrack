@@ -166,6 +166,26 @@
     return id ? PROFILE_KEY_PREFIX + slugify(id) : '';
   }
 
+  /**
+   * The browser copy of the reader's profile, which is also the shape the account's copy is read
+   * into.
+   * @typedef {Object} ForYouProfile
+   * @property {number} v
+   * @property {string} targetRole
+   * @property {string[]} skills
+   * @property {string} country
+   * @property {string} city
+   * @property {boolean} remoteOk
+   * @property {string} level
+   * @property {string[]|null} languages null when the reader never chose, [] when they chose none
+   * @property {ForYouCv|null} cv
+   * @property {string} updatedAt
+   */
+
+  /**
+   * A profile with nothing in it, which is what a reader who has never saved one reads.
+   * @returns {ForYouProfile} the empty profile
+   */
   function emptyProfile() {
     return {
       v: 1,
@@ -181,6 +201,10 @@
     };
   }
 
+  /**
+   * The reader's profile, as the browser holds it.
+   * @returns {ForYouProfile} the stored profile, or the empty one when nothing is stored
+   */
   function readProfile() {
     var key = profileKey();
     var p = key ? readJson(key, null) : null;
@@ -208,6 +232,11 @@
     return out;
   }
 
+  /**
+   * Save a patch onto the profile, stamp it, and hand the result to the account.
+   * @param {Partial<ForYouProfile>|null} patch the fields to change
+   * @returns {ForYouProfile|null} the saved profile, or null when there is no key to save under
+   */
   function writeProfile(patch) {
     var key = profileKey();
     if (!key) return null;
@@ -339,6 +368,11 @@
     CTX_CACHE.key = '';
   }
 
+  /**
+   * Whether the profile says nothing a match could use.
+   * @param {ForYouProfile|null} p the profile
+   * @returns {boolean} true when it names no role, no skill and no place
+   */
   function profileIsEmpty(p) {
     return !p || (!p.targetRole && !(p.skills && p.skills.length) && !p.country && !p.city);
   }
@@ -2451,10 +2485,36 @@
 
   /**
    * The profile as the radar reads it: the skills the reader named, and the skills the CV check
-   * found in the browser.
+   * found.
+   *
+   * `cv.found` is written in two shapes and read as one. The CV check's answer stores skill names
+   * (cvFromCheck: `found: data.skills.slice(0, 40)`), and the browser-side read stores objects with
+   * a `name` (the patch at the CV file input: `found: found.slice(0, 40)`, read there as `s.name`).
+   * radarNamedSkills treats every entry as a name, so on the browser-read path the CV's skills are
+   * not counted as evidence and one "[object Object]" joins the named list. The union says what is
+   * actually stored; which of the two writers is right is a decision, not a type.
+   * @typedef {Object} ForYouCv
+   * @property {(string|{name: string})[]} [found] the skills it found, in either of the two shapes
+   *   described above
+   * @property {string} [fileName]
+   * @property {string} [kind]
+   * @property {number} [chars]
+   * @property {string} [parsedAt]
+   * @property {boolean} [fromCheck]
+   * @property {string} [at]
+   * @property {number} [skillCount]
+   * @property {Object[]} [gaps]
+   * @property {number|null} [atsScore]
+   * @property {string} [atsScoreBasis]
+   * @property {number} [postings]
+   * @property {string} [roleHint]
+   * @property {string} [levelHint]
+   */
+
+  /**
    * @typedef {Object} RadarProfile
    * @property {string[]} [skills]
-   * @property {{found?: string[]}} [cv]
+   * @property {ForYouCv} [cv]
    */
 
   /**
