@@ -166,6 +166,26 @@
     return id ? PROFILE_KEY_PREFIX + slugify(id) : '';
   }
 
+  /**
+   * The browser copy of the reader's profile, which is also the shape the account's copy is read
+   * into.
+   * @typedef {Object} ForYouProfile
+   * @property {number} v
+   * @property {string} targetRole
+   * @property {string[]} skills
+   * @property {string} country
+   * @property {string} city
+   * @property {boolean} remoteOk
+   * @property {string} level
+   * @property {string[]|null} languages null when the reader never chose, [] when they chose none
+   * @property {ForYouCv|null} cv
+   * @property {string} updatedAt
+   */
+
+  /**
+   * A profile with nothing in it, which is what a reader who has never saved one reads.
+   * @returns {ForYouProfile} the empty profile
+   */
   function emptyProfile() {
     return {
       v: 1,
@@ -181,6 +201,10 @@
     };
   }
 
+  /**
+   * The reader's profile, as the browser holds it.
+   * @returns {ForYouProfile} the stored profile, or the empty one when nothing is stored
+   */
   function readProfile() {
     var key = profileKey();
     var p = key ? readJson(key, null) : null;
@@ -208,6 +232,11 @@
     return out;
   }
 
+  /**
+   * Save a patch onto the profile, stamp it, and hand the result to the account.
+   * @param {Partial<ForYouProfile>|null} patch the fields to change
+   * @returns {ForYouProfile|null} the saved profile, or null when there is no key to save under
+   */
   function writeProfile(patch) {
     var key = profileKey();
     if (!key) return null;
@@ -275,6 +304,13 @@
    * without this the same list would be recorded again on every repaint. */
   var RENDER_RECORDED = {};
 
+  /**
+   * Record that a list was drawn under a profile, once per distinct pair.
+   * @param {string} tab the tab the list was drawn on
+   * @param {ForYouProfile} profile the profile it was drawn under
+   * @param {ForYouScore[]} list the scored records that were drawn
+   * @returns {void}
+   */
   function recordRender(tab, profile, list) {
     if (!profile || profileIsEmpty(profile) || !list || !list.length) return;
     var ids = list.map(function (m) { return String((m.record && m.record.id) || ''); }).filter(Boolean);
@@ -302,6 +338,11 @@
   }
 
   /** Read the account's profile once per account and adopt it when it has one. */
+  /**
+   * Read the account's copy of the profile into the browser copy, once per account.
+   * @returns {Promise<ForYouProfile|null>} the profile the account holds, or null when it holds
+   *   nothing worth replacing the browser copy with
+   */
   function hydrateFromServer() {
     var key = profileKey();
     if (!key || !currentUserId()) return Promise.resolve(null);
@@ -339,6 +380,11 @@
     CTX_CACHE.key = '';
   }
 
+  /**
+   * Whether the profile says nothing a match could use.
+   * @param {ForYouProfile|null} p the profile
+   * @returns {boolean} true when it names no role, no skill and no place
+   */
   function profileIsEmpty(p) {
     return !p || (!p.targetRole && !(p.skills && p.skills.length) && !p.country && !p.city);
   }
@@ -718,6 +764,15 @@
   /* `extra` is for a surface that knows something the profile does not: the faculty on the
      student's account, and the tracks of the courses they have already saved. It adds to the same
      signals the profile sets, so a caller never keeps a second copy of the scoring rules. */
+  /**
+   * Build what the matcher reads from a profile, plus whatever a calling page knows that the
+   * profile does not.
+   * @param {ForYouProfile} p the profile
+   * @param {{faculty?: string, faculties?: string[], tracks?: string[]}|null} [extra] what the
+   *   calling page holds and the profile does not: the faculty on the account, the faculties it
+   *   names, and the tracks it names. Each is used only when it has something in it.
+   * @returns {ForYouContext} the context every scorer and the radar read
+   */
   function buildContext(p, extra) {
     var ctx = {
       profile: p,
@@ -890,6 +945,10 @@
     return ctx;
   }
 
+  /**
+   * The context for the current profile, cached until the profile or the account changes.
+   * @returns {ForYouContext} what the matcher reads
+   */
   function context() {
     var p = readProfile();
     var key = profileKey();
@@ -918,6 +977,8 @@
    * @property {string} [locationEn]
    * @property {boolean} [remote]
    * @property {string} [language]
+   * @property {number} [rating] the course's own rating, printed on the card
+   * @property {number} [reviewsCount] how many reviews that rating is built from
    */
 
   /**
@@ -932,6 +993,9 @@
    * @property {string} country
    * @property {string} city
    * @property {boolean} remoteOk
+   * @property {ForYouProfile} profile the profile it was built from
+   * @property {boolean} empty whether anything at all can be scored
+   * @property {boolean} [silent] whether the profile names neither a role nor a skill
    * @property {string} [key] the profile this context was built from
    */
 
@@ -1367,6 +1431,12 @@
     return '<div class="hyt-fy-why">' + rows.join('') + '</div>';
   }
 
+  /**
+   * Paint the For you marks onto a unified catalogue card.
+   * @param {Element|null} el the card
+   * @param {ForYouScore|null} m its score, or null when it has none
+   * @returns {void}
+   */
   function decorateUnified(el, m) {
     if (!el || !m || el.getAttribute('data-fy') === '1') return;
     el.setAttribute('data-fy', '1');
@@ -1399,6 +1469,12 @@
     }
   }
 
+  /**
+   * Paint the For you marks onto a compact card.
+   * @param {Element|null} el the card
+   * @param {ForYouScore|null} m its score, or null when it has none
+   * @returns {void}
+   */
   function decorateCompact(el, m) {
     if (!el || !m || el.getAttribute('data-fy') === '1') return;
     el.setAttribute('data-fy', '1');
@@ -1411,6 +1487,12 @@
     }
   }
 
+  /**
+   * Paint the For you marks onto a posting card.
+   * @param {Element|null} el the card
+   * @param {ForYouScore|null} m its score, or null when it has none
+   * @returns {void}
+   */
   function decorateJob(el, m) {
     if (!el || !m || el.getAttribute('data-fy') === '1') return;
     el.setAttribute('data-fy', '1');
@@ -1628,6 +1710,11 @@
     return null;
   }
 
+  /**
+   * Paint every card under a scope, if there is a profile to paint from.
+   * @param {ParentNode} [root] the scope to paint; the whole document when left out
+   * @returns {void}
+   */
   function decorateAll(root) {
     var scope = root || document;
     if (!DATA.loaded) return;
@@ -2234,6 +2321,11 @@
    * skills gets six, and the tab says where they came from and how many there were to choose from. */
   var SHORT_LIST = 6;
 
+  /**
+   * Every record on one tab that fits the profile, scored and sorted, cached per profile.
+   * @param {string} tab the tab's name: 'courses', 'internships' or the postings tab
+   * @returns {ForYouScore[]} the records that fit, best first
+   */
   function scoredPool(tab) {
     var ctx = context();
     if (!ctx || ctx.empty) return [];
@@ -2449,11 +2541,90 @@
   var RADAR_MIN_COURSES = 3;
   var RADAR_MIN_AXES = 3;
 
+  /**
+   * The profile as the radar reads it: the skills the reader named, and the skills the CV check
+   * found.
+   *
+   * `cv.found` is written in two shapes and read as one. The CV check's answer stores skill names
+   * (cvFromCheck: `found: data.skills.slice(0, 40)`), and the browser-side read stores objects with
+   * a `name` (the patch at the CV file input: `found: found.slice(0, 40)`, read there as `s.name`).
+   * radarNamedSkills treats every entry as a name, so on the browser-read path the CV's skills are
+   * not counted as evidence and one "[object Object]" joins the named list. The union says what is
+   * actually stored; which of the two writers is right is a decision, not a type.
+   * @typedef {Object} ForYouCv
+   * @property {(string|{name: string})[]} [found] the skills it found, in either of the two shapes
+   *   described above
+   * @property {string} [fileName]
+   * @property {string} [kind]
+   * @property {number} [chars]
+   * @property {string} [parsedAt]
+   * @property {boolean} [fromCheck]
+   * @property {string} [at]
+   * @property {number} [skillCount]
+   * @property {Object[]} [gaps]
+   * @property {number|null} [atsScore]
+   * @property {string} [atsScoreBasis]
+   * @property {number} [postings]
+   * @property {string} [roleHint]
+   * @property {string} [levelHint]
+   */
+
+  /**
+   * @typedef {Object} RadarProfile
+   * @property {string[]} [skills]
+   * @property {ForYouCv} [cv]
+   */
+
+  /**
+   * One track's rows, counted once: how many of its rows record a skill, how many rows each skill
+   * appears on, how many of the reader's own skills it carries, and how many of its rows they saved.
+   * @typedef {Object} RadarRow
+   * @property {string} track
+   * @property {number} courses rows of this track that record a skill
+   * @property {Object<string, number>} skills skill -> how many of those rows carry it
+   * @property {number} overlap how many of the reader's named skills the track carries at all
+   * @property {number} saved rows of this track the reader saved
+   * @property {Object<string, number>} savedWithSkill skill -> how many of the saved rows carry it
+   */
+
+  /**
+   * The track the card draws, and which of the four facts picked it.
+   * @typedef {Object} RadarPick
+   * @property {string} track the track slug, or '' when there is nothing to draw
+   * @property {string} reason 'account', 'role', 'skills', 'saved', 'none', or one of the
+   *   '-empty' reasons that say the reader's own track records no skills
+   * @property {string} [roleTrack] the reader's own track, when the pick needs to name it
+   */
+
+  /**
+   * What the chart plots: the axes, the track's share of each, the ones the reader has evidence
+   * for, and which of the axes carry a coverage mark.
+   * @typedef {Object} RadarShape
+   * @property {string[]} axes skill names, most-leaned-on first
+   * @property {number[]} values each axis as a percentage of the track's skilled rows
+   * @property {string[]} have the axes the reader has evidence for
+   * @property {number[]} marks the indexes of `axes` that carry a coverage mark
+   * @property {number} courses how many of the track's rows record a skill
+   */
+
+  /**
+   * The reader's skills, lower-cased and deduplicated, named and CV-found together.
+   * @param {RadarProfile|null} p the profile
+   * @returns {string[]} skill names, lower case, each once
+   */
   function radarNamedSkills(p) {
     var out = [];
     var seen = {};
+    /* cv.found holds two shapes and this reads both. The CV check's answer stores skill names
+       (cvFromCheck: found: data.skills.slice(0, 40)); the browser-side CV read stores objects with
+       a name (the patch at the CV file input: found: found.slice(0, 40), read there as s.name).
+       Reading only the string shape dropped a browser-read CV's skills from the reader's evidence
+       and put one "[object Object]" in the list of names, which is a skill that is not a skill.
+       Both are read here; the two writers should still agree on one shape, and that change belongs
+       in whichever of them the CV work lands next. */
     var add = function (raw) {
-      var name = String(raw || '').trim();
+      var value = (raw && typeof raw === 'object') ? raw.name : raw;
+      var name = String(value || '').trim();
       if (!name) return;
       var low = name.toLowerCase();
       if (seen[low]) return;
@@ -2465,9 +2636,14 @@
     return out;
   }
 
+  /**
+   * The ids of the courses the reader has saved.
+   * @returns {Object<string, boolean>} course id -> true
+   */
   function radarSavedIds() {
     var store = window.HYT_CATALOG;
     var favs = (store && typeof store.getFavorites === 'function') ? (store.getFavorites() || {}) : {};
+    /** @type {Object<string, boolean>} */
     var ids = {};
     (Array.isArray(favs.courses) ? favs.courses : []).forEach(function (raw) {
       var id = window.hytResolveCourseId ? window.hytResolveCourseId(raw) : raw;
@@ -2479,7 +2655,14 @@
   /* One pass over the catalogue, per track: how many of its rows record a skill, how many rows
      each skill appears on, how many of the reader's own skills it carries, and how many of its
      rows the reader has saved. */
+  /**
+   * One pass over the catalogue, per track.
+   * @param {string[]} named the reader's skills, lower case
+   * @param {Object<string, boolean>} saved the course ids they saved
+   * @returns {Object<string, RadarRow>} track slug -> its counts
+   */
   function radarTracks(named, saved) {
+    /** @type {Object<string, RadarRow>} */
     var byTrack = {};
     DATA.courses.forEach(function (c) {
       var track = String((c && c.track) || '');
@@ -2507,6 +2690,14 @@
     return byTrack;
   }
 
+  /**
+   * The one track the card draws.
+   * @param {Object<string, RadarRow>} byTrack every track's counts
+   * @param {string[]} named the reader's skills, lower case
+   * @param {Object<string, string>} roleTracks the tracks the target role reads like
+   * @param {string|null} accountTrack the track the account itself names, when it names one
+   * @returns {RadarPick} the track, and which fact picked it
+   */
   function radarPickTrack(byTrack, named, roleTracks, accountTrack) {
     /* The track the account itself carries comes first. The card's job is to show the track the
        reader is on and the skills that track teaches; drawing some other track because the reader's
@@ -2566,12 +2757,23 @@
   var RADAR_RING = 27;         // radius of the outer ring, in the box's own units
   var RADAR_LABEL_PULL = 1.2;  // how far past the ring a name's anchor sits
 
+  /**
+   * Which side of the box an axis name sits on, for the label's own alignment.
+   * @param {number} cos the axis angle's cosine
+   * @returns {string} 'is-left', 'is-right' or 'is-center'
+   */
   function radarLabelSide(cos) {
     if (cos < -0.34) return 'is-left';
     if (cos > 0.34) return 'is-right';
     return 'is-center';
   }
 
+  /**
+   * One polygon's points, in the box's own units.
+   * @param {string[]} axes the axis names, one point each
+   * @param {number[]} values each axis as a percentage, clamped to 0..1
+   * @returns {string} the points attribute's value
+   */
   function radarPoints(axes, values) {
     var n = axes.length;
     return values.map(function (v, i) {
@@ -2581,6 +2783,13 @@
     }).join(' ');
   }
 
+  /**
+   * The chart itself: rings, spokes, one polygon per series, and a dot on each covered axis.
+   * @param {string[]} axes the axis names
+   * @param {{values: number[], color: string}[]} series the polygons to draw
+   * @param {number[]} marks the indexes of the axes the reader has evidence for
+   * @returns {string} the chart's markup
+   */
   function radarSvg(axes, series, marks) {
     var n = axes.length;
     var rings = [0.25, 0.5, 0.75, 1].map(function (f) {
@@ -2622,6 +2831,13 @@
   /* The eight skills the track leans on most, each as a share of the track's skilled courses, and
      which of them the reader has evidence for. Pulled out of the card so a test can hold the
      numbers the chart plots against a recount of the shipped catalogue. */
+  /**
+   * The numbers the chart plots for one track, pulled out of the card so a test can hold them
+   * against a recount of the shipped catalogue.
+   * @param {RadarRow} row the track's counts
+   * @param {string[]} named the reader's skills, lower case
+   * @returns {RadarShape} the axes, the values, the coverage, and the marks
+   */
   function radarShape(row, named) {
     var axes = Object.keys(row.skills).sort(function (a, b) {
       return row.skills[b] - row.skills[a] || a.localeCompare(b);
@@ -2678,11 +2894,17 @@
   /* The card, or the sentence that says why there is no card. `onlyTrack` names the track to draw
      when the caller already knows which one it wants - the catalogue test asks for each track in
      turn - and the page passes nothing, so the pick below decides. */
+  /**
+   * The track card: the reader's track, what they have of it, and the chart.
+   * @param {RadarProfile|null} p the profile
+   * @param {string} [onlyTrack] draw this track instead of picking one
+   * @returns {string} the card's markup
+   */
   function radarCard(p, onlyTrack) {
     var named = radarNamedSkills(p);
     var saved = radarSavedIds();
     var byTrack = radarTracks(named, saved);
-    var ctx = context() || {};
+    var ctx = context();
     var pick = radarPickTrack(byTrack, named, onlyTrack ? {} : (ctx.targetTracks || {}),
       onlyTrack || ctxAccountTrack(ctx));
     var parts = [];
@@ -2927,6 +3149,11 @@
       fmtN(total) + ' that fit you';
   }
 
+  /**
+   * Draw one For you tab: its list, its count line and its pager.
+   * @param {string} tab the tab's name, or 'all' for the merged list
+   * @returns {void}
+   */
   function renderTab(tab) {
     /* The merged list is one more view of the same page, drawn by its own function because its
        population is three lists rather than one. Everything that addresses a view by id - the pager,
@@ -3940,6 +4167,10 @@
     if (on) renderRecommendedView();
   }
 
+  /**
+   * Draw the "recommended for you" view over a catalogue page's own list.
+   * @returns {void}
+   */
   function renderRecommendedView() {
     var host = document.getElementById('hyt-fy-cat-view');
     if (!host || host.hidden) return;
@@ -4140,6 +4371,40 @@
    *
    * Nothing of the CV's text is kept: the check sends text and receives skills, and only the
    * skills and the gap rows are written. */
+  /**
+   * One gap the CV check named, and the course it says teaches it.
+   * @typedef {Object} CvGap
+   * @property {string} [skill]
+   * @property {number} [wantedByPostings]
+   * @property {{title?: string, url?: string, provider?: string}|null} [course]
+   * @property {string} [note]
+   */
+
+  /**
+   * The CV check's answer, as this page reads it.
+   * @typedef {Object} CvCheckAnswer
+   * @property {string[]} skills the skills it found in the file
+   * @property {CvGap[]} [gaps] what the postings want that the CV does not show
+   * @property {{languages?: string[]}} [profile] what the check read as the reader's own facts
+   * @property {number} [atsScore]
+   * @property {string} [atsScoreBasis]
+   * @property {Object[]} [matches] the postings it matched, counted not read
+   */
+
+  /**
+   * What merging a check's answer into the profile did.
+   * @typedef {Object} CvCheckResult
+   * @property {string[]} added the skills the profile did not have
+   * @property {number} skills how many skills the profile has now
+   * @property {number} gaps how many gaps the check named
+   */
+
+  /**
+   * Merge a CV check's answer into the profile: its skills, its languages, and the check itself.
+   * @param {CvCheckAnswer|null} data the check's answer; anything without a skills list is ignored
+   * @param {string} [fileName] the name of the file that was checked
+   * @returns {CvCheckResult|null} what changed, or null when the answer had no skills list
+   */
   function cvFromCheck(data, fileName) {
     if (!data || !Array.isArray(data.skills)) return null;
     var p = readProfile();
@@ -4237,6 +4502,11 @@
     scoreList: function (records, kind, ctx) { return scoreList(records || [], kind, ctx || context()); },
     /* The list a tab draws, through the same path the page uses - which is also the path that
        records the render, so a test can hold "a rendered list carries its profile" without a DOM. */
+    /**
+     * The records one tab would list for this profile.
+     * @param {string} [tab] the tab; the postings tab when left out
+     * @returns {ForYouScore[]} the records that fit, best first
+     */
     renderedList: function (tab) { return scoredPool(tab || 'jobs'); },
     decorateAll: decorateAll,
     refresh: repaintMarks,
