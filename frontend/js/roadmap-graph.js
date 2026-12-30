@@ -136,6 +136,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var suppressClick = false;
   var pan = null;
   var drag = null;
+  /**
+   * The arrow being drawn from one box to another while the pointer is down.
+   *
+   * `anchor` is set in beginLink right after the record is built, and every reader is an event
+   * handler that cannot run before that tick ends - so a drag always has its anchor by the time
+   * anything reads it. It is part of the shape rather than an afterthought because the two reads
+   * that draw the temporary line need it, and the type that omitted it was the type that was wrong.
+   * @typedef {Object} LinkDrag
+   * @property {string} from the box the arrow leaves
+   * @property {number} id the pointer drawing it
+   * @property {number} sx where the pointer went down
+   * @property {number} sy where the pointer went down
+   * @property {boolean} moved whether it has moved far enough to count as a drag
+   * @property {Element} temp the line drawn while it moves
+   * @property {string|null} target the box it is over, if any
+   * @property {{x: number, y: number}} anchor the point on the box it leaves from
+   */
+  /** @type {LinkDrag|null} */
   var link = null;
   var pendingDraw = {};
   var pointers = {};
@@ -6494,14 +6512,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     temp.setAttribute('class', 'hyt-edge-line hyt-edge-temp');
     temp.setAttribute('stroke', colorOf(itemFor(fromId)));
     el.edgeLayer.appendChild(temp);
-    link = { from: fromId, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, temp: temp, target: null };
+    var m = measure(fromId), p = state.pos[fromId];
+    link = {
+      from: fromId, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, temp: temp,
+      target: null, anchor: { x: p.x + m.w, y: p.y + m.h / 2 }
+    };
     el.cv.classList.add('linking');
     try { port.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
     document.addEventListener('pointermove', onLinkMove);
     document.addEventListener('pointerup', onLinkUp);
     document.addEventListener('pointercancel', cancelLink);
-    var m = measure(fromId), p = state.pos[fromId];
-    link.anchor = { x: p.x + m.w, y: p.y + m.h / 2 };
     temp.setAttribute('d', curvePath(link.anchor, worldPoint(e.clientX, e.clientY)));
     announce('Drawing an arrow from ' + itemFor(fromId).title + '. Drop it on another box.');
   }
