@@ -9246,9 +9246,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function fetchCatalog() {
-    if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getCatalogue === 'function') {
+    /* The catalogue the store already holds, when it holds one: the fast path this branch was
+       written for. It asked for `getCatalogue`, a method the store has never had - the accessor is
+       `getAllCourses`, and `catalogueLoaded` says whether it is filled yet - so the branch was
+       never once taken and every load fetched the file again over a copy the page already had.
+       `catalogueLoaded` is checked first because an empty array is not a catalogue: before the
+       store has read one, `getAllCourses` answers [] and the file is the right answer. */
+    if (window.HYT_CATALOG &&
+        typeof window.HYT_CATALOG.getAllCourses === 'function' &&
+        typeof window.HYT_CATALOG.catalogueLoaded === 'function' &&
+        window.HYT_CATALOG.catalogueLoaded()) {
       try {
-        var direct = window.HYT_CATALOG.getCatalogue();
+        var direct = window.HYT_CATALOG.getAllCourses();
         if (Array.isArray(direct) && direct.length) return Promise.resolve(direct);
       } catch (e) { /* fall through to the file */ }
     }
