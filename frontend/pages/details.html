@@ -1276,8 +1276,18 @@
                             ? `<div style="font-size: 1.35rem; font-weight: 800; color: var(--color-accent); margin-bottom: 0.35rem;">${priceLine}</div>`
                             : '';
                     })()}
-                    <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
-                        ${isJob ? (provider ? 'Posting from ' + provider + "'s own job board, read by the collector" : '') : (isCourse ? (handRow
+                    ${(() => {
+                        /* 30 December: the line under the title says where the row came from. For an
+                           internship it asserted a verification on every row - "Verified opportunity" -
+                           while 0 of the 300 internship rows record one, so the page claimed something
+                           about data it did not have. The sentence is now drawn only where the row
+                           carries a verification, and the empty case gets nothing: no replacement
+                           sentence, no greyed version, and no paragraph left holding the space. */
+                        const carriesVerification = !!(String(item.verifiedAt || '').trim()
+                            || (typeof item.verification === 'string' && item.verification.trim())
+                            || (item.verification && typeof item.verification === 'object'
+                                && (item.verification.verdict || item.verification.checkedAt)));
+                        const sourceSentence = isJob ? (provider ? 'Posting from ' + provider + "'s own job board, read by the collector" : '') : (isCourse ? (handRow
                             // A hand-added row was not found by a collector: an administrator read it from
                             // the provider's page on the date the row records. Saying "the collector found
                             // that course" about 457 rows no collector touched was false on every one.
@@ -1287,8 +1297,11 @@
                             // here too, or the single row reads as a live listing with an Enroll button.
                             // No date on it, because this page holds no date it can prove.
                             : window.HYT_SOURCE_LINE.sentence(isProject, provider)  + creditsAgeSentence)
-                            : 'Verified opportunity')}
-                    </p>
+                            : (carriesVerification ? 'Verified opportunity' : ''));
+                        return sourceSentence
+                            ? `<p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">${sourceSentence}</p>`
+                            : '';
+                    })()}
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
                         Added by ${String(item.manual.addedBy || 'an administrator').replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}${item.manual.addedAt ? ' on ' + new Date(item.manual.addedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}. ${item.manual.factsReadFrom ? 'Facts read from <a href="' + String(item.manual.factsReadFrom).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]) + '" target="_blank" rel="noopener noreferrer">the provider\'s own page</a>' : 'The facts were read from the provider\'s own page'}.${handCheckSentence}
                     </p>` : ''}
