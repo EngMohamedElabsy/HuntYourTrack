@@ -5051,6 +5051,44 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The same routing, for a surface that has its own rectangles: the map draws its boxes from the
      plan but at its own positions, and it must not draw an arrow through a box either. Rectangles
      in, a path out, and the two sides it lands on so the caller can point its arrowhead. */
+  /**
+   * A box on the board, in the board's own units.
+   * @typedef {Object} RoadmapRect
+   * @property {number} x
+   * @property {number} y
+   * @property {number} w
+   * @property {number} h
+   */
+
+  /**
+   * A point on a path, and for an anchor the direction the side faces.
+   * @typedef {Object} RoadmapPoint
+   * @property {number} x
+   * @property {number} y
+   * @property {number} [dx]
+   * @property {number} [dy]
+   */
+
+  /**
+   * One way a line could get from one box to another, and what it would cost.
+   * @typedef {Object} RouteCandidate
+   * @property {string} d the path itself
+   * @property {number} [cost] what the router priced it at
+   * @property {number} [bad] how many boxes it runs over
+   * @property {RoadmapPoint|null} a where it leaves
+   * @property {RoadmapPoint|null} b where it arrives
+   * @property {string[]|null} pair the two sides it lands on, when the router chose them
+   * @property {RoadmapPoint[]|null} samples the path as points, for the next line's collision test
+   */
+
+  /**
+   * One layer of a plan, as the rail reads it.
+   * @typedef {Object} RoadmapLayer
+   * @property {number} n
+   * @property {string} [name]
+   * @property {Object[]} [nodes] the steps this layer holds
+   */
+
   function routeBetween(A, B, others, tIn, bounds, tOut, avoid) {
     others = others || [];
     avoid = avoid || [];
@@ -5073,6 +5111,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       };
     }
     var pairs = [['r', 'l'], ['l', 'r'], ['b', 't'], ['t', 'b'], ['r', 'r'], ['l', 'l'], ['r', 't'], ['l', 'b'], ['b', 'r'], ['t', 'l']];
+    /* The candidate the router is holding on to. Typed, because every assignment to it happens
+       inside `consider` below and TypeScript does not follow a write from a nested function: read
+       after the candidates are built it had been narrowed to never, and the twelve reads of its
+       fields were errors about a value the router had all along. */
+    /** @type {RouteCandidate|null} */
     var best = null;
     function consider(d, cost, bad, a, b, pair, samples) {
       /* a candidate that runs over an arrow already drawn is dearer than one that does not, so the
@@ -7705,6 +7748,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        that holds three steps offers three boxes here too */
     var boxes = stepBoxes(L);
     host.innerHTML = savesHtml + boxes.map(function (b) {
+      /* Typed for the same reason as the router's candidate: the only write is inside the forEach,
+         and read afterwards the variable had been narrowed to never, so layer.name and layer.nodes
+         were errors about a layer the loop had found. */
+      /** @type {RoadmapLayer|null} */
       var layer = null;
       L.layers.forEach(function (l) { if (Number(l.n) === b.layer) layer = l; });
       var hits = b.node ? nodeCourses(L.id, layer, b.node) : layerMatches(L.id, layer);
