@@ -259,3 +259,21 @@ test('with no track on the account the skills still choose one, and the card say
     'the figures line draws the track the skills chose, ' + pick.track);
   assert.match(card, /record a skill/, 'and names how many of those rows record one');
 });
+
+/* cv.found is stored in two shapes: the CV check's answer stores skill names, and the browser-side
+ * CV read stores objects with a name. The radar reads the reader's evidence from it, so a shape it
+ * did not read was a CV that silently stopped counting - and one "[object Object]" in a list of
+ * skill names, which is a skill that is not a skill. Both shapes have to draw the same card. */
+test('a CV read in the browser and a CV check answer draw the same card', async () => {
+  const F = mount({});
+  await ready(F);
+  const asNames = { skills: [], cv: { found: ['python'] } };
+  const asObjects = { skills: [], cv: { found: [{ name: 'python' }] } };
+
+  const namesCard = F.radar.card(asNames);
+  const objectsCard = F.radar.card(asObjects);
+
+  assert.ok(namesCard.indexOf('[object Object]') < 0, 'no object string reaches the names');
+  assert.ok(objectsCard.indexOf('[object Object]') < 0, 'no object string reaches the names');
+  assert.strictEqual(objectsCard, namesCard, 'cv.found in either shape draws the same card');
+});

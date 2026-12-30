@@ -2587,8 +2587,16 @@
   function radarNamedSkills(p) {
     var out = [];
     var seen = {};
+    /* cv.found holds two shapes and this reads both. The CV check's answer stores skill names
+       (cvFromCheck: found: data.skills.slice(0, 40)); the browser-side CV read stores objects with
+       a name (the patch at the CV file input: found: found.slice(0, 40), read there as s.name).
+       Reading only the string shape dropped a browser-read CV's skills from the reader's evidence
+       and put one "[object Object]" in the list of names, which is a skill that is not a skill.
+       Both are read here; the two writers should still agree on one shape, and that change belongs
+       in whichever of them the CV work lands next. */
     var add = function (raw) {
-      var name = String(raw || '').trim();
+      var value = (raw && typeof raw === 'object') ? raw.name : raw;
+      var name = String(value || '').trim();
       if (!name) return;
       var low = name.toLowerCase();
       if (seen[low]) return;
