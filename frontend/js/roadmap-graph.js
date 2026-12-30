@@ -731,7 +731,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return typeof b === 'string' ? b.replace(/\/+$/, '') : '';
   }
 
+  /**
+   * The headers every roadmap request carries: the account's token, when the page holds one.
+   * @returns {Record<string, string>} the headers, empty for a visitor with no token
+   */
   function apiHeaders() {
+    /* Typed as a record rather than left as {}, because a fetch takes HeadersInit and an object
+       built by assigning one property at a time does not satisfy it: the six call sites that pass
+       these headers were each TS2322 until this said what the object is. */
+    /** @type {Record<string, string>} */
     var h = {};
     try {
       var t = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token');
