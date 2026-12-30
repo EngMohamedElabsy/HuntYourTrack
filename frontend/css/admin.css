@@ -984,9 +984,14 @@
 /* ---------------------------------------------------------------- users table, narrow screens
    At 390 the five-column table clipped after Joined: Role, Status and the row menu sat off the
    right edge inside a scroll container, so suspend and role controls were only reachable by
-   discovering a sideways scroll. Under 700px each row becomes its own card, so every control is
-   on screen without scrolling sideways. */
-@media (max-width: 700px) {
+   discovering a sideways scroll. Under 900px each row becomes its own card, so every control is on
+   screen without scrolling sideways.
+
+   900, not 700: at 768 the table still ran off the edge, and a reader scrolling sideways landed on
+   half a role pill and half a status - a cut control is worse than a taller row. The card layout
+   is what this table becomes when it cannot hold its columns, and 900 is the width below which it
+   cannot. */
+@media (max-width: 900px) {
   .hyt-users-table thead { display: none; }
   .hyt-users-table,
   .hyt-users-table tbody,
@@ -1637,10 +1642,11 @@
   table-layout: auto;
   width: 100%;
 }
-/* The floor only applies where the table is still a table. Below the phone breakpoint the same
-   table becomes a stack of cards, and a 1,000px floor there laid every card out 972px wide
-   inside a sideways-scrolling panel, so the name sat off the visible card. */
-@media (min-width: 701px) {
+/* The floor only applies where the table is still a table. Below the breakpoint where the same
+   table becomes a stack of cards, a 1,000px floor laid every card out 972px wide inside a
+   sideways-scrolling panel, so the card showed its fields and never the name. The breakpoint is
+   900, the width below which this table cannot hold its columns. */
+@media (min-width: 901px) {
   .hyt-ws-section .hyt-users-table { min-width: 1000px; }
 }
 
@@ -1660,9 +1666,9 @@
 /* The actions cell is sticky so the row menu stays reachable while the table scrolls sideways.
    It was filling itself white with its own inset edge, which cut the row's banding in two at
    Status and made that column look like a separate panel. It inherits the row's fill instead.
-   Only while it is a cell in a row: on a phone the row is a stack of blocks and the fill sits on
+   Only while it is a cell in a row: below 900 the row is a stack of blocks and the fill sits on
    each block, so an inherited background left the row menu outside the card's selected tint. */
-@media (min-width: 701px) {
+@media (min-width: 901px) {
   .hyt-ws-section .hyt-users-table tbody td[data-label="Actions"] {
     background: inherit;
     box-shadow: none;

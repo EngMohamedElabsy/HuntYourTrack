@@ -2723,7 +2723,12 @@
             const id = 'admin-users-tbody-source-note';
             const existing = document.getElementById(id);
             const readOnly = !!window.HYT_READ_ONLY;
-            if (!failure && !readOnly) { if (existing) existing.remove(); return; }
+            /* One sentence, once. The strip above the section heading already says what these rows
+               are in a build with no server, and a second line under the search box repeating it is
+               the filler this console is being cleared of. The table only speaks when the read
+               failed, which the strip cannot say for it. */
+            if (!failure) { if (existing) existing.remove(); return; }
+            void readOnly;
             /* The demo line is a caption, not a fault. It used to be an alarm-coloured sentence
                telling a reader to run a local server - printed on the build he demonstrates from,
                so it sat in red on screen in every demo. The fact worth saying is the one that
@@ -6957,7 +6962,7 @@
             ? 'This browser\u2019s demo accounts: this build has no server, so the list is the accounts signed in here' + (when ? ', read ' + when : '') + '.'
             : (fromServer
               ? 'From the server\u2019s account list' + (when ? ', read ' + when : '') + '.'
-              : 'This browser\u2019s demo seats; no server is connected.'))) + seatNote;
+              : 'This browser\u2019s demo seats: changes here stay in this browser. The full account list needs the local server running.'))) + seatNote;
       }
       host.innerHTML = C.strip([
         { value: admins, label: 'admins', one: 'admin', basis: 'accounts holding the admin role', goto: 'users', zero: true },
