@@ -132,7 +132,7 @@ test('the admin console counts the export and labels the seats it lists', async 
   await page.locator('.hyt-cat-view-tab[data-view="people"]').first().click();
   const note = page.locator('#admin-users-tbody-source-note');
   await expect(note).toBeVisible();
-  await expect(note).toHaveText("These are this browser's demo seats. The full account list needs the local server running.");
+  await expect(note).toHaveText("Demo seats: a change here is kept in this browser. The full account list needs the local server running.");
   await expect(page.locator('#admin-users-tbody tr').first()).toBeVisible();
   const noteBox = await note.boundingBox();
   const tableBox = await page.locator('.hyt-users-table-wrap').boundingBox();
