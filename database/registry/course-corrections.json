@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-25",
-  "note": "Corrections that came out of a page check, applied by the seed before anything is stored. Each entry names the page it was read from and the date. Only rows measured against their own page appear here; nothing is corrected from inference. The one exception is a merge: a row that is the same course as another row, read twice by two collectors, is removed here with mergedInto naming the survivor, so a re-harvest that writes it again is filtered instead of shipping a second card. edX course pages cannot be fetched in bulk: https://www.edx.org/robots.txt disallows /learn/, so the remaining edX descriptions stay unknown (null) rather than guessed.",
+  "note": "Corrections that came out of a page check, applied by the seed before anything is stored. Each entry names the page it was read from and the date. Only rows measured against their own page appear here; nothing is corrected from inference. The one exception is a merge: a row that is the same course as another row, read twice by two collectors, is removed here with mergedInto naming the survivor, so a re-harvest that writes it again is filtered instead of shipping a second card. edX course pages cannot be fetched in bulk: https://www.edx.org/robots.txt disallows /learn/, so the remaining edX descriptions stay unknown (null) rather than guessed. A curated course's hand-written summary is recorded here as a summary, with the file that wrote it as its evidence: that is a provenance, not a reading of the page, and it keeps the guard from calling a hand-written text a text with no source.",
   "corrections": [
     {
       "id": "course-mslearn-ai-01",
@@ -65,32 +65,44 @@
     {
       "id": "course-web-01",
       "language": "English",
-      "evidence": "the course's own page at https://cs50.harvard.edu/web/ is written in English - its title and body text both are - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the title"
+      "evidence": "the course's own page at https://cs50.harvard.edu/web/ is written in English - its title and body text both are - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the title The description is the hand-written summary this curated course ships (CANONICAL_OPEN_COURSES in scripts/ingestion/reverse-api-ingestion.js), not the page's own text, and no page read is recorded for the row: this entry records that provenance, and the text it states is the text already shipped.",
+      "description": "Design and implement web apps with Python, JavaScript, and SQL using Django and React.",
+      "descriptionSource": "summary"
     },
     {
       "id": "course-web-02",
       "language": "English",
-      "evidence": "the course's own page at https://fullstackopen.com/en/ is written in English - the /en/ edition of the site, title and body text - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the title"
+      "evidence": "the course's own page at https://fullstackopen.com/en/ is written in English - the /en/ edition of the site, title and body text - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the title The description is the hand-written summary this curated course ships (CANONICAL_OPEN_COURSES in scripts/ingestion/reverse-api-ingestion.js), not the page's own text, and no page read is recorded for the row: this entry records that provenance, and the text it states is the text already shipped.",
+      "description": "Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.",
+      "descriptionSource": "summary"
     },
     {
       "id": "course-ai-02",
       "language": "English",
-      "evidence": "the course's own page at https://cs50.harvard.edu/ai/ is written in English - the page title reads \"CS50's Introduction to Artificial Intelligence with Python\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+      "evidence": "the course's own page at https://cs50.harvard.edu/ai/ is written in English - the page title reads \"CS50's Introduction to Artificial Intelligence with Python\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title The description is the hand-written summary this curated course ships (CANONICAL_OPEN_COURSES in scripts/ingestion/reverse-api-ingestion.js), not the page's own text, and no page read is recorded for the row: this entry records that provenance, and the text it states is the text already shipped.",
+      "description": "Explore the concepts and algorithms at the foundation of modern artificial intelligence.",
+      "descriptionSource": "summary"
     },
     {
       "id": "course-ai-04",
       "language": "English",
-      "evidence": "the course's own page at https://cs50.harvard.edu/python/ is written in English - the page title reads \"CS50's Introduction to Programming with Python\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+      "evidence": "the course's own page at https://cs50.harvard.edu/python/ is written in English - the page title reads \"CS50's Introduction to Programming with Python\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title The description is the hand-written summary this curated course ships (CANONICAL_OPEN_COURSES in scripts/ingestion/reverse-api-ingestion.js), not the page's own text, and no page read is recorded for the row: this entry records that provenance, and the text it states is the text already shipped.",
+      "description": "An introduction to programming using Python, designed for students with or without prior coding experience.",
+      "descriptionSource": "summary"
     },
     {
       "id": "course-sec-02",
       "language": "English",
-      "evidence": "the course's own page at https://www.netacad.com/courses/introduction-to-cybersecurity is written in English - the page title reads \"Introduction to Cybersecurity by Cisco: Free Online Course\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+      "evidence": "the course's own page at https://www.netacad.com/courses/introduction-to-cybersecurity is written in English - the page title reads \"Introduction to Cybersecurity by Cisco: Free Online Course\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title The description is the hand-written summary this curated course ships (CANONICAL_OPEN_COURSES in scripts/ingestion/reverse-api-ingestion.js), not the page's own text, and no page read is recorded for the row: this entry records that provenance, and the text it states is the text already shipped.",
+      "description": "Learn the fundamentals of protecting networks, devices, and personal data from cyber threats.",
+      "descriptionSource": "summary"
     },
     {
       "id": "course-google-grow-01",
       "language": "English",
-      "evidence": "the course's own page at https://grow.google/certificates/digital-marketing-ecommerce/ is written in English - the page title reads \"Launch a Digital Marketing Career | Get Job-Ready | Google\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title"
+      "evidence": "the course's own page at https://grow.google/certificates/digital-marketing-ecommerce/ is written in English - the page title reads \"Launch a Digital Marketing Career | Get Job-Ready | Google\" and its body text is English - so the missing language is recorded from the page, fetched 2026-12-13, rather than inferred from the row's title The description is the hand-written summary this curated course ships (CANONICAL_OPEN_COURSES in scripts/ingestion/reverse-api-ingestion.js), not the page's own text, and no page read is recorded for the row: this entry records that provenance, and the text it states is the text already shipped.",
+      "description": "Build foundational digital marketing, analytics, and e-commerce skills directly from Google.",
+      "descriptionSource": "summary"
     },
     {
       "id": "futurelearn-deakin-university-crisis-leadership",
@@ -1253,6 +1265,21 @@
       "title": "Mastering Software Development in R Capstone",
       "description": "",
       "evidence": "the API's own description is \"R Programming Capstone\" (22 characters), read from https://api.coursera.org/api/courses.v1/zLUyvUR4EeaDRhLb8lAaNw on 2026-12-23; it names the course rather than describing it, and the card already prints the title"
+    },
+    {
+      "id": "course-eg-edraak-01",
+      "enrollmentUrl": "https://www.edraak.org/en/",
+      "description": "Open access regional courses from Edraak covering entrepreneurship, workplace readiness, and professional communication.",
+      "descriptionSource": "summary",
+      "evidence": "The description is the hand-written summary this curated course ships (CANONICAL_OPEN_COURSES in scripts/ingestion/reverse-api-ingestion.js), not the page's own text, and no page read is recorded for the row: this entry records that provenance, and the text it states is the text already shipped."
+    },
+    {
+      "id": "course-eng-civil-01",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/",
+      "title": "Engineering Mechanics I",
+      "description": "This subject provides an introduction to the mechanics of materials and structures. You will be introduced to and become familiar with all relevant physical properties and fundamental laws governing the behavior of materials and structures and you will learn how to solve a variety of problems of interest to civil and environmental engineers. While there will be a chance for you to put your mathematical skills obtained in 18.01, 18.02, and eventually 18.03 to use in this subject, the emphasis is on the physical understanding of why a material or structure behaves the way it does in the engineering design of materials and structures.",
+      "descriptionSource": "page",
+      "evidence": "the row records this text as read from its own page (descriptionSource page, source_url https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/); this entry states the text the catalogue already ships, so a run that lets the curated summary stand over it is refused rather than silently shipping a paraphrase with no source. The page itself was not re-fetched for this entry"
     }
   ],
   "removed": [
