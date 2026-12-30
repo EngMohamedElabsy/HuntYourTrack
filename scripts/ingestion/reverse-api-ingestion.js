@@ -23,7 +23,7 @@ const { stripPlatformAnnouncements } = require('./platform-announcements');
    cannot put back what the strip removes. */
 const { stripSharedOpenings } = require('../../backend/lib/card-openings');
 const { recordDropped, recordReplaced } = require('../../backend/lib/catalogue-copies');
-const { catalogueMergeKeys } = require('../../backend/lib/catalogue-identity');
+const { catalogueMergeKeys, catalogueKeyIsIdentity } = require('../../backend/lib/catalogue-identity');
 const { labelGuidedProjects } = require('../../backend/lib/guided-projects');
 const { readPages } = require('./lib/page-reader');
 const { judgePageIdentity, pageIdentityEvidence } = require('./lib/page-identity');
@@ -139,12 +139,11 @@ const opportunityIdKey = (record) => record.id;
  * so the line says which one went. A merge that discards a row in silence is how rows have left this
  * catalogue without anyone noticing.
  */
-function mergeRecords(existing, incoming, keyOf, { keepExisting = false, sides = ['existing', 'incoming'], label = 'Merge' } = {}) {
+function mergeRecords(existing, incoming, keyOf, { keepExisting = false, collapse = false, identity = null, sides = ['existing', 'incoming'], label = 'Merge' } = {}) {
     /* A RECORD MAY ANSWER TO MORE THAN ONE KEY, and the catalogue's does: its id and its page. The
      * key used to be one string, `enrollmentUrl || id`, so a course that changed one of the two
      * without the other was two records - which is the 29 December duplicate. `keyOf` returning an
-     * array means the record matches on any of them, and the first key both sides agree on is the one
-     * the record is merged and reported under. A single string still works and means one key. */
+     * array means the record matches on any of them. A single string still works and means one key. */
     const keysOf = (record) => {
         const key = keyOf(record);
         if (Array.isArray(key)) return key.filter((k) => k !== undefined && k !== null && k !== '');
@@ -152,33 +151,106 @@ function mergeRecords(existing, incoming, keyOf, { keepExisting = false, sides =
     };
     const out = existing.slice();
     const index = new Map();
-    out.forEach((record, i) => { for (const key of keysOf(record)) if (!index.has(key)) index.set(key, i); });
+    /* The slots this run's incoming records landed in: what tells a row the fetch replaced from a row
+       it never touched, which decides the collapse at the end. */
+    const touched = new Set();
     const dropped = [];
+    const note = (key, kept, loser, keptSide, loserSide) => {
+        /* Two copies of one record are not a loss: the shipped copies agree on most rows, and naming
+           every one of them would bury the line that matters. Only a pair that actually differed is
+           named. */
+        if (!isDeepStrictEqual(kept, loser)) dropped.push({ key, kept, loser, keptSide, loserSide });
+    };
+    out.forEach((record, i) => { for (const key of keysOf(record)) if (!index.has(key)) index.set(key, i); });
+
     for (const record of incoming) {
         const keys = keysOf(record);
-        const key = keys.find((k) => index.has(k));
-        if (key) {
-            const at = index.get(key);
-            const kept = keepExisting ? out[at] : record;
-            const loser = keepExisting ? record : out[at];
-            out[at] = kept;
-            /* The kept row takes over every key of both sides: a third record that still carries the
-               loser's page belongs to this row too, not to a new one. */
-            for (const k of [...keysOf(kept), ...keysOf(loser)]) index.set(k, at);
-            /* Two copies of one record are not a loss: the shipped copies are written together and
-               agree byte for byte, so naming every one of them would bury the line that matters in
-               three hundred that do not. Only a record that actually differed is named. */
-            if (!isDeepStrictEqual(kept, loser)) {
-                dropped.push({
-                    key,
-                    kept,
-                    loser,
-                    keptSide: keepExisting ? sides[0] : sides[1],
-                    loserSide: keepExisting ? sides[1] : sides[0],
-                });
-            }
-        } else { for (const k of keys) index.set(k, out.length); out.push(record); }
+        const identityKeys = typeof identity === 'function' ? keys.filter(identity) : [];
+        /* EVERY slot this record matches by its identity, not just the first. A row can be reached by
+           its id in one slot and by its page in another - which is exactly the state the 29 December
+           tree was in, the old page and the new one, one id twice - and taking the first match would
+           overwrite one of them and leave the other standing beside it.
+           A slot matched only by a page is a different matter: this catalogue holds two ids on one
+           page on purpose (86 pages do today), so a page match is not the same course unless the row
+           also carries the identity this record has. */
+        const matched = new Map();
+        for (const k of keys) {
+            const slot = index.get(k);
+            if (slot !== undefined && out[slot] !== null && !matched.has(slot)) matched.set(slot, k);
+        }
+        /* In key order, so the identity is looked at before the page: a record that matches one slot
+           by its id and another by its page belongs in the id's slot, and the page's slot is only a
+           row to absorb when it carries the same identity. */
+        const ordered = [...matched.keys()];
+        if (ordered.length === 0) {
+            for (const k of keys) index.set(k, out.length);
+            out.push(record);
+            touched.add(out.length - 1);
+            continue;
+        }
+        const identityMatch = ordered.find((slot) => identityKeys.includes(matched.get(slot)));
+        const at = identityMatch !== undefined ? identityMatch : ordered[0];
+        for (const other of ordered) {
+            if (other === at) continue;
+            const absorbed = out[other];
+            const sharesIdentity = identityKeys.length > 0 && keysOf(absorbed).some((k) => identityKeys.includes(k));
+            if (!sharesIdentity) continue;
+            out[other] = null;
+            note(matched.get(other) || keys[0], out[at], absorbed, sides[0], sides[0]);
+            for (const k of keysOf(absorbed)) if (index.get(k) === other) index.delete(k);
+        }
+        const kept = keepExisting ? out[at] : record;
+        const loser = keepExisting ? record : out[at];
+        out[at] = kept;
+        touched.add(at);
+        note(keys.find((k) => index.get(k) === at) || keys[0], kept, loser,
+            keepExisting ? sides[0] : sides[1], keepExisting ? sides[1] : sides[0]);
+        /* The kept row takes over every key of every row that went into this slot: a later record
+           that still carries an old page belongs to this row too, not to a new one. */
+        for (const k of [...keys, ...keysOf(kept), ...keysOf(loser)]) index.set(k, at);
     }
+
+    /* A PAIRWISE MERGE CANNOT COLLAPSE TWO ROWS THE FETCH NEVER TOUCHED, and a tree can already hold
+     * one id twice - the 29 December tree did. WHEN THE CALLER ASKS FOR IT, the result is walked once
+     * more on every key and a row that collides with one already seen is collapsed. It is asked for by
+     * the merge that produces the tree about to be committed, and by nothing else: the shipped copies
+     * hold rows that share a page under two different ids on purpose (a hand-added row beside a
+     * harvested one), and collapsing those would take 87 rows out of the catalogue as a side effect of
+     * a duplicate-id fix.
+     *
+     * THE RULE, STATED: a row this run's fetch produced wins over a row it did not touch, because the
+     * fetch is where a rename comes from; between two rows the fetch touched, or two it did not, the
+     * earlier one stands and the loss is named. A pair neither side of which this run produced is left
+     * alone unless `collapse` is a predicate that says its key must not repeat - the id, which the seed
+     * refuses to see twice.
+     */
+    const settled = new Map();
+    if (collapse) for (let i = 0; i < out.length; i += 1) {
+        if (out[i] === null) continue;
+        const keys = keysOf(out[i]);
+        const clash = keys.find((k) => settled.has(k) && settled.get(k) !== i);
+        if (clash === undefined) {
+            for (const k of keys) if (!settled.has(k)) settled.set(k, i);
+            continue;
+        }
+        const j = settled.get(clash);
+        const thisRun = touched.has(i) || touched.has(j);
+        if (!thisRun && !(typeof collapse === 'function' && collapse(clash))) {
+            for (const k of keys) if (!settled.has(k)) settled.set(k, i);
+            continue;
+        }
+        const incomingWins = touched.has(i) && !touched.has(j);
+        const keptSlot = incomingWins ? i : j;
+        const lostSlot = incomingWins ? j : i;
+        const kept = out[keptSlot];
+        const loser = out[lostSlot];
+        out[lostSlot] = null;
+        for (const k of keysOf(loser)) if (settled.get(k) === lostSlot) settled.delete(k);
+        for (const k of keysOf(kept)) settled.set(k, keptSlot);
+        note(clash, kept, loser, touched.has(keptSlot) ? sides[1] : sides[0], touched.has(lostSlot) ? sides[1] : sides[0]);
+    }
+    const compacted = out.filter((record) => record !== null);
+
     for (const { key, kept, loser, keptSide, loserSide } of dropped) {
         /* THE TAG USED TO BE THE WORD "Opportunities", HARDCODED HERE, while two callers shared this
            function - the opportunities merge and the catalogue's. Every line the catalogue merge
@@ -190,7 +262,7 @@ function mergeRecords(existing, incoming, keyOf, { keepExisting = false, sides =
            and a line that names them by title alone cannot be matched to it. */
         console.log(`[${label}] one record for ${key}: kept the ${keptSide} record (${mergeRecordLabel(kept)}), dropped the ${loserSide} one (${mergeRecordLabel(loser)})`);
     }
-    return { records: out, dropped };
+    return { records: compacted, dropped };
 }
 
 function mergeRecordLabel(record) {
@@ -1844,14 +1916,18 @@ async function runIngestionPipeline(options = {}) {
          * id for the 2026-12-13 failure; the catalogue half is here. The page stays a key because a
          * hand-added row and a harvested row for one course carry different ids and one page.
          */
-        const { records: mergedCourses, dropped: replacedCourses } = mergeRecords(live, incoming, catalogueMergeKeys, { label: 'Catalog' });
+        const { records: mergedCourses, dropped: replacedCourses } = mergeRecords(live, incoming, catalogueMergeKeys, { label: 'Catalog', collapse: catalogueKeyIsIdentity, identity: catalogueKeyIsIdentity });
         if (replacedCourses.length > 0) {
             console.log(`[Catalog] ${replacedCourses.length} row(s) replaced by this run's fetch.`);
             /* A replacement that changed the course's name or its page is a rename at the source, and
                the run's artifact has to be able to name it: the job log is not a place anyone can read
                after the fact. The row the fetch returned wins on the fields it states, the row the feed
                no longer lists goes, and both sides are written down. */
-            const renamed = replacedCourses.filter(({ kept, loser }) => String(kept.title || '') !== String(loser.title || '')
+            /* Both merges count. A tree that already carried the old page and the new one is put right
+               by the copy-against-copy merge above, before the fetch is ever set against it, so a
+               rename can be applied there and never reach this list - which is how a run could fix the
+               row and still not be able to name it. */
+            const renamed = [...conflictingCatalogue, ...replacedCourses].filter(({ kept, loser }) => String(kept.title || '') !== String(loser.title || '')
                 || String(kept.enrollmentUrl || '') !== String(loser.enrollmentUrl || ''));
             if (renamed.length > 0) {
                 recordReplaced(renamed.map(({ key, kept, loser }) => ({

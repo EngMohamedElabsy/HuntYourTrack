@@ -254,11 +254,18 @@ function duplicateIdentities(rows) {
  * @param {object} row a catalogue row
  * @returns {string[]} every key this row may be recognised by, the id first
  */
+const CATALOGUE_ID_KEY = 'id:';
+
+/** True when a key from catalogueMergeKeys is the row's identity rather than its page. */
+function catalogueKeyIsIdentity(key) {
+    return String(key || '').startsWith(CATALOGUE_ID_KEY);
+}
+
 function catalogueMergeKeys(row) {
     if (!row || typeof row !== 'object') return [];
     const keys = [];
     const id = String(row.id || '').trim();
-    if (id) keys.push(`id:${id}`);
+    if (id) keys.push(`${CATALOGUE_ID_KEY}${id}`);
     const url = String(row.enrollmentUrl || '').trim();
     if (url) keys.push(`url:${url}`);
     return keys;
@@ -266,4 +273,4 @@ function catalogueMergeKeys(row) {
 
 module.exports = {
     duplicateIdentities, dedupeCatalogue, declarationOf, courseIdentity, newerSession, normalise,
-    catalogueMergeKeys };
+    catalogueMergeKeys, catalogueKeyIsIdentity, CATALOGUE_ID_KEY };

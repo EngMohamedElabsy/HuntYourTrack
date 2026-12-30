@@ -33,7 +33,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { catalogueMergeKeys } = require('../backend/lib/catalogue-identity');
+const { catalogueMergeKeys, catalogueKeyIsIdentity } = require('../backend/lib/catalogue-identity');
 const { recordReplaced, readReplaced } = require('../backend/lib/catalogue-copies');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -81,6 +81,40 @@ test('two ids on one page are still one row', async () => {
     const { records } = mergeRecords([hand], [FETCHED], catalogueMergeKeys, { label: 'Catalog' });
     assert.strictEqual(records.length, 1, 'the page is a key too');
     assert.strictEqual(records[0].id, FETCHED.id);
+});
+
+test('a tree that already carries both rows is collapsed to one', async () => {
+    /* The state the 29 December run actually left: the catalogue on disk holding the old row and the
+       new row, one id twice. A pairwise merge replaces one of them and leaves the other standing, so
+       the merge walks its own result - and the row this run's fetch produced is the one that stays. */
+    const { mergeRecords } = require('../scripts/ingestion/reverse-api-ingestion');
+    const { records, dropped } = mergeRecords([STORED, FETCHED], [FETCHED], catalogueMergeKeys, { label: 'Catalog', collapse: catalogueKeyIsIdentity, identity: catalogueKeyIsIdentity });
+    assert.strictEqual(records.length, 1, 'one id in the tree twice must come out as one row');
+    assert.strictEqual(records[0].title, FETCHED.title);
+    assert.strictEqual(records[0].enrollmentUrl, FETCHED.enrollmentUrl);
+    assert.ok(dropped.some(({ loser }) => loser.title === STORED.title), 'the row that went is named');
+});
+
+test('two rows the fetch did not touch keep the earlier one, and the loss is named', async () => {
+    /* A duplicate already in the file, with no fetched row to decide it: the earlier row stands and
+       the later one is reported. This is not the fetch fusing two courses - it is a file the seed
+       would refuse anyway - and it is recorded rather than dropped in silence. */
+    const { mergeRecords } = require('../scripts/ingestion/reverse-api-ingestion');
+    const { records, dropped } = mergeRecords([STORED, FETCHED], [], catalogueMergeKeys, { label: 'Catalog', collapse: catalogueKeyIsIdentity, identity: catalogueKeyIsIdentity });
+    assert.strictEqual(records.length, 1);
+    assert.strictEqual(records[0].title, STORED.title, 'the earlier row stands when neither side is this run\'s');
+    assert.strictEqual(dropped.length, 1, 'and the one that went is named');
+});
+
+test('two rows the fetch did not touch, sharing only a page, are left alone', async () => {
+    /* The catalogue holds a hand-added row beside a harvested one for the same page on purpose - 87
+       pairs do today - and a duplicate-id fix must not take those cards out of the product. Only the
+       identity is collapsed when neither side of the pair is this run's fetch. */
+    const { mergeRecords } = require('../scripts/ingestion/reverse-api-ingestion');
+    const hand = { id: 'manual-copilot-prompts', title: 'Write Effective Copilot Prompts', enrollmentUrl: STORED.enrollmentUrl };
+    const { records, dropped } = mergeRecords([STORED, hand], [], catalogueMergeKeys, { label: 'Catalog', collapse: catalogueKeyIsIdentity, identity: catalogueKeyIsIdentity });
+    assert.strictEqual(records.length, 2, 'two ids on one page are two rows when the fetch produced neither of them');
+    assert.strictEqual(dropped.length, 0);
 });
 
 test('a course that did not change is not merged away', async () => {
