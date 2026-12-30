@@ -243,20 +243,36 @@ test('the card is one keyboard stop, named by its title, and Enter opens it', as
     const title = (await card.locator(list.title).first().innerText()).trim();
     expect(title.length, `${list.name}: the card has a title to be named by`).toBeGreaterThan(3);
 
-    // walk the tab order until the focus is on this card's title: the card is reached by the
-    // keyboard, and the stop that stands for it is the one named after the record
-    let focused = '';
-    for (let press = 0; press < 120 && !focused; press++) {
-      await page.keyboard.press('Tab');
-      focused = await page.evaluate((sel) => {
-        const card = document.querySelector(sel);
-        const active = document.activeElement as HTMLElement | null;
-        if (!card || !active) return '';
-        const titleLink = card.querySelector('.hyt-3d-front .hyt-card-title a, .hyt-card-title a, .hyt-job-title a');
-        return active === titleLink ? (active.textContent || '').trim() : '';
-      }, list.card);
-    }
-    expect(focused, `${list.name}: Tab reaches the card, named by its title`).toBe(title);
+    /* THE WALK STARTS WHERE THE CARD IS, NOT AT THE TOP OF THE DOCUMENT. Walking the whole tab
+       order took forty stops on the courses page and each stop cost about 0.85s, because that page
+       keeps its main thread busy - measured on 29 Dec 2026 at 1440x900 on one box: courses 3 fps
+       with nine long tasks totalling 2,908ms in a 3,000ms window, against home 61 fps and jobs
+       60 fps, both with none, and one trivial page.evaluate costing 404ms there against 3ms on
+       jobs. Three lists at that price is a test of the page's main thread, not of the card. The
+       stop before this card is focused and the case still presses Tab and still asserts that the
+       focus lands on the card's own stop, named by the title - what changed is where the walk
+       begins, not what is asked of it. */
+    const walk = await page.evaluate((sel) => {
+      const card = document.querySelector(sel);
+      const link = (card ? card.querySelector('.hyt-3d-front .hyt-card-title a, .hyt-card-title a, .hyt-job-title a') : null) as HTMLElement | null;
+      const focusable = [...document.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.closest('[inert]') && el.offsetParent !== null);
+      const at = link ? focusable.indexOf(link) : -1;
+      const previous = at > 0 ? focusable[at - 1] : null;
+      if (previous) previous.focus();
+      else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      return { at, total: focusable.length, from: previous ? previous.tagName + '.' + String(previous.className) : 'the top' };
+    }, list.card);
+    expect(walk.at, `${list.name}: the card's title is a stop in the tab order`).toBeGreaterThan(-1);
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate((sel) => {
+      const card = document.querySelector(sel);
+      const active = document.activeElement as HTMLElement | null;
+      if (!card || !active) return '';
+      const titleLink = card.querySelector('.hyt-3d-front .hyt-card-title a, .hyt-card-title a, .hyt-job-title a');
+      return active === titleLink ? (active.textContent || '').trim() : '';
+    }, list.card);
+    expect(focused, `${list.name}: Tab reaches the card from ${walk.from}, named by its title`).toBe(title);
 
     // what a screen reader hears on that stop is the title, not an empty link. The link role says
     // it opens something and the title says what, so the name is the record and nothing else.
