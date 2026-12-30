@@ -137,6 +137,11 @@ tr.is-selected > td {
   .hyt-sel-cell {
     width: auto;
     padding: 0.1rem 0 0.2rem !important;
+    /* The card layout stacks every cell at full width and the console right-aligns the last one;
+       the box belongs at the card's left edge, on its first line, where a reader looks for it. */
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
     text-align: left !important;
   }
 

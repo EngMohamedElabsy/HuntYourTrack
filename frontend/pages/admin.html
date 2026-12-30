@@ -491,9 +491,8 @@
                                  account's name still gets the most room and takes what the fixed
                                  columns leave; the rest are sized to what they hold. -->
                             <colgroup>
-                                <col class="hyt-col-uid"><col class="hyt-col-user"><col class="hyt-col-when">
-                                <col class="hyt-col-role"><col class="hyt-col-affil"><col class="hyt-col-status">
-                                <col class="hyt-col-actions">
+                                <col class="hyt-col-user"><col class="hyt-col-when"><col class="hyt-col-role">
+                                <col class="hyt-col-status"><col class="hyt-col-actions">
                             </colgroup>
                             <thead>
                                 <tr>
@@ -501,11 +500,9 @@
                                          th says which way it is ordered. One control for one order: this
                                          table used to have a select in the bar instead, and a header arrow
                                          beside a select would have been two answers to one question. -->
-                                    <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="id" onclick="sortAdminUsersBy('id')">ID<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
                                     <th scope="col" aria-sort="ascending"><button type="button" class="hyt-sort-btn" data-users-sort="user" onclick="sortAdminUsersBy('user')">User<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
                                     <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="joined" onclick="sortAdminUsersBy('joined')">Joined<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
                                     <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="role" onclick="sortAdminUsersBy('role')">Role<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
-                                    <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="affil" onclick="sortAdminUsersBy('affil')">Affiliation / Organization<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
                                     <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="status" onclick="sortAdminUsersBy('status')">Status<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
                                     <th id="admin-users-actions-th">Actions</th>
                                 </tr>
@@ -2723,14 +2720,21 @@
             const existing = document.getElementById(id);
             const readOnly = !!window.HYT_READ_ONLY;
             if (!failure && !readOnly) { if (existing) existing.remove(); return; }
+            /* The demo line is a caption, not a fault. It used to be an alarm-coloured sentence
+               telling a reader to run a local server - printed on the build he demonstrates from,
+               so it sat in red on screen in every demo. The fact worth saying is the one that
+               changes what a change here means, said once, quietly. A failed read is still a
+               failure and keeps its warning colour. */
             const text = readOnly
-                ? 'These are this browser\'s demo seats. The full account list needs the local server running.'
+                ? 'Demo seats: a change here is kept in this browser. The full account list needs the local server running.'
                 : 'The server did not return the account list (' + failure + '), so the rows below are the accounts this browser holds, not the server\'s. A change to one of those rows stays in this browser.';
             if (existing) { existing.textContent = text; return; }
             const p = document.createElement('p');
             p.id = id;
-            p.className = 'hyt-api-local-note';
-            p.style.cssText = 'margin:0 0 .6rem;font-size:.84rem;line-height:1.45;color:var(--warn-700);font-weight:600;';
+            p.className = 'hyt-api-local-note' + (readOnly ? ' hyt-api-local-note-quiet' : '');
+            p.style.cssText = readOnly
+                ? 'margin:0 0 .6rem;font-size:.8rem;line-height:1.4;color:var(--color-muted-foreground);font-weight:500;'
+                : 'margin:0 0 .6rem;font-size:.84rem;line-height:1.45;color:var(--warn-700);font-weight:600;';
             p.textContent = text;
             const anchor = host.closest('.hyt-table-wrap, .table-responsive') || host;
             anchor.parentNode.insertBefore(p, readOnly ? anchor : anchor.nextSibling);
@@ -2860,7 +2864,7 @@
         /* One order, one control: the headers. _usersSort is the state, and it is module-level
            because renderAdminUsersTable() runs again every time the account list arrives. */
         var _usersSort = { key: 'user', dir: 1 };
-        var _usersSortKeys = { id: 1, user: 1, joined: 1, role: 1, affil: 1, status: 1 };
+        var _usersSortKeys = { user: 1, joined: 1, role: 1, status: 1 };
 
         function sortAdminUsersBy(key) {
             if (!_usersSortKeys[key]) return;
@@ -2873,14 +2877,12 @@
         /* What a column sorts by, or null when the record holds nothing to sort on: a seat with no
            join date is not 1970, and a seat with no affiliation is not the empty string first. */
         function usersSortValue(u, key) {
-            if (key === 'id') return Number.isFinite(Number(u.numericId)) && u.numericId !== null && u.numericId !== '' ? Number(u.numericId) : null;
             if (key === 'user') return String(u.name || u.email || '').trim() || null;
             if (key === 'joined') {
                 const t = Date.parse(String(u.joined || ''));
                 return Number.isNaN(t) ? null : t;
             }
             if (key === 'role') return String(u.role || '').trim() || null;
-            if (key === 'affil') return String(u.affiliation || u.faculty || u.department || u.providerSlug || u.country || '').trim() || null;
             if (key === 'status') return String(u.status || '').trim() || null;
             return null;
         }
@@ -3056,7 +3058,7 @@
                 } else {
                     sentence = 'No accounts are listed here. Sign in against a running server to see the accounts it holds.';
                 }
-                tbody.innerHTML = `<tr><td colspan="7" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}`
+                tbody.innerHTML = `<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}`
                     + (retry ? ' <button type="button" class="btn btn-secondary btn-sm" style="margin-left:.6rem;" onclick="retryAccountsRead()">'
                         + ((st && st.kind === 'offline') ? 'Reload' : 'Try again') + '</button>' : '')
                     + '</td></tr>';
@@ -3099,18 +3101,15 @@
                 /* A row that did not come from the server mapping - a demo seat, or a registration
                    this browser remembers - still carries whatever affiliation it has under the
                    field names it was stored with, so the column reads from those too. */
-                const affil = String(u.affiliation || u.faculty || u.department || u.providerSlug || u.country || '').trim();
                 return `
                 <tr data-row-key="${hytAdminEscape(u.key)}">
-                    <td data-label="ID" class="text-muted hyt-cell-num">${u.numericId ? '#' + u.numericId : 'Not recorded'}</td>
                     <td data-label="User">
-                        <div class="user-name" style="font-weight:700;">${u.name}${u.isYou ? ' <span class="hyt-you-tag">you</span>' : ''}</div>
+                        <div class="user-name" style="font-weight:700;"><button type="button" class="hyt-row-more" aria-expanded="false" aria-label="More about ${hytAdminEscape(u.name || u.email)}" onclick="toggleUserDetail(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>${u.name}${u.isYou ? ' <span class="hyt-you-tag">you</span>' : ''}</div>
                         <small class="user-email">${u.email}</small>
                         ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(permsForUser(u), { max: 3 })}</div>` : ''}
                     </td>
                     <td data-label="Joined" class="text-muted hyt-cell-when">${adminWhen(u.joined) || 'Not recorded'}</td>
                     <td data-label="Role"><span class="role-tag">${u.role.toUpperCase()}</span></td>
-                    <td data-label="Affiliation / Organization" class="hyt-cell-affil">${affil ? hytAdminEscape(affil) : '<span class="text-muted">Not stated</span>'}</td>
                     <td data-label="Status"><span class="status-badge ${stBadge}">${stLabel}</span></td>
                     <td data-label="Actions"${window.HYT_READ_ONLY ? ' hidden' : ''}>
                         <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:nowrap;">
@@ -3139,7 +3138,7 @@
                     </td>
                 </tr>
             `;
-            }).join('') || '<tr><td colspan="7" class="text-muted">No matching users.</td></tr>';
+            }).join('') || '<tr><td colspan="5" class="text-muted">No matching users.</td></tr>';
             renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
             /* The bar says what it is showing against what exists, in the same line as the
                controls that narrowed it: a filter is only useful if the table tells you what it
@@ -3162,6 +3161,108 @@
                trigger of a menu whose row went is off the document and the menu closes; a menu
                whose row is still there keeps a trigger that is still attached and stays open. */
             closeOrphanedKebabMenus();
+            /* After the rows are in the document: the panel is a row of its own and the repaint
+               above has just taken it away. */
+            if (typeof restoreUserDetail === 'function') restoreUserDetail();
+        }
+
+        /* The facts a row holds that no column carries any more.
+
+           Two columns were cut from this table: an ID column that read "Not recorded" on every row
+           and an affiliation column that read "Not stated" on every row. A column that prints the
+           same nothing eight times is width spent on nothing, and it is most of what made the
+           console feel wide. The facts are still here, one row down, for the reader who wants them
+           - and a row with nothing more recorded says so once instead of pretending to have a
+           value. */
+        function userAffiliation(u) {
+            return String((u && (u.affiliation || u.faculty || u.department || u.providerSlug || u.country)) || '').trim();
+        }
+
+        function userDetailHtml(u) {
+            const facts = [];
+            if (u.numericId) facts.push(['Account ID', '#' + hytAdminEscape(u.numericId)]);
+            const affil = userAffiliation(u);
+            if (affil) facts.push(['Affiliation / Organization', hytAdminEscape(affil)]);
+            const joined = adminWhen(u.joined);
+            if (joined) facts.push(['Joined', joined]);
+            if (!facts.length) return '<p class="hyt-detail-empty">Nothing more is recorded for this account.</p>';
+            return '<dl class="hyt-detail-grid">'
+                + facts.map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('')
+                + '</dl>';
+        }
+
+        /* One panel at a time. A second row's panel under the first would be a second table in the
+           middle of the first, and the reader would lose which row they had opened. */
+        let _openUserDetail = null;
+
+        function closeUserDetail() {
+            const open = document.querySelector('#admin-users-tbody tr.hyt-user-detail');
+            if (open) open.remove();
+            document.querySelectorAll('#admin-users-tbody .hyt-row-more[aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+            _openUserDetail = null;
+        }
+
+        function openUserDetail(button) {
+            const tr = button && button.closest ? button.closest('tr[data-row-key]') : null;
+            if (!tr) return;
+            const key = tr.getAttribute('data-row-key');
+            const list = (typeof getAdminUsersList === 'function') ? getAdminUsersList() : [];
+            const u = list.find((row) => row.key === key);
+            if (!u) return;
+            const head = document.querySelector('.hyt-users-table thead tr');
+            const detail = document.createElement('tr');
+            detail.className = 'hyt-user-detail';
+            const cell = document.createElement('td');
+            /* Every column, including the selection box this page adds: a panel that stopped one
+               column short would look like a broken row. */
+            cell.colSpan = head ? head.cells.length : 5;
+            cell.innerHTML = userDetailHtml(u);
+            detail.appendChild(cell);
+            tr.parentNode.insertBefore(detail, tr.nextSibling);
+            button.setAttribute('aria-expanded', 'true');
+            _openUserDetail = key;
+        }
+
+        function toggleUserDetail(button) {
+            const tr = button && button.closest ? button.closest('tr[data-row-key]') : null;
+            if (!tr) return;
+            const key = tr.getAttribute('data-row-key');
+            const wasOpen = _openUserDetail === key && !!document.querySelector('#admin-users-tbody tr.hyt-user-detail');
+            closeUserDetail();
+            if (wasOpen) return;
+            openUserDetail(button);
+        }
+
+        /* A repaint of the table rebuilds every row, so an open panel would close under a reader
+           every time the account list answered again - the same reason the kebab menu is held open
+           across a repaint above. The key of the open row is kept, and the panel is put back after
+           the rows are in the document. */
+        function restoreUserDetail() {
+            if (!_openUserDetail) return;
+            const button = document.querySelector('#admin-users-tbody tr[data-row-key="' + _openUserDetail + '"] .hyt-row-more');
+            if (!button) { _openUserDetail = null; return; }
+            if (document.querySelector('#admin-users-tbody tr.hyt-user-detail')) return;
+            openUserDetail(button);
+        }
+
+        /* The row itself opens its own panel, because a reader who wants the detail presses the row
+           they are reading. Controls in the row keep their own press: a checkbox, a menu or an
+           Approve is not a request for more detail. Wired once on the tbody, which the render
+           replaces the contents of but not the element. */
+        function wireUserRows() {
+            const tbody = document.getElementById('admin-users-tbody');
+            if (!tbody || tbody.__hytDetailWired) return;
+            tbody.__hytDetailWired = true;
+            tbody.addEventListener('click', (event) => {
+                /* The chevron carries its own onclick; a press on it must not also arrive here and
+                   toggle the panel a second time, closing what it just opened. Every control in the
+                   row is left to itself for the same reason. */
+                if (event.target.closest && event.target.closest('button, a, input, .hyt-kebab-wrap')) return;
+                const tr = event.target.closest ? event.target.closest('tr[data-row-key]') : null;
+                if (!tr) return;
+                const btn = tr.querySelector('.hyt-row-more');
+                if (btn) toggleUserDetail(btn);
+            });
         }
 
         /* The catalog the console holds and the catalog the site has are two different numbers
@@ -4552,7 +4653,10 @@
                     ro.watchWrites([
                         '#provision-admin-btn',
                         '#admin-run-sync-btn',
-                        '#admin-users-tbody button',
+                        /* Every write control in the account rows, except the one that only opens
+                           the row: the disclosure is a read, and muting it in a read-only console
+                           took away the only way to see a fact the columns no longer carry. */
+                        '#admin-users-tbody button:not(.hyt-row-more)',
                         '#admin-approvals-queue button[data-appr]',
                         '#admin-reports-list button',
                         '#admin-providers-table button',
@@ -7001,6 +7105,7 @@
         }
 
         function attachAccountSelection() {
+            if (typeof wireUserRows === 'function') wireUserRows();
             var table = document.querySelector('table.hyt-users-table');
             if (!table || !window.HYT_TABLE_SELECT) return;
             window.HYT_TABLE_SELECT.attach(table, {

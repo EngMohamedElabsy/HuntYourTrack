@@ -2418,3 +2418,85 @@ body.hyt-post-full main { padding-top: 0.4rem; }
 .hyt-cat-an-bar { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--color-muted, var(--neutral-100)); overflow: hidden; }
 .hyt-cat-an-bar i { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--color-primary); }
 .hyt-cat-an-n { color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; text-align: end; }
+
+/* The account row's own facts, one row down.
+
+   The table used to carry an ID column and an affiliation column, and on every row in the demo
+   build they read "Not recorded" and "Not stated". Two columns of the same nothing are width spent
+   on nothing - the complaint about the console feeling wide - so the facts moved here, where the
+   reader who wants them has already opened the row, and the row that has none says so once. */
+.hyt-row-more {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0.1rem;
+  margin: 0 0.3rem 0 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  color: var(--color-muted-foreground);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.hyt-row-more svg {
+  transition: transform 0.16s ease;
+}
+
+.hyt-row-more[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.hyt-row-more:hover {
+  background: var(--surface-sunken);
+  color: var(--color-foreground);
+}
+
+.hyt-row-more:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hyt-row-more svg { transition: none; }
+}
+
+.hyt-users-table tbody tr.hyt-user-detail > td {
+  background: var(--surface-sunken);
+  border-top: 0;
+  padding: 0.7rem 0.9rem 0.75rem;
+  /* The console right-aligns the last cell of a row, and in this row the one cell is the whole
+     row: without this the facts hung off the right edge. */
+  text-align: left !important;
+}
+
+.hyt-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem 1.1rem;
+  margin: 0;
+  /* Three facts do not need a thousand pixels; they sit together where the eye lands. */
+  max-width: 46rem;
+}
+
+.hyt-detail-grid dt {
+  margin: 0 0 0.15rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-detail-grid dd {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-foreground);
+}
+
+.hyt-detail-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-muted-foreground);
+}
