@@ -2301,17 +2301,25 @@ function visibleFollowPerson(users, uuid, viewerId) {
     && String(u.role || 'student') !== 'admin' && String(u.status || 'active') === 'active');
 }
 
+/* The live course postings a company published, by the name its follow carries. Read here so the
+   list and the press that writes a row answer the same shape: the press answered the stored row
+   alone, and a company row with no courses field reads, on the page, as a row that could not be
+   checked - which is a red line about a fault that has not happened. */
+function companyPublishedCourses(state, name) {
+  const wanted = lower(String(name || '').trim());
+  if (!wanted) return [];
+  const today = new Date().toISOString().slice(0, 10);
+  return (state.postings || []).filter((p) => postingsLib.onBoard(p) && p.kind === 'course'
+    && (!p.deadline || String(p.deadline).slice(0, 10) >= today)
+    && lower(String(p.org || p.employer_name || '').trim()) === wanted)
+    .map((p) => ({ id: p.posting_id, title: p.title }));
+}
+
 router.get('/follows', requireAuth, (req, res) => {
   const state = loadState();
   const follows = listFor('follows', req.user.id).map((row) => {
     if (row.targetType === 'company') {
-      const name = lower(String(row.targetId || '').trim());
-      const today = new Date().toISOString().slice(0, 10);
-      const publishedCourses = (state.postings || []).filter((p) => postingsLib.onBoard(p) && p.kind === 'course'
-        && (!p.deadline || String(p.deadline).slice(0, 10) >= today)
-        && lower(String(p.org || p.employer_name || '').trim()) === name)
-        .map((p) => ({ id: p.posting_id, title: p.title }));
-      return { ...row, publishedCourses };
+      return { ...row, publishedCourses: companyPublishedCourses(state, row.targetId) };
     }
     if (row.targetType === 'provider') {
       const dir = store();
@@ -2358,7 +2366,14 @@ router.post('/follows', requireAuth, (req, res) => {
   }
   loadState();
   const existing = loadState().follows.find((f) => f.userId === req.user.id && f.targetType === targetType && f.targetId === targetId);
-  const out = (row) => person ? { ...row, target: person.full_name, available: true } : row;
+  const out = (row) => {
+    if (person) return { ...row, target: person.full_name, available: true };
+    /* A company row answers with the courses it published, the way GET /follows answers it: the
+       page reads this answer into its own copy of the follow, so a row written without the field is
+       a row whose courses group has nothing to read until the next full read of the list. */
+    if (row.targetType === 'company') return { ...row, publishedCourses: companyPublishedCourses(loadState(), row.targetId) };
+    return row;
+  };
   if (existing) return res.json({ success: true, follow: out(existing), alreadyFollowing: true });
   const follow = { id: nextId(), userId: req.user.id, targetType, targetId, createdAt: new Date().toISOString() };
   loadState().follows.push(follow);

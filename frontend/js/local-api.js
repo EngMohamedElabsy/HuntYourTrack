@@ -1230,13 +1230,21 @@
   }
 
   function followRow(row) {
-    return {
+    var out = {
       id: row.id,
       target: row.target,
       targetType: row.targetType,
       target_type: row.targetType,
       created_at: row.createdAt
     };
+    /* A company row answers with the courses it published, the way the server's GET does - an empty
+       list here, because this store has no postings behind a follow to list. Without the field the
+       page's courses group has nothing to read and reports the row as failed, and on this build
+       there is no later answer to correct it: every company row on the static site stayed red. A
+       person row is deliberately left as it was - it carries no targetId here, and that is its own
+       question, not this one. */
+    if (row.targetType === 'company' || row.targetType === 'employer') out.publishedCourses = [];
+    return out;
   }
 
   function followsList(token) {

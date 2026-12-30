@@ -1468,7 +1468,7 @@
             if (!Array.isArray(d.courses)) throw new Error('Provider courses unreadable');
             courses = d.courses.map((r) => ({ title: r.title, href: 'details.html?type=course&id=' + encodeURIComponent(r.id) }));
             if (Number(d.total) > courses.length) more = 'provider.html?id=' + encodeURIComponent(row.providerSlug);
-          } else if ((row.type === 'company' || row.type === 'employer') && followState.source === 'account'
+          } else if ((row.type === 'company' || row.type === 'employer')
             && Array.isArray(row.publishedCourses)) {
             courses = row.publishedCourses.map((r) => ({ title: r.title, href: 'details.html?type=internship&id=' + encodeURIComponent(r.id) }));
           } else {
@@ -1486,6 +1486,19 @@
              used to print one string for both with nothing to do about it. It now says what
              happened, keeps the way through - the provider's own page, which the row already
              knows - and offers the request again without a page reload. */
+          /* A ROW THAT HAS NOT BEEN CHECKED HAS NOT FAILED. 'not-checked' is not a fault: it is the
+             read saying the row carried nothing to read yet - a company row drawn from this browser's
+             own list before the account answered, or an answer that came back without its courses
+             field. The row painted that red, so following a company from the Hiring Hub told the
+             reader something had broken when nothing had, and on the demo build, where no answer
+             carried the field, it stayed red for good. The row keeps the state it is already in -
+             loading - and the account's answer, or the next draw of the row, is what finishes it.
+             No fourth state: loading is already what "not checked yet" is. */
+          if (String((error && error.code) || '') === 'not-checked') {
+            body.setAttribute('data-reason', 'not-checked');
+            setCoursesState(body, 'loading');
+            return;
+          }
           const href = row.type === 'provider' && row.providerSlug
             ? 'provider.html?id=' + encodeURIComponent(row.providerSlug) : '';
           body.innerHTML = '<p class="hyt-follow-courses-note">Could not check courses</p>'

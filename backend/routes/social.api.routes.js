@@ -104,10 +104,16 @@ router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
     'INSERT INTO follows (user_id, entity_type, provider_id, track_slug, label, target_key) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE created_at = created_at',
     [req.user.id, entityType, providerId, trackSlug, label, targetKey]
   );
-  const row = await one('SELECT * FROM follows WHERE user_id = ? AND target_key = ?', [req.user.id, targetKey]);
+  const row = await one(FOLLOW_ROW_SELECT + ' AND f.target_key = ?', [req.user.id, targetKey]);
+  if (!row) throw new ApiError(500, 'The follow was stored but could not be read back.');
   await mongo.logEvent('follow.create', { actorId: req.user.id, entityType, providerId, trackSlug });
-  res.status(201).json({ success: true, follow: entityType === 'person'
-    ? { ...row, targetId: trackSlug, target: label, available: true } : row });
+  /* THE SAME ANSWER GET GIVES. This answered the raw table row for everything that is not a person,
+     and the raw row carries no publishedCourses: the page writes this answer into its own copy of
+     the follow, so the row the reader had just made by pressing Follow on a company could not be
+     read back, and its courses group reported a failure that had not happened. One shape, built in
+     one place, is what stops the two answers drifting apart again. */
+  const follow = shapeFollowRow(row, await companyPublishedCourses([row]));
+  res.status(201).json({ success: true, follow });
 }));
 
 /* People: find another account by name.
@@ -318,9 +324,14 @@ router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
   });
 }));
 
-router.get('/follows', requireAuth, asyncHandler(async (req, res) => {
-  const rows = await queryAll(
-    `SELECT f.*, p.name AS provider_name, p.slug AS provider_slug, p.logo_url, p.type AS provider_type,
+/* THE ROW A FOLLOW HAS ON ITS WAY OUT, IN ONE PLACE.
+ *
+ * Two routes answer a follow - the press that writes one and the list that reads them back - and
+ * each built its own shape. The list joined the provider on, named the company a row is really
+ * about, and attached the courses that company published; the press answered the raw table row, so
+ * a company row it wrote carried no courses to read and the page said so in red. What the page
+ * reads has to be the same from both, so both read this. */
+const FOLLOW_ROW_SELECT = `SELECT f.*, p.name AS provider_name, p.slug AS provider_slug, p.logo_url, p.type AS provider_type,
             p.course_count, p.country,
             /* What the page compared when it drew the button: the provider's own name, else the
                name the follow was made with, else the slug a row written before this migration carries. */
@@ -331,37 +342,48 @@ router.get('/follows', requireAuth, asyncHandler(async (req, res) => {
        FROM follows f LEFT JOIN providers p ON p.id = f.provider_id
        LEFT JOIN app_users u ON f.entity_type = 'person' AND u.uuid = f.track_slug
                             AND u.role <> 'admin' AND u.status = 'active'
-      WHERE f.user_id = ? ORDER BY f.created_at DESC`,
-    [req.user.id]
-  );
+      WHERE f.user_id = ?`;
+
+/* The courses a company published, keyed by the name its follow carries. One query for every name
+   asked for, because the list asks for all of them at once and one query per row is a query per row. */
+async function companyPublishedCourses(rows) {
   const names = [...new Set(rows.filter((row) => row.entity_type === 'company' && row.target)
     .map((row) => String(row.target).trim().toLowerCase()))];
-  const companyCourses = new Map();
-  if (names.length) {
-    const postings = await queryAll(
-      `SELECT posting_id, title, COALESCE(NULLIF(org, ''), employer_name) AS org
-         FROM employer_postings
-        WHERE kind = 'course' AND status IN (${livePostingParams}) AND stopped_at IS NULL
-          AND (deadline IS NULL OR deadline >= CURRENT_DATE)
-          AND LOWER(TRIM(COALESCE(NULLIF(org, ''), employer_name))) IN (${names.map(() => '?').join(',')})
-        ORDER BY created_at DESC`, [...LIVE_POSTING_STATUSES, ...names]
-    );
-    for (const row of postings) {
-      const name = String(row.org).trim().toLowerCase();
-      if (!companyCourses.has(name)) companyCourses.set(name, []);
-      companyCourses.get(name).push({ id: row.posting_id, title: row.title });
-    }
+  const courses = new Map();
+  if (!names.length) return courses;
+  const postings = await queryAll(
+    `SELECT posting_id, title, COALESCE(NULLIF(org, ''), employer_name) AS org
+       FROM employer_postings
+      WHERE kind = 'course' AND status IN (${livePostingParams}) AND stopped_at IS NULL
+        AND (deadline IS NULL OR deadline >= CURRENT_DATE)
+        AND LOWER(TRIM(COALESCE(NULLIF(org, ''), employer_name))) IN (${names.map(() => '?').join(',')})
+      ORDER BY created_at DESC`, [...LIVE_POSTING_STATUSES, ...names]
+  );
+  for (const row of postings) {
+    const name = String(row.org).trim().toLowerCase();
+    if (!courses.has(name)) courses.set(name, []);
+    courses.get(name).push({ id: row.posting_id, title: row.title });
   }
-  const follows = rows.map((row) => {
-    const { person_uuid, person_available, ...follow } = row;
-    if (row.entity_type === 'person') {
-      return { ...follow, label: null, targetId: person_uuid, available: Boolean(person_available) };
-    }
-    if (row.entity_type === 'company') {
-      follow.publishedCourses = companyCourses.get(String(row.target || '').trim().toLowerCase()) || [];
-    }
-    return follow;
-  });
+  return courses;
+}
+
+/* One follow as the page reads it: a person's id and whether they can still be opened, a company's
+   published courses, and the row itself for everything else. */
+function shapeFollowRow(row, companyCourses) {
+  const { person_uuid, person_available, ...follow } = row;
+  if (row.entity_type === 'person') {
+    return { ...follow, label: null, targetId: person_uuid, available: Boolean(person_available) };
+  }
+  if (row.entity_type === 'company') {
+    follow.publishedCourses = companyCourses.get(String(row.target || '').trim().toLowerCase()) || [];
+  }
+  return follow;
+}
+
+router.get('/follows', requireAuth, asyncHandler(async (req, res) => {
+  const rows = await queryAll(FOLLOW_ROW_SELECT + ' ORDER BY f.created_at DESC', [req.user.id]);
+  const companyCourses = await companyPublishedCourses(rows);
+  const follows = rows.map((row) => shapeFollowRow(row, companyCourses));
   res.json({ success: true, count: follows.length, follows });
 }));
 
