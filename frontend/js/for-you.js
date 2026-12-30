@@ -759,6 +759,15 @@
   /* `extra` is for a surface that knows something the profile does not: the faculty on the
      student's account, and the tracks of the courses they have already saved. It adds to the same
      signals the profile sets, so a caller never keeps a second copy of the scoring rules. */
+  /**
+   * Build what the matcher reads from a profile, plus whatever a calling page knows that the
+   * profile does not.
+   * @param {ForYouProfile} p the profile
+   * @param {{faculty?: string, faculties?: string[], tracks?: string[]}|null} [extra] what the
+   *   calling page holds and the profile does not: the faculty on the account, the faculties it
+   *   names, and the tracks it names. Each is used only when it has something in it.
+   * @returns {ForYouContext} the context every scorer and the radar read
+   */
   function buildContext(p, extra) {
     var ctx = {
       profile: p,
@@ -973,6 +982,9 @@
    * @property {string} country
    * @property {string} city
    * @property {boolean} remoteOk
+   * @property {ForYouProfile} profile the profile it was built from
+   * @property {boolean} empty whether anything at all can be scored
+   * @property {boolean} [silent] whether the profile names neither a role nor a skill
    * @property {string} [key] the profile this context was built from
    */
 
