@@ -325,6 +325,7 @@ tests/node/rendered-forms-keep-typing.test.js
 tests/node/report-decision-visible.test.js
 tests/node/reset-link-origin.test.js
 tests/node/roadmap-body-keys.test.js
+tests/node/roadmap-catalog-fast-path.test.js
 tests/node/roadmap-chain-layout.test.js
 tests/node/roadmap-file.test.js
 tests/node/roadmap-fold-ids-resolve.test.js

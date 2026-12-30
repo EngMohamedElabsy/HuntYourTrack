@@ -136,6 +136,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var suppressClick = false;
   var pan = null;
   var drag = null;
+  /**
+   * The arrow being drawn from one box to another while the pointer is down.
+   *
+   * `anchor` is set in beginLink right after the record is built, and every reader is an event
+   * handler that cannot run before that tick ends - so a drag always has its anchor by the time
+   * anything reads it. It is part of the shape rather than an afterthought because the two reads
+   * that draw the temporary line need it, and the type that omitted it was the type that was wrong.
+   * @typedef {Object} LinkDrag
+   * @property {string} from the box the arrow leaves
+   * @property {number} id the pointer drawing it
+   * @property {number} sx where the pointer went down
+   * @property {number} sy where the pointer went down
+   * @property {boolean} moved whether it has moved far enough to count as a drag
+   * @property {Element} temp the line drawn while it moves
+   * @property {string|null} target the box it is over, if any
+   * @property {{x: number, y: number}} anchor the point on the box it leaves from
+   */
+  /** @type {LinkDrag|null} */
   var link = null;
   var pendingDraw = {};
   var pointers = {};
@@ -168,6 +186,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     } catch (e) { /* a log that cannot be written is not a reason to fail a save */ }
   }
   /* the timer that opens the gate if the read it waits on never answers: see apiPush */
+  /** @type {ReturnType<typeof setTimeout>|number} */
   var holdTimer = 0;
   /* A change that arrived while the gate was closed, so the seed marker must not adopt it and the
      write is owed the moment the gate opens. */
@@ -731,7 +750,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return typeof b === 'string' ? b.replace(/\/+$/, '') : '';
   }
 
+  /**
+   * The headers every roadmap request carries: the account's token, when the page holds one.
+   * @returns {Record<string, string>} the headers, empty for a visitor with no token
+   */
   function apiHeaders() {
+    /* Typed as a record rather than left as {}, because a fetch takes HeadersInit and an object
+       built by assigning one property at a time does not satisfy it: the six call sites that pass
+       these headers were each TS2322 until this said what the object is. */
+    /** @type {Record<string, string>} */
     var h = {};
     try {
       var t = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token');
@@ -786,6 +813,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      plan, null when the account holds none for the track. The two used to be one value - null for
      both - so a page could not tell "you have no plan here" from "I could not read yours", and it
      drew its own ladder for both. */
+  /**
+   * What one read of the account's plan answered.
+   *
+   * `ok` says whether the read got an answer at all, `doc` is the plan it carried (null when the
+   * account holds none), and `projectId` and `name` identify the row the answer came from - the
+   * caller writes the next save onto that row rather than onto whatever is newest. They are
+   * optional because the answers that carry no plan carry no row either, and the caller reads them
+   * only after `ok`.
+   * @typedef {Object} PlanRead
+   * @property {boolean} ok
+   * @property {Object|null} doc the plan, or null
+   * @property {string} [projectId]
+   * @property {string} [name]
+   * @property {boolean} [skipped] true when the page did not ask: no token, or no track chosen
+   */
+
+  /**
+   * Read the account's plan for the current track.
+   * @param {boolean} [latest] read the newest row rather than the one for this track
+   * @returns {Promise<PlanRead>} the answer
+   */
   function apiGet(latest) {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return Promise.resolve({ ok: false, skipped: true, doc: null });
@@ -1408,6 +1456,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* Save is the call that puts the draft in Projects. It answers what happened rather than
      throwing, because the page prints the reason under the list. */
   var saveInFlight = null;
+  /**
+   * What a write of the plan answered.
+   *
+   * `ok` says the row was written, `projectId` is the row it landed on, `left` says the person had
+   * already left this plan while the write was out (the answer is older news than the press), and
+   * `why` says which kind of refusal it was. Every field is optional because the answers are: a
+   * refusal carries no row, an answer to a leave carries no name.
+   * @typedef {Object} PlanWrite
+   * @property {boolean} ok
+   * @property {string} [why]
+   * @property {number} [status]
+   * @property {string} [projectId]
+   * @property {boolean} [left]
+   */
+
   function saveProject() {
     /* One press is one project. Two callers reach this for the same press - the Projects panel's
        auto-save, which fires on the change the Create button causes, and the Create button itself
@@ -1442,6 +1505,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        state back to "My first roadmap", and no later write had anything to send. */
     var sentName = projectName();
     var issuedLeave = leaveRevision;
+    /** @type {Promise<PlanWrite>} */
     var write = window.fetch(base + API_PATH + '/projects', {
       method: 'POST', headers: headers, credentials: 'omit',
       /* THE TRACK THE PAGE IS ON, WHICH IS THE TRACK THE READ WILL ASK FOR. The page reads its
@@ -1452,9 +1516,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          page's own statement of which track it is on, so the write records it when state has not
          caught up yet. */
       body: JSON.stringify({ name: projectName(), track: state.track || String((document.getElementById('hyt-rm-track') || {}).value || ''), roadmap: state })
-    }).then(function (res) {
+    }).then(/** @returns {PlanWrite|Promise<PlanWrite>} */ function (res) {
       if (!res.ok) return { ok: false, why: 'refused', status: res.status };
-      return res.json().then(function (body) {
+      return res.json().then(/** @returns {PlanWrite} */ function (body) {
         var project = body && body.project ? body.project : null;
         if (!project || !project.projectId) return { ok: false, why: 'refused' };
         /* THE PERSON MAY HAVE LEFT WHILE THIS WRITE WAS OUT. An answer to a write issued before the
@@ -1859,7 +1923,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return { done: done, total: boxes.length };
   }
 
+  /**
+   * Everything in the Done panel, newest first: the boxes the student marked done, then the
+   * records their achievements section holds.
+   * @returns {DoneRow[]} the rows, sorted by day and then by title
+   */
   function doneList() {
+    /** @type {DoneRow[]} */
     var rows = items().filter(function (c) { return !!state.done[c.id]; }).map(function (c) {
       return {
         id: c.id, title: c.title, own: !!c.own, step: !!c.step,
@@ -2287,7 +2357,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     window.HYT_TIP = { show: show, hide: hide, node: bubble };
   }
 
-  function wireTools() {
+    /**
+   * Wire the toolbar once: the tools, the modes and the press handler.
+   * @type {(() => void) & {done: boolean}} the function, and the flag that says it has run
+   */
+  var wireTools = Object.assign(function() {
     var undoBtn = document.getElementById('hyt-undo');
     var redoBtn = document.getElementById('hyt-redo');
     var joinBtn = document.getElementById('hyt-tool-join');
@@ -2477,7 +2551,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (eraseArmed) setErase(false);
       if (cutArmed) setCut(false);
     }, true);
-  }
+  }, { done: false })
 
   /* ── node markup ─────────────────────────────────────────────────────────── */
 
@@ -5051,6 +5125,44 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The same routing, for a surface that has its own rectangles: the map draws its boxes from the
      plan but at its own positions, and it must not draw an arrow through a box either. Rectangles
      in, a path out, and the two sides it lands on so the caller can point its arrowhead. */
+  /**
+   * A box on the board, in the board's own units.
+   * @typedef {Object} RoadmapRect
+   * @property {number} x
+   * @property {number} y
+   * @property {number} w
+   * @property {number} h
+   */
+
+  /**
+   * A point on a path, and for an anchor the direction the side faces.
+   * @typedef {Object} RoadmapPoint
+   * @property {number} x
+   * @property {number} y
+   * @property {number} [dx]
+   * @property {number} [dy]
+   */
+
+  /**
+   * One way a line could get from one box to another, and what it would cost.
+   * @typedef {Object} RouteCandidate
+   * @property {string} d the path itself
+   * @property {number} [cost] what the router priced it at
+   * @property {number} [bad] how many boxes it runs over
+   * @property {RoadmapPoint|null} a where it leaves
+   * @property {RoadmapPoint|null} b where it arrives
+   * @property {string[]|null} pair the two sides it lands on, when the router chose them
+   * @property {RoadmapPoint[]|null} samples the path as points, for the next line's collision test
+   */
+
+  /**
+   * One layer of a plan, as the rail reads it.
+   * @typedef {Object} RoadmapLayer
+   * @property {number} n
+   * @property {string} [name]
+   * @property {Object[]} [nodes] the steps this layer holds
+   */
+
   function routeBetween(A, B, others, tIn, bounds, tOut, avoid) {
     others = others || [];
     avoid = avoid || [];
@@ -5073,6 +5185,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       };
     }
     var pairs = [['r', 'l'], ['l', 'r'], ['b', 't'], ['t', 'b'], ['r', 'r'], ['l', 'l'], ['r', 't'], ['l', 'b'], ['b', 'r'], ['t', 'l']];
+    /* The candidate the router is holding on to. Typed, because every assignment to it happens
+       inside `consider` below and TypeScript does not follow a write from a nested function: read
+       after the candidates are built it had been narrowed to never, and the twelve reads of its
+       fields were errors about a value the router had all along. */
+    /** @type {RouteCandidate|null} */
     var best = null;
     function consider(d, cost, bad, a, b, pair, samples) {
       /* a candidate that runs over an arrow already drawn is dearer than one that does not, so the
@@ -6433,14 +6550,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     temp.setAttribute('class', 'hyt-edge-line hyt-edge-temp');
     temp.setAttribute('stroke', colorOf(itemFor(fromId)));
     el.edgeLayer.appendChild(temp);
-    link = { from: fromId, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, temp: temp, target: null };
+    var m = measure(fromId), p = state.pos[fromId];
+    link = {
+      from: fromId, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, temp: temp,
+      target: null, anchor: { x: p.x + m.w, y: p.y + m.h / 2 }
+    };
     el.cv.classList.add('linking');
     try { port.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
     document.addEventListener('pointermove', onLinkMove);
     document.addEventListener('pointerup', onLinkUp);
     document.addEventListener('pointercancel', cancelLink);
-    var m = measure(fromId), p = state.pos[fromId];
-    link.anchor = { x: p.x + m.w, y: p.y + m.h / 2 };
     temp.setAttribute('d', curvePath(link.anchor, worldPoint(e.clientX, e.clientY)));
     announce('Drawing an arrow from ' + itemFor(fromId).title + '. Drop it on another box.');
   }
@@ -6948,7 +7067,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      alone with a 12px threshold, so a canvas that narrowed kept bands laid out for its old width.
      A ResizeObserver on the canvas follows the surface itself instead of guessing when it settled;
      it re-attaches when the canvas element is rebuilt. */
-  function watchOrderedWidth() {
+    /**
+   * Lay the ordered bands out again when the canvas changes width.
+   * @type {(() => void) & {observed: Element|null, ro: ResizeObserver|null, raf: number, done: boolean}} the function, and the surface it watches
+   */
+  var watchOrderedWidth = Object.assign(function() {
     var cv = el.cv;
     if (!cv) return;
     if (watchOrderedWidth.observed === cv) return;
@@ -6979,7 +7102,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (w && Math.abs(w - orderedWidth) > 1) render();
       }, 180);
     });
-  }
+  }, { observed: null, ro: null, raf: 0, done: false })
 
   /* How far down the canvas the furthest card on this plan actually ends, from the positions the
      layout just computed. The layout's own height is usually the same number; it is not when the
@@ -6996,7 +7119,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return Math.round(lowest);
   }
 
-  function renderLayers(host, list) {
+    /**
+   * Draw the layers of one host.
+   * @type {((host: any, list: any) => void) & {retried: boolean}} the function, and whether it has asked for a second frame
+   */
+  var renderLayers = Object.assign(function(host, list) {
     ensureCanvas(host);
     host.style.minHeight = '';
     /* an empty board is as tall as the one card it shows; see .hyt-cv-empty */
@@ -7099,7 +7226,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       el.cv.style.backgroundSize = '22px 22px';
       el.cv.style.backgroundPosition = '0px 0px';
     }
-  }
+  }, { retried: false })
 
   function emptyHtml(undrawnCount) {
     /* A board that draws no box is not always a plan with no boxes on it: a box whose course left
@@ -7216,7 +7343,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      The columns wrap onto a second shelf rather than squeezing: a card keeps the width its own
      words need, which is the rule this view already learned once (14 cards at 46px on a 14-step
      ladder). */
-  function renderChain(host, list) {
+    /**
+   * Draw the chain of one host.
+   * @type {((host: any, list: any) => void) & {retried: boolean}} the function, and whether it has asked for a second frame
+   */
+  var renderChain = Object.assign(function(host, list) {
     ensureCanvas(host);
     host.style.minHeight = '';
     if (el.cv) el.cv.classList.toggle('hyt-cv-empty', !items().length);
@@ -7273,7 +7404,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       el.cv.style.backgroundSize = '22px 22px';
       el.cv.style.backgroundPosition = '0px 0px';
     }
-  }
+  }, { retried: false })
 
   /* The columns' paper: the trunk, the arms, each column's face and the words its header prints.
      The words come from the layout, which sized the header for exactly these lines. */
@@ -7705,6 +7836,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        that holds three steps offers three boxes here too */
     var boxes = stepBoxes(L);
     host.innerHTML = savesHtml + boxes.map(function (b) {
+      /* Typed for the same reason as the router's candidate: the only write is inside the forEach,
+         and read afterwards the variable had been narrowed to never, so layer.name and layer.nodes
+         were errors about a layer the loop had found. */
+      /** @type {RoadmapLayer|null} */
       var layer = null;
       L.layers.forEach(function (l) { if (Number(l.n) === b.layer) layer = l; });
       var hits = b.node ? nodeCourses(L.id, layer, b.node) : layerMatches(L.id, layer);
@@ -8119,6 +8254,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var box = document.getElementById('hyt-rm-results');
     if (!q || !box || q.getAttribute('data-hyt-wired')) return;
     q.setAttribute('data-hyt-wired', '1');
+    /** @type {ReturnType<typeof setTimeout>|number} */
     var searchTimer = 0;
     var searchSeq = 0;
     /* THE PRESS IS THE PRESS, AND IT DOES NOT NEED THE ROW TO SURVIVE. A press on a hit is taken
@@ -8498,7 +8634,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }, true);
   }
 
-  function wireFull() {
+    /**
+   * Wire the full-screen button once, and the Escape key that leaves it.
+   * @type {(() => void) & {done: boolean}} the function, and the flag that says it has run
+   */
+  var wireFull = Object.assign(function() {
     var b = fullButton();
     if (b && b.getAttribute('data-hyt-wired')) return;
     if (b && !b.getAttribute('data-hyt-wired')) {
@@ -8514,7 +8654,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* a plan that is left for another surface is not still full screen behind it */
       document.addEventListener('hyt:roadmap-tab', function () { if (full) setFull(false); });
     }
-  }
+  }, { done: false })
 
   /* ── toolbar, boot ──────────────────────────────────────────────────────── */
 
@@ -8814,7 +8954,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!file) return;
     var reader = new FileReader();
     reader.onerror = function () { announce('That file could not be read, so nothing was imported.'); };
-    reader.onload = function () { importPlanText(String(reader.result || ''), file.name || ''); };
+    /* the file's own name is not passed: importPlanText takes the text and reads the plan's name
+       out of the file itself, and the second argument here was dropped by the callee every time.
+       If a plan should fall back to the name of the file it came from, this is the line that
+       would carry it and importPlanText would need to take it. */
+    reader.onload = function () { importPlanText(String(reader.result || '')); };
     reader.readAsText(file);
   }
 
@@ -9122,9 +9266,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function fetchCatalog() {
-    if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getCatalogue === 'function') {
+    /* The catalogue the store already holds, when it holds one: the fast path this branch was
+       written for. It asked for `getCatalogue`, a method the store has never had - the accessor is
+       `getAllCourses`, and `catalogueLoaded` says whether it is filled yet - so the branch was
+       never once taken and every load fetched the file again over a copy the page already had.
+       `catalogueLoaded` is checked first because an empty array is not a catalogue: before the
+       store has read one, `getAllCourses` answers [] and the file is the right answer. */
+    if (window.HYT_CATALOG &&
+        typeof window.HYT_CATALOG.getAllCourses === 'function' &&
+        typeof window.HYT_CATALOG.catalogueLoaded === 'function' &&
+        window.HYT_CATALOG.catalogueLoaded()) {
       try {
-        var direct = window.HYT_CATALOG.getCatalogue();
+        var direct = window.HYT_CATALOG.getAllCourses();
         if (Array.isArray(direct) && direct.length) return Promise.resolve(direct);
       } catch (e) { /* fall through to the file */ }
     }
