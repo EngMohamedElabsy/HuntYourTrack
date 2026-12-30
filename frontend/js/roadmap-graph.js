@@ -186,6 +186,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     } catch (e) { /* a log that cannot be written is not a reason to fail a save */ }
   }
   /* the timer that opens the gate if the read it waits on never answers: see apiPush */
+  /** @type {ReturnType<typeof setTimeout>|number} */
   var holdTimer = 0;
   /* A change that arrived while the gate was closed, so the seed marker must not adopt it and the
      write is owed the moment the gate opens. */
@@ -812,6 +813,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      plan, null when the account holds none for the track. The two used to be one value - null for
      both - so a page could not tell "you have no plan here" from "I could not read yours", and it
      drew its own ladder for both. */
+  /**
+   * What one read of the account's plan answered.
+   *
+   * `ok` says whether the read got an answer at all, `doc` is the plan it carried (null when the
+   * account holds none), and `projectId` and `name` identify the row the answer came from - the
+   * caller writes the next save onto that row rather than onto whatever is newest. They are
+   * optional because the answers that carry no plan carry no row either, and the caller reads them
+   * only after `ok`.
+   * @typedef {Object} PlanRead
+   * @property {boolean} ok
+   * @property {Object|null} doc the plan, or null
+   * @property {string} [projectId]
+   * @property {string} [name]
+   * @property {boolean} [skipped] true when the page did not ask: no token, or no track chosen
+   */
+
+  /**
+   * Read the account's plan for the current track.
+   * @param {boolean} [latest] read the newest row rather than the one for this track
+   * @returns {Promise<PlanRead>} the answer
+   */
   function apiGet(latest) {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return Promise.resolve({ ok: false, skipped: true, doc: null });
@@ -8216,6 +8238,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var box = document.getElementById('hyt-rm-results');
     if (!q || !box || q.getAttribute('data-hyt-wired')) return;
     q.setAttribute('data-hyt-wired', '1');
+    /** @type {ReturnType<typeof setTimeout>|number} */
     var searchTimer = 0;
     var searchSeq = 0;
     /* THE PRESS IS THE PRESS, AND IT DOES NOT NEED THE ROW TO SURVIVE. A press on a hit is taken
@@ -8595,7 +8618,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }, true);
   }
 
-  function wireFull() {
+    /**
+   * Wire the full-screen button once, and the Escape key that leaves it.
+   * @type {(() => void) & {done: boolean}} the function, and the flag that says it has run
+   */
+  var wireFull = Object.assign(function() {
     var b = fullButton();
     if (b && b.getAttribute('data-hyt-wired')) return;
     if (b && !b.getAttribute('data-hyt-wired')) {
@@ -8611,7 +8638,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* a plan that is left for another surface is not still full screen behind it */
       document.addEventListener('hyt:roadmap-tab', function () { if (full) setFull(false); });
     }
-  }
+  }, { done: false })
 
   /* ── toolbar, boot ──────────────────────────────────────────────────────── */
 
