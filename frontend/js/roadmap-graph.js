@@ -4095,10 +4095,32 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return Math.round(w * nibFor(nibName).weight * 100) / 100;
   }
 
+  /* The stroke is a curve, not a chain of straight pieces.
+
+     A hand moves in arcs and a pointer reports points along them; joined with straight lines those
+     points read as corners, which is what a drawn circle looked like - a polygon with the hand's own
+     tremor in it. Each point is a control point of a Catmull-Rom spline instead, converted to the
+     cubic curves an SVG path takes: the path passes through every recorded point (so a stroke is
+     still exactly where the hand went, and the thinning rule above still applies to real points) but
+     arrives and leaves each one along the direction of its neighbours, so the corners are gone.
+
+     One function for both surfaces: the live stroke and the saved one, so what the hand sees while
+     drawing is what the board keeps. */
   function inkPath(points) {
     if (!points || !points.length) return '';
-    var d = 'M' + points[0][0] + ' ' + points[0][1];
-    for (var i = 1; i < points.length; i += 1) d += 'L' + points[i][0] + ' ' + points[i][1];
+    var at = function (p) { return Math.round(p[0] * 10) / 10 + ' ' + Math.round(p[1] * 10) / 10; };
+    if (points.length === 1) return 'M' + at(points[0]) + ' l0.01 0';
+    if (points.length === 2) return 'M' + at(points[0]) + ' L' + at(points[1]);
+    var d = 'M' + at(points[0]);
+    for (var i = 0; i < points.length - 1; i += 1) {
+      var p0 = points[i - 1] || points[i];
+      var p1 = points[i];
+      var p2 = points[i + 1];
+      var p3 = points[i + 2] || p2;
+      var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      var c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += 'C' + at(c1) + ' ' + at(c2) + ' ' + at(p2);
+    }
     return d;
   }
 
