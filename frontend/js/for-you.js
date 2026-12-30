@@ -338,6 +338,11 @@
   }
 
   /** Read the account's profile once per account and adopt it when it has one. */
+  /**
+   * Read the account's copy of the profile into the browser copy, once per account.
+   * @returns {Promise<ForYouProfile|null>} the profile the account holds, or null when it holds
+   *   nothing worth replacing the browser copy with
+   */
   function hydrateFromServer() {
     var key = profileKey();
     if (!key || !currentUserId()) return Promise.resolve(null);
@@ -940,6 +945,10 @@
     return ctx;
   }
 
+  /**
+   * The context for the current profile, cached until the profile or the account changes.
+   * @returns {ForYouContext} what the matcher reads
+   */
   function context() {
     var p = readProfile();
     var key = profileKey();
@@ -2895,7 +2904,7 @@
     var named = radarNamedSkills(p);
     var saved = radarSavedIds();
     var byTrack = radarTracks(named, saved);
-    var ctx = context() || {};
+    var ctx = context();
     var pick = radarPickTrack(byTrack, named, onlyTrack ? {} : (ctx.targetTracks || {}),
       onlyTrack || ctxAccountTrack(ctx));
     var parts = [];
