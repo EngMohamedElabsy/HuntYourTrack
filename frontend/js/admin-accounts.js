@@ -355,10 +355,15 @@
     }, true);
 
     /* The page's own handler is still wrapped, so a delete that reaches it another way also asks
-       first instead of firing on the click. */
+       first instead of firing on the click. A selection is the exception: it asks once, above the
+       table, for every row it names, and then deletes them - a box per row would be four boxes for
+       one decision, and the second one would arrive under a hand already moving away. The batch
+       says it has asked with bulkConfirmed, and that flag is dropped here rather than stored on
+       the row, because it is about this run and not about the account. */
     if (typeof originalUpdate === 'function') {
         window.updateAdminUserState = function (rowKey, patch) {
             if (!patch || !patch.deleted) return originalUpdate.apply(this, arguments);
+            if (patch.bulkConfirmed === true) return originalUpdate.call(window, rowKey, { deleted: true });
             var key = String(rowKey || '').toLowerCase();
             return ask(deleteQuestion({ email: key, name: key, role: '' })).then(function (yes) {
                 if (!yes) return null;

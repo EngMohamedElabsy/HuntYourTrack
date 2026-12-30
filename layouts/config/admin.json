@@ -7,6 +7,7 @@
   "bodyAttrs": "class=\"hyt-ws-body admin-layout\" data-secbar=\"1\" data-hyt-role=\"admin\"",
   "css": [
     "css/admin.css",
+    "css/table-select.css",
     "css/workspace-dock.css",
     "css/sec-bar.css",
     "css/mobile-shell.css",

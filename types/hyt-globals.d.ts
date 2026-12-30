@@ -23,7 +23,7 @@ declare global {
     HYTServiceCards?: { esc: (s: any) => string; ago: (iso: any) => string; stateOf: (s: any) => string; card: (s: any) => string; confirmText: (service: any, s: any) => string; };
     /** frontend/js/theme-reveal.js:198 */
     HYTThemeReveal?: { run: (mutate: any, originEl: any) => boolean; adopt: (transition: any) => { transition: any; clean: any; }; skip: () => boolean; isRunning: () => boolean; };
-    /** frontend/js/admin-accounts.js:413 */
+    /** frontend/js/admin-accounts.js:418 */
     HYT_ACCOUNTS_PROMOTE?: (email: any) => void;
     /** frontend/js/achievements.js:1282 */
     HYT_ACHIEVEMENTS?: { list: () => any; add: (input: any) => Promise<any>; remove: (id: any) => boolean; stateOf: (record: any) => "claimed" | "checked" | "attached"; checkLink: (url: any, issuerName: any) => { checked: boolean; reason: string; issuer?: undefined; page?: undefined; } | { checked: boolean; reason: string; issuer: string; page: string; } | { checked: boolean; issuer: string; page: string; reason?: undefined; }; roadmapItems: () => any; whereKept: () => "with your account" | "in this browser"; onAccount: () => boolean; monthLabel: (value: any) => string; mount: () => void; render: () => void; ISSUERS: { name: string; aliases: string[]; test: RegExp; page: string; }[]; KEY_PREFIX: string; MAX_FILE_CHARS: number; MAX_TOTAL_CHARS: number; storeKey: () => string; };
@@ -77,7 +77,7 @@ declare global {
     HYT_APPEARANCE_REFRESH?: () => void;
     /** frontend/js/approvals.js:255 */
     HYT_APPROVALS?: { POSTINGS_KEY: string; LOG_KEY: string; serverMode: () => boolean; queueMode: () => boolean; sync: () => any; decidedFromQueue: () => any; lastSyncedAt: () => number; readPosts: () => any; writePosts: (list: any) => void; stateOf: (post: any) => { status: any; atRecorded: boolean; at: any; by: any; byName: any; label: any; }; orgLabel: (post: any) => any; orgLine: (post: any) => string; posterLabel: (post: any) => any; pending: () => any; decided: () => any; counts: () => { pending: number; approved_permanent: number; approved_once: number; revoked: number; not_recorded: number; total: number; }; readLog: () => any[]; decide: (postId: any, action: any, by: any) => any; label: (status: any) => any; when: (iso: any) => string; isPending: (post: any) => boolean; };
-    /** frontend/js/catalog-store.js:5882 */
+    /** frontend/js/catalog-store.js:5914 */
     HYT_ARABIC_FOLD?: { hasArabic: (text: any) => boolean; fold: (value: any) => string; };
     /** inline script in frontend/pages/auth.html:20 */
     HYT_AUTH_EMBED?: true;
@@ -91,11 +91,11 @@ declare global {
     HYT_BOARD_WORDS?: { STATES: string[]; OPEN_STATES: string[]; stateOf: (posting: any) => "live" | "awaiting" | "stopped" | "expired" | "revoked"; counts: (postings: any) => { total: number; live: number; awaiting: number; stopped: number; expired: number; revoked: number; }; openPostings: (postings: any[]) => any[]; segments: (postings: any[]) => { label: string; value: number; }[]; postingsLine: (rows: any[]) => string; emptyQueueLine: (rows: any[]) => string; closingLabel: (count: number, firstDay: string) => string; postingWord: (n: any) => "postings" | "posting"; };
     /** frontend/js/boot-loader.js:459 */
     HYT_BOOT_LOADER?: { hide: () => void; show: () => void; element: () => any; minVisibleMs: () => number; };
-    /** frontend/js/catalog-store.js:7313 */
+    /** frontend/js/catalog-store.js:7345 */
     HYT_CARDS?: { courseCredit: (item: any) => { id: string; author: any; rest: string; where: string; full: any; names: any[]; provider: string; platform: string; }; formatCountdown: (endDateStr: any) => string; startLiveTimers: () => void; renderUnifiedCard: (item: any, kind?: string, opts?: {}) => string; drawnCardItem(kind: any, id: any): any; repaintCardCovers: () => number; opportunityImage: (item: any) => any; recordedRegion: (value: any) => string; jobIdentity: (j: any) => any; usableJob: (j: any) => boolean; renderLogoBox: (provider: any, platform: any, size?: number) => string; bind3DInteractions: () => void; renderNumberedPagination(pagEl: any, total: any, currentPage: any, pageSize: any, onPageFnName: any): void; bindHoverFlip(): void; toggleFlip(el: any): void; toggleBackAbout(el: any): void; showAllBack(el: any): void; handleFavToggle(type: any, id: any, btn: any): void; };
     /** frontend/js/catalog-store.js:340 */
     HYT_CARD_ART?: (kind: any, id: any) => { src: any; designed: boolean; stored: boolean; masked: boolean; track: any; fallback: any; } | { src: any; designed: boolean; track: any; stored?: undefined; masked?: undefined; fallback?: undefined; };
-    /** frontend/js/catalog-store.js:5487, frontend/js/catalog-store.js:5499 */
+    /** frontend/js/catalog-store.js:5519, frontend/js/catalog-store.js:5531 */
     HYT_CARD_DRAGGING?: true | false;
     /** frontend/js/card-identity.js:30 */
     HYT_CARD_IDENTITY?: { SKIP_WORDS: string[]; initials: (name: any, opts: any) => string; hue: (name: any) => number; identity: (record: any) => { name: string; kind: string; hasPicture: boolean; place: string; coverPass: boolean; initials: string; hue: number; markSrc: string; mark: { kind: string; src: string; text?: undefined; } | { kind: string; text: string; src?: undefined; }; showName: boolean; screenReaderName: string; }; drawsOnCover: (record: any) => boolean; };
@@ -105,7 +105,7 @@ declare global {
     HYT_CARD_MARKS?: any;
     /** frontend/js/catalog-store.js:2294 */
     HYT_CARD_MARK_FAIL?: (img: any) => void;
-    /** frontend/js/catalog-store.js:8191 */
+    /** frontend/js/catalog-store.js:8228 */
     HYT_CATALOG?: { getCurrentUser: () => any; isAuthenticated: () => boolean; syncCatalog: () => Promise<any>; requireAuthForAction(redirectPage: any): boolean; getAllCourses(): { id: string; title: string; provider: string; platform: string; track: string; faculty: string; duration: string; isFree: boolean; certificate: string; reviewsCount: number; language: string; enrollmentUrl: string; thumbnail: string; skills: string[]; description: string; }[]; loadArabicCatalogue: (kind: any) => any; includeArabicCatalogue: () => any; catalogueView(): string; catalogueLoaded(): boolean; catalogueComplete(): boolean; getArabicCourseById: (id: any) => any; getCourseById(id: any): { id: string; title: string; provider: string; platform: string; track: string; faculty: string; duration: string; isFree: boolean; certificate: string; reviewsCount: number; language: string; enrollmentUrl: string; thumbnail: string; skills: string[]; description: string; }; getAllJobs(): any; loadJobs(): any; getAllOpportunities(): any; getOpportunityById(id: any): any; getFavorites(): any; isFavorite(type: any, id: any): any; setServerFavorites(lists: any): { courses: any; opportunities: any; }; refreshFavorites(): Promise<{ courses: any; opportunities: any; }>; guestSaves(): { courses: any; internships: any; jobs: any[]; }; offerGuestSaves(): Promise<boolean>; renderGuestSavesCard(fresh: any, total: any): void; addGuestSaves(fresh: any): Promise<{ courses: any; internships: any; jobs: any; }>; syncFavButtons(root: any): void; syncBarSavedState(): void; toggleFavorite(type: any, id: any): boolean; getEnrolledCourses(): any[]; isEnrolled(courseId: any): boolean; enrollCourse(courseId: any): any[]; getOnboardingPrefs(): any; saveOnboardingPrefs(prefs: any): { faculty: any; path: string; recommendedTrack: any; skills: any; completedAt: string; }; pushOnboarding(prefs: any): Promise<any>; getNotifications(): { read: any; id: string; title: string; body: string; time: string; type: string; link: string; }[]; markAllNotificationsRead(): void; renderHeaderAuth(containerId: any): void; signOut(): void; };
     /** frontend/js/admin-catalogue-views.js:1772 */
     HYT_CAT_VIEWS?: { show: (key: any) => void; };
@@ -117,9 +117,9 @@ declare global {
     HYT_CORE?: { apiBase: () => string; escapeHtml: (value: any) => string; STORE: { TOKEN: string; SESSION_USER: string; USER: string; MOCK_USER: string; THEME: string; UI_PREFS: string; }; };
     /** frontend/js/count-up.js:389 */
     HYT_COUNT?: { selector: string; settledAttribute: string; parse: (text: any) => { head: string; tail: string; value: number; frac: number; group: boolean; }; animate: (el: any) => boolean; replay: (el: any) => boolean; scan: (root: any) => void; settle: (el: any) => boolean; settleAll: () => void; pending: () => number; };
-    /** frontend/js/catalog-store.js:8710 */
+    /** frontend/js/catalog-store.js:8747 */
     HYT_COUNTDOWN?: { start: () => void; stop: () => void; };
-    /** frontend/js/catalog-store.js:8716, frontend/js/catalog-store.js:8721, frontend/js/catalog-store.js:8724 */
+    /** frontend/js/catalog-store.js:8753, frontend/js/catalog-store.js:8758, frontend/js/catalog-store.js:8761 */
     HYT_COUNTDOWN_TICK?: NodeJS.Timeout | null;
     /** frontend/js/hero-galaxy.js:855, inline script in frontend/index.html:1271 */
     HYT_COUNTRY_COURSES?: any;
@@ -139,7 +139,7 @@ declare global {
     HYT_COURSE_SKILLS?: { key: (name: any) => string; earnedSet: (body: any) => {}; fetchEarned: () => any; pill: (name: any, state: any) => string; providerSkills: (row: any) => any[]; matchedSkills: (row: any) => any[]; listedSkills: (row: any) => { skills: any[]; source: string; }; trackPill: (track: any) => string; mark: (el: any, earned: any) => void; annotate: (scope: any) => any; skillsGroupOpen: (row: any) => boolean; provenance: (row: any) => string; provenanceSource: (row: any) => string; };
     /** frontend/js/home-covers.js:2 */
     HYT_CURATED_COVER_FILES?: { "course-sec-02": string; "course-cole-des-technologies-nu-8e5bc3": string; "course-lit-tipperary-4b74d8": string; "course-free-university-of-bozen-130182": string; "course-free-university-of-bozen-714a70": string; "course-middlesex-university-353db2": string; "course-lecturio-3637fb": string; "course-google-grow-01": string; "course-universiti-teknologi-pet-41a95e": string; };
-    /** inline script in frontend/pages/student.html:1396 */
+    /** inline script in frontend/pages/student.html:1415 */
     HYT_CV_BASIS?: string;
     /** frontend/js/shared-shell.js:2496 */
     HYT_DEMO_MARK?: { mark: () => boolean; isDemo: (user: any) => boolean; preview: () => boolean; };
@@ -169,19 +169,19 @@ declare global {
     HYT_FETCH_RESP?: (url: any, options: any) => any;
     /** frontend/js/settings-folds.js:47 */
     HYT_FOLDS?: { init: () => void; open: (name: any, fallback: any) => boolean; key: string; };
-    /** frontend/js/catalog-store.js:7565 */
+    /** frontend/js/catalog-store.js:7597 */
     HYT_FOLLOWS?: { getAll(): any; fromRow(row: any): { target: string; targetType: string; serverId: any; targetId: string; available: boolean; providerSlug: any; publishedCourses: any; }; sync(): Promise<boolean>; repaint(): void; isFollowing(targetName: any, targetType: any): any; matches(row: any, target: any, type: any): boolean; getFollowersCount(targetName: any): any; sendFollow(clean: any, targetType: any): Promise<any>; sendUnfollow(clean: any, targetType: any): Promise<boolean>; toggle(targetName: any, targetType: string, btn: any, displayName: any): any; };
-    /** frontend/js/catalog-store.js:8225 */
+    /** frontend/js/catalog-store.js:8262 */
     HYT_FOLLOW_FEED?: { sync(): Promise<void>; };
     /** frontend/js/for-you.js:4483 */
     HYT_FOR_YOU?: { version: string; profile: () => { v: number; targetRole: string; skills: string[]; country: string; city: string; remoteOk: boolean; level: string; languages: string[] | null; cv: { found?: (string | { name: string; })[]; fileName?: string; kind?: string; chars?: number; parsedAt?: string; fromCheck?: boolean; at?: string; skillCount?: number; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; atsScore?: number | null; atsScoreBasis?: string; postings?: number; roleHint?: string; levelHint?: string; } | null; updatedAt: string; }; saveProfile: (patch: Partial<{ v: number; targetRole: string; skills: string[]; country: string; city: string; remoteOk: boolean; level: string; languages: string[] | null; cv: { found?: (string | { name: string; })[]; fileName?: string; kind?: string; chars?: number; parsedAt?: string; fromCheck?: boolean; at?: string; skillCount?: number; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; atsScore?: number | null; atsScoreBasis?: string; postings?: number; roleHint?: string; levelHint?: string; } | null; updatedAt: string; }> | null) => { v: number; targetRole: string; skills: string[]; country: string; city: string; remoteOk: boolean; level: string; languages: string[] | null; cv: { found?: (string | { name: string; })[]; fileName?: string; kind?: string; chars?: number; parsedAt?: string; fromCheck?: boolean; at?: string; skillCount?: number; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; atsScore?: number | null; atsScoreBasis?: string; postings?: number; roleHint?: string; levelHint?: string; } | null; updatedAt: string; } | null; syncFromAccount: () => Promise<{ v: number; targetRole: string; skills: string[]; country: string; city: string; remoteOk: boolean; level: string; languages: string[] | null; cv: { found?: (string | { name: string; })[]; fileName?: string; kind?: string; chars?: number; parsedAt?: string; fromCheck?: boolean; at?: string; skillCount?: number; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; atsScore?: number | null; atsScoreBasis?: string; postings?: number; roleHint?: string; levelHint?: string; } | null; updatedAt: string; } | null>; clearProfile: () => void; context: () => { skills: { [x: string]: string; }; skillCount: number; targetRole: string; targetTokens: string[]; targetTracks: { [x: string]: string; }; targetFaculties: { [x: string]: string; }; country: string; city: string; remoteOk: boolean; profile: { v: number; targetRole: string; skills: string[]; country: string; city: string; remoteOk: boolean; level: string; languages: string[] | null; cv: { found?: (string | { name: string; })[]; fileName?: string; kind?: string; chars?: number; parsedAt?: string; fromCheck?: boolean; at?: string; skillCount?: number; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; atsScore?: number | null; atsScoreBasis?: string; postings?: number; roleHint?: string; levelHint?: string; } | null; updatedAt: string; }; empty: boolean; silent?: boolean; key?: string; }; contextFor: (extra?: { faculty?: string; faculties?: string[]; tracks?: string[]; } | null) => { skills: { [x: string]: string; }; skillCount: number; targetRole: string; targetTokens: string[]; targetTracks: { [x: string]: string; }; targetFaculties: { [x: string]: string; }; country: string; city: string; remoteOk: boolean; profile: { v: number; targetRole: string; skills: string[]; country: string; city: string; remoteOk: boolean; level: string; languages: string[] | null; cv: { found?: (string | { name: string; })[]; fileName?: string; kind?: string; chars?: number; parsedAt?: string; fromCheck?: boolean; at?: string; skillCount?: number; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; atsScore?: number | null; atsScoreBasis?: string; postings?: number; roleHint?: string; levelHint?: string; } | null; updatedAt: string; }; empty: boolean; silent?: boolean; key?: string; }; cvFromCheck: (data: { skills: string[]; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; profile?: { languages?: string[]; }; atsScore?: number; atsScoreBasis?: string; matches?: unknown[]; } | null, fileName?: string) => { added: string[]; skills: number; gaps: number; } | null; catalogueFaculty: (value: unknown) => string; skillFrequency: (name: unknown) => number; scoreRecord: (record: { id?: string; skills?: string[]; title?: string; titleEn?: string; track?: string; faculty?: string; facultyTrack?: string; discipline?: string; country?: string; location?: string; locationEn?: string; remote?: boolean; language?: string; rating?: number; reviewsCount?: number; } | null, kind: "course" | "internship" | "job", ctx?: { skills: { [x: string]: string; }; skillCount: number; targetRole: string; targetTokens: string[]; targetTracks: { [x: string]: string; }; targetFaculties: { [x: string]: string; }; country: string; city: string; remoteOk: boolean; profile: { v: number; targetRole: string; skills: string[]; country: string; city: string; remoteOk: boolean; level: string; languages: string[] | null; cv: { found?: (string | { name: string; })[]; fileName?: string; kind?: string; chars?: number; parsedAt?: string; fromCheck?: boolean; at?: string; skillCount?: number; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; atsScore?: number | null; atsScoreBasis?: string; postings?: number; roleHint?: string; levelHint?: string; } | null; updatedAt: string; }; empty: boolean; silent?: boolean; key?: string; }) => { record: { id?: string; skills?: string[]; title?: string; titleEn?: string; track?: string; faculty?: string; facultyTrack?: string; discipline?: string; country?: string; location?: string; locationEn?: string; remote?: boolean; language?: string; rating?: number; reviewsCount?: number; } | null; kind: "course" | "internship" | "job"; fit: number; pct: number; hasSkillData: boolean; matched: string[]; gaps: string[]; reasons: string[]; fits: boolean; recommended: boolean; recReason: string; label: string; skillSignal: number | null; roleSignal: number | null; trackSignal: number | null; placeSignal: number | null; sortKey: number; coherence: number; rarity: number; }; scoreList: (records: { id?: string; skills?: string[]; title?: string; titleEn?: string; track?: string; faculty?: string; facultyTrack?: string; discipline?: string; country?: string; location?: string; locationEn?: string; remote?: boolean; language?: string; rating?: number; reviewsCount?: number; }[], kind: "course" | "internship" | "job", ctx?: { skills: { [x: string]: string; }; skillCount: number; targetRole: string; targetTokens: string[]; targetTracks: { [x: string]: string; }; targetFaculties: { [x: string]: string; }; country: string; city: string; remoteOk: boolean; profile: { v: number; targetRole: string; skills: string[]; country: string; city: string; remoteOk: boolean; level: string; languages: string[] | null; cv: { found?: (string | { name: string; })[]; fileName?: string; kind?: string; chars?: number; parsedAt?: string; fromCheck?: boolean; at?: string; skillCount?: number; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; atsScore?: number | null; atsScoreBasis?: string; postings?: number; roleHint?: string; levelHint?: string; } | null; updatedAt: string; }; empty: boolean; silent?: boolean; key?: string; }) => { record: { id?: string; skills?: string[]; title?: string; titleEn?: string; track?: string; faculty?: string; facultyTrack?: string; discipline?: string; country?: string; location?: string; locationEn?: string; remote?: boolean; language?: string; rating?: number; reviewsCount?: number; } | null; kind: "course" | "internship" | "job"; fit: number; pct: number; hasSkillData: boolean; matched: string[]; gaps: string[]; reasons: string[]; fits: boolean; recommended: boolean; recReason: string; label: string; skillSignal: number | null; roleSignal: number | null; trackSignal: number | null; placeSignal: number | null; sortKey: number; coherence: number; rarity: number; }[]; renderedList: (tab?: string) => { record: { id?: string; skills?: string[]; title?: string; titleEn?: string; track?: string; faculty?: string; facultyTrack?: string; discipline?: string; country?: string; location?: string; locationEn?: string; remote?: boolean; language?: string; rating?: number; reviewsCount?: number; } | null; kind: "course" | "internship" | "job"; fit: number; pct: number; hasSkillData: boolean; matched: string[]; gaps: string[]; reasons: string[]; fits: boolean; recommended: boolean; recReason: string; label: string; skillSignal: number | null; roleSignal: number | null; trackSignal: number | null; placeSignal: number | null; sortKey: number; coherence: number; rarity: number; }[]; decorateAll: (root?: ParentNode) => void; refresh: () => void; radar: { tracks: (named: string[], saved: { [x: string]: boolean; }) => { [x: string]: { track: string; courses: number; skills: { [x: string]: number; }; overlap: number; saved: number; savedWithSkill: { [x: string]: number; }; }; }; pick: (byTrack: { [x: string]: { track: string; courses: number; skills: { [x: string]: number; }; overlap: number; saved: number; savedWithSkill: { [x: string]: number; }; }; }, named: string[], roleTracks: { [x: string]: string; }, accountTrack: string | null) => { track: string; reason: string; roleTrack?: string; }; shape: (row: { track: string; courses: number; skills: { [x: string]: number; }; overlap: number; saved: number; savedWithSkill: { [x: string]: number; }; }, named: string[]) => { axes: string[]; values: number[]; have: string[]; marks: number[]; courses: number; }; thin: (track: string, total: number, skilled: number, axes: number) => string; card: (p: { skills?: string[]; cv?: { found?: (string | { name: string; })[]; fileName?: string; kind?: string; chars?: number; parsedAt?: string; fromCheck?: boolean; at?: string; skillCount?: number; gaps?: { skill?: string; wantedByPostings?: number; course?: { title?: string; url?: string; provider?: string; } | null; note?: string; }[]; atsScore?: number | null; atsScoreBasis?: string; postings?: number; roleHint?: string; levelHint?: string; }; } | null, onlyTrack?: string) => string; }; };
-    /** frontend/js/catalog-store.js:8463 */
+    /** frontend/js/catalog-store.js:8500 */
     HYT_HARDEN_CARDS?: (root: any) => void;
     /** frontend/js/header-auth.js:79 */
     HYT_HEADER_AUTH?: { render: () => void; signOut: () => void; currentUser: () => any; };
     /** frontend/js/admin-health-report.js:292 */
     HYT_HEALTH_REPORT?: { refresh: (quiet: any) => any; start: () => void; stop: () => void; };
-    /** frontend/js/catalog-store.js:6633 */
+    /** frontend/js/catalog-store.js:6665 */
     HYT_HOME?: { load: () => any; };
     /** frontend/js/home-rows.js:12 */
     HYT_HOME_ROWS?: { lengthFor: () => number; ceiling: number; load: () => any; coverFor: (id: any) => any; arrange: (list: any, kind: any) => any; rotate: (list: any, kind: any) => any; watchLength: (onChange: any) => void; covers: {}; };
@@ -207,17 +207,17 @@ declare global {
     HYT_JOB_OPEN_DETAILS?: (btn: any, href: any) => void;
     /** frontend/js/jobs.js:942 */
     HYT_JOB_SHOW_ALL?: (btn: any) => void;
-    /** frontend/js/catalog-store.js:8733 */
+    /** frontend/js/catalog-store.js:8770 */
     HYT_KIND_CHIP_PLACE?: { place: (root: any) => void; };
     /** frontend/js/labels.js:28 */
     HYT_LABELS?: { isBlank: (v: any) => boolean; raw: (v: any) => string; labelCase: (value: any) => string; trackLabel: (v: any) => any; facultyLabel: (v: any) => any; discipline: (v: any) => string; trackAudience: (v: any) => any; jobType: (v: any) => string | RegExp; jobTypeGroup: (v: any) => string | RegExp; jobTypeLabel: (v: any) => string | RegExp; workplace: (v: any) => "" | "Remote" | "On site"; experience: (v: any) => string; language: (v: any) => any; providerType: (v: any) => any; region: (v: any) => string; isRegionName: (v: any) => boolean; AREAS: string[]; statusLabel: (v: any) => any; text: (v: any) => string; date: (v: any) => string; dateTime: (v: any) => string; month: (v: any) => string; isRawLabel: (text: any) => boolean; cost: (item: any) => "" | "Free" | "Paid" | "Free to audit"; freeBasis: (item: any) => "" | "course" | "audit"; EMPTY: string[]; FREE_PLATFORMS: string[]; TRACK_LABEL: { general: string; business: string; fintech: string; 'ai-deeplearning': string; design: string; 'cloud-devops': string; 'mechanical-engineering': string; cybersecurity: string; 'software-engineering': string; engineering: string; health: string; 'data-science': string; science: string; 'medicine-healthcare': string; 'corporate-law': string; 'digital-marketing': string; 'civil-engineering': string; 'fullstack-web': string; 'embedded-systems': string; 'mobile-development': string; 'web-development': string; 'graphic-design': string; networking: string; cyberlaw: string; 'video-editing': string; 'global-languages': string; bioinformatics: string; 'ui-ux-design': string; 'english-communication': string; 'photoshop-illustration': string; 'public-health': string; 'electrical-engineering': string; 'renewable-energy': string; agritech: string; 'sustainable-agriculture': string; entrepreneurship: string; humanities: string; education: string; agriculture: string; }; FACULTY_LABEL: { 'computers-ai': string; design: string; engineering: string; medicine: string; business: string; law: string; agriculture: string; languages: string; science: string; general: string; health: string; data: string; commerce: string; }; JOB_TYPE_GROUPS: (string | RegExp)[][]; STATUS: { approved_permanent: string; approved_once: string; revoked: string; pending: string; submitted: string; shortlisted: string; accepted: string; rejected: string; suspended: string; active: string; closed: string; live: string; draft: string; }; };
     /** frontend/js/language-tags.js:23 */
     HYT_LANGUAGE_TAGS?: { TAGS: { english: string; spanish: string; arabic: string; french: string; portuguese: string; chinese: string; korean: string; japanese: string; german: string; indonesian: string; russian: string; italian: string; turkish: string; hindi: string; ukrainian: string; hebrew: string; catalan: string; swedish: string; polish: string; dutch: string; hungarian: string; thai: string; swahili: string; }; NEEDS_A_RULE: string[]; tagFor: (label: any) => any; labelFor: (tag: any) => string; labels: string[]; tags: any[]; };
-    /** inline script in frontend/pages/student.html:2324, inline script in frontend/pages/student.html:2558 */
+    /** inline script in frontend/pages/student.html:2343, inline script in frontend/pages/student.html:2577 */
     HYT_LAST_ATS?: { score: number; max: number; basis: any; skills: any; postings: number; saved: boolean; } | { score: any; max: number; basis: any; skills: any; postings: any; };
     /** frontend/js/api-data.js:37, frontend/js/catalog-store.js:1256 */
     HYT_LOADED_TOTALS?: { courses: number; providers: number; opportunities: number; } | {};
-    /** frontend/js/local-api.js:2647 */
+    /** frontend/js/local-api.js:2655 */
     HYT_LOCAL_API?: { active: () => boolean; canKeepSession: () => boolean; sessionLive: (token: any) => boolean; send: (method: any, path: any, bodyText: any) => any; postings: () => any; postingById: (id: any) => any; demoAdmin: { email: string; password: string; }; demoAccounts: { email: string; role: string; password: string; asksFirst: boolean; }[]; key: string; };
     /** frontend/js/catalog-store.js:738 */
     HYT_LOGOS?: { getLogoForProvider: (provider: any, platform: any) => string; logoPairFor: (provider: any, platform: any) => { symbol: string; wordmark: string; wordmarkIsWord: boolean; wordmarkDrawWidth: any; drawnKind: any; }; markInkOf: (src: any) => any; markHaloOf: (src: any) => boolean; stampLockupInk: (root: any) => void; getMonogramText: (name: any) => any; monogramMarkup: (name: any, size: any) => string; renderLogoBox: (provider: any, platform: any, size?: number) => string; formatAttribution: (course: any) => any; };
@@ -249,7 +249,7 @@ declare global {
     HYT_NAV_FIT?: { fit: (root: any) => void; one: (svg: any) => void; };
     /** inline script in frontend/index.html:523 */
     HYT_NAV_SESSION?: { refresh: () => void; };
-    /** frontend/js/catalog-store.js:7779 */
+    /** frontend/js/catalog-store.js:7816 */
     HYT_NOTIFICATIONS?: { getAll(): any; syncFromServer(): Promise<number>; watch(): void; visibleItems(): any; unreadVisible(): any; getForCurrentUser(): any; push(item: any): void; markAllRead(): Promise<boolean>; markRead(id: any): Promise<boolean>; readAllAndRender(panel: any): any; refreshBadges(): void; paintDock(): void; layer(): HTMLElement; panel(): HTMLElement; closePanel(): void; openPanel(anchor: any): void; toggleDropdown(btn: any): void; signedIn(): boolean; renderDropdown(dd: any): void; };
     /** frontend/js/catalog-store.js:55 */
     HYT_OG_IMAGES?: any;
@@ -263,7 +263,7 @@ declare global {
     HYT_PAGE_FRAME?: { dash: string; figures: (host: any, defs: any) => any; set: (host: any, key: any, value: any, caption: any) => void; empty: (host: any, opts: any) => any; clear: (host: any) => void; };
     /** frontend/js/pending-files.js:88 */
     HYT_PENDING_FILES?: { save: (name: any, file: any, options: any) => Promise<any>; take: (name: any) => Promise<any>; };
-    /** frontend/js/catalog-store.js:6646 */
+    /** frontend/js/catalog-store.js:6678 */
     HYT_PEOPLE?: { signedIn: () => boolean; render: (slot: any, q: any, heading: any, rows: any, options: any) => Promise<void>; heading: (label: any) => string; cards: (people: any) => string; line: (p: any) => string; avatar: (p: any, compact: any) => string; href: (p: any) => string; bind: (inputId: any, slotId: any) => Promise<void>; };
     /** frontend/js/admin-perms.js:410 */
     HYT_PERMS?: { renderSessionCard: () => void; pruneRail: () => void; watchRail: () => void; PERMS: { key: string; label: string; }[]; ALL: string[]; LABEL: {}; SECTION_PERM: { overview: string; numbers: string; users: string; provision: string; employees: string; catalog: string; pipeline: string; courses: string; providers: string; approvals: string; reports: string; messages: string; settings: string; charts: string; postings: string; health: string; test: string; }; accounts: () => any[]; current: () => any; currentId: () => string; setCurrent: (id: any) => void; permsOf: (acct: any) => any; can: (perm: any) => boolean; canSection: (section: any) => boolean; adminsWith: (perm: any) => any[]; recipientsLabel: (perm: any) => string; recipientsSource: () => "the server" | "this browser’s demo seats"; chips: (perms: any, opts: any) => string; accountForEmail: (email: any) => any; accountForNew: (email: any, name: any) => string; setPerms: (id: any, perms: any) => void; showDenied: (section: any) => void; openEditor: (id: any) => void; closeEditor: () => void; saveEditor: (id: any) => void; ensureDeniedSection: () => Element; };
@@ -283,7 +283,7 @@ declare global {
     HYT_PROVIDER_ACCOUNT?: Promise<any>;
     /** frontend/js/provider-account.js:54 */
     HYT_PROVIDER_CALL?: (path: any) => Promise<{ status: number; body: any; } | { status: number; body: any; }>;
-    /** frontend/js/catalog-store.js:6677 */
+    /** frontend/js/catalog-store.js:6709 */
     HYT_PROVIDER_SEARCH?: { load: () => any; isLoaded: () => boolean; search: (q: any) => any[]; };
     /** frontend/js/provider-shard.js:20 */
     HYT_PROVIDER_SHARD?: { hashId: (id: any) => number; shardName: (slug: any) => string; load: (slug: any, options: any) => Promise<{ record: object | null; generated: string; source: string; shard: string; }>; SHARD_COUNT: number; };
@@ -317,7 +317,7 @@ declare global {
     HYT_ROWS_IN?: { play: (root: any, hasRows: any) => void; arm: () => void; };
     /** frontend/js/save-notice.js:241 */
     HYT_SAVE_NOTICE?: { say: (el: any, text: any, kind: any) => any; anchor: (detail: any) => any; clear: () => void; text: (detail: any) => string; };
-    /** frontend/js/catalog-store.js:6112 */
+    /** frontend/js/catalog-store.js:6144 */
     HYT_SEARCH?: { searchAndRank(items: any, query: any): any[]; setTrackVocabulary(titles: any): void; suggestCorrection: (query: any, items: any) => any; getAlternatives: (query: any, items: any, primary: any) => string[]; courseAnswer(rows: any, query: any, options: any): { items: any; via: string; suggestion?: undefined; } | { items: any; via: string; suggestion: string; }; canonicalProviderName: (value: any, variants: any) => string; searchWithSuggestion(items: any, query: any): { items: any; suggestion: any; alternatives: string[]; }; };
     /** frontend/js/search-facets.js:535 */
     HYT_SEARCH_FACETS?: { options: (rows: any) => void; apply: (rows: any, ignored?: any[]) => any; active: () => boolean; sort: (rows: any) => any; selected: (key: any) => boolean; write: () => void; };
@@ -339,7 +339,7 @@ declare global {
     HYT_SOURCE_LINE?: { sentence: (isProject: any, provider: any) => string; instructorLine: (credits: any, platform: any) => string; platformOfSource: (source: any) => string; };
     /** frontend/js/strip-marquee.js:152 */
     HYT_STRIP?: { offsets: () => { dir: any; x: any; width: any; }[]; gap: () => string; widest: () => string; };
-    /** inline script in frontend/pages/student.html:835 */
+    /** inline script in frontend/pages/student.html:854 */
     HYT_STUDENT_CHARTS?: () => void;
     /** frontend/js/student-frame.js:1065 */
     HYT_STUDENT_FRAME?: { refresh: () => void; refreshFigures: () => Promise<void>; filterSaved: (value: any) => void; groupSaved: () => void; };
@@ -347,6 +347,8 @@ declare global {
     HYT_SUBBAR?: { mount: (host: any, opts: any) => { render: (list: any, chosen: any) => void; place: () => void; selected: () => any; groups: () => any[]; }; };
     /** frontend/js/admin-health.js:294 */
     HYT_SYNC_HEALTH?: { refresh: () => Promise<void>; runNow: () => void; };
+    /** frontend/js/table-select.js:319 */
+    HYT_TABLE_SELECT?: { attach: (table: any, config: any) => any; get: (table: any) => any; };
     /** frontend/js/date-format.js:87 */
     HYT_TIME?: { instant: (value: any, where: any) => Date; day: (value: any, where: any) => string; stamp: (value: any, where: any) => string; dayKey: (value: any, where: any) => string; isDay: (s: any) => boolean; isZoneless: (s: any) => boolean; };
     /** frontend/js/roadmap-graph.js:2357 */
@@ -355,7 +357,7 @@ declare global {
     HYT_TOPBAR?: { render: (role: any, roleLabel: any, opts: any) => string; mount: (host: any, role: any, roleLabel: any, opts: any) => any; updateAccount: (o: any) => void; paintAvatar: (box: any, avatarUrl: any, initial: any) => void; };
     /** frontend/js/topbar-account.js:645 */
     HYT_TOPBAR_ACCOUNT?: { mount: (host: any, opts: any) => any; signOut: () => void; currentUser: () => any; ensureBell: (bar: any) => void; refresh: () => void; };
-    /** frontend/js/catalog-store.js:6703 */
+    /** frontend/js/catalog-store.js:6735 */
     HYT_TOPBAR_SEARCH?: { getRecent(): any; saveRecent(q: any): void; goToResults(q: any, mode: any): void; removeRecent(q: any): void; clearRecent(): void; mount(options?: {}): void; };
     /** frontend/js/site-totals.js:52 */
     HYT_TOTALS?: { endpoint: string; load: () => Promise<any>; map: (j: any) => { courses: number; providers: number; internships: number; jobs: number; jobsPageChecked: number; jobsAts: number; }; };
@@ -381,7 +383,7 @@ declare global {
     hytApplyInApp?: (id: any, detailsUrl: any) => void;
     /** frontend/js/components.js:438 */
     hytCanRecordOnPrimary?: () => boolean;
-    /** frontend/js/catalog-store.js:8330 */
+    /** frontend/js/catalog-store.js:8367 */
     hytCardCoverFallback?: (media: any) => void;
     /** inline script in frontend/index.html:179 */
     hytCourseTrackScroll?: (dir: any) => void;
@@ -391,15 +393,15 @@ declare global {
     hytCvText?: { fromFile: (file: any) => Promise<{ text: string; kind: string; } | { text: string; kind: string; reason: string; }>; score: (cvText: any) => Promise<any>; apiBase: () => any; _textFromContent: (txt: any, tables: any) => string; };
     /** frontend/js/catalog-store.js:1910 */
     hytFacultyLabel?: (v: any) => any;
-    /** frontend/js/catalog-store.js:4334 */
+    /** frontend/js/catalog-store.js:4364 */
     hytFillBackSlack?: () => void;
-    /** frontend/js/catalog-store.js:5268 */
+    /** frontend/js/catalog-store.js:5299 */
     hytFillDescriptionSlack?: () => void;
     /** frontend/js/filter-rail.js:518 */
     hytFilterRail?: { sync: () => void; reset: (searchId: any, urlKeys: any) => void; room: () => void; reveal: (bar: any, btn: any) => void; };
-    /** frontend/js/catalog-store.js:5315 */
+    /** frontend/js/catalog-store.js:5346 */
     hytFitBackPanels?: () => void;
-    /** frontend/js/catalog-store.js:5269 */
+    /** frontend/js/catalog-store.js:5300 */
     hytFitDescriptionWords?: () => void;
     /** frontend/js/region-mark.js:162 */
     hytFlagEmoji?: { supported: boolean; forced: string; detect: () => boolean; };
@@ -467,7 +469,7 @@ declare global {
     hytProviderCoursesPage?: (n: any) => void;
     /** frontend/js/search-facets.js:547, inline script in frontend/pages/courses.html:258, inline script in frontend/pages/internships.html:452 */
     hytRailFilterOn?: () => boolean;
-    /** frontend/js/catalog-store.js:5004 */
+    /** frontend/js/catalog-store.js:5035 */
     hytRaiseRowHeight?: () => void;
     /** frontend/js/components.js:445 */
     hytRecordOnPrimary?: (event: any, type: any, id: any) => boolean;
@@ -483,13 +485,13 @@ declare global {
     hytSetSavedLabels?: (count: any) => void;
     /** frontend/js/i18n.js:475, inline script in frontend/index.html:341 */
     hytSignOut?: (e: any) => void;
-    /** frontend/js/catalog-store.js:5271 */
+    /** frontend/js/catalog-store.js:5302 */
     hytSizeCardsToBacks?: () => void;
-    /** frontend/js/catalog-store.js:5316 */
+    /** frontend/js/catalog-store.js:5347 */
     hytSyncCardFaces?: (root?: Document) => void;
     /** inline script in frontend/index.html:121 */
     hytSyncCoursesLabel?: () => void;
-    /** frontend/js/catalog-store.js:5339 */
+    /** frontend/js/catalog-store.js:5371 */
     hytSyncLogoShapes?: (root: any) => void;
     /** frontend/js/shared-shell.js:492 */
     hytSyncSavedCount?: () => void;

@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="../css/workspace-dock.css">
     <link rel="stylesheet" href="../css/sec-bar.css">
     <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/table-select.css">
     <meta charset="UTF-8">
     <meta name="author" content="Mohamed Elabsy">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -3100,7 +3101,7 @@
                    field names it was stored with, so the column reads from those too. */
                 const affil = String(u.affiliation || u.faculty || u.department || u.providerSlug || u.country || '').trim();
                 return `
-                <tr>
+                <tr data-row-key="${hytAdminEscape(u.key)}">
                     <td data-label="ID" class="text-muted hyt-cell-num">${u.numericId ? '#' + u.numericId : 'Not recorded'}</td>
                     <td data-label="User">
                         <div class="user-name" style="font-weight:700;">${u.name}${u.isYou ? ' <span class="hyt-you-tag">you</span>' : ''}</div>
@@ -6858,6 +6859,9 @@
          width measured once is wrong for the row in front of you; the script drives the colgroup
          so a redraw keeps what the reader set. -->
     <script src="../js/table-columns.js"></script>
+    <!-- Selecting rows in a table and acting on the selection: the checkbox column, the bar that
+         appears with a count, and the question a destructive action asks first. -->
+    <script src="../js/table-select.js"></script>
 <script>
 /* Full screen for the postings export. The chrome above the rows steps aside - the figures block,
    the strips above the section and the site bar - and the table keeps its own header, its count, its
@@ -6913,6 +6917,113 @@
   paint();
 })();
 </script>
+    <!-- Rows a person can pick, and what the console does with them. The account table is the first
+         table to carry it: approving five pending accounts was five separate presses, and there was
+         no way to take the wrong row back out of that run before it started. -->
+    <script>
+    (function () {
+        'use strict';
+
+        var VERB = { delete: 'removed', suspend: 'suspended', activate: 'active again' };
+
+        /* bulkConfirmed is the one question this bar already asked, said to the handler that would
+           otherwise ask it again for every row. See js/admin-accounts.js. */
+        function patchFor(what) {
+            if (what === 'delete') return { deleted: true, bulkConfirmed: true };
+            return { status: what === 'suspend' ? 'suspended' : 'active' };
+        }
+
+        function alreadyThere(what, u) {
+            if (what === 'delete') return !!u.deleted;
+            if (what === 'suspend') return u.status === 'suspended';
+            return u.status === 'active';
+        }
+
+        /* One sentence for the whole run, built from what the rows say after it, not from what was
+           asked for: a bulk action that reports its own intention can claim four changes and have
+           made two. The account this admin is signed in as is never suspended or deleted from here,
+           and the sentence says so rather than quietly leaving it out of the count. */
+        async function bulkAccounts(what, keys) {
+            var list = (typeof getAdminUsersList === 'function') ? getAdminUsersList() : [];
+            var byKey = {};
+            list.forEach(function (u) { byKey[u.key] = u; });
+            var acted = 0, skipped = 0, mine = 0, missing = 0;
+            for (var i = 0; i < keys.length; i++) {
+                var key = keys[i];
+                var u = byKey[key];
+                if (!u) { missing++; continue; }
+                if (u.isYou && (what === 'delete' || what === 'suspend')) { mine++; continue; }
+                if (alreadyThere(what, u)) { skipped++; continue; }
+                await updateAdminUserState(key, patchFor(what));
+                acted++;
+            }
+
+            if (typeof renderAdminUsersTable === 'function') renderAdminUsersTable();
+            if (typeof refreshAdminKpis === 'function') { try { refreshAdminKpis(); } catch (e) {} }
+
+            var parts = [];
+            if (acted) parts.push(acted + (acted === 1 ? ' account ' : ' accounts ') + VERB[what] + '.');
+            if (skipped) parts.push(skipped + (skipped === 1 ? ' was' : ' were') + ' already ' + (what === 'activate' ? 'active' : VERB[what]) + '.');
+            if (mine) parts.push('The account you are signed in as was left alone.');
+            if (missing) parts.push(missing + (missing === 1 ? ' row' : ' rows') + ' is no longer in this list.');
+            if (!parts.length) parts.push('Nothing changed.');
+            if (typeof adminUsersSay === 'function') {
+                adminUsersSay(parts.join(' '), acted ? 'var(--success-600)' : 'var(--warn-700)');
+            }
+            return { acted: acted, skipped: skipped, mine: mine, missing: missing };
+        }
+
+        /* The question before a delete, in the console's own dialog. It names the accounts, says how
+           many of them hold the admin role, and says that this is not undoable - the three things a
+           person needs to answer it, and nothing else. */
+        function deleteQuestion(keys) {
+            var list = (typeof getAdminUsersList === 'function') ? getAdminUsersList() : [];
+            var byKey = {};
+            list.forEach(function (u) { byKey[u.key] = u; });
+            var rows = keys.map(function (k) { return byKey[k]; }).filter(Boolean);
+            var named = rows.slice(0, 4).map(function (u) {
+                return '<strong>' + hytAdminEscape(u.name || u.email) + '</strong> (' + hytAdminEscape(u.email) + ')';
+            });
+            var lines = [];
+            if (named.length) {
+                lines.push(named.join(', ') + (rows.length > named.length ? ' and ' + (rows.length - named.length) + ' more' : '') + ' will be deleted.');
+            }
+            var admins = rows.filter(function (u) { return u.role === 'admin' && !u.isYou; }).length;
+            if (admins) lines.push(admins === 1 ? 'One of them is an administrator.' : admins + ' of them are administrators.');
+            if (rows.some(function (u) { return u.isYou; })) lines.push('The account you are signed in as is in this selection and will be kept.');
+            lines.push('This cannot be undone.');
+            return {
+                title: 'Delete ' + rows.length + (rows.length === 1 ? ' account' : ' accounts') + ' for good?',
+                lines: lines,
+                confirmLabel: rows.length === 1 ? 'Delete for good' : 'Delete ' + rows.length + ' for good',
+                danger: true
+            };
+        }
+
+        function attachAccountSelection() {
+            var table = document.querySelector('table.hyt-users-table');
+            if (!table || !window.HYT_TABLE_SELECT) return;
+            window.HYT_TABLE_SELECT.attach(table, {
+                selectAllLabel: 'Select every account on this page',
+                selectLabel: 'Select',
+                rowLabel: function (tr) {
+                    var name = tr.querySelector('.user-name');
+                    var mail = tr.querySelector('.user-email');
+                    if (!name) return '';
+                    return name.textContent.trim() + (mail ? ' (' + mail.textContent.trim() + ')' : '');
+                },
+                actions: [
+                    { id: 'activate', label: 'Activate', run: function (keys) { return bulkAccounts('activate', keys); } },
+                    { id: 'suspend', label: 'Suspend', run: function (keys) { return bulkAccounts('suspend', keys); } },
+                    { id: 'delete', label: 'Delete', tone: 'danger', confirm: deleteQuestion, run: function (keys) { return bulkAccounts('delete', keys); } }
+                ]
+            });
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachAccountSelection);
+        else attachAccountSelection();
+    })();
+    </script>
 <!-- /@@body -->
 
 </body>
