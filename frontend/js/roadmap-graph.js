@@ -2301,7 +2301,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     window.HYT_TIP = { show: show, hide: hide, node: bubble };
   }
 
-  function wireTools() {
+    /**
+   * Wire the toolbar once: the tools, the modes and the press handler.
+   * @type {(() => void) & {done: boolean}} the function, and the flag that says it has run
+   */
+  var wireTools = Object.assign(function() {
     var undoBtn = document.getElementById('hyt-undo');
     var redoBtn = document.getElementById('hyt-redo');
     var joinBtn = document.getElementById('hyt-tool-join');
@@ -2491,7 +2495,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (eraseArmed) setErase(false);
       if (cutArmed) setCut(false);
     }, true);
-  }
+  }, { done: false })
 
   /* ── node markup ─────────────────────────────────────────────────────────── */
 
@@ -7005,7 +7009,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      alone with a 12px threshold, so a canvas that narrowed kept bands laid out for its old width.
      A ResizeObserver on the canvas follows the surface itself instead of guessing when it settled;
      it re-attaches when the canvas element is rebuilt. */
-  function watchOrderedWidth() {
+    /**
+   * Lay the ordered bands out again when the canvas changes width.
+   * @type {(() => void) & {observed: Element|null, ro: ResizeObserver|null, raf: number, done: boolean}} the function, and the surface it watches
+   */
+  var watchOrderedWidth = Object.assign(function() {
     var cv = el.cv;
     if (!cv) return;
     if (watchOrderedWidth.observed === cv) return;
@@ -7036,7 +7044,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (w && Math.abs(w - orderedWidth) > 1) render();
       }, 180);
     });
-  }
+  }, { observed: null, ro: null, raf: 0, done: false })
 
   /* How far down the canvas the furthest card on this plan actually ends, from the positions the
      layout just computed. The layout's own height is usually the same number; it is not when the
@@ -7053,7 +7061,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return Math.round(lowest);
   }
 
-  function renderLayers(host, list) {
+    /**
+   * Draw the layers of one host.
+   * @type {((host: any, list: any) => void) & {retried: boolean}} the function, and whether it has asked for a second frame
+   */
+  var renderLayers = Object.assign(function(host, list) {
     ensureCanvas(host);
     host.style.minHeight = '';
     /* an empty board is as tall as the one card it shows; see .hyt-cv-empty */
@@ -7156,7 +7168,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       el.cv.style.backgroundSize = '22px 22px';
       el.cv.style.backgroundPosition = '0px 0px';
     }
-  }
+  }, { retried: false })
 
   function emptyHtml(undrawnCount) {
     /* A board that draws no box is not always a plan with no boxes on it: a box whose course left
@@ -7273,7 +7285,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      The columns wrap onto a second shelf rather than squeezing: a card keeps the width its own
      words need, which is the rule this view already learned once (14 cards at 46px on a 14-step
      ladder). */
-  function renderChain(host, list) {
+    /**
+   * Draw the chain of one host.
+   * @type {((host: any, list: any) => void) & {retried: boolean}} the function, and whether it has asked for a second frame
+   */
+  var renderChain = Object.assign(function(host, list) {
     ensureCanvas(host);
     host.style.minHeight = '';
     if (el.cv) el.cv.classList.toggle('hyt-cv-empty', !items().length);
@@ -7330,7 +7346,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       el.cv.style.backgroundSize = '22px 22px';
       el.cv.style.backgroundPosition = '0px 0px';
     }
-  }
+  }, { retried: false })
 
   /* The columns' paper: the trunk, the arms, each column's face and the words its header prints.
      The words come from the layout, which sized the header for exactly these lines. */
