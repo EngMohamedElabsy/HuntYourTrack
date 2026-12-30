@@ -1,6 +1,6 @@
 {
   "note": "Allowed checkJs errors per file and error code. Lower it when you lower the count; never raise it quietly.",
-  "total": 1495,
+  "total": 1439,
   "signatures": {
     "backend/app.js TS2322": 1,
     "backend/app.js TS2339": 2,
@@ -171,12 +171,9 @@
     "frontend/js/profile-plan.js TS2303": 1,
     "frontend/js/profile-share.js TS2339": 5,
     "frontend/js/provider-shard.js TS2339": 4,
-    "frontend/js/roadmap-done.js TS2339": 5,
-    "frontend/js/roadmap-graph.js TS2322": 9,
-    "frontend/js/roadmap-graph.js TS2339": 206,
-    "frontend/js/roadmap-graph.js TS2345": 6,
-    "frontend/js/roadmap-graph.js TS2353": 1,
-    "frontend/js/roadmap-graph.js TS2554": 1,
+    "frontend/js/roadmap-done.js TS2339": 2,
+    "frontend/js/roadmap-graph.js TS2339": 165,
+    "frontend/js/roadmap-graph.js TS2345": 5,
     "frontend/js/roadmap-layers.js TS2339": 1,
     "frontend/js/roadmap-list.js TS2322": 1,
     "frontend/js/roadmap-list.js TS2339": 11,
