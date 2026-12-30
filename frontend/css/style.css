@@ -2178,6 +2178,45 @@ img {
 .hyt-table th, .hyt-table td { white-space: nowrap; }
 .hyt-table td:first-child, .hyt-table th:first-child { white-space: normal; min-width: 190px; }
 .hyt-table th:nth-child(2), .hyt-table td:nth-child(2) { min-width: 120px; }
+/* ── Column rules and the column edge ────────────────────────────────────────
+   A row of cells with no vertical rule reads as text in lines, not as columns: he could not tell
+   where one field ended and the next began (voice note, 13 Dec 2026). The rule is drawn only
+   between columns - a left border on every cell but the first - so it never closes into a box
+   around the table and the outer edge stays open. It is mixed from --color-border at 62% rather
+   than used at full strength: at the row line's own weight a grid this dense becomes the loudest
+   thing on the page, which is what he asked it not to be. One rule for every table the console
+   draws, and every palette follows because the colour is the theme's own. */
+:root { --hyt-col-rule: color-mix(in srgb, var(--color-border) 75%, transparent); }
+.data-table th + th, .data-table td + td,
+.hyt-table th + th, .hyt-table td + td,
+.hyt-cat-view-table th + th, .hyt-cat-view-table td + td {
+  border-left: 1px solid var(--hyt-col-rule);
+}
+/* The console's header cells are handed a border colour of their own further up the cascade -
+   html[data-theme] .hyt-ws-body .hyt-ws-section table thead th, in system.css - at the row line's
+   full weight, so a column rule written only in the list above would be quiet in the body and at
+   full strength in the header: one line, two weights, a visible step where the header ends. Named
+   again at that same specificity so the line reads the same from the first row to the last. */
+html[data-theme] .hyt-ws-body .hyt-ws-section table thead th + th { border-left-color: var(--hyt-col-rule); }
+
+/* The grab zone table-columns.js puts inside a header cell, in the cell's right padding rather
+   than over its label, so a press meant for a sort header still lands on the header. The cursor is
+   the whole affordance until an edge is actually held; then the edge shows as one accent line and
+   the rows stop selecting under the pointer. */
+.hyt-col-resizable thead th { position: relative; }
+.hyt-col-grip {
+  position: absolute; top: 0; right: 0; width: 9px; height: 100%;
+  cursor: col-resize; touch-action: none; z-index: var(--z-raise-2);
+}
+.hyt-col-grip.is-active { background: none; }
+.hyt-col-resizing .is-col-edge { box-shadow: inset -2px 0 0 var(--brand-500); }
+body.hyt-col-resizing { cursor: col-resize; }
+body.hyt-col-resizing tbody td { user-select: none; }
+/* On a coarse pointer the table scrolls sideways under the finger and a 9px grab zone would take
+   that gesture for a resize, so resizing is a mouse affordance. The column rules are for every
+   reader, at every size. */
+@media (pointer: coarse) { .hyt-col-grip { display: none; } }
+
 .hyt-stat-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; }
 .hyt-stat-strip > div { border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: .7rem .85rem; background: var(--color-background); }
 .hyt-stat-strip span { display: block; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--color-muted-foreground); }
