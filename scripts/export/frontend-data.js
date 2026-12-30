@@ -981,9 +981,24 @@ async function main() {
       if (name === 'courses-catalog.json' && path.resolve(OUT_DIR) === SHIPPED_DATA) {
         const disagreements = copyDisagreements(JSON.parse(body), { root: ROOT, descriptions: correctionDescriptions() });
         if (disagreements.length) {
-          for (const line of describeDisagreements(disagreements)) console.error(`[data:export] ${line}`);
-          console.error('\n[data:export] refusing to write frontend/data/courses-catalog.json: the copies of the catalogue'
+          /* THE REFUSAL IS WRITTEN DOWN, NOT ONLY PRINTED. These lines carry the three texts a reader
+             needs - what the corrections document states, what the database built and what the copy
+             holds - and on 30 December they existed only in a job log nobody could read afterwards:
+             the run stopped on one row of 32,645 and the artifact held no reason, so settling it
+             meant rebuilding the whole export by hand. The lines go through `say`, the same way the
+             floor above writes its own, so the file cannot disagree with the console. */
+          const printed = [];
+          const say = (line) => { printed.push(line); console.error(line); };
+          for (const line of describeDisagreements(disagreements)) say(`[data:export] ${line}`);
+          say('');
+          say('[data:export] refusing to write frontend/data/courses-catalog.json: the copies of the catalogue'
             + ' disagree, so this write would leave one of them behind. Nothing was written.');
+          writeRefusal({
+            dir: REGISTRY_DIR,
+            mode: 'copies-disagree',
+            command: process.argv.slice(1).map((part) => path.relative(ROOT, part) || part).join(' '),
+            lines: printed
+          });
           await pool.end();
           await mongo.close();
           process.exit(1);
