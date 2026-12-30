@@ -4190,8 +4190,38 @@ function langAttrFor(item) {
             return __trimCtx;
         } catch (e) { return null; }
     }
+    /* THE PASS MUST NOT ANSWER ITSELF. trimToWords puts the full text back so it can measure it and
+       then writes the trimmed text, and each of those assignments REPLACES A TEXT NODE - it is a
+       childList record on the card's own element, not a characterData one. Both passes that trim
+       watch the document for childList, so they saw the pass's own writes, re-ran the pass, and the
+       page never went quiet: measured on courses.html with no input, six seconds after load, the
+       pass ran 296 times in one second and wrote 296 times, and it held 2,965ms of a 3,000ms window
+       on the tree this was found on. The elements this pass writes are recorded here so those
+       observers can drop exactly those records. */
+    const trimWrites = new Set();
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let trimWritesClear = null;
+    function rememberTrimWrite(el) {
+        trimWrites.add(el);
+        /* Cleared on the next macrotask, which is after the mutation records for these writes have
+           been delivered: they arrive on a microtask, so the observers still see them in the set and
+           drop them, and nothing else in the same tick is lost from it. */
+        if (trimWritesClear) return;
+        trimWritesClear = setTimeout(() => { trimWritesClear = null; trimWrites.clear(); }, 0);
+    }
+    /* What this deliberately does NOT drop: a record that adds or removes an element node, and every
+       record on an element this pass did not write. A card that really arrived, left or changed
+       shape still fires both passes, which is the half of this rule that must not swallow anything. */
+    function notOurTrim(record) {
+        return !(record.type === 'childList'
+            && trimWrites.has(record.target)
+            && Array.prototype.every.call(record.addedNodes, (n) => n.nodeType === 3)
+            && Array.prototype.every.call(record.removedNodes, (n) => n.nodeType === 3));
+    }
     function trimToWords(el, full) {
-        const set = (t) => { el.textContent = t; };
+        /* A write that changes nothing is not a write. It is not what stopped the loop - the
+           measurement said so - but it is one less mutation for everything else to answer. */
+        const set = (t) => { if (el.textContent !== t) { el.textContent = t; rememberTrimWrite(el); } };
         set(full);
         /* ONE LAYOUT PER CARD, NOT ONE PER STEP. The search used to write the text and read
            scrollHeight at every step of a binary search - six forced layouts per card, on a pass that
@@ -4335,7 +4365,8 @@ function langAttrFor(item) {
     /* Cards arrive after the first frame, so the pass has to run again whenever the grid changes. */
     if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.documentElement) {
         let backSlackFrame = null;
-        new MutationObserver(() => {
+        new MutationObserver((records) => {
+            if (!records.some(notOurTrim)) return;
             if (backSlackFrame) return;
             backSlackFrame = requestAnimationFrame(() => { backSlackFrame = null; fillAllBackSlack(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
@@ -5323,7 +5354,8 @@ function langAttrFor(item) {
            instead of a pass per mutation, so a card whose content really did change is still sized,
            once, after the repaint rather than during it. */
         let lastTheme = document.documentElement.getAttribute('data-theme');
-        new MutationObserver(() => {
+        new MutationObserver((records) => {
+            if (!records.some(notOurTrim)) return;
             const themeNow = document.documentElement.getAttribute('data-theme');
             if (themeNow !== lastTheme) {
                 lastTheme = themeNow;
