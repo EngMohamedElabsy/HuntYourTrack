@@ -54,6 +54,29 @@ test('the headers are the one ordering control, and the order survives a redraw'
   const sortedNames = [...byName].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   expect(byName, 'the table does not open in name order: ' + JSON.stringify(byName)).toEqual(sortedNames);
 
+  /* The ID column is a control of the same kind, and nothing else presses it: if its key fell out
+     of the table's own list, the header would be inert and the suite would stay green. Press it,
+     read the order back off the numbers the cells print, and leave the table on the name for the
+     rest of the spec. A seat with no number prints an empty cell, so the empty ones are dropped
+     rather than counted as zero. */
+  await page.locator(TABLE + ' [data-users-sort="id"]').click();
+  await expect.poll(async () => sortOf(page, 'id')).toBe('ascending');
+  const idNumbers = await page.evaluate((sel: string) => {
+    const rows = Array.from(document.querySelectorAll(sel + ' tbody tr')) as HTMLElement[];
+    return rows.map((r) => {
+      const cell = r.querySelector('td[data-label="ID"]');
+      const text = cell ? cell.textContent!.trim() : '';
+      return text === '' ? null : Number(text);
+    });
+  }, TABLE);
+  const numbered = idNumbers.filter((n): n is number => n !== null);
+  expect(numbered.length, 'the ID column prints no number, so its order proves nothing').toBeGreaterThan(1);
+  expect(numbered, 'the ID column does not open in number order: ' + JSON.stringify(idNumbers))
+    .toEqual([...numbered].sort((a, b) => a - b));
+  expect(await sortOf(page, 'user'), 'two headers claim the order at once').toBe('none');
+  await page.locator(TABLE + ' [data-users-sort="user"]').click();
+  await expect.poll(async () => sortOf(page, 'user')).toBe('ascending');
+
   /* the arrow moves to the column that was pressed, and only one column claims it */
   await page.locator(TABLE + ' [data-users-sort="joined"]').click();
   await expect.poll(async () => sortOf(page, 'joined')).toBe('ascending');
