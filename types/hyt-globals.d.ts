@@ -41,9 +41,9 @@ declare global {
     HYT_ADMIN_HEAD_NAME?: any;
     /** frontend/js/admin-accounts.js:73 */
     HYT_ADMIN_IS_HEAD?: boolean;
-    /** inline script in frontend/pages/admin.html:2443 */
+    /** inline script in frontend/pages/admin.html:2566 */
     HYT_ADMIN_REFRESH?: () => void;
-    /** inline script in frontend/pages/admin.html:1577 */
+    /** inline script in frontend/pages/admin.html:1584 */
     HYT_ADMIN_SAVE_SCOPES?: (email: any, scopes: any) => Promise<void>;
     /** frontend/js/admin-stats-live.js:65, inline script in frontend/pages/admin.html:1257, inline script in frontend/pages/admin.html:1343 */
     HYT_ADMIN_SERVER_COUNTS?: { total: number; admins: number; students: number; employers: number; byRole: any; } | { total: any; admins: any; students: any; employers: any; byRole: undefined[]; fromStats: boolean; } | { total: any; admins: any; students: any; employers: any; byRole: any; };
@@ -155,6 +155,8 @@ declare global {
     HYT_DOCK_ROW_SYNC?: () => void;
     /** frontend/js/shared-shell.js:1993 */
     HYT_DOCK_WATCH?: MutationObserver;
+    /** frontend/js/roadmap-list.js:273 */
+    HYT_DRAG_LOG?: any[];
     /** frontend/js/egypt-note.js:108 */
     HYT_EGYPT_NOTE?: { counts: (collected: any, added: any, providers: any) => { collected: number; added: number; total: number; providers: number; }; lead: () => string; body: (c: any) => string; text: (c: any) => string; load: (base: any) => Promise<{ collected: number; added: number; total: number; providers: number; }>; };
     /** frontend/js/employer-group-message.js:477 */
