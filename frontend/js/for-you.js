@@ -4346,6 +4346,40 @@
    *
    * Nothing of the CV's text is kept: the check sends text and receives skills, and only the
    * skills and the gap rows are written. */
+  /**
+   * One gap the CV check named, and the course it says teaches it.
+   * @typedef {Object} CvGap
+   * @property {string} [skill]
+   * @property {number} [wantedByPostings]
+   * @property {{title?: string, url?: string, provider?: string}|null} [course]
+   * @property {string} [note]
+   */
+
+  /**
+   * The CV check's answer, as this page reads it.
+   * @typedef {Object} CvCheckAnswer
+   * @property {string[]} skills the skills it found in the file
+   * @property {CvGap[]} [gaps] what the postings want that the CV does not show
+   * @property {{languages?: string[]}} [profile] what the check read as the reader's own facts
+   * @property {number} [atsScore]
+   * @property {string} [atsScoreBasis]
+   * @property {Object[]} [matches] the postings it matched, counted not read
+   */
+
+  /**
+   * What merging a check's answer into the profile did.
+   * @typedef {Object} CvCheckResult
+   * @property {string[]} added the skills the profile did not have
+   * @property {number} skills how many skills the profile has now
+   * @property {number} gaps how many gaps the check named
+   */
+
+  /**
+   * Merge a CV check's answer into the profile: its skills, its languages, and the check itself.
+   * @param {CvCheckAnswer|null} data the check's answer; anything without a skills list is ignored
+   * @param {string} [fileName] the name of the file that was checked
+   * @returns {CvCheckResult|null} what changed, or null when the answer had no skills list
+   */
   function cvFromCheck(data, fileName) {
     if (!data || !Array.isArray(data.skills)) return null;
     var p = readProfile();
