@@ -485,14 +485,15 @@
 
                     <div class="table-responsive hyt-users-table-wrap" style="overflow:auto;max-height:62vh;">
                         <table class="data-table hyt-users-table">
-                            <!-- Widths, not guesses. Measured at 1440 before this: the User column took
-                                 460px of a 1,257px table while Actions had 100px - enough for the row
-                                 menu and not for the Approve and Reject a pending row carries. The
-                                 account's name still gets the most room and takes what the fixed
-                                 columns leave; the rest are sized to what they hold. -->
+                            <!-- No widths here. They were set twice, in this colgroup and in a class on
+                                 each header cell, and the two answers squeezed the identity column until
+                                 a name wrapped one letter per line. The browser sizes these columns from
+                                 what they hold; the colgroup only names them, so the phone card can drop
+                                 the address column and keep the name. -->
                             <colgroup>
-                                <col class="hyt-col-user"><col class="hyt-col-when"><col class="hyt-col-role">
-                                <col class="hyt-col-status"><col class="hyt-col-actions">
+                                <col class="hyt-col-check"><col class="hyt-col-uid"><col class="hyt-col-user"><col class="hyt-col-email"><col class="hyt-col-when">
+                                <col class="hyt-col-role"><col class="hyt-col-perms"><col class="hyt-col-status">
+                                <col class="hyt-col-actions">
                             </colgroup>
                             <thead>
                                 <tr>
@@ -500,9 +501,12 @@
                                          th says which way it is ordered. One control for one order: this
                                          table used to have a select in the bar instead, and a header arrow
                                          beside a select would have been two answers to one question. -->
+                                    <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="id" onclick="sortAdminUsersBy('id')">ID<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
                                     <th scope="col" aria-sort="ascending"><button type="button" class="hyt-sort-btn" data-users-sort="user" onclick="sortAdminUsersBy('user')">User<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                    <th scope="col">Email</th>
                                     <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="joined" onclick="sortAdminUsersBy('joined')">Joined<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
                                     <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="role" onclick="sortAdminUsersBy('role')">Role<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                    <th scope="col">Permissions</th>
                                     <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="status" onclick="sortAdminUsersBy('status')">Status<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
                                     <th id="admin-users-actions-th">Actions</th>
                                 </tr>
@@ -681,7 +685,7 @@
                             <tr><th>Kind</th><th>Title</th><th>Provider</th><th>Link</th><th>Added by</th><th>Facts read from</th><th>Link check</th></tr>
                         </thead>
                         <tbody id="admin-manual-tbody">
-                            <tr><td colspan="7" class="text-muted">Reading the hand-added rows…</td></tr>
+                            <tr><td colspan="8" class="text-muted">Reading the hand-added rows…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -830,7 +834,7 @@
                     <table class="hyt-table hyt-src-table" id="hyt-src-routes-table">
                         <colgroup><col class="hyt-src-c-company"><col class="hyt-src-c-route"><col class="hyt-src-c-connector"><col class="hyt-src-c-ran"><col class="hyt-src-c-hold"><col class="hyt-src-c-state"><col class="hyt-src-c-check"></colgroup>
                         <thead><tr><th>Company</th><th>Route</th><th>Connector</th><th>Last ran</th><th>What we hold</th><th>State</th><th>Last check</th></tr></thead>
-                        <tbody id="hyt-src-routes-rows"><tr><td colspan="7" class="hyt-cat-empty">Reading the inventory&hellip;</td></tr></tbody>
+                        <tbody id="hyt-src-routes-rows"><tr><td colspan="8" class="hyt-cat-empty">Reading the inventory&hellip;</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -2864,7 +2868,7 @@
         /* One order, one control: the headers. _usersSort is the state, and it is module-level
            because renderAdminUsersTable() runs again every time the account list arrives. */
         var _usersSort = { key: 'user', dir: 1 };
-        var _usersSortKeys = { user: 1, joined: 1, role: 1, status: 1 };
+        var _usersSortKeys = { id: 1, user: 1, joined: 1, role: 1, status: 1 };
 
         function sortAdminUsersBy(key) {
             if (!_usersSortKeys[key]) return;
@@ -2877,6 +2881,9 @@
         /* What a column sorts by, or null when the record holds nothing to sort on: a seat with no
            join date is not 1970, and a seat with no affiliation is not the empty string first. */
         function usersSortValue(u, key) {
+            /* The number an administrator says out loud when they quote a row. A seat with no
+               number sorts as nothing rather than as zero. */
+            if (key === 'id') return Number.isFinite(Number(u.numericId)) && u.numericId !== null && u.numericId !== '' ? Number(u.numericId) : null;
             if (key === 'user') return String(u.name || u.email || '').trim() || null;
             if (key === 'joined') {
                 const t = Date.parse(String(u.joined || ''));
@@ -3058,7 +3065,7 @@
                 } else {
                     sentence = 'No accounts are listed here. Sign in against a running server to see the accounts it holds.';
                 }
-                tbody.innerHTML = `<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}`
+                tbody.innerHTML = `<tr><td colspan="8" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}`
                     + (retry ? ' <button type="button" class="btn btn-secondary btn-sm" style="margin-left:.6rem;" onclick="retryAccountsRead()">'
                         + ((st && st.kind === 'offline') ? 'Reload' : 'Try again') + '</button>' : '')
                     + '</td></tr>';
@@ -3098,21 +3105,36 @@
                    read as a working account. */
                 const stBadge = u.status === 'suspended' ? 'suspended' : (u.status === 'pending' ? 'pending' : (u.status === 'active' ? 'active' : 'pending'));
                 const stLabel = u.status === 'suspended' ? 'SUSPENDED' : (u.status === 'pending' ? 'PENDING' : (u.status === 'active' ? 'ACTIVE' : String(u.status || 'STATUS NOT RECORDED').toUpperCase()));
-                /* A row that did not come from the server mapping - a demo seat, or a registration
-                   this browser remembers - still carries whatever affiliation it has under the
-                   field names it was stored with, so the column reads from those too. */
+                /* The row menu names the affiliation, which is where that long wrapping value
+                   lives: the accessor is declared with the row panel below, and the template needs
+                   it in its own scope. Without this line every row throws on an undefined name. */
+                const affil = userAffiliation(u);
                 return `
                 <tr data-row-key="${hytAdminEscape(u.key)}">
-                    <td data-label="User">
+                    <td data-label="ID" class="text-muted hyt-cell-num">${u.numericId ? u.numericId : ''}</td>
+                    <td data-label="User" class="hyt-cell-user">
                         <div class="user-name" style="font-weight:700;"><button type="button" class="hyt-row-more" aria-expanded="false" aria-label="More about ${hytAdminEscape(u.name || u.email)}" onclick="toggleUserDetail(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>${u.name}${u.isYou ? ' <span class="hyt-you-tag">you</span>' : ''}</div>
                         <small class="user-email">${u.email}</small>
-                        ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(permsForUser(u), { max: 3 })}</div>` : ''}
                     </td>
+                    <td data-label="Email" class="hyt-cell-email"><span class="hyt-cell-cut" title="${u.email}">${u.email}</span></td>
                     <td data-label="Joined" class="text-muted hyt-cell-when">${adminWhen(u.joined) || 'Not recorded'}</td>
-                    <td data-label="Role"><span class="role-tag">${u.role.toUpperCase()}</span></td>
+                    <td data-label="Role" class="hyt-cell-role"><span class="role-tag">${u.role.toUpperCase()}</span></td>
+                    <td data-label="Permissions" class="hyt-cell-perms">
+                        ${(() => {
+                            if (u.role !== 'admin') return '<span class="text-muted">&ndash;</span>';
+                            const all = permsForUser(u);
+                            /* Two chips and a count. The component draws the count itself; it becomes
+                               the door to the row menu, where the rest of the scopes are named. */
+                            const html = window.HYT_PERMS.chips(all, { max: 2 });
+                            return '<div class="hyt-perm-chips">' + html.replace(
+                                /<span class="hyt-perm-chip is-more">(\+\d+)<\/span>/,
+                                (m, label) => `<button type="button" class="hyt-perm-chip is-more hyt-perm-more" aria-label="${all.length - 2} more permissions, open the row menu" onclick="toggleKebabMenu(this.closest('tr').querySelector('.hyt-kebab-btn'))">${label}</button>`
+                            ) + '</div>';
+                        })()}
+                    </td>
                     <td data-label="Status"><span class="status-badge ${stBadge}">${stLabel}</span></td>
                     <td data-label="Actions"${window.HYT_READ_ONLY ? ' hidden' : ''}>
-                        <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:nowrap;">
+                        <div class="hyt-cell-actions-inner">
                             ${u.status === 'pending' ? `
                                 <button type="button" class="btn btn-primary btn-sm btn-commit" onclick="updateAdminUserState('${u.key}', { status: 'active' })">Approve</button>
                                 <button type="button" class="btn btn-danger btn-sm" onclick="updateAdminUserState('${u.key}', { status: 'suspended' })">Reject</button>
@@ -3120,6 +3142,7 @@
                             <div class="hyt-kebab-wrap">
                                 <button type="button" class="hyt-kebab-btn" aria-label="User actions" onclick="toggleKebabMenu(this)">${kebabGlyph}</button>
                                 <div class="hyt-kebab-menu">
+                                    <div class="hyt-kebab-note">${affil ? hytAdminEscape(affil) : 'Affiliation not stated'}</div>
                                     ${window.HYT_ADMIN_SERVER_USERS && !u.serverId ? '<div class="hyt-kebab-note">This seat is kept in this browser only: it is not an account on the server.</div>' : ''}
                                     ${u.isYou ? '<div class="hyt-kebab-note">This is the account you are signed in as.</div>' : ''}
                                     <button type="button" onclick="updateAdminUserState('${u.key}', { role: 'student' })">Set Role: Student</button>
@@ -3138,7 +3161,7 @@
                     </td>
                 </tr>
             `;
-            }).join('') || '<tr><td colspan="5" class="text-muted">No matching users.</td></tr>';
+            }).join('') || '<tr><td colspan="8" class="text-muted">No matching users.</td></tr>';
             renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
             /* The bar says what it is showing against what exists, in the same line as the
                controls that narrowed it: a filter is only useful if the table tells you what it
@@ -3180,7 +3203,7 @@
 
         function userDetailHtml(u) {
             const facts = [];
-            if (u.numericId) facts.push(['Account ID', '#' + hytAdminEscape(u.numericId)]);
+            if (u.numericId) facts.push(['Account ID', hytAdminEscape(u.numericId)]);
             const affil = userAffiliation(u);
             if (affil) facts.push(['Affiliation / Organization', hytAdminEscape(affil)]);
             const joined = adminWhen(u.joined);
@@ -6682,7 +6705,7 @@
                 });
                 if (counter) counter.textContent = rows.length.toLocaleString() + ' row(s): ' + (parts.join(', ') || 'none');
                 if (!rows.length) {
-                    tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Nothing has been added by hand yet.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="8" class="text-muted">Nothing has been added by hand yet.</td></tr>';
                     return;
                 }
                 /* 457 rows went into the DOM at once, inside a 40vh scroll box: this one table

@@ -998,7 +998,28 @@
     padding: 0.7rem 0.8rem;
     margin-bottom: 0.7rem;
   }
-  .hyt-users-table td { border: 0; padding: 0.16rem 0; white-space: normal !important; }
+  .hyt-users-table td { border: 0; padding: 0.16rem 0; white-space: normal !important; text-align: left; }
+  /* The card opens with the person. The name cell was collapsing to no width here - the address
+     cell beside it was hidden, and nothing gave the name a box - so a card listed an account's ID,
+     date, role and status and never said whose card it was. */
+  .hyt-users-table td.hyt-cell-user { width: 100%; }
+  .hyt-users-table td.hyt-cell-user .user-name,
+  .hyt-ws-section .hyt-users-table tbody td.hyt-cell-user .user-name {
+    display: block !important;
+    position: static !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: var(--color-foreground) !important;
+    white-space: normal !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .hyt-users-table td.hyt-cell-user .user-email { display: block; font-size: .82rem; color: var(--color-muted-foreground); word-break: break-all; margin-top: .1rem; }
+  .hyt-users-table td.hyt-cell-email { display: none; }
+  .hyt-users-table td.hyt-cell-user::before { display: none; }
   .hyt-users-table td[data-label]::before {
     content: attr(data-label);
     display: block;
@@ -1011,6 +1032,11 @@
   .hyt-users-table td[data-label="User"]::before,
   .hyt-users-table td[data-label="Actions"]::before { display: none; }
   .hyt-users-table td[data-label="Actions"] { padding-top: 0.55rem; }
+  /* On a card every line starts at the same left edge, the number included, and the address
+     column carries no desktop gutter. The tbody in the selector is what lets this beat the
+     desktop rule further down the file. */
+  .hyt-ws-section .hyt-users-table tbody td.hyt-cell-num { width: auto; text-align: left; }
+  .hyt-ws-section .hyt-users-table td.hyt-cell-email { padding-right: 0; }
   .hyt-users-table-wrap { max-height: none !important; overflow: visible !important; }
 }
 
@@ -1578,6 +1604,15 @@
     width: 44px;
     height: 44px;
   }
+  /* At a phone width the table is a stack of cards, one cell per line, so the address would be a
+     card line of its own for no gain: it leaves the table here and the row menu carries it. */
+  .hyt-ws-section .hyt-users-table col.hyt-col-email,
+  .hyt-ws-section .hyt-users-table th.hyt-col-email,
+  .hyt-ws-section .hyt-users-table tbody td.hyt-cell-email { display: none; }
+  /* The card opens with the person: the name is the heading and the address is the line under
+     it, then the labelled fields. */
+  .hyt-ws-section .hyt-users-table tbody td.hyt-cell-user .user-name { display: block; white-space: normal; font-size: 1rem; }
+  .hyt-ws-section .hyt-users-table tbody td.hyt-cell-user .user-email { display: block; font-size: .82rem; color: var(--color-muted-foreground); word-break: break-all; margin-top: .1rem; }
   .hyt-ws-section .hyt-users-table tbody td[data-label="Actions"] {
     padding-top: 0.6rem;
   }
@@ -1593,19 +1628,67 @@
    The name of the record is the column that needs the room and it was the one being squeezed;
    the chips and the numbers were taking room they do not use. Widths now, in that order: the
    record, then what it belongs to, then the small facts, then the controls. */
+/* No column carries a width any more. The widths were set in two places - a colgroup and a class
+   on the header cell - and the two answers squeezed the identity column until a name wrapped one
+   letter per line. The browser sizes these columns from their content instead; the only rule left
+   is a floor on the table, and the wrapper scrolls when the total exceeds the panel. A table that
+   scrolls is honest; a table that prints "A." is not. */
 .hyt-ws-section .hyt-users-table {
-  table-layout: fixed;
+  table-layout: auto;
   width: 100%;
 }
-.hyt-ws-section .hyt-users-table .hyt-col-uid { width: 84px; }
-.hyt-ws-section .hyt-users-table .hyt-col-when { width: 124px; }
-.hyt-ws-section .hyt-users-table .hyt-col-role { width: 118px; }
-.hyt-ws-section .hyt-users-table .hyt-col-affil { width: 248px; }
-.hyt-ws-section .hyt-users-table .hyt-col-status { width: 112px; }
-.hyt-ws-section .hyt-users-table .hyt-col-actions { width: 150px; }
+/* The floor only applies where the table is still a table. Below the phone breakpoint the same
+   table becomes a stack of cards, and a 1,000px floor there laid every card out 972px wide
+   inside a sideways-scrolling panel, so the name sat off the visible card. */
+@media (min-width: 701px) {
+  .hyt-ws-section .hyt-users-table { min-width: 1000px; }
+}
+
+/* One rule for every cell, because the fault was one cell spilling into the next: the address
+   under a name had no width of its own, so provider@huntyourtrack.local ran under the date in
+   the Joined column. Every cell clips, and the two that hold a single long value cut it with an
+   ellipsis and keep the whole string in the title. */
+.hyt-ws-section .hyt-users-table tbody td {
+  padding: .5rem .55rem;
+  vertical-align: middle;
+}
+/* The identity column never truncates: a name wraps to a second line before it is cut. */
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-user .user-name { font-weight: 700; white-space: nowrap; }
+/* Above the phone breakpoint the address has a column of its own, so the copy inside the name
+   cell stays out of the way. */
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-user .user-email { display: none; }
+/* The actions cell is sticky so the row menu stays reachable while the table scrolls sideways.
+   It was filling itself white with its own inset edge, which cut the row's banding in two at
+   Status and made that column look like a separate panel. It inherits the row's fill instead.
+   Only while it is a cell in a row: on a phone the row is a stack of blocks and the fill sits on
+   each block, so an inherited background left the row menu outside the card's selected tint. */
+@media (min-width: 701px) {
+  .hyt-ws-section .hyt-users-table tbody td[data-label="Actions"] {
+    background: inherit;
+    box-shadow: none;
+    border-left: 0;
+  }
+}
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-role { overflow: visible; }
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-role .role-tag { padding-left: .4rem; padding-right: .4rem; white-space: nowrap; }
+.hyt-ws-section .hyt-users-table .hyt-perm-more { border: 1px dashed var(--color-border); background: none; border-radius: var(--radius-sm, 4px); padding: .05rem .35rem; font: inherit; font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground); cursor: pointer; }
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-email { max-width: 220px; }
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-email .hyt-cell-cut { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-perms .hyt-perm-chips { margin-top: 0; }
+.hyt-ws-section .hyt-users-table tbody td .hyt-cell-actions-inner { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 /* A sortable header: the label is a button, and the arrow says which way the column is ordered.
    Copied from the employer's postings table, which has carried this shape since the board was
    rebuilt - one pattern for one behaviour rather than a second one written beside it. */
+/* One header row, one casing. Email, Permissions and Actions are plain labels and came out
+   uppercase from the console's header style, while the sortable ones - the same header cells,
+   with a button inside - came out in sentence case. */
+.hyt-ws-section .hyt-users-table th,
+.hyt-ws-section .hyt-users-table th .hyt-sort-btn {
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  font-size: .75rem;
+  font-weight: 700;
+}
 .hyt-ws-section .hyt-users-table th[aria-sort] { padding-top: .45rem; padding-bottom: .45rem; }
 .hyt-ws-section .hyt-users-table .hyt-sort-btn { display: inline-flex; align-items: center; gap: .35rem; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: left; }
 .hyt-ws-section .hyt-users-table .hyt-sort-btn:hover { color: var(--brand-600, var(--brand)); }
@@ -1620,21 +1703,26 @@
 .hyt-ws-section .hyt-users-table th[aria-sort="descending"] .hyt-sort-arrow::after { opacity: 1; color: var(--brand-600, var(--brand)); }
 .hyt-ws-section .hyt-users-table th[aria-sort="descending"] .hyt-sort-arrow::before { opacity: .12; }
 
-/* The User column has no width: it takes everything the fixed columns leave, which is where the
-   name, the address and the permission chips live. A long address wraps inside it rather than
-   widening the table. */
-.hyt-ws-section .hyt-users-table tbody td:nth-child(2) { overflow-wrap: anywhere; }
-/* A number and the date beside it are read against their own right edge; the rest of the table
-   reads left to right. */
-.hyt-ws-section .hyt-users-table th:nth-child(1),
-.hyt-ws-section .hyt-users-table td:nth-child(1),
-.hyt-ws-section .hyt-users-table th:nth-child(3),
-.hyt-ws-section .hyt-users-table td:nth-child(3) {
+/* The name column has no width: it takes everything the fixed columns leave. A long name or
+   address wraps inside its own cell rather than widening the table. */
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-user,
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-email { overflow-wrap: anywhere; }
+/* The number is the narrowest column in the table and it never takes width from the name: a
+   percentage width with nowrap lets the browser shrink it to the digits it holds. It keeps the
+   right edge the rest of the console's figures keep. */
+.hyt-ws-section .hyt-users-table th:has(.hyt-sort-btn[data-users-sort="id"]),
+.hyt-ws-section .hyt-users-table tbody td.hyt-cell-num {
+  width: 1%;
+  white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.hyt-ws-section .hyt-users-table th:nth-child(3),
-.hyt-ws-section .hyt-users-table td:nth-child(3) { padding-right: 1.1rem; }
+/* The address column keeps a gutter between it and the date beside it. The alignment rules that
+   used to sit here were positional - first and third cell - written when the table had no
+   selection column; the selection column shifted every cell by one, so they landed on the
+   checkbox and on the name, drawing the name hard right and pulling the address off its
+   neighbour. With the address in a column of its own there is nothing left to align by position. */
+.hyt-ws-section .hyt-users-table td.hyt-cell-email { padding-right: 1.1rem; }
 /* A provider's course count is a figure, not a label. */
 #admin-providers-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
 
