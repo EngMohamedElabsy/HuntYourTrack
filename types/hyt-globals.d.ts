@@ -169,6 +169,8 @@ declare global {
     HYT_FETCH_JSON?: (url: any) => any;
     /** frontend/js/data-cache.js:48 */
     HYT_FETCH_RESP?: (url: any, options: any) => any;
+    /** frontend/js/filter-state.js:248 */
+    HYT_FILTER_STATE?: { read: () => {}; write: () => void; setFacet: (name: any, value: any) => boolean; facets: () => { name: any; label: any; select: any; }[]; onChange: (fn: any) => void; isDefault: (sel: any) => boolean; };
     /** frontend/js/settings-folds.js:47 */
     HYT_FOLDS?: { init: () => void; open: (name: any, fallback: any) => boolean; key: string; };
     /** frontend/js/catalog-store.js:7597 */

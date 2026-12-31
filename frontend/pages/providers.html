@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../css/screens.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
     <link rel="stylesheet" href="../css/filter-rail.css">
+    <link rel="stylesheet" href="../css/filter-bar.css">
     <link rel="stylesheet" href="../css/motion.css">
     <meta charset="UTF-8">
     <meta name="author" content="Mohamed Elabsy">
@@ -94,15 +95,15 @@
             <div class="hyt-filter-rest" id="hyt-prov-filter-rest">
                 <div class="hyt-filter-item">
                     <label for="hyt-prov-type"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Type</label>
-                    <select id="hyt-prov-type" data-hyt-menu><option value="">All types</option></select>
+                    <select id="hyt-prov-type" data-facet="type" data-hyt-menu><option value="">All types</option></select>
                 </div>
                 <div class="hyt-filter-item">
                     <label for="hyt-prov-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
-                    <select id="hyt-prov-region" data-hyt-menu data-hyt-flags data-hyt-stagger><option value="">All regions</option></select>
+                    <select id="hyt-prov-region" data-facet="region" data-hyt-menu data-hyt-flags data-hyt-stagger><option value="">All regions</option></select>
                 </div>
                 <div class="hyt-filter-item">
                     <label for="hyt-prov-country"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Country</label>
-                    <select id="hyt-prov-country" data-hyt-menu data-hyt-flags data-hyt-stagger><option value="">All countries</option></select>
+                    <select id="hyt-prov-country" data-facet="country" data-hyt-menu data-hyt-flags data-hyt-stagger><option value="">All countries</option></select>
                     <!-- Not every provider has a country, and the filter must not imply that it does:
                          the list holds only the countries a registry or the institution's own record
                          names, and a provider with no source keeps its row and shows no country. -->
@@ -110,7 +111,7 @@
                 </div>
                 <div class="hyt-filter-item">
                     <label for="hyt-prov-has"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>In the catalogue</label>
-                    <select id="hyt-prov-has" data-hyt-menu><option value="">Any</option><option value="yes">Has courses</option><option value="no">Directory only</option></select>
+                    <select id="hyt-prov-has" data-facet="has" data-hyt-menu><option value="">Any</option><option value="yes">Has courses</option><option value="no">Directory only</option></select>
                 </div>
                 <button type="button" class="btn btn-secondary hyt-filter-reset-btn" onclick="resetProviderFilters()">Reset Filters</button>
             </div>
@@ -197,6 +198,8 @@
       });
     </script>
     <script src="../js/filter-rail.js"></script>
+    <script src="../js/filter-state.js"></script>
+    <script src="../js/filter-bar.js"></script>
     <script src="../js/motion-pref.js"></script>
     <script src="../js/region-mark.js"></script>
     <script src="../js/popover-menu.js"></script>

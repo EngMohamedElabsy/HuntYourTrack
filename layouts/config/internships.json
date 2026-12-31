@@ -11,6 +11,7 @@
     "css/catalog-stream.css",
     "css/popover-menu.css",
     "css/filter-rail.css",
+    "css/filter-bar.css",
     "css/motion.css"
   ],
   "headJs": [
