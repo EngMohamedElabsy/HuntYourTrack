@@ -207,6 +207,48 @@ test('a click on the card body or the card picture turns the card over and stays
   }
 });
 
+/* 31 December, his voice note: the card turned over because the pointer stopped on it, and that is
+   the one thing he wants gone. Both halves are measured here, because taking the pointer route away
+   is only half of the change: the drag from a card's side has to be what still turns it, and a test
+   that proved only the first half would also pass on a card that can no longer be turned at all.
+
+   The job card is the exception in the list above: it is not a `.hyt-3d-card`, it has no drag route,
+   and its press is its turn - so only the resting half is asked of it. */
+test('a pointer resting on a card does not turn it, and a drag from its side still does', async ({ page }) => {
+  for (const list of LISTS) {
+    const flipped = (locator: Locator) => locator.evaluate((el) => el.classList.contains('is-flipped'));
+    const card = await firstCard(page, list);
+    const box = await card.boundingBox();
+    expect(box, `${list.name}: the card has a box to rest a pointer on`).not.toBeNull();
+
+    /* The pointer arrives on the body and stays there: the reported gesture exactly. Read every
+       120ms for about a second, so a turn that starts late is caught too, and read the class rather
+       than the picture, because the class is the turn. */
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    for (let read = 0; read < 9; read++) {
+      await page.waitForTimeout(120);
+      expect(await flipped(card), `${list.name}: the pointer resting on the card turned it over`).toBe(false);
+    }
+
+    /* The turn is still there, from the side he named: a drag that starts inside the card's left
+       edge and travels past a third of its width turns it, and letting go leaves the list where it
+       was. The start point is the measured box's own left edge, not a guess at the card's geometry. */
+    if (!(await card.evaluate((el) => el.classList.contains('hyt-3d-card')))) continue;
+    const y = box!.y + box!.height / 2;
+    await page.mouse.move(box!.x + 6, y);
+    await page.mouse.down();
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(box!.x + 6 + (box!.width * 0.45 * step) / 10, y);
+      await page.waitForTimeout(16);
+    }
+    await page.mouse.up();
+    await expect
+      .poll(() => flipped(card), { timeout: 2000, message: `${list.name}: a drag from the card's left side turns it` })
+      .toBe(true);
+    await stillOnList(page, list);
+  }
+});
+
 test('the card\'s own controls answer their own click and never open the card', async ({ page }) => {
   for (const list of LISTS) {
     if (list.follow) {

@@ -5540,6 +5540,11 @@ function langAttrFor(item) {
             // short hold and the drag that follows belongs to the card.
             const card = e.target && e.target.closest('.hyt-3d-card');
             if (!card || card.classList.contains('is-gold-celebration')) return;
+            /* The back is filled before it is turned, and this is where that happens now: the
+               pointer route did it when the pointer arrived, and a card that is taken in the hand
+               - a drag from an edge, a hold, a press - is the only way a card turns. One request
+               per card, and it returns at once when the back already carries its prose. */
+            hydrateBackProse(card);
             activeCard = card;
             startX = e.clientX;
             startY = e.clientY;
@@ -5850,20 +5855,13 @@ function langAttrFor(item) {
                 if (window.HYT_JOB_FLIP) window.HYT_JOB_FLIP(card.querySelector('.hyt-flip-trigger') || card);
                 return;
             }
-            /* On a device with a pointer the card turned over when the pointer arrived, so the press
-               that follows must not turn it back: the reader moved the mouse to read the back, and a
-               press on the text under it is not a request to leave. The pointer leaving is what turns
-               it back there. On touch, where no hover happened, the press is the turn. */
-            /* A card the pointer turned over is already showing its back when the press arrives, so
-               that press confirms what the reader is looking at instead of undoing it - and the flag
-               is spent doing so, which leaves the next press free to turn the card back. Without the
-               flag the first press undid the hover turn; without spending it, the second press could
-               never turn the card back at all. */
-            if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches
-                && card.classList.contains('is-flipped') && card.getAttribute('data-hover-flipped') === '1') {
-                card.removeAttribute('data-hover-flipped');
-                return;
-            }
+            /* 31 December, his voice note: a card turned over because the pointer stopped on it,
+               and he does not want that at all - the card turns when it is taken in the hand, from
+               its left or right side, and nothing else about it changes. The pointer route that
+               arrived on 28 December is gone (it set data-hover-flipped, which this press then had
+               to spend instead of turning the card). Nothing turns a card the reader only rested
+               on, and the press below is the turn again on every device: the mouse and the finger
+               take the same route, so a phone keeps the way in it always had. */
             if (window.HYT_CARDS && typeof window.HYT_CARDS.toggleFlip === 'function') {
                 window.HYT_CARDS.toggleFlip(card);
                 return;
@@ -7340,8 +7338,6 @@ function langAttrFor(item) {
         document.addEventListener('hyt:card-images', () => { repaintCardCovers(); });
     }
 
-    /* One binding for the page, however many times the cards re-render. */
-    let hoverFlipBound = false;
     window.HYT_CARDS = {
         courseCredit,
         formatCountdown,
@@ -7391,36 +7387,6 @@ function langAttrFor(item) {
         },
         /* One entry per item, not per button: the same course has a bookmark on the front and on
            the back of its card, and a double press that lands on both is still one gesture. */
-        /* 28 December, 19:56: the (i) is a link to the record again, so the back needs its own way
-           in. On a device with a pointer the card turns over when the pointer arrives and turns back
-           when it leaves; on touch the existing press on the card body turns it, and a press that
-           landed on a control still answers that control. */
-        bindHoverFlip() {
-            if (!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
-            if (hoverFlipBound) return;
-            hoverFlipBound = true;
-            const cardOf = (target) => (target instanceof Element ? target.closest('.hyt-3d-card') : null);
-            const left = (card, related) => !card || (related instanceof Node && card.contains(related));
-            /* The pointer turns the card when it arrives over the card's own body - not when it
-               arrives over a control. A control that is only reachable after the card turns away
-               under the pointer is a control nobody can press: measured, hovering the title link
-               turned the card and left the link behind the turned face. */
-            const overControl = (target) => !!(target instanceof Element && target.closest('a, button, input, select, textarea, label, summary, [role="button"]'));
-            document.addEventListener('pointerover', (e) => {
-                const card = cardOf(e.target);
-                if (left(card, e.relatedTarget)) return;
-                if (overControl(e.target)) return;
-                if (card.classList.contains('is-gold-celebration') || card.classList.contains('is-showing-all')) return;
-                hydrateBackProse(card);
-                if (!card.classList.contains('is-flipped')) { card.setAttribute('data-hover-flipped', '1'); setCardAngle(card, 180); }
-            }, true);
-            document.addEventListener('pointerout', (e) => {
-                const card = cardOf(e.target);
-                if (left(card, e.relatedTarget)) return;
-                if (overControl(e.target)) return;
-                if (card.classList.contains('is-flipped')) { card.removeAttribute('data-hover-flipped'); setCardAngle(card, 0); }
-            }, true);
-        },
         toggleFlip(el) {
             const card = el && el.closest('.hyt-3d-card');
             if (!card || card.classList.contains('is-gold-celebration')) return;
@@ -7502,7 +7468,6 @@ function langAttrFor(item) {
             paintWhenSettled(added);
         }
     };
-    try { window.HYT_CARDS.bindHoverFlip(); } catch (e) {}
 
     // Global Follow System (Students <-> Employers & Providers) + Topbar Notifications Bell
     const FOLLOWS_KEY = 'hyt_follows_v1';
