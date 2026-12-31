@@ -110,11 +110,14 @@ tr.is-selected > td {
 
 /* Under 720px the account table stops being a table and becomes a card per row (admin.css hides
    the head and stacks the cells). The checkbox then sits on the card's first line rather than
-   taking a line of its own above the name. *//* Between the width where the table becomes a card (700px) and the width it was measured at, the
-   account table keeps its own width and the wrap scrolls - which is what the line under it already
-   says, and what keeps a name from folding to one letter per line at 768. The checkbox column is
-   part of that width like any other column. */
-@media (min-width: 701px) {
+   taking a line of its own above the name. *//* From the width where the table stops being a card it keeps the width it was measured at, and the
+   wrap scrolls inside the card rather than pushing the page wider than the window. A reader who
+   needs the far column scrolls the table, and the note under it says so. */
+@media (min-width: 901px) {
+  .hyt-users-table-wrap {
+    overflow-x: auto;
+  }
+
   .hyt-users-table {
     min-width: 60rem;
   }
@@ -148,5 +151,25 @@ tr.is-selected > td {
   .hyt-sel-box {
     width: 17px;
     height: 17px;
+  }
+}
+
+/* The card layout was written for a phone, where the console's own sizes are smaller. Between a
+   tablet and the width the table needs (701-900), the desktop cell padding and line-height made
+   each card a third of a screen tall with air between the lines. The cards are the right shape
+   here; they just need the tighter rhythm they have at 390. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .hyt-users-table tr {
+    padding: 0.55rem 0.75rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .hyt-users-table td {
+    padding: 0.08rem 0 !important;
+    line-height: 1.4 !important;
+  }
+
+  .hyt-users-table td[data-label]::before {
+    margin: 0.15rem 0 0.05rem;
   }
 }

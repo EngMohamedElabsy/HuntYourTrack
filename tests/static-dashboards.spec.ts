@@ -125,18 +125,19 @@ test('the admin console counts the export and labels the seats it lists', async 
   /* The user list is a table on the catalogue page, reached the way a person reaches it: select
      the section that holds the tables, then press the People tab in its bar. It used to be a page
      of the People destination, which is where this went looking for it until the owner's 12
-     December instruction put the two tables on one page. The note above the table says the two
-     accounts on screen are this browser's demo seats and that the full list needs the local
-     server - it is the only thing on the page that says so, so it is asserted, not skipped. */
+     December instruction put the two tables on one page. What these rows are is said once, in the
+     strip above the section heading: they are this browser's demo seats, a change here stays in
+     this browser, and the full list needs the local server. That sentence is asserted where it now
+     lives, and the line that used to repeat it under the search box is asserted to be gone - two
+     notes saying overlapping things under one control is the duplication this console was cleared
+     of, and a caption that only exists on a failed read is a caption nobody sees. */
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('catalog'));
   await page.locator('.hyt-cat-view-tab[data-view="people"]').first().click();
-  const note = page.locator('#admin-users-tbody-source-note');
-  await expect(note).toBeVisible();
-  await expect(note).toHaveText("Demo seats: a change here is kept in this browser. The full account list needs the local server running.");
+  await expect(page.locator('#admin-people-source')).toContainText(
+    'This browser’s demo seats: changes here stay in this browser. The full account list needs the local server running.',
+  );
+  await expect(page.locator('#admin-users-tbody-source-note')).toHaveCount(0);
   await expect(page.locator('#admin-users-tbody tr').first()).toBeVisible();
-  const noteBox = await note.boundingBox();
-  const tableBox = await page.locator('.hyt-users-table-wrap').boundingBox();
-  expect(noteBox && tableBox && noteBox.y + noteBox.height <= tableBox.y + 1).toBe(true);
 
   // Provisioning an admin is a write, so it is disabled with its reason on the page. It sits on
   // the same People & Access page, so the same selection shows it.
