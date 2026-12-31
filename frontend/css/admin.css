@@ -1660,9 +1660,12 @@
 }
 /* The identity column never truncates: a name wraps to a second line before it is cut. */
 .hyt-ws-section .hyt-users-table tbody td.hyt-cell-user .user-name { font-weight: 700; white-space: nowrap; }
-/* Above the phone breakpoint the address has a column of its own, so the copy inside the name
-   cell stays out of the way. */
-.hyt-ws-section .hyt-users-table tbody td.hyt-cell-user .user-email { display: none; }
+/* Where the table still has columns the address has one of its own, so the copy inside the name
+   cell stays out of the way. Below that breakpoint the card has no address column, and this line
+   is the address: a rule without the boundary left the card with no address at all. */
+@media (min-width: 901px) {
+  .hyt-ws-section .hyt-users-table tbody td.hyt-cell-user .user-email { display: none; }
+}
 /* The actions cell is sticky so the row menu stays reachable while the table scrolls sideways.
    It was filling itself white with its own inset edge, which cut the row's banding in two at
    Status and made that column look like a separate panel. It inherits the row's fill instead.
@@ -1715,13 +1718,17 @@
 .hyt-ws-section .hyt-users-table tbody td.hyt-cell-email { overflow-wrap: anywhere; }
 /* The number is the narrowest column in the table and it never takes width from the name: a
    percentage width with nowrap lets the browser shrink it to the digits it holds. It keeps the
-   right edge the rest of the console's figures keep. */
-.hyt-ws-section .hyt-users-table th:has(.hyt-sort-btn[data-users-sort="id"]),
-.hyt-ws-section .hyt-users-table tbody td.hyt-cell-num {
-  width: 1%;
-  white-space: nowrap;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+   right edge the rest of the console's figures keep. This is a rule about columns, so it holds
+   only where there are columns: on a card a one-percent width left the number in a 19px box with
+   the rest of its line bare. */
+@media (min-width: 901px) {
+  .hyt-ws-section .hyt-users-table th:has(.hyt-sort-btn[data-users-sort="id"]),
+  .hyt-ws-section .hyt-users-table tbody td.hyt-cell-num {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
 }
 /* The address column keeps a gutter between it and the date beside it. The alignment rules that
    used to sit here were positional - first and third cell - written when the table had no

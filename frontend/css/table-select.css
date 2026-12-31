@@ -28,6 +28,21 @@
   cursor: pointer;
 }
 
+/* The ticked box in the dark palette. The theme's own rule for a checked box lives in style.css and
+   the card's rules sit above it, so on a dark phone card the row printed itself selected and the box
+   printed itself empty - a state the page states and the control contradicts. The selection control
+   now states its own checked fill in the dark palette, on the same shape the theme rule uses plus
+   its own class, and marks it important so no card rule can empty a selected row's box again. White
+   tick, brand fill: the reading the light theme already gives. */
+html[data-theme="dark"] input[type="checkbox"].hyt-sel-box:checked {
+  background: var(--brand-600) !important;
+  border-color: var(--brand-600) !important;
+}
+
+html[data-theme="dark"] input[type="checkbox"].hyt-sel-box:checked::after {
+  border-color: var(--neutral-0) !important;
+}
+
 .hyt-sel-box:focus-visible {
   outline: 2px solid var(--brand-500);
   outline-offset: 2px;
@@ -158,18 +173,43 @@ tr.is-selected > td {
    tablet and the width the table needs (701-900), the desktop cell padding and line-height made
    each card a third of a screen tall with air between the lines. The cards are the right shape
    here; they just need the tighter rhythm they have at 390. */
+/* A phone card at tablet width spends a full line on each of four short facts and leaves the width
+   beside them empty: four hundred pixels for a name, a date, a role and a status. The same card as
+   two lines - name and status above, role and joined date below, the checkbox in its own narrow
+   column - says the same thing in half the height. The uppercase labels go with it: in a two-line
+   card the position says what each value is, and four labels over four words is the filler this
+   table was already cut for once. */
 @media (min-width: 701px) and (max-width: 900px) {
-  .hyt-users-table tr {
-    padding: 0.55rem 0.75rem;
-    margin-bottom: 0.55rem;
+  /* The expanded row that carries a user's detail is a row of its own and keeps its own layout. */
+  .hyt-users-table tr:not(.hyt-user-detail) {
+    display: grid;
+    grid-template-columns: 1.7rem minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 0.7rem;
+    row-gap: 0.1rem;
+    padding: 0.5rem 0.7rem;
+    margin-bottom: 0.5rem;
   }
 
   .hyt-users-table td {
-    padding: 0.08rem 0 !important;
-    line-height: 1.4 !important;
+    border: 0;
+    padding: 0 !important;
+    line-height: 1.35 !important;
   }
 
   .hyt-users-table td[data-label]::before {
-    margin: 0.15rem 0 0.05rem;
+    display: none;
   }
+
+  .hyt-users-table td[data-label="User"] { grid-column: 2; grid-row: 1; }
+  .hyt-users-table td[data-label="Status"] { grid-column: 3; grid-row: 1; justify-self: end; }
+  .hyt-users-table td[data-label="Role"] { grid-column: 2; grid-row: 2; }
+  .hyt-users-table td[data-label="Joined"] { grid-column: 3; grid-row: 2; justify-self: end; }
+  .hyt-users-table td[data-label="Actions"] { grid-column: 4; grid-row: 1; justify-self: end; }
+  .hyt-users-table td.hyt-sel-cell { grid-column: 1; grid-row: 1 / span 2; }
+
+  /* The ticked row's wash moves from the cells to the card: in a grid the cells are separated by
+     gaps, so a wash on each one paints four tinted blocks with white between them. */
+  .hyt-users-table tr.is-selected { background: var(--brand-soft); }
+  .hyt-users-table tr.is-selected > td { background: transparent; }
 }

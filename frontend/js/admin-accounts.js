@@ -456,8 +456,7 @@
             /* "Heads the admin team" belongs to the one account the server names as the head,
                and to nobody else. It used to be the fallback for every administrator with no
                sub-admins, so after a promotion the old head and the new one both read it and the
-               table claimed two bosses the data did not have. An administrator that heads nobody
-               says so. */
+               table claimed two bosses the data did not have. */
             var isHead = teamHeadId && String(teamHeadId) === String(member.id);
             if (member.headName && !selfHeaded) {
                 note.textContent = 'Reports to ' + member.headName;
@@ -466,7 +465,11 @@
             } else if (isHead) {
                 note.textContent = 'Heads the admin team';
             } else {
-                note.textContent = 'Heads nobody';
+                /* No head to name and no sub-admins: the team is empty, and that is the fact the
+                   line carries - a size, not a verdict. "Heads nobody" read as a fault in the one
+                   screen the owner demonstrates from, and it was the default for every
+                   administrator the data had nothing to say about. */
+                note.textContent = 'No direct reports';
             }
             /* Only when it would say something different. Rewriting an identical line on every
                redraw would mutate the table the observer is watching, and the observer would then
