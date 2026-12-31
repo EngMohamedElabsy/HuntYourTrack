@@ -40,7 +40,7 @@ html[data-theme="dark"] input[type="checkbox"].hyt-sel-box:checked {
 }
 
 html[data-theme="dark"] input[type="checkbox"].hyt-sel-box:checked::after {
-  border-color: #fff !important;
+  border-color: var(--neutral-0) !important;
 }
 
 .hyt-sel-box:focus-visible {
