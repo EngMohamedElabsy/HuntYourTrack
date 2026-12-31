@@ -27,12 +27,25 @@ const { createApp } = require('../../backend/app');
 // sync that adds courses does not make this suite stale.
 const DATA_DIR = path.join(__dirname, '..', '..', 'frontend', 'data');
 const readData = (file) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
+/* A row a page check took out stays in the shipped file until the export rewrites it, and the
+   server leaves it out of the catalogue it serves either way (backend/lite/store.js). So the
+   totals below count the rows the catalogue serves, not the rows the file still carries: on
+   31 December one course was put on this list because its page 404s, and the shipped total
+   became 32644 by design while the file still held 32645. */
+const removedCourseIds = () => {
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'database', 'registry', 'course-corrections.json'), 'utf8'));
+    return new Set((doc.removed || []).map((row) => String(row.id)));
+  } catch (err) {
+    return new Set();
+  }
+};
 function datasetCounts() {
   const providers = readData('providers.json');
   const jobs = readData('jobs-live.json').jobs || [];
   const uniqueJobs = new Set(jobs.map((j) => String(j.apply_url || j.title || '').trim())).size;
   return {
-    courses: readData('courses-catalog.json').length,
+    courses: readData('courses-catalog.json').filter((c) => !removedCourseIds().has(String(c.id))).length,
     providers: providers.length,
     verified: providers.filter((p) => p.has_courses).length,
     internships: readData('opportunities.json').length,
