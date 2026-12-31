@@ -2195,6 +2195,12 @@
       "removed": "2026-12-23",
       "why": "a test fixture, not a course: the provider is \"Hao Test Inst\", the title is \"hao-public\", and the page states no description - the nightly harvest wrote the literal word \"test\" into it, which the fabricated-field guard refused at the last step before the commit on 23 December (PLACEHOLDER-DESCRIPTION: coursera-a2asKeq9EemeQRI4Rr1Jpg carries \"test\").",
       "evidence": "the row's own provider, title and description in both catalogue copies, and run 56's guard output"
+    },
+    {
+      "id": "coursera-YmjaAGAeEfGI-wr_w-dMww",
+      "enrollmentUrl": "https://www.coursera.org/learn/strategy-business-intelligence-and-information-systems",
+      "reason": "dead link: the course page answered 404 to the link check of 2026-12-31 and two independent page fetches returned CRAWL_NOT_FOUND with no title, so the card cannot enrol anyone",
+      "removed": "2026-12-31"
     }
   ]
 }
