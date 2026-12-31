@@ -28,6 +28,21 @@
   cursor: pointer;
 }
 
+/* The ticked box in the dark palette. The theme's own rule for a checked box lives in style.css and
+   the card's rules sit above it, so on a dark phone card the row printed itself selected and the box
+   printed itself empty - a state the page states and the control contradicts. The selection control
+   now states its own checked fill in the dark palette, on the same shape the theme rule uses plus
+   its own class, and marks it important so no card rule can empty a selected row's box again. White
+   tick, brand fill: the reading the light theme already gives. */
+html[data-theme="dark"] input[type="checkbox"].hyt-sel-box:checked {
+  background: var(--brand-600) !important;
+  border-color: var(--brand-600) !important;
+}
+
+html[data-theme="dark"] input[type="checkbox"].hyt-sel-box:checked::after {
+  border-color: #fff !important;
+}
+
 .hyt-sel-box:focus-visible {
   outline: 2px solid var(--brand-500);
   outline-offset: 2px;
