@@ -41,9 +41,9 @@ declare global {
     HYT_ADMIN_HEAD_NAME?: any;
     /** frontend/js/admin-accounts.js:73 */
     HYT_ADMIN_IS_HEAD?: boolean;
-    /** inline script in frontend/pages/admin.html:2566 */
+    /** inline script in frontend/pages/admin.html:2571 */
     HYT_ADMIN_REFRESH?: () => void;
-    /** inline script in frontend/pages/admin.html:1584 */
+    /** inline script in frontend/pages/admin.html:1589 */
     HYT_ADMIN_SAVE_SCOPES?: (email: any, scopes: any) => Promise<void>;
     /** frontend/js/admin-stats-live.js:65, inline script in frontend/pages/admin.html:1257, inline script in frontend/pages/admin.html:1343 */
     HYT_ADMIN_SERVER_COUNTS?: { total: number; admins: number; students: number; employers: number; byRole: any; } | { total: any; admins: any; students: any; employers: any; byRole: undefined[]; fromStats: boolean; } | { total: any; admins: any; students: any; employers: any; byRole: any; };
