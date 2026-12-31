@@ -3674,7 +3674,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
   /* a paint is either a theme token or a colour the person picked */
   function isPaint(v) {
-    return /^#[0-9a-f]{6}$/i.test(String(v || '')) || /^var\(--[a-z0-9-]+\)$/i.test(String(v || '')) || String(v) === 'transparent';
+    return /^#[0-9a-f]{6}$/i.test(String(v || '')) || /^var\(--[a-z0-9-]+\)$/i.test(String(v || '')) || /^grad:[a-z-]+$/i.test(String(v || '')) || String(v) === 'transparent';
   }
 
   function dashFor(style) {
@@ -4095,11 +4095,173 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return Math.round(w * nibFor(nibName).weight * 100) / 100;
   }
 
+  /* A stroke's paint is either a colour or a gradient, and a gradient is a reference to a
+     definition inside the same SVG: url(#id) resolves against the document, so the definition is
+     written once into the board's ink layer and once into the sheet's sample, and both are the same
+     two stops. objectBoundingBox units are the default, so one definition paints every stroke that
+     names it however big the stroke is - which is why the gradient is defined per gradient and not
+     per stroke. */
+  var INK_GRADIENTS = [
+    { id: 'dawn', label: 'Dawn', from: 'var(--pen-ink-amber)', to: 'var(--pen-ink-pink)' },
+    { id: 'sea', label: 'Sea', from: 'var(--pen-ink-teal)', to: 'var(--pen-ink-blue)' },
+    { id: 'moss', label: 'Moss', from: 'var(--pen-ink-green)', to: 'var(--pen-ink-teal)' }
+  ];
+  function inkGradientOf(paint) {
+    var m = /^grad:([a-z-]+)$/.exec(String(paint || ''));
+    if (!m) return null;
+    for (var i = 0; i < INK_GRADIENTS.length; i += 1) if (INK_GRADIENTS[i].id === m[1]) return INK_GRADIENTS[i];
+    return null;
+  }
+  function inkPaintOn(svgRoot, paint) {
+    var g = inkGradientOf(paint);
+    if (!g || !svgRoot) return paint;
+    var id = 'hyt-ink-grad-' + g.id;
+    if (!svgRoot.querySelector('#' + id)) {
+      var defs = svgRoot.querySelector('defs');
+      if (!defs) {
+        defs = document.createElementNS(NS, 'defs');
+        svgRoot.insertBefore(defs, svgRoot.firstChild);
+      }
+      var grad = document.createElementNS(NS, 'linearGradient');
+      grad.setAttribute('id', id);
+      grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0');
+      grad.setAttribute('x2', '1'); grad.setAttribute('y2', '1');
+      [[g.from, '0'], [g.to, '1']].forEach(function (stop) {
+        var el2 = document.createElementNS(NS, 'stop');
+        el2.setAttribute('offset', stop[1]);
+        el2.setAttribute('stop-color', stop[0]);
+        grad.appendChild(el2);
+      });
+      defs.appendChild(grad);
+    }
+    return 'url(#' + id + ')';
+  }
+
+  /* The stroke is a curve, not a chain of straight pieces.
+
+     A hand moves in arcs and a pointer reports points along them; joined with straight lines those
+     points read as corners, which is what a drawn circle looked like - a polygon with the hand's own
+     tremor in it. Each point is a control point of a Catmull-Rom spline instead, converted to the
+     cubic curves an SVG path takes: the path passes through every recorded point but arrives and
+     leaves each one along the direction of its neighbours, so the corners are gone.
+
+     One function for both surfaces: the live stroke and the saved one, so what the hand sees while
+     drawing is what the board keeps. */
   function inkPath(points) {
     if (!points || !points.length) return '';
-    var d = 'M' + points[0][0] + ' ' + points[0][1];
-    for (var i = 1; i < points.length; i += 1) d += 'L' + points[i][0] + ' ' + points[i][1];
+    var at = function (p) { return Math.round(p[0] * 10) / 10 + ' ' + Math.round(p[1] * 10) / 10; };
+    if (points.length === 1) return 'M' + at(points[0]) + ' l0.01 0';
+    if (points.length === 2) return 'M' + at(points[0]) + ' L' + at(points[1]);
+    /* a stroke that comes back to where it started is a ring, and a ring has no ends: relaxing it
+       with its first and last points pinned would pull the rest of the curve in and leave the point
+       where the hand started and stopped standing out as a spike on an otherwise round shape */
+    var ring = inkGap(points[0], points[points.length - 1]) <= INK_CLOSE_GAP;
+    if (ring) points = points.slice(0, -1);
+    points = inkRelax(points, ring);
+    var n = points.length;
+    var near = function (i) { return ring ? points[(i + n) % n] : points[Math.max(0, Math.min(n - 1, i))]; };
+    var d = 'M' + at(points[0]);
+    for (var i = 0; i < (ring ? n : n - 1); i += 1) {
+      var p0 = near(i - 1);
+      var p1 = near(i);
+      var p2 = near(i + 1);
+      var p3 = near(i + 2);
+      var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      var c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += 'C' + at(c1) + ' ' + at(c2) + ' ' + at(p2);
+    }
     return d;
+  }
+
+  /* Corner cutting, bounded, and only where the hand did not mean a corner.
+
+     A spline through the reported points is only as round as the points are dense. A fast flick
+     hands over a handful of them, and those points are the corners of the polygon the hand's arc
+     was sampled into, so the stroke keeps the polygon's shape however smooth the curve between
+     them is - which is what a circle flicked quickly looked like: a heptagon with its corners
+     softened.
+
+     Two rules, and the second is what keeps a deliberate corner a corner:
+      - A turn sharper than INK_CORNER_TURN is a corner the hand meant, and it is held fixed; the
+        stroke is relaxed in the stretches between such corners, not across them. A circle sampled
+        at seven points turns about 51 degrees at each point, an L turns 90.
+      - Between the corners, a pass of Chaikin cuts a quarter off each side of every remaining
+        corner, and the passes stop as soon as the curve would sit further than
+        INK_SMOOTH_TOLERANCE from a point the hand actually reported. A slow stroke's points are a
+        fraction of a pixel apart, so relaxing it changes nothing a reader can see; a fast one gets
+        the few pixels it needs to read as the circle the hand drew.
+
+     A ring is relaxed as a ring, so no point of it is pinned. An open stroke's first and last
+     points are never moved, so it still starts and ends where the pointer went down and up. */
+  var INK_SMOOTH_TOLERANCE = 14;
+  var INK_CORNER_TURN = 70 * Math.PI / 180;
+  var INK_CLOSE_GAP = 6;
+  function inkGap(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  function inkTurn(a, b, c) {
+    var ux = b[0] - a[0], uy = b[1] - a[1];
+    var vx = c[0] - b[0], vy = c[1] - b[1];
+    var lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+    if (!lu || !lv) return 0;
+    var cos = Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (lu * lv)));
+    return Math.acos(cos);
+  }
+  function inkCutCorners(points, ring) {
+    var out = [];
+    var last = ring ? points.length : points.length - 1;
+    if (!ring) out.push(points[0]);
+    for (var i = 0; i < last; i += 1) {
+      var a = points[i];
+      var b = points[(i + 1) % points.length];
+      out.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+      out.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+    }
+    if (!ring) out.push(points[points.length - 1]);
+    return out;
+  }
+  function inkAwayFrom(p, a, b) {
+    var vx = b[0] - a[0], vy = b[1] - a[1];
+    var len = vx * vx + vy * vy;
+    var t = len ? Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / len)) : 0;
+    return Math.hypot(p[0] - (a[0] + vx * t), p[1] - (a[1] + vy * t));
+  }
+  function inkRelaxSpan(span, ring) {
+    if (span.length < 3) return span;
+    var out = span;
+    for (var pass = 0; pass < 3; pass += 1) {
+      var next = inkCutCorners(out, ring);
+      var worst = 0;
+      for (var i = 0; i < span.length && worst <= INK_SMOOTH_TOLERANCE; i += 1) {
+        var near = Infinity;
+        /* a ring's polyline closes on itself, and leaving the closing segment out of the measure
+           made every ring look further from the hand than it is - which rejected the relaxation the
+           ring needs most, since a ring is a shape the hand drew in one go */
+        for (var j = 0; j < (ring ? next.length : next.length - 1); j += 1) {
+          var d = inkAwayFrom(span[i], next[j], next[(j + 1) % next.length]);
+          if (d < near) near = d;
+          if (near === 0) break;
+        }
+        if (near > worst) worst = near;
+      }
+      if (worst > INK_SMOOTH_TOLERANCE) break;
+      out = next;
+    }
+    return out;
+  }
+  function inkRelax(points, ring) {
+    if (!points || points.length < 3 || points.length > 600) return points;
+    if (ring) return inkRelaxSpan(points, true);
+    var spans = [[]];
+    for (var i = 0; i < points.length; i += 1) {
+      spans[spans.length - 1].push(points[i]);
+      if (i > 0 && i < points.length - 1 && inkTurn(points[i - 1], points[i], points[i + 1]) > INK_CORNER_TURN) spans.push([]);
+    }
+    if (spans.length === 1) return inkRelaxSpan(points, false);
+    var out = [];
+    for (var s = 0; s < spans.length; s += 1) {
+      var relaxed = inkRelaxSpan(spans[s], false);
+      for (var k = (s === 0 ? 0 : 1); k < relaxed.length; k += 1) out.push(relaxed[k]);
+    }
+    return out;
   }
 
   /* how far a point sits from the line through its neighbours: the test for "this point says
@@ -4129,7 +4291,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     path.setAttribute('class', 'hyt-ink-live');
     path.setAttribute('fill', 'none');
     var nib = nibFor(penChoice.nib);
-    path.setAttribute('stroke', penChoice.stroke);
+    path.setAttribute('stroke', inkPaintOn(/** @type {SVGElement} */ (path).ownerSVGElement, penChoice.stroke));
     path.setAttribute('stroke-width', String(inkWidthFor(penChoice.nib, penChoice.width)));
     path.setAttribute('stroke-opacity', String(nib.opacity));
     path.setAttribute('stroke-linecap', nib.cap);
@@ -4201,7 +4363,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       p.setAttribute('data-ink', k.id);
       p.setAttribute('d', inkPath(k.points));
       var nib = nibFor(k.nib);
-      p.setAttribute('stroke', k.stroke || 'var(--color-foreground)');
+      p.setAttribute('stroke', inkPaintOn(p.ownerSVGElement, k.stroke || 'var(--color-foreground)'));
       p.setAttribute('stroke-width', String(inkWidthFor(k.nib, k.width)));
       p.setAttribute('stroke-opacity', String(nib.opacity));
       p.setAttribute('stroke-linecap', nib.cap);
@@ -4337,6 +4499,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           STROKE_SWATCHES.map(function (c, i) {
             return '<button type="button" class="hyt-pen-colour" data-pen-colour="' + c + '" style="--sw:' + c + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '" aria-label="Colour ' + (i + 1) + '"></button>';
           }).join('') +
+          INK_GRADIENTS.map(function (g) {
+            return '<button type="button" class="hyt-pen-colour hyt-pen-gradient" data-pen-grad="grad:' + g.id + '" style="--sw:linear-gradient(135deg,' + g.from + ',' + g.to + ')" aria-pressed="false" aria-label="' + g.label + ' gradient"></button>';
+          }).join('') +
           '<label class="hyt-pen-add" title="Another colour"><span aria-hidden="true">+</span>' +
             '<input type="color" class="hyt-pen-picker" aria-label="Another colour" />' +
           '</label>' +
@@ -4364,6 +4529,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         }
         return;
       }
+      var gradBtn = /** @type {Element} */ (t).closest('[data-pen-grad]');
+      if (gradBtn) { penChoice.stroke = gradBtn.getAttribute('data-pen-grad'); rememberPenChoice(); paintPenSheet(); return; }
       var colourBtn = t.closest('[data-pen-colour]');
       if (colourBtn) { penChoice.stroke = colourBtn.getAttribute('data-pen-colour'); rememberPenChoice(); paintPenSheet(); return; }
       var act = t.closest('[data-pen-action]');
@@ -4415,7 +4582,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var line = d.querySelector('.hyt-pen-sample-line');
     if (line) {
       var nib = nibFor(penChoice.nib);
-      line.setAttribute('stroke', penChoice.stroke);
+      line.setAttribute('stroke', inkPaintOn(line.ownerSVGElement, penChoice.stroke));
       line.setAttribute('stroke-width', String(inkWidthFor(penChoice.nib, penChoice.width)));
       line.setAttribute('stroke-opacity', String(nib.opacity));
       line.setAttribute('stroke-linecap', nib.cap);
@@ -4423,6 +4590,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     Array.prototype.forEach.call(d.querySelectorAll('[data-pen-colour]'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-pen-colour') === penChoice.stroke ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-pen-grad]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-pen-grad') === penChoice.stroke ? 'true' : 'false');
     });
   }
 
