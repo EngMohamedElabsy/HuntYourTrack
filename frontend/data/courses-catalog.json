@@ -17,7 +17,8 @@
       "Python",
       "Algorithms"
     ],
-    "source_url": "https://cs50.harvard.edu/ai/"
+    "source_url": "https://cs50.harvard.edu/ai/",
+    "descriptionSource": "summary"
   },
   {
     "id": "course-web-01",
@@ -39,7 +40,8 @@
       "React",
       "SQL"
     ],
-    "source_url": "https://cs50.harvard.edu/web/"
+    "source_url": "https://cs50.harvard.edu/web/",
+    "descriptionSource": "summary"
   },
   {
     "id": "course-web-02",
@@ -59,7 +61,8 @@
       "TypeScript",
       "React",
       "Node.js"
-    ]
+    ],
+    "descriptionSource": "summary"
   },
   {
     "id": "course-ai-04",
@@ -78,7 +81,8 @@
     "skills": [
       "Python"
     ],
-    "source_url": "https://cs50.harvard.edu/python/"
+    "source_url": "https://cs50.harvard.edu/python/",
+    "descriptionSource": "summary"
   },
   {
     "id": "course-sec-02",
@@ -97,7 +101,8 @@
     "skills": [
       "Cybersecurity"
     ],
-    "source_url": "https://www.netacad.com/courses/introduction-to-cybersecurity"
+    "source_url": "https://www.netacad.com/courses/introduction-to-cybersecurity",
+    "descriptionSource": "summary"
   },
   {
     "id": "course-mslearn-ai-01",
@@ -138,7 +143,8 @@
     "skills": [
       "Digital Marketing"
     ],
-    "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/"
+    "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/",
+    "descriptionSource": "summary"
   },
   {
     "id": "course-eg-edraak-01",
@@ -154,7 +160,8 @@
     "region": "Middle East & North Africa",
     "language": "",
     "thumbnail": "https://www.edraak.org/static/images/logo-light-big.87d620b0e24a.png",
-    "source_url": "https://www.edraak.org/en/"
+    "source_url": "https://www.edraak.org/en/",
+    "descriptionSource": "summary"
   },
   {
     "id": "course-eng-civil-01",
