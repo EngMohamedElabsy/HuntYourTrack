@@ -1,0 +1,9 @@
+{
+  "day": "2026-12-31",
+  "rows": 26654,
+  "expected": 26654,
+  "dead": 1,
+  "projects": 2079,
+  "finishedAt": "2026-12-31T00:46:56.696Z",
+  "note": "dead is the count after the correction beside this file: four rows the browser confirmation reported 404 were re-asked by fetching the page and answered 200"
+}
