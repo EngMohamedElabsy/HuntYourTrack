@@ -53,11 +53,15 @@ test('that fallback is refused in production, and the refusal names both ways ou
   assert.match(refusal, /DATABASE_MODE=lite/);
 });
 
-test('an unrequested fallback is refused in every environment, not only in production', async () => {
-  /* This used to allow the fallback outside production, on the argument that a fresh clone runs
-     that way. It does not any more: a fresh clone that serves the shipped dataset writes its
-     sign-ups into a file on that machine, answers 200 on every page, and reports itself healthy
-     while doing it. The refusal is the same everywhere, and lite has to be asked for by name. */
+test('a fallback the probe decided on is refused wherever it is handed to the guard', async () => {
+  /* This used to say the fallback was refused in every environment, and that is not the whole
+     contract any more: boot has one case where it is not refused - an empty machine, nothing
+     listening on the MySQL port or the MongoDB port - which serves the shipped dataset loudly
+     rather than leaving a fresh clone unusable. tests/node/boot-fallback.test.js pins that, both
+     halves of it. What this test asserts is the guard itself, which has not moved: every fallback
+     handed to it is refused, in every environment, so production cannot serve the dataset and no
+     process can serve it without saying so. Boot decides whether the empty machine reaches the
+     guard at all; a machine where either database answers still does. */
   const resolved = await resolveMode('auto');
   for (const nodeEnv of ['development', 'test', 'production']) {
     const refusal = fallbackRefusal(resolved, nodeEnv);
