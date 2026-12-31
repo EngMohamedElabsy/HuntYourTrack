@@ -63,6 +63,7 @@ tests/node/bar-order-styles.test.js
 tests/node/blanked-descriptions-applied.test.js
 tests/node/board-probe.test.js
 tests/node/board-verdict-projection.test.js
+tests/node/boot-fallback.test.js
 tests/node/brand-surface-literals.test.js
 tests/node/card-first-press.test.js
 tests/node/card-images-pair.test.js

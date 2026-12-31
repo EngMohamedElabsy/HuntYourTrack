@@ -324,7 +324,7 @@ is in the repository because the deployed demo prints the same credentials in it
 visitor. To use your own, set `DEMO_PASSWORD` in the file you copied before the first seed - a seat
 created with the default keeps the hash it was created with.
 
-Full mode waits for both databases and names the missing one instead of serving the shipped dataset. If it stops with `something is listening at 127.0.0.1:3306 ... and closed the connection without answering as MySQL`, the port is being answered by something that is not the database, which on a laptop is a proxy or VPN capturing loopback traffic or a Docker port publish with no container behind it: [docs/reference/local-proxy-and-the-database-port.md](docs/reference/local-proxy-and-the-database-port.md) has the port check and the exclusion for both.
+Full mode waits for both databases. Nothing listening at all is the fresh-clone case: `npm start` waits that window, then serves the shipped dataset and says so in the log and on `/api/v1/health`. A database that answers and then fails - a refused password, a missing schema, a port held by something that is not MySQL - stops the process and names it. If it stops with `something is listening at 127.0.0.1:3306 ... and closed the connection without answering as MySQL`, the port is being answered by something that is not the database, which on a laptop is a proxy or VPN capturing loopback traffic or a Docker port publish with no container behind it: [docs/reference/local-proxy-and-the-database-port.md](docs/reference/local-proxy-and-the-database-port.md) has the port check and the exclusion for both.
 
 ### The whole stack in Docker
 

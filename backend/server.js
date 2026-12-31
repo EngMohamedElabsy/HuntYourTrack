@@ -23,11 +23,12 @@
  */
 
 const http = require('http');
+const net = require('net');
 const fs = require('fs');
 
 const env = require('./config/env');
 const { isLocalHost } = require('./db/local-ports');
-const { resolveMode, rememberMode, fallbackRefusal, probeDatabases } = require('./mode');
+const { resolveMode, rememberMode, fallbackRefusal, probeDatabases, mongoTarget } = require('./mode');
 const { describeEndpoint, passwordOf, safeText } = require('./lib/log-endpoint');
 const { explainDatabaseFailure } = require('./db/explain');
 const { listening, ownerLabel } = require('./db/port-owner');
@@ -80,8 +81,10 @@ function createServer(options = {}) {
  * the account list", which reads like a broken product and was one process that had given up
  * before the database it needed had finished starting.
  *
- * So the probe waits, for a bounded window, and the refusal itself does not move: full mode still
- * stops rather than serving the shipped dataset, it just stops after a fair look instead of one.
+ * So the probe waits, for a bounded window, and a database that answers and then fails - a refused
+ * password, a missing driver, a database that does not exist - still stops the process on the first
+ * look. Nothing listening is a different case, and it is the one a fresh clone hits: it gets the
+ * full window, and then it boots on the shipped dataset rather than stopping (see start()).
  * BOOT_DB_WAIT_MS=0 restores the single look.
  */
 const BOOT_DB_WAIT_MS = Number.isFinite(Number(process.env.BOOT_DB_WAIT_MS))
@@ -90,6 +93,32 @@ const BOOT_DB_WAIT_MS = Number.isFinite(Number(process.env.BOOT_DB_WAIT_MS))
 const BOOT_DB_RETRY_MS = Number.isFinite(Number(process.env.BOOT_DB_RETRY_MS))
     ? Math.max(100, Number(process.env.BOOT_DB_RETRY_MS))
     : 1000;
+
+/* Does anything answer on that host and port at all?
+ *
+ * The boot fallback below is for a machine with no database on it. It is not for a machine whose
+ * MySQL is up and whose MongoDB is not, or the other way round: that one has a server running to
+ * look at, and the refusal already names which one did not answer. A TCP connect tells the two
+ * apart and does not care what is behind the port. */
+function answersOn(host, port, ms = 1000) {
+    return new Promise((resolve) => {
+        const socket = net.connect({ host, port });
+        const settle = (ok) => { socket.destroy(); resolve(ok); };
+        socket.setTimeout(ms);
+        socket.once('connect', () => settle(true));
+        socket.once('timeout', () => settle(false));
+        socket.once('error', () => settle(false));
+    });
+}
+
+async function anyDatabaseListening() {
+    const mongo = mongoTarget(env.mongo && env.mongo.uri);
+    const answers = await Promise.all([
+        answersOn(env.mysql.host, env.mysql.port),
+        answersOn(mongo.host, mongo.port),
+    ]);
+    return answers.some(Boolean);
+}
 
 async function probeDatabasesWithWait() {
     const startedAt = Date.now();
@@ -112,7 +141,7 @@ async function probeDatabasesWithWait() {
         console.log(`[mode] the database answered after ${((Date.now() - startedAt) / 1000).toFixed(1)}s; starting.`);
         return probe;
     }
-    console.warn(`[mode] still not reachable after ${((Date.now() - startedAt) / 1000).toFixed(1)}s; the refusal below stands.`);
+    console.warn(`[mode] still not reachable after ${((Date.now() - startedAt) / 1000).toFixed(1)}s.`);
     return probe;
 }
 
@@ -176,7 +205,24 @@ async function start() {
        runs for full mode and for the default, and never for lite. */
     const wanted = String(process.env.DATABASE_MODE || '').trim().toLowerCase();
     const probe = wanted === 'lite' ? { ok: true } : await probeDatabasesWithWait();
-    if (!probe.ok) {
+    /* Nothing listening is the fresh-clone case, and it is the one case that boots anyway.
+     *
+     * A person clones this repository and runs npm start on a machine with no database on it. Full
+     * mode used to stop there and print how to install MySQL, which is honest and leaves the checkout
+     * unusable, while the checkout ships a dataset that runs and a documented login. So that one case
+     * serves the shipped dataset, and it says so in the loudest lines the log has, on /api/v1/health,
+     * and in the [startup] line that names the mode.
+     *
+     * Three things it deliberately does not cover. A database that answers and then fails - a refused
+     * password, a missing schema, a wrong driver, a port held by something that is not MySQL - is not
+     * this case and still stops the process, because that is a real mistake with a real fix. A
+     * production process never falls back: the refusal below refuses it, and scripts/docker-entrypoint.sh
+     * refuses a mode the image cannot honour before anything is started. And an explicit
+     * DATABASE_MODE=lite is a request rather than a fallback, so it does not go through this at all. */
+    const bootFallback = !probe.ok && probe.kind === 'unreachable'
+        && String(env.nodeEnv).toLowerCase() !== 'production'
+        && !(await anyDatabaseListening());
+    if (!probe.ok && !bootFallback) {
         console.error('');
         console.error(`[mode] ${probe.reason}`);
         for (const line of [].concat(probe.hint || [])) console.error(`[mode] ${line}`);
@@ -192,14 +238,28 @@ async function start() {
         console.error('');
         process.exit(1);
     }
-    const resolved = await resolveMode();
+    const resolved = bootFallback
+        ? {
+            mode: 'lite',
+            /* Nobody asked for this one either, which is why it carries the flag: health reports
+               fallback true, and the warning block below prints why. */
+            fallback: true,
+            reason: `${probe.reason} Nothing answered at that host or port either, so this run serves the shipped dataset.`,
+            hint: probe.hint,
+        }
+        : await resolveMode();
     const { mode, reason, hint, fallback } = resolved;
     rememberMode(resolved);
 
     /* A fallback nobody asked for is not a detail to log and move past: in production it stops the
      * process, and anywhere else it says so in the loudest line the log has, because the next thing
-     * a person does is wonder why their writes vanished. */
-    const refusal = fallbackRefusal(resolved);
+     * a person does is wonder why their writes vanished.
+     *
+     * The one fallback that is not refused here is the boot fallback above, and only because it
+     * cannot reach a production process: production is excluded where it is decided, a container
+     * refuses its mode before this file runs, and the reason it exists - a fresh clone with no
+     * database - is the reason the refusal would otherwise make the checkout unusable. */
+    const refusal = bootFallback ? null : fallbackRefusal(resolved);
     if (refusal) {
         console.error('');
         console.error(`[mode] ${refusal}`);
