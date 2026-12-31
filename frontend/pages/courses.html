@@ -1141,12 +1141,13 @@
                            catalogue: 4,388 matching and 4,388 catalogue courses, when the catalogue
                            holds 32,645. The figure is the part of THIS list that came from the
                            catalogue, so it says so. */
-                        /* "catalogue courses" beside a filtered list read as the size of the
-                           catalogue: 4,388 matching and 4,388 catalogue courses, when the catalogue
-                           holds 32,645. The figure is the part of THIS list that came from the
-                           catalogue, so it says so. */
-                        if (shownBase > 0) listFigures.push({ v: fmtN(shownBase), l: 'from the catalogue' });
-                        if (shownHand > 0) listFigures.push({ v: fmtN(shownHand), l: 'added by admin' });
+                        /* A figure that repeats the one beside it is filler whatever its label
+                           says: on this page every course row comes from the catalogue, so "4,388
+                           matching" and "4,388 from the catalogue" were the same number twice, and
+                           they would be for as long as the page exists. The part is drawn only when
+                           it tells the reader something the matching figure does not. */
+                        if (shownBase > 0 && shownBase !== total) listFigures.push({ v: fmtN(shownBase), l: 'from the catalogue' });
+                        if (shownHand > 0 && shownHand !== total) listFigures.push({ v: fmtN(shownHand), l: 'added by admin' });
                         publishCatalogueCount(listSentence, listFigures, '');
                     } else {
                         publishCatalogueCount(siteWords.join(' \u00b7 '), siteFigures, '');
