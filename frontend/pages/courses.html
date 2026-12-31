@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="../css/catalog-stream.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
     <link rel="stylesheet" href="../css/filter-rail.css">
+    <link rel="stylesheet" href="../css/filter-bar.css">
     <link rel="stylesheet" href="../css/motion.css">
     <meta charset="UTF-8">
     <meta name="author" content="Mohamed Elabsy">
@@ -148,7 +149,7 @@
 
             <div class="hyt-filter-item is-primary">
                 <label for="filter-subtrack"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Sub-Track</label>
-                <select id="filter-subtrack" data-hyt-menu disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
+                <select id="filter-subtrack" data-facet="subtrack" data-hyt-menu disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All sub-tracks</option>
                     <option value="ai-deeplearning">AI &amp; Deep Learning</option>
                     <option value="fullstack-web">Full-Stack Web</option>
@@ -177,7 +178,7 @@
 
             <div class="hyt-filter-item">
                 <label for="filter-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
-                <select id="filter-region" data-hyt-menu data-hyt-flags data-hyt-stagger disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
+                <select id="filter-region" data-facet="region" data-hyt-menu data-hyt-flags data-hyt-stagger disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All regions</option>
                     <option value="Egypt">Egypt</option>
                     <option value="MENA">MENA</option>
@@ -189,7 +190,7 @@
 
             <div class="hyt-filter-item">
                 <label for="filter-language"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Language</label>
-                <select id="filter-language" data-hyt-menu disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
+                <select id="filter-language" data-facet="language" data-hyt-menu disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All languages</option>
                 </select>
             </div>
@@ -201,7 +202,7 @@
                      the provider list is filled in afterwards, so the count the panel measures was never
                      the count the reader meets. data-hyt-search says so outright, and the menu behaves
                      the way the sub-track menu above it already does. -->
-                <select id="filter-provider" data-hyt-menu data-hyt-search disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
+                <select id="filter-provider" data-facet="provider" data-hyt-menu data-hyt-search disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All providers</option>
                 </select>
             </div>
@@ -1136,7 +1137,15 @@
                            the parts here are the filtered parts - the same two the sentence names -
                            and the sentence keeps the whole claim as the line's title. */
                         const listFigures = [{ v: fmtN(drawn), l: 'shown' }, { v: fmtN(total), l: 'matching' }];
-                        if (shownBase > 0) listFigures.push({ v: fmtN(shownBase), l: 'catalogue courses' });
+                        /* "catalogue courses" beside a filtered list read as the size of the
+                           catalogue: 4,388 matching and 4,388 catalogue courses, when the catalogue
+                           holds 32,645. The figure is the part of THIS list that came from the
+                           catalogue, so it says so. */
+                        /* "catalogue courses" beside a filtered list read as the size of the
+                           catalogue: 4,388 matching and 4,388 catalogue courses, when the catalogue
+                           holds 32,645. The figure is the part of THIS list that came from the
+                           catalogue, so it says so. */
+                        if (shownBase > 0) listFigures.push({ v: fmtN(shownBase), l: 'from the catalogue' });
                         if (shownHand > 0) listFigures.push({ v: fmtN(shownHand), l: 'added by admin' });
                         publishCatalogueCount(listSentence, listFigures, '');
                     } else {
@@ -1500,6 +1509,8 @@
         });
     </script>
     <script src="../js/filter-rail.js"></script>
+    <script src="../js/filter-state.js"></script>
+    <script src="../js/filter-bar.js"></script>
     <script src="../js/motion-pref.js"></script>
     <script src="../js/region-mark.js"></script>
     <script src="../js/popover-menu.js"></script>

@@ -1,0 +1,100 @@
+/* The filters in use, in the search bar.
+
+   One chip per facet that is on, drawn by js/filter-bar.js from the rail's own selects. It sits at
+   the end of the bar, beside the search box at desktop width and wrapped under it on a phone, and
+   it is not in the page at all when nothing is set. Colours come from the tokens in system.css. */
+.hyt-fbar {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.hyt-fbar:empty {
+  display: none;
+}
+
+.hyt-fbar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.2rem 0.25rem 0.2rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.hyt-fbar-chip-name {
+  flex: 0 0 auto;
+  color: var(--color-muted-foreground);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hyt-fbar-chip-value {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 700;
+  color: var(--color-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hyt-fbar-chip-x {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+}
+
+.hyt-fbar-chip-x:hover,
+.hyt-fbar-chip-x:focus-visible {
+  background: var(--color-border);
+  color: var(--color-foreground);
+}
+
+.hyt-fbar-chip-x:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 1px;
+}
+
+/* On a phone the chips take the width they need and scroll sideways rather than stacking into
+   three lines under the search box. */
+@media (max-width: 600px) {
+  .hyt-fbar {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.1rem;
+  }
+
+  .hyt-fbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* One quiet line while the rail cannot be used yet: the counted facet lists land a few seconds after
+   the markup, and until they do every select is disabled - a control that looks ready and is not.
+   It is a sentence, not a spinner, and it goes when the last facet can be pressed. */
+.hyt-facet-wait {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--color-muted-foreground);
+}

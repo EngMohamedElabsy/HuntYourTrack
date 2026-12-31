@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="../css/catalog-stream.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
     <link rel="stylesheet" href="../css/filter-rail.css">
+    <link rel="stylesheet" href="../css/filter-bar.css">
     <link rel="stylesheet" href="../css/motion.css">
     <meta charset="UTF-8">
     <meta name="author" content="Mohamed Elabsy">
@@ -116,7 +117,7 @@
                  list that is still being counted. -->
             <div class="hyt-filter-item">
                 <label for="opp-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
-                <select id="opp-region" data-hyt-menu data-hyt-flags data-hyt-stagger disabled data-facet-pending="true" onchange="applyOppFilters(1)">
+                <select id="opp-region" data-facet="region" data-hyt-menu data-hyt-flags data-hyt-stagger disabled data-facet-pending="true" onchange="applyOppFilters(1)">
                     <option value="all">All regions</option>
                     <option value="Egypt">Egypt</option>
                     <option value="MENA">MENA</option>
@@ -128,7 +129,7 @@
 
             <div class="hyt-filter-item">
                 <label for="opp-type"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Program Type</label>
-                <select id="opp-type" data-hyt-menu disabled data-facet-pending="true" onchange="applyOppFilters(1)">
+                <select id="opp-type" data-facet="type" data-hyt-menu disabled data-facet-pending="true" onchange="applyOppFilters(1)">
                     <option value="all">All types</option>
                     <option value="internship">Internship</option>
                     <option value="training">Training / Fellowship</option>
@@ -137,7 +138,7 @@
 
             <div class="hyt-filter-item">
                 <label for="opp-org"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg>Provider</label>
-                <select id="opp-org" data-hyt-menu disabled data-facet-pending="true" onchange="applyOppFilters(1)">
+                <select id="opp-org" data-facet="org" data-hyt-menu disabled data-facet-pending="true" onchange="applyOppFilters(1)">
                     <option value="all">All providers</option>
                 </select>
             </div>
@@ -817,6 +818,8 @@
         });
     </script>
     <script src="../js/filter-rail.js"></script>
+    <script src="../js/filter-state.js"></script>
+    <script src="../js/filter-bar.js"></script>
     <script src="../js/motion-pref.js"></script>
     <script src="../js/region-mark.js"></script>
     <script src="../js/popover-menu.js"></script>
