@@ -303,9 +303,16 @@ function writeLike(file, value) {
  * unreadable board fail the step instead of passing quietly with rows marked unproven for a reason
  * nobody looked at.
  */
-function unreachedBoards(boards) {
+async function unreachedBoards(boards) {
   const out = [];
-  for (const [key, [first, second]] of boards) {
+  /* THE MAP HOLDS THE PROMISE, NOT THE TWO ANSWERS. `boards.set(key, readBoardTwice(board))` stores
+     what the async call returned, and the row loop awaits it when it reads a row. Iterating the map
+     here therefore yields a pending promise per board, and destructuring that promise as a pair threw
+     "object is not iterable" - on every run that reached this step, whatever the boards answered,
+     because the throw is about the shape of the value and not about any board. So this reads them the
+     way the row loop does. */
+  for (const [key, pending] of boards) {
+    const [first, second] = await pending;
     const bad = [first, second].find((read) => !read || Number(read.status) !== 200 || !read.complete);
     if (bad) out.push({ board: key, status: bad ? Number(bad.status) || 0 : 0, complete: Boolean(bad && bad.complete) });
   }
@@ -365,7 +372,7 @@ async function main() {
   /* The request budget, stated so nobody has to re-derive whether this is polite: two inventory reads
      per board plus one page per candidate closure, and nothing else. */
   console.log(`  cost: ${boards.size * 2 + askedPages} request(s) - ${boards.size} board(s) twice, ${askedPages} posting page(s) once`);
-  const unreached = unreachedBoards(boards);
+  const unreached = await unreachedBoards(boards);
   if (unreached.length) {
     console.log(`  UNREACHED: ${unreached.length} board(s) did not answer in full, so their rows are unproven and nothing there was closed: ${unreached.slice(0, 5).map((b) => `${b.board} (${b.status || 'no answer'}${b.complete ? '' : ', partial'})`).join(', ')}`);
   }
