@@ -235,6 +235,20 @@ npm run start:lite
 
 Open <http://127.0.0.1:3000>. One process serves the site and the API from the shipped dataset.
 
+Sign in with any of the demo seats. The lite boot creates them in `.data/lite-state.json` and prints
+them at start-up, so nothing has to be created by hand:
+
+| Seat | Address | Password |
+| --- | --- | --- |
+| Student | `student@huntyourtrack.local` | `HuntYourTrack2026!` |
+| Employer | `employer@huntyourtrack.local` | `HuntYourTrack2026!` |
+| Provider | `provider@huntyourtrack.local` | `HuntYourTrack2026!` |
+| Admin | `admin@huntyourtrack.local` | `HuntYourTrack2026!` |
+
+Registering a new account from the sign-in page works as well. `admin@demo.huntyourtrack.local` with
+`DemoAdmin2026!` is a different seat: it belongs to the static site with no server behind it, where a
+button creates it in that browser, and it answers 401 from a server.
+
 ### The full stack, with both databases on this machine
 
 MySQL 8 on port 3306, MongoDB 7 on port 27017, Node 18 or newer.
@@ -249,7 +263,7 @@ cp .env.example .env
 The file you copied already carries the passwords and the ports, and its two database lines point at
 the servers this section asks for, 127.0.0.1:3306 and 127.0.0.1:27017. Two edits are needed.
 
-Add the line that creates the administrator:
+Add the line that creates the head administrator, the one that takes `ADMIN_PASSWORD`:
 
 ```dotenv
 SEED_DEMO_ADMIN=true
@@ -296,7 +310,13 @@ npm start
 | Student | `student@huntyourtrack.local` | `HuntYourTrack2026!` | the dashboard, saved items, applications, the roadmap |
 | Employer | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | the posting board, applicants, the approval queue |
 | Provider | `provider@huntyourtrack.local` | `HuntYourTrack2026!` | Coursera's catalogue, bound to that seat |
-| Admin | `admin@demo.huntyourtrack.local` | `DemoAdmin2026!` | the console: approvals, reports, users, the catalogue, the numbers |
+| Admin | `admin@huntyourtrack.local` | `HuntYourTrack2026!` | the console: approvals, reports, users, the catalogue, the numbers |
+
+The administrator in that table is the demo console seat, and the seed creates it on a laptop without
+any edit. The head administrator is a second seat: `youssef.kamal@example.com`, which takes
+`ADMIN_PASSWORD` from the file you copied and is created only when `SEED_DEMO_ADMIN=true`. The static
+site with no server behind it has a third one, `admin@demo.huntyourtrack.local` with `DemoAdmin2026!`,
+created in that browser by a button; it answers 401 from a server, so it is not the seat for this section.
 
 These are the demo dataset's seats and nothing else signs in with them: the seed rewrites the
 catalogue, so a demo account is a seat on demo data rather than an account on your own. The password
