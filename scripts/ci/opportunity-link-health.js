@@ -66,11 +66,27 @@ const TODAY = new Date().toISOString().slice(0, 10);
 /* A refusal is not a closed posting. A WAF, a rate limit or a datacentre block answers 403/429/503,
    and a pass that read that as "gone" would delete live rows on the night the boards blocked us. */
 const REFUSAL_STATUS = new Set([401, 403, 406, 429, 451, 500, 502, 503, 504]);
-/* How much of a body this reader keeps. A list larger than this arrives cut, does not parse, and used
-   to be reported as a board that gave "no answer" - which is what two nights of lever|palantir and
-   lever|weloglobal were: 5.9 MB and 6.0 MB of postings, cut at 4 MB. The cap is unchanged here (a
-   bigger one would let boards through that the nightly refused), and the failure now says so. */
+/* How much of a body this reader keeps by default. A list larger than this arrives cut, does not
+   parse, and used to be reported as a board that gave "no answer" - which is what two nights of
+   lever|palantir and lever|weloglobal were: 6.2 MB and 6.3 MB of postings, cut at 4 MB, on every run
+   from every address. A cap is a limit of this reader, never an answer from the board, so a board
+   whose API serves its whole inventory in one document is read without one (see `inventoryFor`). */
 const BODY_CAP = 4000000;
+
+/* Lever's cap: none. Named so the limit is one value a test can hold and a reader can find. */
+const LEVER_CAP = Infinity;
+
+/* How long one read waits. Lever's postings API sends every posting with its whole description -
+   35 MB for tsmg on 15 December - so the board that needs the longest wait is a Lever board. */
+const READ_TIMEOUT_MS = 20000;
+const LEVER_TIMEOUT_MS = 90000;
+
+/* The SmartRecruiters paging ceiling. The loop below stops when the board's own `totalFound` is
+   reached, and this is only the guard against a board that never reaches it: aecom2 holds 6,159
+   postings, 62 pages of 100, and the old ceiling of 60 stopped two pages short and called a live
+   board partial. 400 pages is 40,000 postings, far above any employer board here, and a run that
+   hits it still says so instead of pretending the list was complete. */
+const SMART_RECRUITERS_MAX_PAGES = 400;
 
 const norm = (s) => String(s || '')
   .replace(/[\u2018\u2019\u201c\u201d]/g, '')
@@ -165,7 +181,10 @@ function classifyRow(row, board, inventory) {
    status, the bytes that came back (counted before the 4 MB cap, so the number is the response's
    size and not the part we kept), and the reason when the body was not a list. `bytes` and `why`
    are what the failure block prints per board. */
-function getJson(url) {
+function getJson(url, options) {
+  const opts = options || {};
+  const cap = opts.cap === undefined ? BODY_CAP : opts.cap;
+  const timeout = Number(opts.timeout) || READ_TIMEOUT_MS;
   return new Promise((resolve) => {
     const req = https.get(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } }, (res) => {
       const chunks = [];
@@ -173,7 +192,7 @@ function getJson(url) {
       let received = 0;
       res.on('data', (c) => {
         received += c.length;
-        if (kept < BODY_CAP) { chunks.push(c); kept += c.length; }
+        if (kept < cap) { chunks.push(c); kept += c.length; }
       });
       res.on('end', () => {
         const raw = Buffer.concat(chunks).toString('utf8');
@@ -192,14 +211,14 @@ function getJson(url) {
             bytes,
             capped,
             why: capped
-              ? `answered 200 with ${bodySize(bytes)}, more than the ${bodySize(BODY_CAP)} this reader keeps, so the body arrived cut and is not JSON`
+              ? `answered 200 with ${bodySize(bytes)}, more than the ${bodySize(cap)} this reader keeps, so the body arrived cut and is not JSON`
               : `answered 200 with ${bodySize(bytes)} that is not JSON`,
           });
         }
       });
     });
     req.on('error', (err) => resolve({ status: 0, http: 0, body: '', bytes: 0, why: `no answer (${(err && err.code) || 'the connection failed'})` }));
-    req.setTimeout(20000, () => { req.destroy(); resolve({ status: 0, http: 0, body: '', bytes: 0, why: 'no answer (timed out after 20s)' }); });
+    req.setTimeout(timeout, () => { req.destroy(); resolve({ status: 0, http: 0, body: '', bytes: 0, why: `no answer (timed out after ${Math.round(timeout / 1000)}s)` }); });
   });
 }
 
@@ -300,23 +319,29 @@ function shortRead(res, extra) {
   };
 }
 
-async function inventoryFor(board) {
+async function inventoryFor(board, deps) {
+  const fetchJson = (deps && deps.getJson) || getJson;
   const { kind, org } = board;
   if (kind === 'greenhouse') {
-    const res = await getJson(`https://boards-api.greenhouse.io/v1/boards/${org}/jobs?content=false`);
+    const res = await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${org}/jobs?content=false`);
     if (res.status !== 200 || !res.body) return shortRead(res);
     const jobs = Array.isArray(res.body.jobs) ? res.body.jobs : [];
     const postings = jobs.map((j) => ({ id: String(j.id), title: String(j.title || '') }));
     return { status: 200, http: 200, postings, complete: true, total: postings.length, bytes: Number(res.bytes) || 0 };
   }
   if (kind === 'lever') {
-    const res = await getJson(`https://api.lever.co/v0/postings/${org}?mode=json`);
+    /* LEVER IS READ WHOLE. Its postings API answers with every posting and its whole description, so
+       a cap is not a limit on politeness here, it is a limit that guarantees a wrong answer for every
+       board past 4 MB: the body arrives cut, does not parse, and the board reads as silence. The jobs
+       pass has read Lever this way since 15 December; this pass now reads it the same way, which is
+       the point - one board, one reading, in both catalogues. */
+    const res = await fetchJson(`https://api.lever.co/v0/postings/${org}?mode=json`, { cap: LEVER_CAP, timeout: LEVER_TIMEOUT_MS });
     if (res.status !== 200 || !Array.isArray(res.body)) return shortRead(res);
     const postings = res.body.map((j) => ({ id: String(j.id), title: String(j.text || '') }));
     return { status: 200, http: 200, postings, complete: true, total: postings.length, bytes: Number(res.bytes) || 0 };
   }
   if (kind === 'ashby') {
-    const res = await getJson(`https://api.ashbyhq.com/posting-api/job-board/${org}?includeCompensation=false`);
+    const res = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${org}?includeCompensation=false`);
     if (res.status !== 200 || !res.body) return shortRead(res);
     const jobs = Array.isArray(res.body.jobs) ? res.body.jobs : [];
     const postings = jobs.map((j) => ({ id: String(j.id), title: String(j.title || '') }));
@@ -327,8 +352,8 @@ async function inventoryFor(board) {
     let total = 0;
     let bytes = 0;
     let pages = 0;
-    for (let page = 0; page < 60; page += 1) {
-      const res = await getJson(`https://api.smartrecruiters.com/v1/companies/${org}/postings?limit=100&offset=${page * 100}`);
+    for (let page = 0; page < SMART_RECRUITERS_MAX_PAGES; page += 1) {
+      const res = await fetchJson(`https://api.smartrecruiters.com/v1/companies/${org}/postings?limit=100&offset=${page * 100}`);
       bytes += Number(res.bytes) || 0;
       if (res.status !== 200 || !res.body) {
         return shortRead(res, { postings, total, bytes, pages, why: res.why ? `${res.why} on page ${page + 1}` : '' });
@@ -347,7 +372,10 @@ async function inventoryFor(board) {
       total,
       bytes,
       pages,
-      why: postings.length >= total ? '' : `a partial list: ${postings.length} of ${total} in ${pages} page(s)`,
+      why: postings.length >= total
+        ? ''
+        : `a partial list: ${postings.length} of ${total} in ${pages} page(s)`
+          + (pages >= SMART_RECRUITERS_MAX_PAGES ? `, stopped at the ${SMART_RECRUITERS_MAX_PAGES} page ceiling` : ''),
     };
   }
   return { status: 0, http: 0, postings: [], complete: false, total: 0, bytes: 0, why: `not a board this pass reads (${kind || 'no kind'})` };
@@ -662,7 +690,20 @@ function inventoryUrl(board) {
   }
 }
 
-module.exports = { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, unreachedLines, readLine, boardOf, postingUrl, titleKey, inventoryFor, getPage };
+/* The limits a board is read under, exported so a test holds them and nobody has to read this file
+   to know what the pass will do with a large board. */
+const READ_LIMITS = {
+  bodyCap: BODY_CAP,
+  leverCap: LEVER_CAP,
+  smartRecruitersPages: SMART_RECRUITERS_MAX_PAGES,
+  readTimeoutMs: READ_TIMEOUT_MS,
+  leverTimeoutMs: LEVER_TIMEOUT_MS,
+};
+
+module.exports = {
+  classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, unreachedLines, readLine,
+  boardOf, postingUrl, titleKey, inventoryFor, getPage, READ_LIMITS,
+};
 
 if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });

@@ -14,7 +14,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, unreachedLines, boardOf, titleKey } = require('../../scripts/ci/opportunity-link-health.js');
+const { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, unreachedLines, boardOf, titleKey, inventoryFor, READ_LIMITS } = require('../../scripts/ci/opportunity-link-health.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const inventory = (postings, extra) => ({ status: 200, postings, complete: true, ...(extra || {}) });
@@ -236,4 +236,43 @@ test('a board that did not answer carries its status, its body size and its item
         '1st read: http 200, 120 B, 1 of 1 items', 'https://api.smartrecruiters.com/v1/companies/aecom2/postings']) {
         assert.ok(printed.includes(expected), `the failure block prints ${JSON.stringify(expected)}:\n${printed}`);
     }
+});
+
+
+/* A BOARD THAT ANSWERED IS NOT A DEAD BOARD. The two lever boards and one SmartRecruiters board failed
+   the nightly for two nights on limits of this reader, not on anything the boards did: lever answers
+   every posting with its whole description (6.2 MB and 6.3 MB for palantir and weloglobal) and the
+   reader kept 4 MB of it, so the JSON arrived cut and read as silence; aecom2 holds 6,159 postings,
+   62 pages of 100, and the paging loop stopped at 60 and called a live board partial. Both are fixed
+   here, and the guard is not loosened: a board that does not answer still fails the run. */
+test('lever is read whole, because its answer is one document with every posting in it', () => {
+    assert.strictEqual(READ_LIMITS.leverCap, Infinity, 'a cap on a single-document board is a wrong answer waiting for the board to grow');
+    assert.ok(READ_LIMITS.leverTimeoutMs > READ_LIMITS.readTimeoutMs, 'the board that sends 35 MB gets the longer wait');
+});
+
+test('smartrecruiters pages past the 62 pages aecom2 needs', async () => {
+    assert.ok(READ_LIMITS.smartRecruitersPages > 62, 'the ceiling has to sit above the board it was stopping short of');
+    /* The real loop, driven with a fake reader: 6,159 postings, 100 a page, is 62 pages. */
+    let pages = 0;
+    const fake = async (url) => {
+        pages += 1;
+        const offset = Number(/offset=(\d+)/.exec(url)[1]);
+        const content = Array.from({ length: Math.min(100, 6159 - offset) }, (_, i) => ({ id: String(offset + i), name: `posting ${offset + i}` }));
+        return { status: 200, http: 200, body: { totalFound: 6159, content }, bytes: 100000 };
+    };
+    const read = await inventoryFor({ kind: 'smartrecruiters', org: 'aecom2' }, { getJson: fake });
+    assert.strictEqual(read.complete, true, 'the board is read in full, so its rows can be decided');
+    assert.strictEqual(read.postings.length, 6159);
+    assert.strictEqual(read.total, 6159);
+    assert.strictEqual(pages, 62, 'sixty-two pages, not the sixty that stopped two pages short');
+});
+
+test('a board that really does not answer still fails the run, and says so', async () => {
+    const fake = async () => ({ status: 503, http: 503, body: '', bytes: 0, why: 'answered 503' });
+    const read = await inventoryFor({ kind: 'lever', org: 'palantir' }, { getJson: fake });
+    assert.strictEqual(read.status, 503);
+    assert.strictEqual(read.complete, false);
+    const unreached = await unreachedBoards(new Map([['lever|palantir', [read, read]]]));
+    assert.deepStrictEqual(unreached.map((b) => [b.board, b.http]), [['lever|palantir', 503]],
+        'a refusal is still a refusal: the guard names it and the nightly still stops');
 });
