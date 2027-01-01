@@ -66,6 +66,11 @@ const TODAY = new Date().toISOString().slice(0, 10);
 /* A refusal is not a closed posting. A WAF, a rate limit or a datacentre block answers 403/429/503,
    and a pass that read that as "gone" would delete live rows on the night the boards blocked us. */
 const REFUSAL_STATUS = new Set([401, 403, 406, 429, 451, 500, 502, 503, 504]);
+/* How much of a body this reader keeps. A list larger than this arrives cut, does not parse, and used
+   to be reported as a board that gave "no answer" - which is what two nights of lever|palantir and
+   lever|weloglobal were: 5.9 MB and 6.0 MB of postings, cut at 4 MB. The cap is unchanged here (a
+   bigger one would let boards through that the nightly refused), and the failure now says so. */
+const BODY_CAP = 4000000;
 
 const norm = (s) => String(s || '')
   .replace(/[\u2018\u2019\u201c\u201d]/g, '')
@@ -152,20 +157,49 @@ function classifyRow(row, board, inventory) {
   };
 }
 
+/* WHAT THE ANSWER WAS, NOT ONLY WHETHER IT WAS A LIST.
+   A board that answers nothing and a board that answers a page of HTML both used to arrive here as
+   `status: 0, body: ''`, so the log could say a board had not answered in full and never say what it
+   had answered instead - two nights of the nightly failing on lever|palantir, lever|weloglobal and
+   smartrecruiters|aecom2 with nothing to read. So the answer carries its own measurements: the
+   status, the bytes that came back (counted before the 4 MB cap, so the number is the response's
+   size and not the part we kept), and the reason when the body was not a list. `bytes` and `why`
+   are what the failure block prints per board. */
 function getJson(url) {
   return new Promise((resolve) => {
     const req = https.get(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } }, (res) => {
       const chunks = [];
-      let size = 0;
-      res.on('data', (c) => { if (size < 4000000) { chunks.push(c); size += c.length; } });
+      let kept = 0;
+      let received = 0;
+      res.on('data', (c) => {
+        received += c.length;
+        if (kept < BODY_CAP) { chunks.push(c); kept += c.length; }
+      });
       res.on('end', () => {
-        const body = Buffer.concat(chunks).toString('utf8');
-        if (res.statusCode !== 200) return resolve({ status: res.statusCode, body: '' });
-        try { resolve({ status: 200, body: JSON.parse(body) }); } catch (err) { resolve({ status: 0, body: '' }); }
+        const raw = Buffer.concat(chunks).toString('utf8');
+        const bytes = received;
+        const capped = received > kept;
+        if (res.statusCode !== 200) return resolve({ status: res.statusCode, http: res.statusCode, body: '', bytes, capped, why: `answered ${res.statusCode}` });
+        try {
+          resolve({ status: 200, http: 200, body: JSON.parse(raw), bytes, capped });
+        } catch (err) {
+          /* The status was 200 and the body did not parse: the board answered, this reader could not
+             use the answer. It is not "no answer", and saying so is the whole point of this field. */
+          resolve({
+            status: 0,
+            http: 200,
+            body: '',
+            bytes,
+            capped,
+            why: capped
+              ? `answered 200 with ${bodySize(bytes)}, more than the ${bodySize(BODY_CAP)} this reader keeps, so the body arrived cut and is not JSON`
+              : `answered 200 with ${bodySize(bytes)} that is not JSON`,
+          });
+        }
       });
     });
-    req.on('error', () => resolve({ status: 0, body: '' }));
-    req.setTimeout(20000, () => { req.destroy(); resolve({ status: 0, body: '' }); });
+    req.on('error', (err) => resolve({ status: 0, http: 0, body: '', bytes: 0, why: `no answer (${(err && err.code) || 'the connection failed'})` }));
+    req.setTimeout(20000, () => { req.destroy(); resolve({ status: 0, http: 0, body: '', bytes: 0, why: 'no answer (timed out after 20s)' }); });
   });
 }
 
@@ -246,41 +280,77 @@ const summary = (inventory) => ({
 
 /* The board's own inventory: the postings the employer is offering now, as the employer's ATS
    serves them to every aggregator. One request per board, not one per row. */
+/* An answer that is not a full list, carrying what it answered: the status, the bytes, how many
+   postings came back against how many the board says it holds, and a reason in words. Nothing here
+   changes a verdict - classifyRow reads status and complete exactly as it did - the numbers exist so
+   the failure says why. */
+function shortRead(res, extra) {
+  const status = Number(res && res.status) || 0;
+  const why = (res && res.why)
+    || (status === 200 ? 'answered 200 without a list' : (status ? `answered ${status}` : 'no answer'));
+  return {
+    status,
+    http: Number(res && res.http) || status,
+    postings: [],
+    complete: false,
+    total: 0,
+    bytes: Number(res && res.bytes) || 0,
+    why,
+    ...(extra || {}),
+  };
+}
+
 async function inventoryFor(board) {
   const { kind, org } = board;
   if (kind === 'greenhouse') {
     const res = await getJson(`https://boards-api.greenhouse.io/v1/boards/${org}/jobs?content=false`);
-    if (res.status !== 200 || !res.body) return { status: res.status, postings: [], complete: false };
+    if (res.status !== 200 || !res.body) return shortRead(res);
     const jobs = Array.isArray(res.body.jobs) ? res.body.jobs : [];
-    return { status: 200, postings: jobs.map((j) => ({ id: String(j.id), title: String(j.title || '') })), complete: true };
+    const postings = jobs.map((j) => ({ id: String(j.id), title: String(j.title || '') }));
+    return { status: 200, http: 200, postings, complete: true, total: postings.length, bytes: Number(res.bytes) || 0 };
   }
   if (kind === 'lever') {
     const res = await getJson(`https://api.lever.co/v0/postings/${org}?mode=json`);
-    if (res.status !== 200 || !Array.isArray(res.body)) return { status: res.status, postings: [], complete: false };
-    return { status: 200, postings: res.body.map((j) => ({ id: String(j.id), title: String(j.text || '') })), complete: true };
+    if (res.status !== 200 || !Array.isArray(res.body)) return shortRead(res);
+    const postings = res.body.map((j) => ({ id: String(j.id), title: String(j.text || '') }));
+    return { status: 200, http: 200, postings, complete: true, total: postings.length, bytes: Number(res.bytes) || 0 };
   }
   if (kind === 'ashby') {
     const res = await getJson(`https://api.ashbyhq.com/posting-api/job-board/${org}?includeCompensation=false`);
-    if (res.status !== 200 || !res.body) return { status: res.status, postings: [], complete: false };
+    if (res.status !== 200 || !res.body) return shortRead(res);
     const jobs = Array.isArray(res.body.jobs) ? res.body.jobs : [];
-    return { status: 200, postings: jobs.map((j) => ({ id: String(j.id), title: String(j.title || '') })), complete: true };
+    const postings = jobs.map((j) => ({ id: String(j.id), title: String(j.title || '') }));
+    return { status: 200, http: 200, postings, complete: true, total: postings.length, bytes: Number(res.bytes) || 0 };
   }
   if (kind === 'smartrecruiters') {
     const postings = [];
     let total = 0;
+    let bytes = 0;
+    let pages = 0;
     for (let page = 0; page < 60; page += 1) {
       const res = await getJson(`https://api.smartrecruiters.com/v1/companies/${org}/postings?limit=100&offset=${page * 100}`);
+      bytes += Number(res.bytes) || 0;
       if (res.status !== 200 || !res.body) {
-        return { status: res.status, postings, complete: false, total };
+        return shortRead(res, { postings, total, bytes, pages, why: res.why ? `${res.why} on page ${page + 1}` : '' });
       }
+      pages += 1;
       total = Number(res.body.totalFound || 0);
       const content = Array.isArray(res.body.content) ? res.body.content : [];
       for (const p of content) postings.push({ id: String(p.id), title: String(p.name || '') });
       if (!content.length || postings.length >= total) break;
     }
-    return { status: 200, postings, complete: postings.length >= total, total };
+    return {
+      status: 200,
+      http: 200,
+      postings,
+      complete: postings.length >= total,
+      total,
+      bytes,
+      pages,
+      why: postings.length >= total ? '' : `a partial list: ${postings.length} of ${total} in ${pages} page(s)`,
+    };
   }
-  return { status: 0, postings: [], complete: false };
+  return { status: 0, http: 0, postings: [], complete: false, total: 0, bytes: 0, why: `not a board this pass reads (${kind || 'no kind'})` };
 }
 
 /* Each file keeps the shape it already had. The registry and the shipped catalogue are written with
@@ -314,9 +384,68 @@ async function unreachedBoards(boards) {
   for (const [key, pending] of boards) {
     const [first, second] = await pending;
     const bad = [first, second].find((read) => !read || Number(read.status) !== 200 || !read.complete);
-    if (bad) out.push({ board: key, status: bad ? Number(bad.status) || 0 : 0, complete: Boolean(bad && bad.complete) });
+    if (!bad) continue;
+    const items = Array.isArray(bad.postings) ? bad.postings.length : 0;
+    const claimed = Number(bad.total) > 0 ? Number(bad.total) : null;
+    out.push({
+      board: key,
+      status: Number(bad.status) || 0,
+      http: Number(bad.http) || Number(bad.status) || 0,
+      complete: Boolean(bad.complete),
+      bytes: Number(bad.bytes) || 0,
+      items,
+      claimed,
+      why: bad.why || (Number(bad.status) === 200 ? 'a partial list' : 'no answer'),
+      reads: [readLine(first), readLine(second)],
+      url: inventoryUrl(parseBoardKey(key)),
+    });
   }
   return out;
+}
+
+/** `lever|palantir` back to the board it names, for the address on the failure line. */
+function parseBoardKey(key) {
+  const [kind, org] = String(key || '').split('|');
+  return { kind: kind || '', org: org || '' };
+}
+
+/** One inventory read, as the failure block prints it: status, bytes, items against the claim. */
+function readLine(read) {
+  if (!read) return 'not asked';
+  const items = Array.isArray(read.postings) ? read.postings.length : 0;
+  const claimed = Number(read.total) > 0 ? Number(read.total) : '?';
+  const bytes = Number(read.bytes) || 0;
+  const http = Number(read.http) || Number(read.status) || 0;
+  return `${http ? `http ${http}` : 'no answer'}, ${bytes} B, ${items} of ${claimed} items`;
+}
+
+/** The bytes a response body took, in the unit a person reads it in. */
+function bodySize(bytes) {
+  const n = Number(bytes) || 0;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)} MB`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1)} kB`;
+  return `${n} B`;
+}
+
+/**
+ * The block a failed run prints: one line per board with the status, the body size and the items
+ * against the claim, then both reads, so a throttled board, a blocked runner and a board that has
+ * changed its API read differently in the log instead of all saying "did not answer in full".
+ */
+function unreachedLines(unreached) {
+  const width = unreached.reduce((w, b) => Math.max(w, String(b.board).length), 0);
+  const lines = [];
+  for (const b of unreached) {
+    const claimed = b.claimed === null || b.claimed === undefined ? '?' : b.claimed;
+    lines.push(
+      `  ${String(b.board).padEnd(width)}  ${(b.http ? `status ${b.http}` : 'status no answer').padEnd(15)}`
+      + ` body ${bodySize(b.bytes).padStart(8)}  items ${b.items} of ${claimed}`
+      + `  ${b.why}`,
+    );
+    lines.push(`  ${' '.repeat(width)}  ${b.url}`);
+    lines.push(`  ${' '.repeat(width)}  1st read: ${b.reads[0]} | 2nd read: ${b.reads[1]}`);
+  }
+  return lines;
 }
 
 /* The board asked twice, one request after the other rather than at the same moment: two answers
@@ -374,7 +503,9 @@ async function main() {
   console.log(`  cost: ${boards.size * 2 + askedPages} request(s) - ${boards.size} board(s) twice, ${askedPages} posting page(s) once`);
   const unreached = await unreachedBoards(boards);
   if (unreached.length) {
-    console.log(`  UNREACHED: ${unreached.length} board(s) did not answer in full, so their rows are unproven and nothing there was closed: ${unreached.slice(0, 5).map((b) => `${b.board} (${b.status || 'no answer'}${b.complete ? '' : ', partial'})`).join(', ')}`);
+    console.log(`  UNREACHED: ${unreached.length} board(s) did not answer in full, so their rows are unproven and nothing there was closed:`);
+    for (const line of unreachedLines(unreached)) console.log(line);
+    console.log(`  (asked as ${UA})`);
   }
   for (const v of verdicts) {
     if (v.verdict.state === 'closed' || v.verdict.state === 'repointed') {
@@ -392,7 +523,9 @@ async function main() {
   if (process.argv.includes('--require-boards') && unreached.length) {
     /* Fail before writing anything: a step that cannot reach a board has not done its job, and a
        green run with rows nobody could check is the failure this flag exists for. */
-    console.error(`LINK-HEALTH-UNREACHED: ${unreached.length} board(s) did not answer in full: ${unreached.map((b) => `${b.board} ${b.status || 'no answer'}`).join(', ')}`);
+    console.error(`LINK-HEALTH-UNREACHED: ${unreached.length} board(s) did not answer in full: ${unreached.map((b) => b.board).join(', ')}`);
+    for (const line of unreachedLines(unreached)) console.error(line);
+    console.error(`  (asked as ${UA})`);
     console.error('An unreachable board is not evidence that a posting is gone. Fix the board or run again; nothing was written.');
     process.exit(1);
   }
@@ -529,7 +662,7 @@ function inventoryUrl(board) {
   }
 }
 
-module.exports = { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, boardOf, postingUrl, titleKey, inventoryFor, getPage };
+module.exports = { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, unreachedLines, readLine, boardOf, postingUrl, titleKey, inventoryFor, getPage };
 
 if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });

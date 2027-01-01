@@ -14,7 +14,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, boardOf, titleKey } = require('../../scripts/ci/opportunity-link-health.js');
+const { classifyRow, confirmClosure, pageShowsPosting, unreachedBoards, unreachedLines, boardOf, titleKey } = require('../../scripts/ci/opportunity-link-health.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const inventory = (postings, extra) => ({ status: 200, postings, complete: true, ...(extra || {}) });
@@ -177,7 +177,7 @@ test('a page shows the posting by its id or by its title, and a board root shows
    exists because the failure it guards against is one level up from a single bad response: a board that
    does not answer leaves its rows unproven, and a step that treated that as "nothing closed here" would
    put back the single-response deletion the two confirmations were written to prevent. */
-test('a board that did not answer in full is named, so the nightly can refuse to pass', () => {
+test('a board that did not answer in full is named, so the nightly can refuse to pass', async () => {
     const good = { status: 200, postings: [{ id: '1', title: 'a' }], complete: true };
     const boards = new Map([
         ['greenhouse figma', [good, good]],
@@ -185,10 +185,55 @@ test('a board that did not answer in full is named, so the nightly can refuse to
         ['lever palantir', [good, { status: 200, postings: [], complete: false }]],
         ['smartrecruiters acme', [{ status: 0, postings: [], complete: false }, { status: 0, postings: [], complete: false }]],
     ]);
-    const unreached = unreachedBoards(boards);
+    const unreached = await unreachedBoards(boards);
     assert.deepStrictEqual(unreached.map((b) => b.board), ['ashby cohere', 'lever palantir', 'smartrecruiters acme'],
         'every board that failed or answered partially is named, and the healthy one is not');
     assert.strictEqual(unreached[0].status, 429, 'the status is carried so the log says why');
     assert.strictEqual(unreached[1].complete, false, 'a partial list counts as not read in full');
-    assert.deepStrictEqual(unreachedBoards(new Map([['x', [good, good]]])), [], 'a clean pass names nothing');
+    assert.deepStrictEqual(await unreachedBoards(new Map([['x', [good, good]]])), [], 'a clean pass names nothing');
+});
+
+
+/* THE FAILURE HAS TO SAY WHY. Two nights of the nightly failed on the same three boards with
+   "did not answer in full" and nothing else: the same three answer 200 with a full listing when
+   probed by hand, so the run had to be able to say whether the board refused, was throttled, timed
+   out or answered a partial list. The numbers below are that answer, per board, next to its name. */
+test('a board that did not answer carries its status, its body size and its items against the claim', async () => {
+    const full = { status: 200, postings: [{ id: '1', title: 'a' }], complete: true, total: 1, bytes: 120 };
+    const silent = { status: 0, postings: [], complete: false, total: 0, bytes: 0, why: 'no answer (ECONNRESET)' };
+    const partial = {
+        status: 200,
+        postings: Array.from({ length: 12 }, (_, i) => ({ id: String(i), title: 'x' })),
+        complete: false,
+        total: 40,
+        bytes: 1842,
+        why: 'a partial list: 12 of 40 in 1 page(s)',
+    };
+    const boards = new Map([
+        ['lever|palantir', [silent, silent]],
+        ['lever|weloglobal', [full, silent]],
+        ['smartrecruiters|aecom2', [partial, partial]],
+    ]);
+
+    const unreached = await unreachedBoards(boards);
+    assert.deepStrictEqual(
+        unreached.map((b) => [b.board, b.status, b.bytes, b.items, b.claimed]),
+        [
+            ['lever|palantir', 0, 0, 0, null],
+            ['lever|weloglobal', 0, 0, 0, null],
+            ['smartrecruiters|aecom2', 200, 1842, 12, 40],
+        ],
+        'the status, the bytes and the items against the claim, per board',
+    );
+    assert.strictEqual(unreached[0].why, 'no answer (ECONNRESET)', 'the reason the read failed is carried, not guessed');
+    assert.match(unreached[2].why, /partial list: 12 of 40/);
+    assert.deepStrictEqual(unreached[1].reads, ['http 200, 120 B, 1 of 1 items', 'no answer, 0 B, 0 of ? items'],
+        'both reads are carried: a board that answered once and then went silent is a board being throttled');
+
+    const printed = unreachedLines(unreached).join('\n');
+    for (const expected of ['lever|palantir', 'status no answer', '0 B', 'items 0 of ?', 'no answer (ECONNRESET)',
+        'smartrecruiters|aecom2', 'status 200', '1.8 kB', 'items 12 of 40', 'a partial list: 12 of 40',
+        '1st read: http 200, 120 B, 1 of 1 items', 'https://api.smartrecruiters.com/v1/companies/aecom2/postings']) {
+        assert.ok(printed.includes(expected), `the failure block prints ${JSON.stringify(expected)}:\n${printed}`);
+    }
 });
