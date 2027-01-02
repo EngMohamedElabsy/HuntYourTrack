@@ -147,6 +147,20 @@ const STEPS = [
         command: [process.execPath, 'scripts/build/registry-index-counts.js'],
         writes: 'database/registry/courses/index.json, database/registry/internships/index.json',
     },
+    {
+        /* counts.json is a count over the shipped files, and the export is not the last hand to
+         * touch them: opportunities:health and jobs:health run after it and move a posting the
+         * board no longer lists out of the file, so the export's figure described a list that no
+         * longer existed by the time the guard read it. On 2 January the run died at
+         * "drawableInternships: counts.json and the files it counts disagree (324 vs 317)" for
+         * exactly that reason - the export counted 324, the archive removed seven, and nothing
+         * wrote the number back. It runs last here, after every step that can change a counted
+         * file, and it is the same producer the export calls, so the guard now compares one
+         * definition against itself rather than two hands' arithmetic. */
+        name: 'counts',
+        command: [process.execPath, 'scripts/build/write-counts.js'],
+        writes: 'frontend/data/counts.json',
+    },
 ];
 
 function main() {

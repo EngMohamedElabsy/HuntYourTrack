@@ -382,15 +382,6 @@ jobs:
       # rebuild, the jobs meta, the run report rendered from its record, and the README paragraph.
       # These used to be separate steps here and nowhere else, which is how a change that moved the
       # data outside this workflow shipped eight files describing a catalogue that was gone.
-      # The run's own record, written by the run. `data-settle` below renders the page from the
-      # record, but nothing in this workflow ever wrote the record itself: only the bare invocation
-      # does that, and no workflow called it. So the shipped snapshot drifted every time the
-      # catalogue moved and only a person regenerating it by hand kept it honest - on 23 December it
-      # still said 34,454 courses against a catalogue of 34,590, and `run-report.js --check` in CI
-      # had been reporting that drift to nobody. The probe is a fixed slice per run and advances a
-      # cursor, so this asks a couple of hundred urls, not the catalogue.
-      - name: Write this run's record
-        run: node scripts/ci/run-report.js
 
       # WHETHER A POSTING HAS CLOSED, ASKED BEFORE ANYTHING REMOVES ONE. This pass decides whether a row
       # leaves the internships catalogue, and until 27 December 2026 no workflow called it: it existed as
@@ -404,6 +395,23 @@ jobs:
       # single-response deletion this pass was changed to prevent.
       - name: Every closed posting has two answers
         run: node scripts/ci/opportunity-link-health.js --require-boards
+
+      # MOVED HERE ON 2 JANUARY 2027, AFTER THE CLOSURE PASS AND BEFORE THE SETTLE. The record used
+      # to be written above "Every closed posting has two answers", so it recorded a catalogue that
+      # the closure pass then removed seven rows from: run #86 committed nothing because the guard
+      # found counts.json at 324 against 317 files, and the record had the same seven-row gap in it.
+      # The closure pass still runs before the settle, which is the rule that matters - it protects
+      # a row before anything deletes one. This only stops the record describing the world before
+      # the deletion.
+      # The run's own record, written by the run. `data-settle` below renders the page from the
+      # record, but nothing in this workflow ever wrote the record itself: only the bare invocation
+      # does that, and no workflow called it. So the shipped snapshot drifted every time the
+      # catalogue moved and only a person regenerating it by hand kept it honest - on 23 December it
+      # still said 34,454 courses against a catalogue of 34,590, and `run-report.js --check` in CI
+      # had been reporting that drift to nobody. The probe is a fixed slice per run and advances a
+      # cursor, so this asks a couple of hundred urls, not the catalogue.
+      - name: Write this run's record
+        run: node scripts/ci/run-report.js
 
       - name: Settle every file derived from the data
         run: node scripts/build/data-settle.js --allow-dirty
